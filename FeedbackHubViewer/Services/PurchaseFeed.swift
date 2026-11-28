@@ -50,12 +50,12 @@ enum PurchaseFeed {
         return false
     }
 
-    /// 최근 `days` 일의 결제 · 환불(시험 · 샌드박스 · 0원 코드 빼고), 모든 앱, 최근 것부터.
+    /// 최근 `days` 일(nil 이면 전부)의 결제 · 환불(시험 · 샌드박스 · 0원 코드 빼고), 모든 앱, 최근 것부터.
     /// 레코드가 많지 않아 다 받아 앱에서 거른다 — 인덱스는 recordName 하나면 된다.
-    static func recent(days: Int = 7) async throws -> [PurchaseReceipt] {
+    static func recent(days: Int? = 7) async throws -> [PurchaseReceipt] {
         let database = CKContainer(identifier: CloudKitService.purchasesContainerIdentifier).publicCloudDatabase
         let query = CKQuery(recordType: PushSubscriptions.purchaseRecordType, predicate: NSPredicate(value: true))
-        let since = Date().addingTimeInterval(-Double(days) * 86_400)
+        let since = days.map { Date().addingTimeInterval(-Double($0) * 86_400) } ?? .distantPast
         var receipts: [PurchaseReceipt] = []
         var cursor: CKQueryOperation.Cursor?
         repeat {

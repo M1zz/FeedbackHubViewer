@@ -406,7 +406,7 @@ struct AppGridHome: View {
                 counts[.usageUp] = Int((Double(trend.delta) / Double(trend.previous) * 100).rounded())
             }
             // 구매는 Apple 이 확인한 결제만 — 앱이 스스로 보낸 "구매 완료" 는 무료 체험 시작 · 시험 결제도 센다.
-            let paid = purchases.receipts[project, default: []].filter(\.isPaid)
+            let paid = purchases.recentReceipts(for: project).filter(\.isPaid)
             if !paid.isEmpty { counts[.purchase] = paid.count }
             var latest: [Signal.Kind: Date] = [:]
             latest[.crash] = recent.crashes.compactMap(\.happenedAt).max()

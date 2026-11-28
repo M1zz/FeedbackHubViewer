@@ -29,7 +29,8 @@ final class AppStoreConnectStore: ObservableObject {
     @Published var isShowingSettings = false
     /// 번들 ID → 그 앱의 상품 상태.
     @Published private(set) var catalogs: [String: CatalogState] = [:]
-    /// 최근 7일, Apple 이 결제 순간 알려 준 결제 · 환불(`PurchaseFeed`) — 번들 ID 별, 최근 것부터.
+    /// Apple 이 결제 순간 알려 준 결제 · 환불 **전부**(`PurchaseFeed`, 알림을 켠 2026-11-26 부터) — 번들 ID 별, 최근 것부터.
+    /// 원본은 CloudKit(HubPurchases)에 지우지 않고 쌓인다. "이번 주" 는 `recentReceipts` 로 거른다.
     @Published private(set) var receipts: [String: [PurchaseReceipt]] = [:]
     @Published private(set) var receiptsProblem: String?
     /// 최근 30일 판매(계정 전체). nil이면 아직 안 받았다.
@@ -523,10 +524,10 @@ final class AppStoreConnectStore: ObservableObject {
     }
 
     /// 판매 창의 날짜들 — 어제부터 거꾸로.
-    /// 결제 서버가 남긴 이번 주 결제를 다시 읽는다. 홈의 "이번 주 구매" 가 이것을 센다.
+    /// 결제 서버가 남긴 결제 · 환불을 전부 다시 읽는다. 앱별 결제 이력 · 홈의 '결제' 탭 · "이번 주 구매" 가 함께 쓴다.
     func loadReceipts() async {
         do {
-            receipts = Dictionary(grouping: try await PurchaseFeed.recent(), by: \.bundleID)
+            receipts = Dictionary(grouping: try await PurchaseFeed.recent(days: nil), by: \.bundleID)
             receiptsProblem = nil
         } catch {
             receiptsProblem = error.localizedDescription
@@ -536,7 +537,13 @@ final class AppStoreConnectStore: ObservableObject {
 
     /// 모든 앱의 최근 결제 · 환불, 최근 것부터 — 종(새 소식)과 할 일의 "결제" 칸이 쓴다.
     var recentReceipts: [PurchaseReceipt] {
-        receipts.values.flatMap { $0 }.sorted { $0.occurredAt > $1.occurredAt }
+        receipts.keys.flatMap { recentReceipts(for: $0) }.sorted { $0.occurredAt > $1.occurredAt }
+    }
+
+    /// 이 앱의 최근 7일 결제 · 환불 — "이번 주 구매" 와 홈의 구매 뱃지.
+    func recentReceipts(for project: String) -> [PurchaseReceipt] {
+        let since = Date().addingTimeInterval(-7 * 86_400)
+        return receipts[project, default: []].filter { $0.occurredAt >= since }
     }
 
     /// 마지막으로 할 일을 연 뒤에 들어온 결제 수. 한 번도 안 열었으면 0(처음부터 쌓인 것을 새것으로 치지 않는다).

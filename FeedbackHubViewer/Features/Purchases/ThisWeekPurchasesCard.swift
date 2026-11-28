@@ -19,7 +19,7 @@ struct ThisWeekPurchasesCard: View {
     let app: ConnectApp
     let products: [StoreProduct]
 
-    private var receipts: [PurchaseReceipt] { purchases.receipts[project, default: []] }
+    private var receipts: [PurchaseReceipt] { purchases.recentReceipts(for: project) }
 
     var body: some View {
         Card(title: "이번 주 구매", systemImage: "cart.fill") {
