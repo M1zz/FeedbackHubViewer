@@ -300,6 +300,12 @@ struct ProjectSectionView: View {
             .padding(.horizontal, 12)
             .padding(.top, 8)
             .accessibilityElement(children: .combine)
+            // 확인한 뒤에는 몇 초 보여 주고 스스로 사라진다 — 숫자가 어디서 왔는지만 알리면 할 일을 다 했다.
+            .task(id: "\(freshKey)|\(current == nil)") {
+                guard current == nil else { return }
+                try? await Task.sleep(for: .seconds(4))
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { openedBadge = (freshKey, nil) }
+            }
         }
     }
 
