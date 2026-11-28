@@ -2,7 +2,7 @@
 # 배포 날 — 허브 '배포' 탭 캘린더(2주에 한 앱 하루)에서 오늘 앱을 찾아,
 # Claude 가 ~/CLAUDE.md '배포 실행' 규칙대로 확인하고 DeployBar 로 심사 제출까지 낸다.
 #
-# launchd(com.leeo.deploy-day) 가 매일 아침 부른다. 하루에 한 번만 돈다(잠자다 깨어나도 다시 안 돈다).
+# launchd(com.leeo.deploy-day) 가 매일 밤 10시에 부른다. 하루에 한 번만 돈다(잠자다 깨어나도 다시 안 돈다).
 #   scripts/deploy-day.sh          오늘 앱 배포
 #   scripts/deploy-day.sh --dry    오늘 앱이 무엇인지만
 #
