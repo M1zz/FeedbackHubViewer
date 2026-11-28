@@ -25,6 +25,8 @@ enum DeployCalendar {
         return Calendar.current.date(from: parts)!
     }()
     static let slotCount = 14
+    /// 2주 배포를 정한 뒤 첫 주기(2026-11-30). 그 전 주기의 '놓침' 은 정하기 전 일이라 따라잡지 않는다.
+    static var firstCycle: Date { Calendar.current.date(byAdding: .day, value: slotCount, to: anchor)! }
 
     private static var calendar: Calendar { Calendar.current }
 

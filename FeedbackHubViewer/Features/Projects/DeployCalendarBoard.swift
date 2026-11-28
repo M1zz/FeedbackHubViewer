@@ -4,6 +4,7 @@
 //
 //  홈의 배포 캘린더 — 2주 스프린트 안에서 날마다 **배포할 앱**과 **QA 할 앱**(사람이 기기에서 시험)을
 //  한 줄씩 늘어놓는다. 맨 위는 오늘 할 일 두 칸(오늘 테스트 · 오늘 배포), 그 아래 스프린트의 날들.
+//  QA 는 사람이 하니 하루 한 앱, 배포는 DeployBar 가 하니 하루에 여러 개 — 오늘 배포에는 놓친 앱도 함께 선다.
 //  배포한 앱은 초록 체크와 흐린 글씨, 배포해야 할 앱은 굵은 글씨 — 둘이 한눈에 갈린다.
 //  오늘 줄은 주황 테두리. 앱을 다른 날 줄에 끌어 놓으면 그날 배포로 옮겨진다.
 //  날을 나누고 판정하는 것은 `DeployCalendar` 가 한다. 여기는 그린다.
@@ -57,7 +58,7 @@ struct DeployCalendarBoard: View {
                 }
             }
             resting(apps.filter { slots[$0.project] == nil })
-            Text("QA 는 하루에 한 앱 — 그래서 2주에 14개 앱이 하루씩 돌고(전날 QA, 다음 날 배포), 나머지는 쉽니다. 앱을 다른 날 줄에 끌어 놓으면 그날 앱과 자리를 바꿉니다.")
+            Text("QA 는 하루에 한 앱 — 그래서 2주에 14개 앱이 하루씩 돌고(전날 QA, 다음 날 배포), 나머지는 쉽니다. 배포는 하루에 여러 개 해도 되니, 배포 날을 놓친 앱은 다음 날 밤 10시 자동 배포가 함께 냅니다. 앱을 다른 날 줄에 끌어 놓으면 그날 앱과 자리를 바꿉니다.")
                 .font(.hubCaption)
                 .foregroundStyle(.secondary)
         }
@@ -92,14 +93,17 @@ struct DeployCalendarBoard: View {
         }
     }
 
-    /// 오늘 할 일 — 테스트할 앱 · 배포할 앱.
+    /// 오늘 할 일 — 테스트할 앱(하루 하나) · 배포할 앱(오늘 앱 + 이번 주기에 놓친 앱, 밤 10시 자동 배포가 하나씩 낸다).
     private func todayCards(todaySlot: Int, today: Date, on: (Int) -> [AppGridHome.Row]) -> some View {
         let start = DeployCalendar.cycleStart(containing: today)
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: today))!
         let tests = on(DeployCalendar.deploySlot(forQA: todaySlot))
             .filter { !qaDone(deployState($0, on: tomorrow, start: start, today: today)) }
-        let deploys = on(todaySlot).filter {
-            DeployCalendar.state(slot: todaySlot, cadence: $0.cadence, today: today) == .today
+        let deploys = ([todaySlot] + (0..<todaySlot)).flatMap { slot in
+            on(slot).filter {
+                let state = DeployCalendar.state(slot: slot, cadence: $0.cadence, today: today)
+                return state == .today || (state == .missed && start >= DeployCalendar.firstCycle)
+            }
         }
         let empty = "없음"
         let layout = horizontalOnMac(spacing: 12)
