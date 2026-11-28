@@ -26,6 +26,9 @@
 //             허브 기준(릴리즈 건강과 같은 문턱)
 //    온보딩   (25010 사용 품질)      지난 30일 새 설치 중 온보딩을 끝내거나 건너뛰고 들어온 몫
 //             좋음 ≥ 80% · 나쁨 < 50%  공인 기준 없음 — 허브 기준
+//    QA 체크  (25010 기능 적합성)  QA 로테이션 체크리스트를 매긴 결과(Claude 가 먼저 본 결과지)
+//             좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패(고쳤는지 다시 볼 것)
+//             허브 기준
 //    커버리지 (25010 유지보수성)     앱 · 확장 코드의 줄 커버리지(가장 새 xcresult)
 //             좋음 ≥ 75% · 나쁨 < 60%  Google Testing Blog "Code Coverage Best Practices"(2020):
 //                                      60% 받아들일 만 · 75% 칭찬할 만 · 90% 모범
@@ -134,6 +137,10 @@ struct AppQuality: Identifiable {
         var hasOnboarding = true
         /// `scripts/test-coverage.py` 가 모은 커버리지. 안 돌렸으면 nil.
         var coverage: TestCoverage?
+        /// `scripts/qa-checklist.py` 가 모은 QA 체크리스트 결과. 매긴 적이 없으면 nil.
+        var qaChecklist: QAChecklist?
+        /// 스토어에 나가 있는 버전 — QA 결과가 지난 버전 것인지 가린다.
+        var liveVersion: String?
     }
 
     struct Core {
@@ -176,6 +183,7 @@ struct AppQuality: Identifiable {
         case core = "핵심 기능"
         case onboarding = "온보딩"
         case deviceTest = "기기 테스트"
+        case checklist = "QA 체크"
         case coverage = "커버리지"
         var id: String { rawValue }
 
@@ -190,6 +198,7 @@ struct AppQuality: Identifiable {
             case .core: return "앞 버전에선 오던 핵심 행동이 0명이면 나쁨 · 문턱 넘게 줄면 주의 (허브 기준)"
             case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준)"
             case .deviceTest: return "플랫폼마다 따로 — 좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 테스트 실패 · 주의 그 플랫폼용 빌드 못 함 (허브 기준)"
+            case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패, 고쳤는지 다시 볼 것 (허브 기준)"
             case .coverage: return "좋음 75% 이상 · 나쁨 60% 아래 (Google Testing Blog 2020)"
             }
         }
@@ -204,6 +213,7 @@ struct AppQuality: Identifiable {
             case .core: return "checkmark.seal"
             case .onboarding: return "figure.walk.arrival"
             case .deviceTest: return "iphone.gen3"
+            case .checklist: return "list.bullet.clipboard"
             case .coverage: return "checklist"
             }
         }
@@ -293,6 +303,11 @@ struct AppQuality: Identifiable {
                 return unknown(dimension, hint: "scripts/device-qa.py --platforms \(input.platform) 로 돌리면 잽니다")
             }
             return deviceTestScore(test)
+        case .checklist:
+            guard let qa = input.qaChecklist else {
+                return unknown(dimension, hint: "QARotation 결과지를 넣고 scripts/qa-checklist.py 를 돌리면 잽니다")
+            }
+            return checklistScore(qa, liveVersion: input.liveVersion)
         case .core:
             guard let core = input.core else {
                 return unknown(dimension, hint: "스펙 release.coreAction 이나 통계의 가치 행동을 정하면 잽니다")
@@ -447,6 +462,24 @@ struct AppQuality: Identifiable {
         let counts = [test.unit.map { "단위 \($0.passed)" }, test.ui.map { "UI \($0.passed)" }].compactMap { $0 }
         let value = test.passedCount > 0 ? "통과 \(test.passedCount)개" : "켜짐 확인"
         return Score(dimension: .deviceTest, grade: .good, value: value, basis: basis(counts.isEmpty ? ["테스트 없음"] : counts))
+    }
+
+    /// 실패가 스토어에 나가 있는 버전의 것이면 나쁨. 그보다 앞 버전의 것이면 이미 고쳤을 수 있어
+    /// 주의 — 다시 매길 차례다. 실패가 없으면 매긴 항목이 하나라도 통과해야 좋음.
+    private static func checklistScore(_ qa: QAChecklist, liveVersion: String?) -> Score {
+        let isStale = qa.version.flatMap { version in liveVersion.map { ReleaseHealth.isOlder(version, than: $0) } } ?? false
+        let version = qa.version.map { $0 + (isStale ? " 결과 · 지금 \(liveVersion ?? "")" : " 버전") }
+        let date = qa.testedAt.map { $0.formatted(.dateTime.month().day()) }
+        func basis(_ parts: [String]) -> String { (parts + [version, date].compactMap { $0 }).joined(separator: " · ") }
+
+        if qa.failed > 0 {
+            return Score(dimension: .checklist, grade: isStale ? .warning : .bad, value: "실패 \(qa.failed)개",
+                         basis: basis(Array(qa.failures.prefix(1))))
+        }
+        guard qa.passed > 0 else {
+            return pending(.checklist, value: "판정 0개", hint: basis(["못 봄 \(qa.unseen)개"]))
+        }
+        return Score(dimension: .checklist, grade: .good, value: "통과 \(qa.passed)개", basis: basis(["못 봄 \(qa.unseen)개"]))
     }
 
     private static func higherIsBetter(_ value: Double, good: Double, bad: Double) -> Grade {

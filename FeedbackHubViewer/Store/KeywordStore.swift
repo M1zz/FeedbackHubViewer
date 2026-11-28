@@ -69,6 +69,8 @@ final class KeywordStore: ObservableObject {
     @Published var deviceTests: [String: DeviceTestResult] = [:]
     /// 같은 폴더의 `docs/test-coverage.json` — 번들 id(소문자) → 테스트 커버리지(`TestCoverage.swift`).
     @Published var testCoverage: [String: TestCoverage] = [:]
+    /// 같은 폴더의 `docs/qa-checklist.json` — 번들 id(소문자) → QA 체크리스트 결과(`QAChecklist.swift`).
+    @Published var qaChecklists: [String: QAChecklist] = [:]
     /// 나라 가게마다 받은 별점 — 품질 탭의 만족도(`KeywordStore+Quality.swift`).
     @Published var storeRatings: StoreRatings?
     var qualityCacheObserver: NSObjectProtocol?

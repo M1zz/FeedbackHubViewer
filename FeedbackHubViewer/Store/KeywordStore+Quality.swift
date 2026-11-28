@@ -8,7 +8,7 @@
 //     읽어 둔 앱 정보는 한국 가게 것이라, 미국 · 중국에서 별점을 받은 앱도 "별점 0개" 였다.
 //     나라마다 한 번씩(앱 전부를 한 요청에) 물어 개수는 더하고 평균은 개수로 가중한다. 하루 한 번,
 //     받은 것은 기기 사이에서 나눈다(`AppStoreConnectStore.syncedCacheFiles`) — 한 기기만 묻는다.
-//  2. 기기 테스트 · 커버리지 — 맥이 레포 폴더의 `docs/*.json` 을 캐시로 옮기면 같은 길로 아이폰에 간다.
+//  2. 기기 테스트 · 커버리지 · QA 체크 — 맥이 레포 폴더의 `docs/*.json` 을 캐시로 옮기면 같은 길로 아이폰에 간다.
 //     아이폰은 레포를 못 읽는다.
 //
 
@@ -40,6 +40,7 @@ extension KeywordStore {
     /// 레포 폴더의 시험 결과를 옮겨 둔 캐시 — 이름은 레포 파일과 같다.
     nonisolated static let deviceTestsFile = "quality-tests"
     nonisolated static let testCoverageFile = "test-coverage"
+    nonisolated static let qaChecklistFile = "qa-checklist"
 
     /// 별점은 하루에 크게 움직이지 않는다.
     private static let ratingsFreshness: TimeInterval = 24 * 3600
@@ -54,8 +55,10 @@ extension KeywordStore {
         storeRatings = CacheFile.read(StoreRatings.self, at: CacheFile.url(Self.storeRatingsFile))
         let tests = DeviceTestReport.load(CacheFile.url(Self.deviceTestsFile).flatMap { try? Data(contentsOf: $0) })
         let coverage = TestCoverageReport.load(CacheFile.url(Self.testCoverageFile).flatMap { try? Data(contentsOf: $0) })
+        let checklists = QAChecklistReport.load(CacheFile.url(Self.qaChecklistFile).flatMap { try? Data(contentsOf: $0) })
         if deviceTests != tests { deviceTests = tests }
         if testCoverage != coverage { testCoverage = coverage }
+        if qaChecklists != checklists { qaChecklists = checklists }
     }
 
     /// 나라마다 한 번씩 묻는다. 어느 기기든 하루 안에 받았으면 묻지 않는다. 못 받은 나라는 지난 값을 둔다.

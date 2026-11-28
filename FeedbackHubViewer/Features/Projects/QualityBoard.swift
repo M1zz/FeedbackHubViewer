@@ -12,7 +12,7 @@
 //
 //  판정은 `AppQuality` 가 한다(순수 함수). 여기는 재료를 모으고 그린다.
 //  재료: 릴리즈 건강(`ReleaseHealth` — 크래시 없는 설치 · MetricKit 성능 한 줄) · 스토어 별점 ·
-//  피드백 처리 여부 · 일 버킷의 온보딩 이벤트 · 레포 폴더의 테스트 결과(`docs/*.json`).
+//  피드백 처리 여부 · 일 버킷의 온보딩 이벤트 · 레포 폴더의 테스트 · QA 체크 결과(`docs/*.json`).
 //  새로 셈하지 않고 다른 칸이 쓰는 값을 그대로 읽는다(온보딩만 `FeedbackStore.onboarding(for:)`).
 //
 
@@ -114,6 +114,8 @@ struct QualityBoard: View {
         input.coverage = keywords.testCoverage[project.lowercased()]?.on(platform)
 
         input.deviceTest = keywords.deviceTests[DeviceTestReport.key(project, platform)]
+        input.qaChecklist = keywords.qaChecklists[project.lowercased()]
+        input.liveVersion = keywords.storeApp(for: project)?.version
 
         if let world = keywords.worldRating(for: project) {
             input.rating = world.average
@@ -150,7 +152,7 @@ struct QualityBoard: View {
         case .rating?: return .reviews
         case .support?: return .feedback
         case .onboarding?: return .stats
-        case .launch?, .hang?, .core?, .deviceTest?, .coverage?, nil: return .release
+        case .launch?, .hang?, .core?, .deviceTest?, .checklist?, .coverage?, nil: return .release
         }
     }
 
@@ -330,6 +332,7 @@ struct QualityBoard: View {
                 Text("\(dimension.rawValue): \(dimension.standard)")
             }
             Text("기기 테스트 · 커버리지는 scripts/device-qa.py · scripts/test-coverage.py 가 workspace/Auto/docs 에 쓴 결과입니다(맥이 그 폴더에서 읽어 아이폰에도 나눕니다). 플랫폼마다 따로 돌립니다 — iOS 는 연결한 아이폰, macOS 는 맥, watchOS · visionOS · tvOS 는 시뮬레이터.")
+            Text("QA 체크는 QARotation 레포의 체크리스트 결과지(번들마다 가장 새 것)를 scripts/qa-checklist.py 가 workspace/Auto/docs 에 모은 것입니다. 스토어 버전보다 앞 버전의 실패는 이미 고쳤을 수 있어 주의로 둡니다.")
             Text("핵심 기능은 릴리즈 건강의 핵심 행동(스펙 coreAction, 없으면 통계에서 고른 가치 행동), 온보딩은 지난 30일 새 설치가 onboarding_completed · _skipped 같은 이벤트를 보냈는지입니다.")
             Text("안정성은 설치가 판정할 만큼 모인 가장 새 버전(그 버전의 전 기간 설치), 성능은 다섯 대가 모인 가장 새 버전이고 없으면 최근 30일 모든 버전, 만족도는 모든 나라 가게의 별점을 합친 것, 지원 응답은 최근 90일 중 받은 지 3일 지난 피드백입니다.")
         }
