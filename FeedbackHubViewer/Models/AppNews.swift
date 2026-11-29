@@ -143,8 +143,8 @@ extension NewsKind {
     var briefingRank: Int? {
         let order: [NewsKind] = [
             .releaseRed, .versionRejected, .reviewLowCluster, .newCrash,
-            .chartEntered, .storeSurge, .referralNew, .versionLive,
-            .installMilestone, .chartBest, .keywordTop10, .keywordRefresh, .referralSurge, .reviewGlowing,
+            .chartEntered, .storeSurge, .referralNew,
+            .installMilestone, .chartBest, .keywordTop10, .keywordRefresh, .referralSurge, .reviewGlowing, .versionLive,
             .dailyInstallRecord, .dauRecord, .reviewNewTerritory
         ]
         return order.firstIndex(of: self)
@@ -197,16 +197,25 @@ struct Briefing {
     /// 줄 수를 넘겨 빠진 것.
     let more: Int
 
-    static let limit = 5
+    /// 정말 볼 만한 것만 — 셋을 넘으면 '오늘 볼 것' 이 아니라 목록이 된다.
+    static let limit = 3
+    /// 앱을 가리지 않고 한 줄로 묶는 종류 — 배포가 매일 두세 개씩 나가니, 출시 하나하나는 소식이 아니다.
+    static let pooled: Set<NewsKind> = [.versionLive]
 
     var isEmpty: Bool { lines.isEmpty }
 
     init(items: [NewsItem], name: (String) -> String) {
         let picked = items.filter { $0.kind.briefingRank != nil }
-        let groups = Dictionary(grouping: picked) { "\($0.project)|\($0.kind.rawValue)" }
+        let groups = Dictionary(grouping: picked) { Self.pooled.contains($0.kind) ? $0.kind.rawValue : "\($0.project)|\($0.kind.rawValue)" }
         let merged: [Line] = groups.values.compactMap { group in
             let sorted = group.sorted { $0.date > $1.date }
             guard let first = sorted.first else { return nil }
+            if Self.pooled.contains(first.kind), sorted.count > 1 {
+                let names = sorted.map { name($0.project) }
+                return Line(id: first.id, project: first.project, kind: first.kind,
+                            title: "새 버전 \(sorted.count)개가 스토어에 나왔어요 — \(names.joined(separator: " · "))",
+                            detail: sorted.map(\.title).joined(separator: "\n"), url: nil)
+            }
             if sorted.count == 1 {
                 return Line(id: first.id, project: first.project, kind: first.kind,
                             title: first.title, detail: first.body, url: first.url)
