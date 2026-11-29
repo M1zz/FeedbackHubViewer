@@ -779,6 +779,11 @@ final class FeedbackStore: ObservableObject {
         _ = await restoreTask?.value
     }
 
+    /// 켤 때의 일이 다 끝나기를 — 캐시 읽기와 그 뒤의 CloudKit 새로고침까지. 조사 도구(`QualityCensus`)가 쓴다.
+    func awaitStartup() async {
+        await startupTask?.value
+    }
+
     /// Read everything again — the refresh button, ⌘R, and pull-to-refresh.
     func load() async {
         await load(mode: .full)

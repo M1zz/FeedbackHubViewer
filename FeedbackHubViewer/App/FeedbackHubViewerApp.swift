@@ -105,6 +105,10 @@ struct FeedbackHubViewerApp: App {
                     keywords.start(bundleIds: store.allProjectKeys)
                     startChartsIfDue()
                     news.start(store: store, keywords: keywords, charts: charts, purchases: purchases)
+                    #if DEBUG
+                    // 품질 탭을 화면 없이 센다(조사용): -QualityCensus YES — `QualityCensus` 참고.
+                    if QualityCensus.isRequested { await QualityCensus.run(store: store, keywords: keywords) }
+                    #endif
                 }
                 // 그리고 그 뒤로도. 위의 목록은 캐시가 그려진 순간의 것이고,
                 // 앱이 처음 리포트를 보내면 그 앱은 **새로고침이 끝난 뒤에야**

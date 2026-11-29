@@ -56,19 +56,22 @@ struct TestCoverage: Decodable, Equatable {
         var measuredAt: Date?
     }
 
-    /// 한 플랫폼의 커버리지만 남긴 것. 플랫폼별 값이 없는 옛 결과는 아이폰에서 잰 것이라 iOS 에만 준다.
+    /// 줄 수를 잰 플랫폼 — `on(_:)` 이 채운다. 카드의 플랫폼과 다르면 같은 바이너리의 결과를 빌린 것.
+    var measuredOn: String?
+
+    /// 한 플랫폼의 커버리지만 남긴 것. 그 플랫폼 결과가 없으면 같은 바이너리(아이패드 → iOS)의 결과를 쓴다.
+    /// 플랫폼별 값이 없는 옛 결과는 아이폰에서 잰 것이다.
     func on(_ platform: String) -> TestCoverage {
+        let measured = byPlatform ?? coveredLines.flatMap { covered in
+            executableLines.map { ["iOS": Lines(coveredLines: covered, executableLines: $0, measuredAt: measuredAt)] }
+        } ?? [:]
+        let source = [platform, AppQuality.Platform.binary(of: platform)].first { measured[$0] != nil }
+        let lines = source.flatMap { measured[$0] }
         var copy = self
-        if let byPlatform {
-            let lines = byPlatform[platform]
-            copy.coveredLines = lines?.coveredLines
-            copy.executableLines = lines?.executableLines
-            copy.measuredAt = lines?.measuredAt
-        } else if platform != "iOS" {
-            copy.coveredLines = nil
-            copy.executableLines = nil
-            copy.measuredAt = nil
-        }
+        copy.coveredLines = lines?.coveredLines
+        copy.executableLines = lines?.executableLines
+        copy.measuredAt = lines?.measuredAt
+        copy.measuredOn = source
         return copy
     }
 

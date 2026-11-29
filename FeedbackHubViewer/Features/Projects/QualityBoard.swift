@@ -29,10 +29,7 @@ struct QualityBoard: View {
     private var apps: [String] { SectionMetrics.keywordProjects(store) }
 
     var body: some View {
-        let all = AppQuality.rank(apps.flatMap { project in
-            let platforms = platforms(for: project)
-            return platforms.map { input(project, platform: $0, platformCount: platforms.count) }
-        })
+        let all = QualityInputs(store: store, keywords: keywords).ranked(apps)
         let ranked = platformFilter.map { p in all.filter { $0.input.platform == p } } ?? all
         let shown = filter.map { grade in ranked.filter { $0.grade == grade } } ?? ranked
 
@@ -53,97 +50,6 @@ struct QualityBoard: View {
             footnote
         }
         .task(id: apps) { await icons.resolve(apps, keywords: keywords) }
-    }
-
-    // MARK: - 재료
-
-    /// 이 앱이 지원하는 플랫폼 — 레포가 빌드하는 것, 사용 기록의 OS, 테스트 결과의 플랫폼을 합친다. 모르면 iOS 하나.
-    private func platforms(for project: String) -> [String] {
-        var found = Set(store.snapshots(for: project).compactMap { AppQuality.Platform.normalize($0.platform) })
-        found.formUnion(keywords.appPlatforms[project.lowercased()] ?? [])
-        let prefix = project.lowercased() + "|"
-        for key in keywords.deviceTests.keys where key.hasPrefix(prefix) {
-            found.insert(String(key.dropFirst(prefix.count)))
-        }
-        if let coverage = keywords.testCoverage[project.lowercased()] {
-            found.formUnion(coverage.byPlatform?.keys.compactMap(AppQuality.Platform.normalize) ?? [])
-        }
-        let ordered = AppQuality.Platform.order.filter(found.contains)
-        return ordered.isEmpty ? ["iOS"] : ordered
-    }
-
-    private func input(_ project: String, platform: String, platformCount: Int) -> AppQuality.Input {
-        var input = AppQuality.Input(project: project, name: store.displayName(for: project))
-        input.platform = platform
-        input.platformCount = platformCount
-        input.active7 = store.usage(for: project).activeInstalls7
-
-        if let stability = store.qualityStability(for: project) {
-            input.crashFree = stability.rate
-            input.crashFreeIsEstimate = stability.isEstimate
-            input.crashVersion = stability.version
-        }
-
-        let versions = store.releaseHealth(for: project).map { $0.recent.isEmpty ? [$0.latest] : $0.recent } ?? []
-        if let version = versions.first(where: { ($0.performance?.samples ?? 0) >= ReleaseHealth.performanceMinSamples }) {
-            input.launchMs = version.performance?.launchMs
-            input.hangPerHour = version.performance?.hangPerHour
-            input.performanceVersion = "\(version.version) 버전"
-        } else if let pooled = recentPerformance(project), pooled.samples >= ReleaseHealth.performanceMinSamples {
-            // 한 버전에 다섯 장이 안 모이는 앱 — 버전을 자주 내면 늘 그렇다. 최근 30일 모든 버전의 가운데 값.
-            input.launchMs = pooled.launchMs
-            input.hangPerHour = pooled.hangPerHour
-            input.performanceVersion = "최근 30일 \(pooled.samples)대"
-        } else if let perf = keywords.deviceTests[DeviceTestReport.key(project, platform)]?.perf {
-            // 사용자 기기 값이 아직 없다 — 연결한 기기에서 여러 번 켜 잰 실험실 값(개발 빌드라 실제보다 느릴 수 있다).
-            input.launchMs = perf.launchMs
-            input.hangPerHour = perf.hangPerHour
-            input.performanceVersion = "기기에서 잼 · \(perf.samples)번"
-        }
-
-        if let report = store.releaseHealth(for: project) {
-            let minInstalls = report.spec.thresholds.minInstallsForVerdict
-            if let action = report.spec.coreAction {
-                let recent = report.recent.isEmpty ? [report.latest] + [report.previous].compactMap { $0 } : report.recent
-                input.core = .init(label: action.label, versions: recent,
-                                   dropMax: report.spec.thresholds.coreActionDropMax, minInstalls: minInstalls)
-            }
-        }
-
-        input.onboarding = store.onboarding(for: project)
-        input.hasOnboarding = store.releaseSpec(for: project)?.hasOnboarding ?? true
-        input.coverage = keywords.testCoverage[project.lowercased()]?.on(platform)
-
-        input.deviceTest = keywords.deviceTests[DeviceTestReport.key(project, platform)]
-        input.qaChecklist = keywords.qaChecklists[project.lowercased()]
-        input.liveVersion = keywords.storeApp(for: project)?.version
-
-        if let world = keywords.worldRating(for: project) {
-            input.rating = world.average
-            input.ratingCount = world.count
-            input.ratingCountries = world.countries
-        } else if let app = keywords.storeApp(for: project) {
-            input.rating = app.averageRating
-            input.ratingCount = app.ratingCount
-        }
-
-        // 최근 90일, 받은 지 3일이 지난 피드백 — 막 온 것은 아직 답할 차례가 아니다. 설문 응답은 뺀다.
-        let now = Date()
-        let support = store.feedback(for: project).filter { item in
-            guard !item.isVoice, let created = item.createdAt else { return false }
-            return created >= now.addingTimeInterval(-90 * 86_400) && created <= now.addingTimeInterval(-3 * 86_400)
-        }
-        input.supportTotal = support.count
-        input.supportHandled = support.filter(store.isHandled).count
-        return input
-    }
-
-    /// 최근 30일 이 앱의 성능 한 줄들(모든 버전). 한 장도 없으면 nil.
-    private func recentPerformance(_ project: String) -> ReleaseHealth.Performance? {
-        let since = Date().addingTimeInterval(-30 * 86_400)
-        return ReleaseHealth.Performance(store.allMetrics.filter {
-            $0.projectKey == project && ($0.happenedAt ?? .distantPast) >= since
-        })
     }
 
     /// 가장 나쁜 항목을 고칠 칸으로.
@@ -340,5 +246,126 @@ struct QualityBoard: View {
         .font(.body)
         .foregroundStyle(.tertiary)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// 품질 탭의 재료 모으기 — 탭과 조사 도구(`QualityCensus`)가 같은 값을 읽게 따로 둔다.
+@MainActor
+struct QualityInputs {
+    let store: FeedbackStore
+    let keywords: KeywordStore
+
+    /// 앱마다 · 플랫폼마다 한 장, 나쁜 것부터.
+    func ranked(_ apps: [String]) -> [AppQuality] {
+        AppQuality.rank(apps.flatMap { project in
+            let platforms = platforms(for: project)
+            return platforms.map { input(project, platform: $0, platformCount: platforms.count) }
+        })
+    }
+
+    /// 이 앱이 지원하는 플랫폼 — 레포가 빌드하는 것, 사용 기록의 OS, 테스트 결과의 플랫폼을 합친다. 모르면 iOS 하나.
+    func platforms(for project: String) -> [String] {
+        var found = Set(store.snapshots(for: project).compactMap { AppQuality.Platform.normalize($0.platform) })
+        found.formUnion(keywords.appPlatforms[project.lowercased()] ?? [])
+        let prefix = project.lowercased() + "|"
+        for key in keywords.deviceTests.keys where key.hasPrefix(prefix) {
+            found.insert(String(key.dropFirst(prefix.count)))
+        }
+        if let coverage = keywords.testCoverage[project.lowercased()] {
+            found.formUnion(coverage.byPlatform?.keys.compactMap(AppQuality.Platform.normalize) ?? [])
+        }
+        let ordered = AppQuality.Platform.order.filter(found.contains)
+        return ordered.isEmpty ? ["iOS"] : ordered
+    }
+
+    func input(_ project: String, platform: String, platformCount: Int) -> AppQuality.Input {
+        var input = AppQuality.Input(project: project, name: store.displayName(for: project))
+        input.platform = platform
+        input.platformCount = platformCount
+        input.active7 = store.usage(for: project).activeInstalls7
+
+        input.stability = store.qualityStability(for: project)
+
+        let versions = store.releaseHealth(for: project).map { $0.recent.isEmpty ? [$0.latest] : $0.recent } ?? []
+        let pooled = recentPerformance(project)
+        let minSamples = ReleaseHealth.performanceMinSamples
+        if let version = versions.first(where: { ($0.performance?.samples ?? 0) >= minSamples }) {
+            input.launchMs = version.performance?.launchMs
+            input.hangPerHour = version.performance?.hangPerHour
+            input.performanceVersion = "\(version.version) 버전"
+        } else if let pooled, pooled.samples >= minSamples {
+            // 한 버전에 다섯 장이 안 모이는 앱 — 버전을 자주 내면 늘 그렇다. 최근 30일 모든 버전의 가운데 값.
+            input.launchMs = pooled.launchMs
+            input.hangPerHour = pooled.hangPerHour
+            input.performanceVersion = "최근 30일 \(pooled.samples)대"
+        } else if case let (perf, measuredOn)? = labPerformance(project, platform: platform) {
+            // 사용자 기기 값이 아직 없다 — 연결한 기기에서 여러 번 켜 잰 실험실 값(개발 빌드라 실제보다 느릴 수 있다).
+            input.launchMs = perf.launchMs
+            input.hangPerHour = perf.hangPerHour
+            input.performanceVersion = "\(measuredOn) 기기에서 잼 · \(perf.samples)번"
+        } else if let pooled {
+            // 몇 장은 왔다 — 판정은 않고 가운데 값만 보인다.
+            input.launchMs = pooled.launchMs
+            input.hangPerHour = pooled.hangPerHour
+            input.performanceVersion = "MetricKit \(pooled.samples)장 · \(minSamples)장부터 판정"
+            input.performanceTooFew = true
+        }
+
+        let spec = store.releaseSpec(for: project)
+        if let spec, let action = spec.coreAction {
+            // 사용 기록이 없으면 버전이 비어 "기록 안 옴" 이 된다.
+            let recent = store.releaseHealth(for: project).map {
+                $0.recent.isEmpty ? [$0.latest] + [$0.previous].compactMap { $0 } : $0.recent
+            } ?? []
+            input.core = .init(label: action.label, versions: recent, dropMax: spec.thresholds.coreActionDropMax,
+                               minInstalls: spec.thresholds.minInstallsForVerdict)
+        }
+
+        input.onboarding = store.onboarding(for: project)
+        input.hasOnboarding = spec?.hasOnboarding ?? true
+        input.coverage = keywords.testCoverage[project.lowercased()]?.on(platform)
+
+        // 아이패드는 아이폰과 같은 바이너리 — 따로 돌린 결과가 없으면 iOS 결과로 잰다.
+        input.deviceTest = keywords.deviceTests[DeviceTestReport.key(project, platform)]
+            ?? keywords.deviceTests[DeviceTestReport.key(project, AppQuality.Platform.binary(of: platform))]
+        input.qaChecklist = keywords.qaChecklists[project.lowercased()]
+        input.liveVersion = keywords.storeApp(for: project)?.version
+
+        if let world = keywords.worldRating(for: project) {
+            input.rating = world.average
+            input.ratingCount = world.count
+            input.ratingCountries = world.countries
+        } else if let app = keywords.storeApp(for: project) {
+            input.rating = app.averageRating
+            input.ratingCount = app.ratingCount
+        }
+
+        // 최근 90일, 받은 지 3일이 지난 피드백 — 막 온 것은 아직 답할 차례가 아니다. 설문 응답은 뺀다.
+        let now = Date()
+        let support = store.feedback(for: project).filter { item in
+            guard !item.isVoice, let created = item.createdAt else { return false }
+            return created >= now.addingTimeInterval(-90 * 86_400) && created <= now.addingTimeInterval(-3 * 86_400)
+        }
+        input.supportTotal = support.count
+        input.supportHandled = support.filter(store.isHandled).count
+        return input
+    }
+
+    /// 기기에서 잰 실행 속도 · 멈춤과 그 플랫폼. 앱 전체의 값이라 이 플랫폼 것이 없으면
+    /// 같은 바이너리, 그다음 다른 플랫폼 기기에서 잰 것도 쓴다.
+    private func labPerformance(_ project: String, platform: String) -> (DeviceTestResult.Perf, String)? {
+        let candidates = [platform, AppQuality.Platform.binary(of: platform)] + AppQuality.Platform.order
+        for candidate in candidates {
+            if let perf = keywords.deviceTests[DeviceTestReport.key(project, candidate)]?.perf { return (perf, candidate) }
+        }
+        return nil
+    }
+
+    /// 최근 30일 이 앱의 성능 한 줄들(모든 버전). 한 장도 없으면 nil.
+    private func recentPerformance(_ project: String) -> ReleaseHealth.Performance? {
+        let since = Date().addingTimeInterval(-30 * 86_400)
+        return ReleaseHealth.Performance(store.allMetrics.filter {
+            $0.projectKey == project && ($0.happenedAt ?? .distantPast) >= since
+        })
     }
 }

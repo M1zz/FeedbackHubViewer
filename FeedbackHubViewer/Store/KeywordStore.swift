@@ -227,6 +227,11 @@ final class KeywordStore: ObservableObject {
         }
     }
 
+    /// 디스크의 순위 기록(앱 링크 · 이름)을 다 읽기를 기다린다.
+    func awaitRestore() async {
+        await restoreTask?.value
+    }
+
     /// Check today's ranks if today has not been checked yet.
     ///
     /// Ranks move on a scale of days, and a check costs one HTTP request per

@@ -34,7 +34,8 @@
 //             좋음 ≥ 75% · 나쁨 < 60%  Google Testing Blog "Code Coverage Best Practices"(2020):
 //                                      60% 받아들일 만 · 75% 칭찬할 만 · 90% 모범
 //
-//  모르는 것은 nil 이다. 표본이 모자라면 "데이터 없음" 이지 0 이나 100% 가 아니다.
+//  모르는 것은 nil 이다. 표본이 모자라면 판정하지 않는다 — 0 이나 100% 로 채우지 않고,
+//  아는 수("설치 17대")나 무엇이 없는지("진단 안 옴")를 적고 채우는 방법을 한 줄 붙인다.
 //  종합은 가장 나쁜 항목을 따른다 — 평균을 내면 크래시 나는 앱이 별점으로 가려진다.
 //
 //  판정은 화면과 떨어진 순수 함수다 — 같은 숫자면 같은 말이 나온다.
@@ -89,6 +90,11 @@ struct AppQuality: Identifiable {
             }
         }
 
+        /// 이 플랫폼 앱을 만드는 바이너리의 플랫폼 — 아이패드는 아이폰과 같은 바이너리라 iOS 결과로 잰다.
+        static func binary(of platform: String) -> String {
+            platform == "iPadOS" ? "iOS" : platform
+        }
+
         static func systemImage(_ platform: String) -> String {
             switch platform {
             case "iPadOS": return "ipad"
@@ -112,15 +118,14 @@ struct AppQuality: Identifiable {
         var platform = "iOS"
         /// 이 앱이 지원하는 플랫폼 수. 2 이상이면 화면이 플랫폼을 적는다.
         var platformCount = 1
-        /// 크래시 없는 설치 비율과 그 버전.
-        var crashFree: Double?
-        /// 설치 ID 가 없어 크래시 보고 건수로 어림한 값인가.
-        var crashFreeIsEstimate = false
-        var crashVersion: String?
+        /// 크래시 없는 설치 비율과 그 버전. 사용 기록이 한 번도 안 왔으면 nil.
+        var stability: Stability?
         var launchMs: Double?
         var hangPerHour: Double?
-        /// 성능 값이 어디서 왔나 — "5.2 버전" · "최근 30일 12대".
+        /// 성능 값이 어디서 왔나 — "5.2 버전" · "최근 30일 12대" · "iOS 기기에서 잼 · 5번".
         var performanceVersion: String?
+        /// 표본이 모자라 판정하지 않는 성능 값인가(MetricKit 1~4장의 가운데 값).
+        var performanceTooFew = false
         var rating: Double?
         var ratingCount = 0
         /// 별점을 모은 나라 수. 0 이면 한 가게(한국)만 본 값.
@@ -132,13 +137,14 @@ struct AppQuality: Identifiable {
         var active7 = 0
         /// 연결한 아이폰에서 돌린 테스트(`scripts/device-qa.sh`). 안 돌렸으면 nil.
         var deviceTest: DeviceTestResult?
-        /// 릴리즈 건강의 버전들(새것부터)과 핵심 행동 이름 · 문턱. 핵심 행동을 안 정했으면 nil.
+        /// 릴리즈 건강의 버전들(새것부터)과 핵심 행동 이름 · 문턱. 핵심 행동을 안 정했으면 nil,
+        /// 정했지만 사용 기록이 없으면 버전이 비어 있다.
         var core: Core?
         /// 지난 30일 새 설치의 온보딩. 앱이 온보딩 이벤트를 안 보내면 nil.
         var onboarding: Onboarding?
         /// 스펙이 첫 실행 안내가 없다고 적은 앱(`"onboarding": false`).
         var hasOnboarding = true
-        /// `scripts/test-coverage.py` 가 모은 커버리지. 안 돌렸으면 nil.
+        /// `scripts/test-coverage.py` 가 모은 이 플랫폼의 커버리지(`TestCoverage.on`). 안 돌렸으면 nil.
         var coverage: TestCoverage?
         /// `scripts/qa-checklist.py` 가 모은 QA 체크리스트 결과. 매긴 적이 없으면 nil.
         var qaChecklist: QAChecklist?
@@ -172,7 +178,7 @@ struct AppQuality: Identifiable {
             case .good: return "좋음"
             case .warning: return "주의"
             case .bad: return "나쁨"
-            case .unknown: return "데이터 없음"
+            case .unknown: return "판정 전"
             }
         }
     }
@@ -225,7 +231,7 @@ struct AppQuality: Identifiable {
     struct Score: Identifiable {
         let dimension: Dimension
         let grade: Grade
-        /// 화면에 적을 값. 모르면 "데이터 없음".
+        /// 화면에 적을 값. 판정 전이면 아는 수나 무엇이 없는지 — "설치 17대" · "진단 안 옴".
         let value: String
         /// 값이 어디서 왔나 — "5.2 버전" · "별점 120개".
         let basis: String?
@@ -236,7 +242,7 @@ struct AppQuality: Identifiable {
     let scores: [Score]
     var id: String { "\(input.project)|\(input.platform)" }
 
-    /// 가장 나쁜 항목. 아는 항목이 하나도 없으면 데이터 없음.
+    /// 가장 나쁜 항목. 판정한 항목이 하나도 없으면 판정 전.
     var grade: Grade { scores.map(\.grade).min() ?? .unknown }
     var worst: Score? { scores.filter { $0.grade != .unknown }.min { $0.grade < $1.grade } }
     var badCount: Int { scores.filter { $0.grade == .bad }.count }
@@ -260,22 +266,40 @@ struct AppQuality: Identifiable {
     static func score(_ dimension: Dimension, _ input: Input) -> Score {
         switch dimension {
         case .stability:
-            guard let rate = input.crashFree else { return unknown(dimension) }
-            let grade = higherIsBetter(rate, good: Standard.crashFreeGood, bad: Standard.crashFreeBad)
-            let version = input.crashVersion.map { "\($0) 버전" }
-            let basis = [version, input.crashFreeIsEstimate ? "크래시 보고로 어림" : nil].compactMap { $0 }
-            return Score(dimension: dimension, grade: grade, value: String(format: "%.2f%%", rate * 100),
-                         basis: basis.isEmpty ? nil : basis.joined(separator: " · "))
+            guard let stability = input.stability else {
+                return pending(dimension, value: "사용 기록 안 옴", hint: "앱이 사용 이벤트를 보내면 잽니다")
+            }
+            guard stability.installs >= stability.minInstalls else {
+                return pending(dimension, value: "설치 \(stability.installs)대",
+                               hint: "\(stability.version) 버전 · \(stability.minInstalls)대부터 판정")
+            }
+            guard let rate = stability.rate else {
+                return pending(dimension, value: "진단 안 옴",
+                               hint: "\(stability.version) 설치 \(stability.installs)대 · 크래시 · MetricKit 진단을 보내면 잽니다")
+            }
+            let basis = ["\(stability.version) 버전", stability.isEstimate ? "크래시 보고로 어림" : nil].compactMap { $0 }
+            return Score(dimension: dimension,
+                         grade: higherIsBetter(rate, good: Standard.crashFreeGood, bad: Standard.crashFreeBad),
+                         value: String(format: "%.2f%%", rate * 100), basis: basis.joined(separator: " · "))
         case .launch:
-            guard let ms = input.launchMs else { return unknown(dimension) }
-            let grade: Grade = ms <= Standard.launchGoodMs ? .good : (ms >= Standard.launchBadMs ? .bad : .warning)
+            guard let ms = input.launchMs else {
+                return pending(dimension, value: "실행 기록 안 옴", hint: performanceHint)
+            }
             let value = ms < 1_000 ? "\(Int(ms.rounded()))ms" : String(format: "%.1f초", ms / 1_000)
+            if input.performanceTooFew { return pending(dimension, value: value, hint: input.performanceVersion ?? "") }
+            let grade: Grade = ms <= Standard.launchGoodMs ? .good : (ms >= Standard.launchBadMs ? .bad : .warning)
             return Score(dimension: dimension, grade: grade, value: value, basis: input.performanceVersion)
         case .hang:
-            guard let hang = input.hangPerHour else { return unknown(dimension) }
+            guard let hang = input.hangPerHour else {
+                // 실행 속도만 잰 기기 측정이면 멈춤은 그 측정에 없었다.
+                return input.launchMs == nil
+                    ? pending(dimension, value: "멈춤 기록 안 옴", hint: performanceHint)
+                    : pending(dimension, value: "멈춤 안 잼", hint: (input.performanceVersion.map { $0 + " · " } ?? "") + "실행 속도만 잼")
+            }
+            let value = String(format: "시간당 %.1f초", hang)
+            if input.performanceTooFew { return pending(dimension, value: value, hint: input.performanceVersion ?? "") }
             let grade: Grade = hang < Standard.hangGood ? .good : (hang >= Standard.hangBad ? .bad : .warning)
-            return Score(dimension: dimension, grade: grade, value: String(format: "시간당 %.1f초", hang),
-                         basis: input.performanceVersion)
+            return Score(dimension: dimension, grade: grade, value: value, basis: input.performanceVersion)
         case .rating:
             guard let rating = input.rating, input.ratingCount > 0 else {
                 return pending(dimension, value: "별점 없음", hint: "아직 매긴 사람이 없습니다")
@@ -303,17 +327,18 @@ struct AppQuality: Identifiable {
                          basis: "\(input.supportTotal)건 중 \(input.supportHandled)건")
         case .deviceTest:
             guard let test = input.deviceTest else {
-                return unknown(dimension, hint: "scripts/device-qa.py --platforms \(input.platform) 로 돌리면 잽니다")
+                return pending(dimension, value: "안 잼",
+                               hint: "scripts/device-qa.py --platforms \(Platform.binary(of: input.platform)) 로 돌리면 잽니다")
             }
-            return deviceTestScore(test)
+            return deviceTestScore(test, on: input.platform)
         case .checklist:
             guard let qa = input.qaChecklist else {
-                return unknown(dimension, hint: "QARotation 결과지를 넣고 scripts/qa-checklist.py 를 돌리면 잽니다")
+                return pending(dimension, value: "안 매김", hint: "QARotation 결과지를 넣고 scripts/qa-checklist.py 를 돌리면 잽니다")
             }
             return checklistScore(qa, liveVersion: input.liveVersion)
         case .core:
             guard let core = input.core else {
-                return unknown(dimension, hint: "스펙 release.coreAction 이나 통계의 가치 행동을 정하면 잽니다")
+                return pending(dimension, value: "핵심 행동 안 정함", hint: "스펙 release.coreAction 이나 통계의 가치 행동을 정하면 잽니다")
             }
             return coreScore(core)
         case .onboarding:
@@ -321,7 +346,8 @@ struct AppQuality: Identifiable {
                 if !input.hasOnboarding {
                     return pending(dimension, value: "온보딩 없음", hint: "첫 실행 안내 없이 바로 쓰는 앱")
                 }
-                return unknown(dimension, hint: "onboarding_completed · onboarding_skipped 이벤트를 보내면 잽니다")
+                return pending(dimension, value: "통과 기록 안 옴",
+                               hint: "onboarding_completed · onboarding_skipped 이벤트를 보내면 잽니다")
             }
             guard onboarding.newInstalls >= Standard.minNewInstalls else {
                 return pending(dimension, value: "새 설치 \(onboarding.newInstalls)대 중 \(onboarding.passed)대",
@@ -335,22 +361,27 @@ struct AppQuality: Identifiable {
                          basis: "새 설치 \(onboarding.newInstalls)대 중 \(onboarding.passed)대\(skipped)")
         case .coverage:
             guard let coverage = input.coverage else {
-                return unknown(dimension, hint: "scripts/test-coverage.py 를 돌리면 잽니다")
+                return pending(dimension, value: "안 잼", hint: "scripts/test-coverage.py 를 돌리면 잽니다")
             }
+            let tests = "테스트 \(coverage.testFunctions)개"
             guard let rate = coverage.lineCoverage else {
                 // 커버리지를 켜고 돌린 적이 없다 — 테스트가 하나도 없으면 0% 와 같다.
                 if coverage.testFunctions == 0 {
                     return Score(dimension: dimension, grade: .bad, value: "테스트 없음",
                                  basis: "소스 \(coverage.sourceFiles)개")
                 }
-                return Score(dimension: dimension, grade: .unknown, value: "커버리지 모름",
-                             basis: "테스트 \(coverage.testFunctions)개 · 커버리지 켜고 돌리면 잽니다")
+                if coverage.byPlatform?.isEmpty == false {
+                    return pending(dimension, value: "이 플랫폼에서 안 돌림",
+                                   hint: "\(tests) · \(Platform.binary(of: input.platform)) 로 커버리지 켜고 돌리면 잽니다")
+                }
+                return pending(dimension, value: "커버리지 안 켬", hint: "\(tests) · 커버리지 켜고 돌리면 잽니다")
             }
+            let borrowed = coverage.measuredOn.flatMap { $0 == input.platform ? nil : "\($0) 결과" }
             let date = coverage.measuredAt.map { $0.formatted(.dateTime.month().day()) }
             return Score(dimension: dimension,
                          grade: higherIsBetter(rate, good: Standard.coverageGood, bad: Standard.coverageBad),
                          value: "\(Int((rate * 100).rounded()))%",
-                         basis: (["테스트 \(coverage.testFunctions)개"] + [date].compactMap { $0 }).joined(separator: " · "))
+                         basis: ([tests] + [borrowed, date].compactMap { $0 }).joined(separator: " · "))
         }
     }
 
@@ -359,10 +390,10 @@ struct AppQuality: Identifiable {
     /// 그 앞 버전과 견준다 — 문턱 넘게 줄면 주의. 비율의 높낮이는 묻지 않는다(쓰임새는 앱마다 다르다).
     private static func coreScore(_ core: Core) -> Score {
         let versions = core.versions.filter { $0.coreActionInstalls != nil }
-        if versions.isEmpty {
-            return unknown(.core, hint: "\(core.label) 기록이 아직 한 번도 안 옴 — 기록을 실은 버전이 나가면 잽니다")
+        guard let newest = versions.first else {
+            return pending(.core, value: "기록 안 옴", hint: "\(core.label) — 기록을 실은 버전이 나가면 잽니다")
         }
-        if let newest = versions.first, newest.coreActionInstalls == 0, newest.activeInstalls > 0,
+        if newest.coreActionInstalls == 0, newest.activeInstalls > 0,
            let before = versions.dropFirst().first(where: { ($0.coreActionRate ?? 0) > 0 }),
            let rate = before.coreActionRate,
            pow(1 - rate, Double(newest.activeInstalls)) < Standard.coreSilenceChance {
@@ -371,7 +402,8 @@ struct AppQuality: Identifiable {
         }
         let enough = versions.filter { $0.activeInstalls >= core.minInstalls }
         guard let current = enough.first, let rate = current.coreActionRate else {
-            return unknown(.core, hint: "\(core.label) — 설치 \(core.minInstalls)대 넘는 버전이 아직 없음")
+            return pending(.core, value: "\(newest.activeInstalls)대 중 \(newest.coreActionInstalls ?? 0)대",
+                           hint: "\(newest.version) · \(core.label) · \(core.minInstalls)대부터 판정")
         }
         if rate == 0 {
             return Score(dimension: .core, grade: .warning, value: "0명",
@@ -387,12 +419,16 @@ struct AppQuality: Identifiable {
     }
 
     struct Stability: Equatable {
-        var rate: Double
         var version: String
-        var isEstimate: Bool
+        var installs: Int
+        var minInstalls: Int
+        /// 크래시 없는 설치 비율. 설치가 문턱 아래이거나 크래시를 셀 진단이 없으면 nil.
+        var rate: Double?
+        var isEstimate = false
     }
 
-    /// 크래시 없는 설치 — 설치가 `minInstalls` 넘게 모인 가장 새 버전에서.
+    /// 크래시 없는 설치 — 설치가 `minInstalls` 넘게 모인 가장 새 버전에서. 그런 버전이 없으면
+    /// 설치가 가장 많이 모인 버전의 수만 돌려준다(판정 전). 사용 기록이 아예 없으면 nil.
     ///
     /// 버전별 설치는 일 버킷과 함께 쌓는 전 기간 집계(`UsageRollups.versionTallies`)다. 14일 원본
     /// 이벤트로 세면 버전을 자주 내는 작은 앱은 어느 버전도 문턱에 못 닿았다(14일에 50대가 써도 버전마다 15대).
@@ -400,15 +436,21 @@ struct AppQuality: Identifiable {
     /// 어림한다(아래 한계). `crashReports` 가 nil 이면 진단을 한 번도 안 보낸 앱 — 크래시 0건은 모르는 것이다.
     static func stability(tallies: [String: UsageVersionTally], minInstalls: Int,
                           stabilityKnown: Bool, crashReports: [String: Int]?) -> Stability? {
+        func installs(_ version: String) -> Int { tallies[version]?.installs.count ?? 0 }
         let newest = tallies.keys.sorted { ReleaseHealth.isOlder($1, than: $0) }
-        guard let version = newest.first(where: { (tallies[$0]?.installs.count ?? 0) >= minInstalls }),
-              let tally = tallies[version] else { return nil }
-        let installs = Double(tally.installs.count)
-        if stabilityKnown {
-            return Stability(rate: (installs - Double(tally.unstable.count)) / installs, version: version, isEstimate: false)
+        guard let version = newest.first(where: { installs($0) >= minInstalls }), let tally = tallies[version] else {
+            return newest.max { installs($0) < installs($1) }
+                .map { Stability(version: $0, installs: installs($0), minInstalls: minInstalls) }
         }
-        guard let crashReports else { return nil }
-        return Stability(rate: max(0, 1 - Double(crashReports[version] ?? 0) / installs), version: version, isEstimate: true)
+        var result = Stability(version: version, installs: tally.installs.count, minInstalls: minInstalls)
+        let count = Double(tally.installs.count)
+        if stabilityKnown {
+            result.rate = (count - Double(tally.unstable.count)) / count
+        } else if let crashReports {
+            result.rate = max(0, 1 - Double(crashReports[version] ?? 0) / count)
+            result.isEstimate = true
+        }
+        return result
     }
 
     /// 지난 `days` 일 새 설치의 온보딩 — 일 버킷에서 순수하게 센다. 키는 "yyyy-MM-dd".
@@ -448,10 +490,12 @@ struct AppQuality: Identifiable {
     }
 
     /// 못 켜짐 · 테스트 실패가 나쁨이다. 빌드를 못 하면(서명 등) 앱이 아니라 준비가 문제라 주의.
-    private static func deviceTestScore(_ test: DeviceTestResult) -> Score {
+    /// 다른 플랫폼(아이패드 카드의 iOS)에서 돈 결과면 그렇다고 적는다.
+    private static func deviceTestScore(_ test: DeviceTestResult, on platform: String) -> Score {
+        let borrowed = test.platformName == platform ? nil : "\(test.platformName) 결과"
         let date = test.testedAt.map { $0.formatted(.dateTime.month().day()) }
         let lead = Array(test.failures.prefix(1))
-        func basis(_ parts: [String]) -> String { (parts + [date].compactMap { $0 }).joined(separator: " · ") }
+        func basis(_ parts: [String]) -> String { (parts + [borrowed, date].compactMap { $0 }).joined(separator: " · ") }
 
         guard test.built else {
             return Score(dimension: .deviceTest, grade: .warning, value: "빌드 못 함", basis: basis(lead))
@@ -493,13 +537,10 @@ struct AppQuality: Identifiable {
         value >= good ? .good : (value < bad ? .bad : .warning)
     }
 
-    /// 모름. `hint` 는 무엇을 하면 잴 수 있는지 한 줄.
-    /// 판정은 못 하지만 아는 것은 있다 — "데이터 없음" 대신 실제 수를 보인다. 등급은 모름으로 둔다.
+    /// 판정 전. `value` 는 아는 수("설치 17대")나 무엇이 없는지("진단 안 옴"), `hint` 는 채우는 방법 한 줄.
     private static func pending(_ dimension: Dimension, value: String, hint: String) -> Score {
         Score(dimension: dimension, grade: .unknown, value: value, basis: hint)
     }
 
-    private static func unknown(_ dimension: Dimension, hint: String? = nil) -> Score {
-        Score(dimension: dimension, grade: .unknown, value: "데이터 없음", basis: hint)
-    }
+    private static let performanceHint = "MetricKit 진단이 오거나 scripts/device-perf.py 로 기기에서 재면 잽니다"
 }
