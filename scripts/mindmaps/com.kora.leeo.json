@@ -31,63 +31,94 @@
     ]
   },
   "journey": [
-    {"step": "발견", "what": "외국인 친구에게 보낼 앱으로 소개를 접한다", "details": [
-      "이쪽이야, 저쪽이야? 인스타 카드뉴스",
-      "지하철 반대로 타 본 적 있다면 쇼츠",
-      "타는방향·하차알림 같은 말로 검색"
-    ]},
-    {"step": "스토어 페이지", "what": "타는 방향과 하차 알림이 한 앱에 있다", "details": [
-      "부제: 서울·부산 타는 방향과 하차 알림",
-      "길찾기는 늘 무료, Pro는 구독 아님",
-      "회원가입·광고 없음"
-    ]},
-    {"step": "첫 실행", "what": "세 장 안내 뒤 가까운 역이 출발역으로 잡힌다", "details": [
-      "도착역 고르기, 타면 밀기, 언어 바꾸기",
-      "처음엔 휴대폰 언어를 따름",
-      "권한은 모두 선택, 없어도 길찾기 됨"
-    ]},
-    {"step": "첫 성공", "what": "카메라로 비춘 방향이 맞다고 확인받는다", "details": [
-      "○○행 그대로 보여 주는 타는 방향",
-      "내릴 역이 다가오면 진동으로 알림",
-      "첫 여정은 잠금 화면 안내까지 무료"
-    ]},
-    {"step": "다시 찾기", "what": "여행 중 이동할 때마다 다시 연다", "details": [
-      "고른 출발역을 다음에도 기억",
-      "여정 하나를 무료 안내 탑승 1회로 셈",
-      "막차 알림, 출구 안내도 함께 맛봄"
-    ]},
-    {"step": "결제 벽", "what": "무료 안내 탑승 3번을 다 쓰면 알림이 꺼진다", "details": [
-      "길찾기·타는 방향은 계속 무료",
-      "꺼지는 것: 잠금 화면, 안내방송 인식, 하차 진동",
-      "출구 안내·막차 알림·캐리어 모드도 잠김",
-      "열차 안에서 길을 막지는 않는다"
-    ]},
-    {"step": "결제", "what": "KORA Pro 평생 이용권, 한 번 결제", "details": [
-      "시험용 설정 가격 $6.99 (미국 기준)",
-      "한국 실제 가격은 미확인",
-      "구독 아님, 구매 복원 버튼 있음",
-      "결제 전 무료 빌드 설치자는 평생 Pro"
-    ]}
+    {
+      "step": "발견",
+      "what": "외국인 친구에게 보낼 앱으로 소개를 접한다",
+      "details": [
+        "이쪽이야, 저쪽이야? 인스타 카드뉴스",
+        "지하철 반대로 타 본 적 있다면 쇼츠",
+        "타는방향·하차알림 같은 말로 검색"
+      ]
+    },
+    {
+      "step": "스토어 페이지",
+      "what": "타는 방향과 하차 알림이 한 앱에 있다",
+      "details": [
+        "부제: 서울·부산 타는 방향과 하차 알림",
+        "길찾기는 늘 무료, Pro는 구독 아님",
+        "회원가입·광고 없음"
+      ]
+    },
+    {
+      "step": "첫 실행",
+      "what": "세 장 안내 뒤 가까운 역이 출발역으로 잡힌다",
+      "details": [
+        "도착역 고르기, 타면 밀기, 언어 바꾸기",
+        "처음엔 휴대폰 언어를 따름",
+        "권한은 모두 선택, 없어도 길찾기 됨"
+      ]
+    },
+    {
+      "step": "첫 성공",
+      "what": "카메라로 비춘 방향이 맞다고 확인받는다",
+      "details": [
+        "○○행 그대로 보여 주는 타는 방향",
+        "내릴 역이 다가오면 진동으로 알림",
+        "첫 여정은 잠금 화면 안내까지 무료"
+      ]
+    },
+    {
+      "step": "다시 찾기",
+      "what": "여행 중 이동할 때마다 다시 연다",
+      "details": [
+        "고른 출발역을 다음에도 기억",
+        "여정 하나를 무료 안내 탑승 1회로 셈",
+        "막차 알림, 출구 안내도 함께 맛봄"
+      ]
+    },
+    {
+      "step": "결제 벽",
+      "what": "무료 안내 탑승 3번을 다 쓰면 알림이 꺼진다",
+      "details": [
+        "길찾기·타는 방향은 계속 무료",
+        "꺼지는 것: 잠금 화면, 안내방송 인식, 하차 진동",
+        "출구 안내·막차 알림·캐리어 모드도 잠김",
+        "열차 안에서 길을 막지는 않는다"
+      ]
+    },
+    {
+      "step": "결제",
+      "what": "KORA Pro 평생 이용권, 한 번 결제",
+      "details": [
+        "시험용 설정 가격 $6.99 (미국 기준)",
+        "한국 실제 가격은 미확인",
+        "구독 아님, 구매 복원 버튼 있음",
+        "결제 전 무료 빌드 설치자는 평생 Pro",
+        "Pro 선물 상품은 만들어 두었고 아직 팔지 않음"
+      ]
+    }
   ],
   "payment": {
     "model": "평생 이용권",
-    "products": ["KORA Pro 평생 이용권 · $6.99 (시험용 설정)"],
+    "products": [
+      "KORA Pro 평생 이용권 · $6.99 (시험용 설정)",
+      "KORA Pro 선물 · $6.99 (시험용 설정, 판매 전)",
+      "응원 팁 · $1.99 · $4.99 · $9.99 (시험용 설정)"
+    ],
     "freeLimit": "길찾기는 늘 무료, 안내 탑승은 여정 3회까지",
     "trigger": "3번째 무료 여정 도착 화면, 또는 Pro 안내 버튼"
   },
   "proposals": [
     "여행 첫날 하차 알림 체험 직후 가격을 먼저 보여 주기",
-    "친구에게 앱 보내기와 함께 Pro 선물하기",
-    "도착 화면에 이번 여정에서 놓칠 뻔한 순간 보여 주기"
+    "Pro 선물 판매를 열어 친구에게 앱과 함께 보내기",
+    "r/AppHookup 평생 Pro 무료 코드(12월 2일까지) 결과로 가격 다시 보기"
   ],
   "sources": [
-    "KORA/KORASpec.swift",
-    "KORA/Sources/Common/Services/KORAPro.swift",
-    "KORA/Sources/Features/Subway/KORAPaywallView.swift",
-    "KORA/Sources/Features/Subway/SubwayNavigatorView.swift",
-    "KORA/Sources/Features/Onboarding/KORAOnboardingView.swift",
-    "KORA.storekit",
-    "APPSTORE.md",
-    "FeedbackHubViewer/Marketing/marketing-seed.json"
+    "KoreaNavi/KoreaNaviSpec.swift",
+    "KoreaNavi/Sources/Common/Services/KoreaNaviPro.swift",
+    "KoreaNavi/Sources/Features/Subway/KoreaNaviPaywallView.swift",
+    "KoreaNavi/Sources/Features/Subway/SubwayNavigatorView.swift",
+    "KoreaNavi.storekit",
+    "APPSTORE.md"
   ]
 }

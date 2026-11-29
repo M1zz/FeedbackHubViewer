@@ -56,24 +56,27 @@
       "작성 점검 통과 표시",
       "넘친 시간은 한 번에 고침"
     ]},
-    {"step": "결제 벽", "what": "아직 결제 장치 없음", "details": [
+    {"step": "결제 벽", "what": "결제 벽 없음, 고마울 때 내는 응원 팁만", "details": [
       "모든 기능이 무료로 열려 있음",
-      "기록 수나 내보내기 횟수 제한 없음"
+      "기록 수나 내보내기 횟수 제한 없음",
+      "코칭 20 · 50 · 100시간째에 응원 부탁 카드"
     ]},
-    {"step": "결제", "what": "아직 결제 장치 없음", "details": [
+    {"step": "결제", "what": "응원 팁 세 가지, 아무것도 열지 않는다", "details": [
       "제출 자료에 가격 무료로 적힘",
-      "판매 상품 없음"
+      "작은 팁부터 큰 팁까지 소모성 셋",
+      "기능을 여는 상품은 없음"
     ]}
   ],
   "payment": {
-    "model": "결제 없음",
-    "products": [],
+    "model": "무료 (응원 팁만)",
+    "products": [
+      "응원 팁 3종 (아무것도 열지 않음, 가격 미확인)"
+    ],
     "freeLimit": "모든 기능 무료, 제한 없음",
-    "trigger": "결제 화면 없음"
+    "trigger": "결제 벽 없음, 기록한 코칭 시간이 20 · 50 · 100시간이 될 때 응원 팁 부탁"
   },
   "proposals": [
     "제출용 파일 내보내기를 평생 이용권으로 열기",
-    "목표 시간 달성 순간에 후원 권하기",
     "상위 자격증 이어 준비할 때 유료 점검 추가"
   ],
   "sources": [
@@ -83,6 +86,7 @@
     "Release/AppStore.md",
     "KACCoachingLog/Views/RootView.swift",
     "KACCoachingLog/Views/SettingsView.swift",
-    "KACCoachingLog/Core/Certification.swift"
+    "KACCoachingLog/Core/Certification.swift",
+    "KACCoachingLog/App/KACCoachingLogSpec.swift"
   ]
 }

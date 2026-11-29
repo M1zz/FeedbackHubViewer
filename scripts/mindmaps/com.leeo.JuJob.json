@@ -39,7 +39,7 @@
     {"step": "스토어 페이지", "what": "칭찬을 과하게 퍼붓는 위젯이라는 웃긴 약속", "details": [
       "이름을 불러 주는 주접",
       "개인정보 수집 없음, 기기 안에만 저장",
-      "결제 이야기 없음"
+      "무료로 받고 위젯 꾸미기는 Pro라고 밝힘"
     ]},
     {"step": "첫 실행", "what": "바로 주접 한마디와 위젯 꾸미기 화면이 뜬다", "details": [
       "따로 안내 화면 없이 시작",
@@ -56,26 +56,37 @@
       "연속 확인 7·30·100일 업적",
       "업적을 열면 특별한 주접"
     ]},
-    {"step": "결제 벽", "what": "아직 결제 장치 없음", "details": [
-      "예전 유료 잠금 코드가 남아 있으나 꺼져 있음",
-      "잠긴 분류 고르기 화면은 들어갈 길이 없음",
-      "모든 주접·꾸미기 무료"
+    {"step": "결제 벽", "what": "위젯을 꾸미려 할 때 Pro 화면이 뜬다", "details": [
+      "잠긴 글꼴, 배경 이미지, 색, 행간을 누를 때",
+      "7일 연속 기록이 열린 날 나의 기록 카드에서",
+      "위젯 꾸미기 아래 '오늘의 주접 Pro' 줄",
+      "주접 281개, 위젯, 이름 넣기는 끝까지 무료"
     ]},
-    {"step": "결제", "what": "아직 결제 장치 없음", "details": [
-      "상품 이름만 남아 있고 가격 미확인",
-      "결제 화면 자리는 빈 화면"
+    {"step": "결제", "what": "Pro를 주 · 월 · 연 구독이나 평생으로 연다", "details": [
+      "테스트 설정 값: 주 0.99 · 월 1.99 · 연 5.99 · 평생 17.99",
+      "구독 중인 사람에게만 보이는 졸업 평생가",
+      "처음 구독하면 할인된 값으로 시작",
+      "유료 다운로드 때 산 사람은 그대로 Pro",
+      "고마운 사람을 위한 응원 팁 세 가지는 따로"
     ]}
   ],
   "payment": {
-    "model": "결제 없음",
-    "products": [],
-    "freeLimit": "모든 기능 무료",
-    "trigger": "결제 화면 없음"
+    "model": "무료 + Pro (구독 또는 평생)",
+    "products": [
+      "Pro 주 구독 · 0.99 (테스트 설정 값)",
+      "Pro 월 구독 · 1.99 (테스트 설정 값)",
+      "Pro 연 구독 · 5.99 (테스트 설정 값, 첫해 할인)",
+      "Pro 평생 · 17.99 (테스트 설정 값)",
+      "Pro 졸업 평생 · 11.99 (구독 중인 사람만, 테스트 설정 값)",
+      "응원 팁 3종 (아무것도 열지 않음)"
+    ],
+    "freeLimit": "주접 281개, 위젯 세 크기, 이름 넣기, 즐겨찾기, 연속 기록은 모두 무료",
+    "trigger": "잠긴 글꼴 · 배경 이미지 · 색 · 행간을 누를 때, 7일 연속 기록 카드, 설정의 Pro 줄"
   },
   "proposals": [
-    "추가 배경·글꼴 묶음을 한 번 구매로 열기",
-    "100일 연속 달성 때 응원 팁 단추 보여 주기",
-    "연인·친구 이름을 넣은 주접 카드 선물하기"
+    "7·30·100일 연속 순간에 팁 부탁을 넘어 Pro 체험 하루 주기",
+    "연인·친구 이름을 넣은 주접 카드 선물하기",
+    "Pro 전용 계절 배경 묶음을 철마다 더하기"
   ],
   "sources": [
     "APPSTORE.md",
@@ -85,6 +96,9 @@
     "Jujob/AppContentViews/CategoriesListView.swift",
     "Jujob/AppContentViews/TutorialContentView.swift",
     "Jujob/Managers/UserPreferencesManager.swift",
-    "Jujob/Managers/QuotesManager.swift"
+    "Jujob/Managers/QuotesManager.swift",
+    "Jujob/AppDelegate/JujobPro.swift",
+    "Jujob/AppDelegate/JujobTipJar.swift",
+    "Jujob/Products.storekit"
   ]
 }

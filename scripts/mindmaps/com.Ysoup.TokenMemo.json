@@ -28,7 +28,8 @@
       "템플릿: 이름 같은 바뀌는 칸만 골라 채우기",
       "스택: 여러 값을 순서대로 넣기",
       "보안 단축어: 카드번호는 Face ID로 잠금",
-      "스마트 클립보드: 복사한 것을 종류별로 보관"
+      "스마트 클립보드: 복사한 것을 종류별로 보관",
+      "같은 앱의 맥 메뉴바 판, 구매와 단축어가 그대로 이어짐"
     ]
   },
   "journey": [
@@ -88,23 +89,27 @@
     },
     {
       "step": "결제",
-      "what": "Plus와 Pro, 각각 연 구독 또는 평생",
+      "what": "Plus와 Pro, 각각 월 · 연 구독 또는 평생",
       "details": [
         "Plus: 무제한 쌓기 / Pro: 백업·잠금까지",
-        "연 구독은 첫 해 반값으로 처음 골라져 있음",
-        "Plus 평생 산 사람은 Pro로 올리는 값만"
+        "연 구독은 첫 해 반값으로 처음 골라져 있음, 월 구독은 고르는 사람만",
+        "Plus 평생 산 사람은 Pro로 올리는 값만",
+        "아이폰에서 사도 맥에서 사도 같은 구매"
       ]
     }
   ],
   "payment": {
-    "model": "구독",
+    "model": "무료 사용 100번 + Plus · Pro (구독 또는 평생)",
     "products": [
+      "Plus 월 구독 · $0.99 (테스트 설정 값)",
       "Plus 연 구독 · $4.99 (첫 해 $2.49)",
       "Plus 평생 · $14.99",
+      "Pro 월 구독 · $1.99 (테스트 설정 값)",
       "Pro 연 구독 · $8.99 (첫 해 $4.49)",
       "Pro 평생 · $26.99",
       "Plus 평생에서 Pro로 올리기 · $12.99",
-      "팁 · $0.99 / $2.99 / $9.99"
+      "구독자 졸업 Pro 평생 · $18.99 (테스트 설정 값)",
+      "Plus·Pro 선물하기, 팁 · $0.99 / $2.99 / $9.99"
     ],
     "freeLimit": "단축어 100번 넣을 때까지 전부 무료, 이후 새로 만들기만 제한",
     "trigger": "100번째 입력 뒤 앱을 열 때 한 번 영수증과 함께 뜸"
@@ -122,6 +127,8 @@
     "Config/StoreKit/ClipKeyboardProducts.storekit",
     "ClipKeyboard/Screens/PaywallPlans.swift",
     "ClipKeyboard/Service/ProFeatureManager.swift",
-    "ClipKeyboard/Screens/BlankStart/BlankStartView.swift"
+    "ClipKeyboard/Screens/BlankStart/BlankStartView.swift",
+    "Mac/README.md",
+    "Mac/ClipKeyboard.tap/Products.storekit"
   ]
 }

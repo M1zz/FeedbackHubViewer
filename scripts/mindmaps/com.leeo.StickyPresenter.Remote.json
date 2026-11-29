@@ -26,8 +26,9 @@
       "남은 시간·뽀모도로 구간을 1초마다 보기",
       "시작·일시정지·30초 더하기와 빼기",
       "3·5·10·15분 프리셋으로 새 타이머",
-      "Mac 화면 축소판에서 끌어 위젯 옮기기",
-      "계정·서버 없이 짝 맺은 Mac에만 연결"
+      "Mac 화면 축소판에서 끌어 위젯 옮기기 (Pro)",
+      "계정·서버 없이 짝 맺은 Mac에만 연결",
+      "Apple Watch에 남은 시간과 손목 진동 (Pro)"
     ]
   },
   "journey": [
@@ -56,25 +57,32 @@
       "단축어로 Mac에서 타이머 시작",
       "못 찾으면 원인 체크리스트를 보여 줌"
     ]},
-    {"step": "결제 벽", "what": "아직 결제 장치 없음, 모든 기능 무료", "details": [
-      "기능 잠금이나 횟수 제한이 없다",
-      "Mac 앱도 결제 상품이 없다"
+    {"step": "결제 벽", "what": "타이머 창 꾸미기, 끌어 옮기기, Apple Watch에서 Pro가 뜬다", "details": [
+      "연결·시작·멈춤·30초 조정·새 타이머는 언제나 무료",
+      "Mac 쪽에서 리모컨은 발표 3번까지 무료, 그다음 Pro",
+      "설정의 Pro 줄과 할인 배너에서도 연다"
     ]},
-    {"step": "결제", "what": "아직 결제 장치 없음", "details": [
-      "앱 설정상 무료 앱으로 지정",
-      "Mac 앱 사용을 늘리는 짝 앱 역할"
+    {"step": "결제", "what": "Mac StickyPresenter Pro와 같은 상품을 산다", "details": [
+      "Mac과 같은 앱(번들 ID com.leeo.StickyPresenter)의 iPhone 판",
+      "Pro 주 1.49 · 월 3.99 · 연 11.99 · 평생 35.99 (테스트 설정 값)",
+      "어느 기기에서 사든 양쪽에서 열림",
+      "응원 팁 3종은 따로"
     ]}
   ],
   "payment": {
-    "model": "결제 없음",
-    "products": [],
-    "freeLimit": "모든 기능 무료, 제한 없음",
-    "trigger": "결제 버튼 없음"
+    "model": "무료 + Pro (Mac과 같은 상품, 구독 또는 평생)",
+    "products": [
+      "StickyPresenter Pro 주 1.49 · 월 3.99 · 연 11.99 · 평생 35.99 (테스트 설정 값)",
+      "Plus에서 Pro로 올리기 · 11.99, 구독자 졸업 평생 · 23.99 (테스트 설정 값)",
+      "응원 팁 3종 (아무것도 열지 않음)"
+    ],
+    "freeLimit": "연결과 타이머 조작은 모두 무료, 리모컨은 발표 3번까지",
+    "trigger": "타이머 창 크기·테마, 끌어서 옮기기, Apple Watch를 누를 때, 리모컨 4번째 발표, 설정의 Pro 줄"
   },
   "proposals": [
-    "Mac 앱 유료 기능에 리모컨을 묶어 함께 팔기",
     "발표가 끝난 직후 팁 주기 버튼 보여 주기",
-    "슬라이드 넘기기를 유료 기능으로 더하기"
+    "슬라이드 넘기기를 유료 기능으로 더하기",
+    "발표 3번 체험을 다 쓴 순간 Watch 진동을 미리 보여 주기"
   ],
   "sources": [
     "APPSTORE.md",
@@ -83,6 +91,9 @@
     "Sources/RemoteOnboardingView.swift",
     "Sources/RemoteShortcuts.swift",
     "Sources/RemoteTips.swift",
-    "deploy.env"
+    "deploy.env",
+    "Sources/RemotePro.swift",
+    "Sources/RemotePaywallView.swift",
+    "Config/RemoteProducts.storekit"
   ]
 }
