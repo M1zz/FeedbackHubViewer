@@ -38,10 +38,13 @@ struct QAChecklist: Decodable, Equatable {
     var version: String?
     var testedAt: Date?
     var passed: Int
+    /// 아직 고치지 않은 실패.
     var failed: Int
     var notApplicable: Int
     /// 매기지 못한 항목 — 실기기 · 손으로 볼 것.
     var unseen: Int
-    /// 실패한 항목 제목.
+    /// 아직 고치지 않은 실패한 항목 제목.
     var failures: [String]
+    /// 실패했지만 레포에서 고친 항목 수 — 다시 매겨 통과를 확인하기 전까지는 "고침" 이다. 옛 파일에는 없다.
+    var fixed: Int?
 }

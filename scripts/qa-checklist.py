@@ -3,6 +3,7 @@
 
 QARotation 레포의 `QARotation/Resources/ClaudeQA/claude-qa-*.json`(Claude 가 앱마다 체크리스트를
 전부 매긴 결과지)에서 번들마다 가장 새 결과지 하나를 골라 통과 · 실패 · 해당 없음 · 못 봄을 센다.
+실패 중 레포에서 고친 것(결과지 항목의 "fixed" — 어디서 어떻게 고쳤는지 한 줄)은 "고침" 으로 따로 센다.
 
 결과: <Auto>/docs/qa-checklist.json — 허브 품질 탭의 "QA 체크" 줄(`QAChecklist.swift`).
 결과지를 새로 넣으면 다시 돌린다.
@@ -34,10 +35,11 @@ def main():
             "version": sheet.get("appVersion"),
             "testedAt": sheet["startedAt"],
             "passed": outcomes.count("pass"),
-            "failed": outcomes.count("fail"),
+            "failed": sum(1 for r in sheet["results"] if r["outcome"] == "fail" and not r.get("fixed")),
+            "fixed": sum(1 for r in sheet["results"] if r["outcome"] == "fail" and r.get("fixed")),
             "notApplicable": outcomes.count("na"),
             "unseen": outcomes.count(None),
-            "failures": [r["title"] for r in sheet["results"] if r["outcome"] == "fail"],
+            "failures": [r["title"] for r in sheet["results"] if r["outcome"] == "fail" and not r.get("fixed")],
         })
 
     latest_at = max((a["testedAt"] for a in apps), default=None)
@@ -45,7 +47,8 @@ def main():
     with open(OUT, "w") as f:
         json.dump({"generatedAt": latest_at, "apps": apps}, f, ensure_ascii=False, indent=1)
     failed = sum(a["failed"] for a in apps)
-    print(f"앱 {len(apps)}개 · 실패 {failed}개 → {OUT}")
+    fixed = sum(a["fixed"] for a in apps)
+    print(f"앱 {len(apps)}개 · 실패 {failed}개 · 고침 {fixed}개 → {OUT}")
 
 
 if __name__ == "__main__":

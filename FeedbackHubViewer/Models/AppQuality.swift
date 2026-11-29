@@ -27,7 +27,8 @@
 //    온보딩   (25010 사용 품질)      지난 30일 새 설치 중 온보딩을 끝내거나 건너뛰고 들어온 몫
 //             좋음 ≥ 80% · 나쁨 < 50%  공인 기준 없음 — 허브 기준
 //    QA 체크  (25010 기능 적합성)  QA 로테이션 체크리스트를 매긴 결과(Claude 가 먼저 본 결과지)
-//             좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패(고쳤는지 다시 볼 것)
+//             좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나
+//             레포에서 고쳤지만 아직 다시 매기지 않음(고쳤는지 다시 볼 것)
 //             허브 기준
 //    커버리지 (25010 유지보수성)     앱 · 확장 코드의 줄 커버리지(가장 새 xcresult)
 //             좋음 ≥ 75% · 나쁨 < 60%  Google Testing Blog "Code Coverage Best Practices"(2020):
@@ -198,7 +199,7 @@ struct AppQuality: Identifiable {
             case .core: return "앞 버전에선 오던 핵심 행동이 0명이면 나쁨 · 문턱 넘게 줄면 주의 (허브 기준)"
             case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준)"
             case .deviceTest: return "플랫폼마다 따로 — 좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 테스트 실패 · 주의 그 플랫폼용 빌드 못 함 (허브 기준)"
-            case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패, 고쳤는지 다시 볼 것 (허브 기준)"
+            case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나 고쳤지만 다시 매기지 않음 (허브 기준)"
             case .coverage: return "좋음 75% 이상 · 나쁨 60% 아래 (Google Testing Blog 2020)"
             }
         }
@@ -475,6 +476,10 @@ struct AppQuality: Identifiable {
         if qa.failed > 0 {
             return Score(dimension: .checklist, grade: isStale ? .warning : .bad, value: "실패 \(qa.failed)개",
                          basis: basis(Array(qa.failures.prefix(1))))
+        }
+        if let fixed = qa.fixed, fixed > 0 {
+            return Score(dimension: .checklist, grade: .warning, value: "고침 \(fixed)개",
+                         basis: basis(["다시 매겨 확인할 것"]))
         }
         guard qa.passed > 0 else {
             return pending(.checklist, value: "판정 0개", hint: basis(["못 봄 \(qa.unseen)개"]))
