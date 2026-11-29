@@ -151,6 +151,24 @@ enum DeployCalendar {
         }
     }
 
+    /// 플랫폼 하나는 어디쯤인가 — 같은 앱도 아이폰은 심사 중, 비전은 아직일 수 있다.
+    /// 다음 버전 상태는 그 플랫폼의 것으로 본다. 이번 주기에 나갔다는 것은 앱의 마지막 배포가 이번 주기 안이고,
+    /// 그 플랫폼의 판매 버전이 그 배포 버전(`shippedVersion`)과 같을 때다 — 같은 배포에 실려 나갔다.
+    static func state(slot: Int, cadence: ReleaseCadence?, release: StorePlatformRelease,
+                      shippedVersion: String?, today: Date) -> State {
+        if let next = release.next, next.tone != .live {
+            if next.tone == .blocked { return .blocked }
+            if next.state != "PREPARE_FOR_SUBMISSION" { return .inFlight }
+        }
+        let start = cycleStart(containing: today)
+        let due = date(slot: slot, cycleStart: start)
+        let startOfToday = calendar.startOfDay(for: today)
+        let sinceStart = calendar.dateComponents([.day], from: start, to: startOfToday).day ?? 0
+        if let days = cadence?.days, days <= sinceStart, let live = release.live, live == shippedVersion { return .shipped }
+        if due == startOfToday { return .today }
+        return due < startOfToday ? .missed : .upcoming
+    }
+
     /// 이번 주기에 이 앱은 어디쯤인가. 배포일을 모르면(스토어에 없음) 날짜로만 본다.
     static func state(slot: Int, cadence: ReleaseCadence?, today: Date) -> State {
         let start = cycleStart(containing: today)
