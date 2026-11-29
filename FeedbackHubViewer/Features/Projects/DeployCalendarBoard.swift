@@ -51,7 +51,6 @@ struct DeployCalendarBoard: View {
                             .environmentObject(keywords)
                     }
                 }
-            todayCards(todaySlot: todaySlot, today: today, on: on)
             Button {
                 withAnimation { showPast.toggle() }
             } label: {
@@ -65,8 +64,11 @@ struct DeployCalendarBoard: View {
                     let date = Calendar.current.date(byAdding: .day, value: offset, to: Calendar.current.startOfDay(for: today))!
                     let slot = DeployCalendar.slot(of: date)
                     if offset == 0 && showPast { weekDivider("오늘부터") }
+                    // 오늘 줄에는 이번 주기에 날을 놓친 앱도 함께 선다 — 오늘 밤 자동 배포가 같이 낸다(빨간 테두리).
+                    let late = offset == 0 && start >= DeployCalendar.firstCycle
+                        ? (0..<todaySlot).flatMap(on).filter { appState($0, slot: slots[$0.project] ?? 0, today: today) == .missed } : []
                     dayRow(date: date, start: start, today: today,
-                           deploys: on(slot), tests: on(DeployCalendar.deploySlot(forQA: slot)), slots: slots)
+                           deploys: on(slot) + late, tests: on(DeployCalendar.deploySlot(forQA: slot)), slots: slots)
                 }
             }
         }
@@ -109,39 +111,6 @@ struct DeployCalendarBoard: View {
         }
     }
 
-    /// 오늘 할 일 — 테스트할 앱 · 배포할 앱(오늘 앱 + 이번 주기에 놓친 앱, 밤 10시 자동 배포가 하나씩 낸다).
-    private func todayCards(todaySlot: Int, today: Date, on: (Int) -> [AppGridHome.Row]) -> some View {
-        let start = DeployCalendar.cycleStart(containing: today)
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: today))!
-        let tests = on(DeployCalendar.deploySlot(forQA: todaySlot))
-            .filter { !qaDone(deployState($0, on: tomorrow, start: start, today: today)) }
-        let deploys = ([todaySlot] + (0..<todaySlot)).flatMap { slot in
-            on(slot).filter {
-                let state = appState($0, slot: slot, today: today)
-                return state == .today || (state == .missed && start >= DeployCalendar.firstCycle)
-            }
-        }
-        let empty = "없음"
-        let layout = horizontalOnMac(spacing: 12)
-        return layout {
-            todayCard("오늘 테스트할 앱", systemImage: "checklist", tint: .purple, empty: empty, names: tests.map(\.name))
-            todayCard("오늘 배포할 앱", systemImage: "paperplane.fill", tint: .orange, empty: empty, names: deploys.map(\.name))
-        }
-    }
-
-    private func todayCard(_ title: String, systemImage: String, tint: Color, empty: String, names: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: systemImage).font(.headline).foregroundStyle(tint)
-            Text(names.isEmpty ? empty : names.joined(separator: " · "))
-                .font(.body)
-                .foregroundStyle(names.isEmpty ? .secondary : .primary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(tint.opacity(0.08)))
-    }
-
     private func weekDivider(_ title: String) -> some View {
         Text(title).font(.hubCaption).foregroundStyle(.secondary).padding(.top, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -166,7 +135,7 @@ struct DeployCalendarBoard: View {
                 #endif
             column("배포", tint: .orange) {
                 ForEach(deploys) { row in
-                    deployChip(row, on: date, start: start, today: today)
+                    deployChip(row, on: date, slot: slots[row.project] ?? slot, start: start, today: today)
                 }
             }
             column("QA", tint: .purple) {
@@ -199,17 +168,20 @@ struct DeployCalendarBoard: View {
     /// 배포 앱 — 낸 것은 초록 체크와 흐린 글씨, 낼 것은 굵은 글씨, 오늘은 주황 테두리, 놓친 것은 빨간 테두리.
     /// `state` 가 nil 이면 지난 주기 — 그때 냈는지는 기록이 없어 흐리게만.
     /// 플랫폼이 여럿이면 플랫폼마다 그림이 따로 — 아이폰은 심사 중, 비전은 아직처럼 서로 다를 수 있다.
-    private func deployChip(_ row: AppGridHome.Row, on date: Date, start: Date, today: Date) -> some View {
-        let parts = platformStates(row, on: date, start: start, today: today)
+    private func deployChip(_ row: AppGridHome.Row, on date: Date, slot: Int, start: Date, today: Date) -> some View {
+        let parts = platformStates(row, on: date, slot: slot, start: start, today: today)
         let state = Self.worst(parts.map(\.state))
         let done = state == nil || state == .shipped || state == .inFlight
         let border: Color = state == .missed || state == .blocked ? .red : state == .today ? .orange : .clear
         let releases = purchases.platformReleases[row.project] ?? []
-        let badges = parts.map { part in
+        let all = parts.map { part in
             Badge(device: part.release?.systemImage, image: part.state?.systemImage ?? "clock", tint: part.state?.tint ?? .secondary,
                   label: [part.release?.name, part.state?.label ?? "지난 주기"].compactMap { $0 }.joined(separator: " "))
         }
-        let summary = badges.map(\.label).joined(separator: ", ")
+        // 플랫폼끼리 상태가 같으면 그림 하나 — 다를 때만 플랫폼마다 따로 보인다.
+        let badges = Set(parts.map(\.state)).count > 1 ? all
+            : [Badge(image: state?.systemImage ?? "clock", tint: state?.tint ?? .secondary, label: state?.label ?? "지난 주기")]
+        let summary = all.map(\.label).joined(separator: ", ")
         return Button {
             store.open(project: row.project, section: .release)
         } label: {
@@ -217,7 +189,7 @@ struct DeployCalendarBoard: View {
         }
         .buttonStyle(.plain)
         .draggable(row.project)
-        .help(releases.count > 1 ? releases.map(\.line).joined(separator: "\n") : "\(summary)\(row.cadence.map { " · \($0.line)" } ?? "")")
+        .help([detail(row), releases.count > 1 ? releases.map(\.line).joined(separator: "\n") : "\(summary)\(row.cadence.map { " · \($0.line)" } ?? "")"].joined(separator: "\n"))
         .accessibilityLabel("\(row.name) 배포, \(summary), \(detail(row))")
     }
 
@@ -231,11 +203,11 @@ struct DeployCalendarBoard: View {
 
     /// 플랫폼마다 그날의 판정. 스토어 플랫폼 기록이 없으면 앱 하나로 본다.
     /// 지난 주기는 nil(흐리게), 다음 주기는 예정.
-    private func platformStates(_ row: AppGridHome.Row, on date: Date, start: Date, today: Date)
+    private func platformStates(_ row: AppGridHome.Row, on date: Date, slot: Int? = nil, start: Date, today: Date)
         -> [(release: StorePlatformRelease?, state: DeployCalendar.State?)] {
         let end = Calendar.current.date(byAdding: .day, value: DeployCalendar.slotCount, to: start)!
         let releases = purchases.platformReleases[row.project] ?? []
-        let slot = DeployCalendar.slot(of: date)
+        let slot = slot ?? DeployCalendar.slot(of: date)
         let judge: (StorePlatformRelease?) -> DeployCalendar.State? = { release in
             if date < start { return nil }
             if date >= end { return .upcoming }
@@ -283,18 +255,16 @@ struct DeployCalendarBoard: View {
                       faded: done, border: .clear)
         }
         .buttonStyle(.plain)
-        .help(count > 0 ? "먼저 볼 것 \(count)개 — 눌러서 할 QA 보기" : "눌러서 할 QA 보기")
+        .help(detail(row) + "\n" + (count > 0 ? "먼저 볼 것 \(count)개 — 눌러서 할 QA 보기" : "눌러서 할 QA 보기"))
         .accessibilityLabel("\(row.name) QA, \(detail(row))")
         .accessibilityHint("할 QA 목록을 엽니다")
     }
 
     private func chipLabel(_ row: AppGridHome.Row, badges: [Badge], faded: Bool, border: Color) -> some View {
         HStack(spacing: 6) {
-            AppIcon(url: icons.url(for: row.project, keywords: keywords), size: 22)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(row.name).font(.hubCaption.weight(faded ? .regular : .semibold)).lineLimit(1)
-                Text(detail(row)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-            }
+            AppIcon(url: icons.url(for: row.project, keywords: keywords), size: 20)
+            // 이름만 — 버전 · 플랫폼은 마우스를 올리면(도움말) 보인다. 칸이 붐비지 않게.
+            Text(row.name).font(.hubCaption.weight(faded ? .regular : .semibold)).lineLimit(1)
             ForEach(Array(badges.enumerated()), id: \.offset) { _, badge in
                 HStack(spacing: 1) {
                     if let device = badge.device {
