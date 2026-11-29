@@ -1,0 +1,480 @@
+<!doctype html><html><head><meta charset=utf-8><title>그사이에 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>그사이에 설계 캔버스</h1><span>Geusaie · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>면과 소스 중 하나가 꼭 먼저 끝난다</h2><p>파스타는 냄비 두 개가 서로 다른 속도로 돈다. 레시피는 한 줄로 적혀 있는데 부엌 일은 동시에 흘러서, 한쪽을 보다 보면 다른 쪽이 퍼지거나 탄다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>마늘 편 써느라 정신없는 사이 면 타이머가 울린다. 소스 팬은 아직 불도 안 켰다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>&quot;면 삶는 동안 소스를 만드세요&quot; 레시피 한 줄. 그 &#x27;동안&#x27;이 언제부터인지는 안 적혀 있다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>타이머 앱 두 개를 띄워 놓고 &quot;이게 면이었나 소스였나&quot; 헷갈린다</div><div class="note" style="--r:-1deg"><small>관찰</small>올리브유 묻은 손으로 화면을 넘기려다 휴지를 찾는다</div></div>
+<div class="card"><span class="label">파스타 한 접시에 동시에 도는 일</span><div class="flow"><span>물 끓이기</span><em>→</em><span>면 삶기</span><em>→</em><span>마늘 썰기</span><em>→</em><span>오일 볶기</span><em>→</em><span>면 건지기</span><em>→</em><span>버무리기</span></div><div class="stat"><strong>2개</strong><span>냄비 시계가 동시에 돈다. 한 사람의 손은 하나인데 시간은 한 줄이 아니다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>냄비 두 개가 다른 속도로 돌아도, 한 사람이 <mark>지금 할 일 하나만 보고</mark> 면과 소스를 같이 끝내게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>레시피와 타이머는 있는데 왜 어긋날까</h2><p>요리 초보가 지금 쓰는 도구를 같은 기준으로 비교하고, 부엌에서 쓰는 앱의 제약을 먼저 확인했다.</p></div>
+<div class="card"><span class="label">대안 비교 · 두 냄비 요리 1회 기준</span><table class="cmp"><thead><tr><th>방법</th><th>동시에 볼 수 있나</th><th>늦어지면</th><th>한계</th></tr></thead><tbody><tr><td>레시피 블로그 · 영상</td><td>한 줄 순서</td><td>내가 알아서</td><td>&#x27;그동안&#x27;이 언제인지 안 알려 줌</td></tr><tr><td>기본 타이머 여러 개</td><td>숫자만 여러 개</td><td>그대로 울림</td><td>어느 냄비인지, 다음에 뭘 할지 모름</td></tr><tr><td>요리 레시피 앱 단계 보기</td><td>단계 하나씩</td><td>그대로</td><td>냄비 시간과 내 손 일이 섞임</td></tr><tr class="me"><td>그사이에</td><td>할 일 하나 + 냄비 두 칸</td><td>뒤 순서가 함께 밀림</td><td>담긴 레시피만 쓸 수 있음</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 · 부엌 제약</span><div class="lim"><code>젖은 손</code><p>조리 중엔 화면을 만지기 어렵다. 말 한마디나 손목, 키보드로 넘길 길이 있어야 한다.</p><code>마이크 표시</code><p>음성으로 넘기려면 마이크가 켜져 있어야 한다. 켜진 동안 누구나 알아보게 보여 줘야 한다(심사 기준).</p><code>한두 걸음 거리</code><p>폰은 조리대 위에 세워 둔다. 글자와 색이 떨어져서도 읽혀야 한다.</p><code>앱을 벗어남</code><p>요리 중 다른 앱을 봐도 냄비 시간은 흘러야 한다. 알림으로 이어 줘야 한다.</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>요리가 어려운 건 손이 느려서가 아니라 시간이 한 줄이 아니라서다. 일은 셋이다: 밀려도 되는 도마 일, 손이 붙잡히는 동작, 한번 돌면 안 기다리는 냄비 시간.</p></div><div class="insight"><b>I-2</b><p>레시피에 절대 시각은 쓸모없다. 불을 3분 늦게 켜면 뒤가 다 3분 밀린다. 순서만 적고 시간표는 그때그때 계산해야 한다.</p></div><div class="insight"><b>I-3</b><p>소스는 앞에서부터가 아니라 &#x27;면이 나오는 시각&#x27;에서 거꾸로 시작해야 맞는다.</p></div><div class="insight"><b>I-4</b><p>급한 정도는 숫자보다 색이 빠르다. 한두 걸음 떨어진 눈은 초를 읽지 않는다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>두 냄비가 가장 버거운 두 사람</h2><p>요리를 막 시작한 사람과, 할 줄은 알지만 손이 모자란 사람을 골랐다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">하</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>윤하은 · 자취 1년 차 대학원생</h3><div class="meta"><span>26세</span><span>주 2~3회 집밥</span><span>유튜브 레시피를 보며 요리</span></div><p class="quote">“영상은 3분인데 저는 왜 30분 걸리고 면은 불어 있죠?”</p></div></div><div class="split"><div><h4>요리할 때 놓치는 것</h4><div class="bars"><span>소스 시작 시점</span><div style="--v:90%"></div><span>면 삶는 남은 시간</span><div style="--v:80%"></div><span>면수 남기기</span><div style="--v:60%"></div><span>젖은 손으로 화면 넘기기</span><div style="--v:70%"></div></div></div><div><h4>원하는 것</h4><ul><li>지금 할 일 하나만 크게</li><li>늦어도 뒤가 맞춰지기</li><li>말로 다음 단계로</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">석</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>정우석 · 주말에 저녁 당번을 맡는 아빠</h3><div class="meta"><span>41세</span><span>아이패드를 조리대에 세움</span><span>Apple Watch 착용</span></div><p class="quote">“애가 부르면 한 번 갔다 오는 사이에 다 어긋나요.”</p></div></div><div class="split"><div><h4>요리할 때 놓치는 것</h4><div class="bars"><span>자리 비운 사이 냄비</span><div style="--v:90%"></div><span>두 냄비 동시 확인</span><div style="--v:70%"></div><span>찌개와 파스타 말고 다른 메뉴</span><div style="--v:50%"></div><span>멀리서 화면 읽기</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>손목에서 냄비 시간 보기</li><li>멀리서도 보이는 큰 화면</li><li>끝나면 알림과 다음 할 일</li></ul></div></div></div>
+<p class="hand">→ 하은이는 “언제 무엇을 시작할지”, 우석은 “자리를 비워도 놓치지 않기”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>하은이가 알리오 올리오를 만들기까지</h2><p>그사이에 이전, 레시피 영상을 보며 파스타 한 접시를 만드는 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>레시피 고르기</div>
+<div class="stage"><small>02</small>물 올리기</div>
+<div class="stage"><small>03</small>면 넣기</div>
+<div class="stage"><small>04</small>동시에 터짐</div>
+<div class="stage"><small>05</small>버무리기</div>
+<div class="rh">행동</div>
+<div>유튜브에서 알리오 올리오 영상을 틀어 둔다</div>
+<div>물을 올리고 기다리며 마늘을 꺼낸다</div>
+<div>끓는 물에 면을 넣고 타이머 8분</div>
+<div>오일에 마늘을 넣는 순간 면 타이머가 울린다</div>
+<div>불은 면을 덜 된 소스에 버무린다</div>
+<div class="rh">생각</div>
+<div>“재료 몇 개 없네, 쉽겠다”</div>
+<div>“물 끓는 동안 마늘 썰면 되겠지”</div>
+<div>“이제 소스 해야 하나? 아직인가?”</div>
+<div>“마늘 타는데 면도 건져야 하고… 면수!”</div>
+<div>“영상이랑 왜 이렇게 다르지”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 레시피 고르기 4, 물 올리기 4, 면 넣기 3, 동시에 터짐 1, 버무리기 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 52 C 124 52, 217 47, 279 52 C 341 58, 403 69, 465 85 C 527 101, 589 145, 651 150 C 713 155, 806 123, 837 118"/><circle class="emo-dot" cx="93" cy="52" r="8"/><circle class="emo-dot" cx="279" cy="52" r="8"/><circle class="emo-dot" cx="465" cy="85" r="8"/><circle class="emo-dot" cx="651" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="651" y="40" text-anchor="middle">최저점: 두 냄비가 동시에 부름</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">영상은 편집돼서 실제 걸리는 시간이 안 보인다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="pain">도마 일을 언제까지 끝내야 하는지 모른다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">소스를 언제 시작해야 면과 같이 끝나는지 모른다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>두 냄비가 동시에 손을 부르고, 면수 남기는 걸 잊는다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">어디서 어긋났는지 몰라 다음에도 똑같이 된다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">고를 때 약 몇 분, 냄비 몇 개만 보여 준다</div>
+<div class="opp">도마 일은 손이 빌 때만 쌓이고 밀려도 되게</div>
+<div class="opp">면 건지는 시각에서 거꾸로 소스 시작을 잡는다</div>
+<div class="opp">지금 할 일 하나만 크게, 급한 정도를 색으로</div>
+<div class="opp">전체 타임라인으로 무엇이 무엇 다음인지 보이게</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 시간은 한 줄이 아니다</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 절대 시각은 쓸모없다</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 거꾸로 시작</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>I-4 색이 빠르다</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>젖은 손 제약</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>할 일 하나만 보고도 냄비를 놓치지 않을 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>늦게 시작해도 뒤가 맞춰질 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>소스가 면과 같이 끝나게 할 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>떨어져서도 급한 정도를 알 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>화면을 안 만지고 넘길 수 있을까?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>지금 할 일 카드 하나 + 면 냄비 · 소스 팬 남은 시간 두 칸</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>의존 관계로 매번 다시 계산하는 시간표, 늦으면 뒤 순서가 함께 밀림</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>소스 시작을 &#x27;면 건지기&#x27; 시각에서 거꾸로 잡기</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>초록 · 노랑 · 빨강 · 진한 빨강 색, 글자 크기 4단계, iPad 세워 두기 화면</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>&quot;다음&quot; 음성 넘기기와 마이크 켜짐 배너, Apple Watch · 키보드로 넘기기</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:40%;bottom:95%">할 일 카드 + 냄비 두 칸</div><div class="dot v2" style="left:70%;bottom:90%">다시 계산하는 시간표</div><div class="dot" style="left:20%;bottom:80%">급한 정도 색</div><div class="dot" style="left:30%;bottom:75%">끝나면 알림</div><div class="dot" style="left:50%;bottom:65%">음성 &quot;다음&quot;</div><div class="dot" style="left:20%;bottom:55%">글자 크기 4단계</div><div class="dot v2" style="left:60%;bottom:50%">Apple Watch</div><div class="dot" style="left:40%;bottom:45%">iPad 세워 두기</div><div class="dot" style="left:45%;bottom:40%">찌개 레시피 팩</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>레시피 수백 개 담기</s><span>레시피마다 도마 일 · 동작 · 냄비 시간을 손으로 나눠야 한다. 적어도 정확한 게 먼저</span></div><div><s>내 손 일에도 초 세기</s><span>I-1: 도마 일은 밀려도 된다. 초를 세면 조급함만 생긴다</span></div><div><s>사용자 레시피 직접 만들기</s><span>일을 셋으로 나누는 게 초보에겐 어렵다. 아직 남은 일로 둠</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>레시피가 적다. 파스타 두 가지를 다 해 본 사람에게 다시 열 이유가 남지 않는다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물·수치는 앱 스펙과 관찰을 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.1.3 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>&#x27;면과 소스가 어긋난다&#x27;는 처음 문제는 담긴 레시피 안에서 풀린다.</p>
+<div class="item"><h4>소스를 언제 시작할지 모른다</h4><p>소스 시작이 면 건지는 시각에서 거꾸로 잡혀 같이 끝난다.</p><div class="src"><span>저니 03</span><span>I-3</span></div></div>
+<div class="item"><h4>두 냄비가 동시에 부른다</h4><p>지금 할 일은 하나만 크게, 냄비 시간은 따로 두 칸. 급한 정도는 색으로.</p><div class="src"><span>저니 04</span><span>I-1</span></div></div>
+<div class="item"><h4>늦으면 다 어긋난다</h4><p>불을 늦게 켜면 뒤 순서가 함께 밀린다. 절대 시각이 없다.</p><div class="src"><span>I-2</span><span>하은</span></div></div>
+<div class="item"><h4>젖은 손으로 화면을 넘긴다</h4><p>&quot;다음&quot;이라고 말하거나 손목, 키보드로 넘긴다.</p><div class="src"><span>제약</span><span>하은</span></div></div>
+<div class="item"><h4>자리를 비우면 놓친다</h4><p>다른 앱을 봐도 냄비가 끝나면 알림, Apple Watch에서 냄비마다 남은 시간.</p><div class="src"><span>우석</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>3</span></div>
+<p>&#x27;말로 넘기기&#x27;와 &#x27;정확한 레시피 몇 개&#x27;를 고른 순간 따라온 비용들.</p>
+<div class="item"><h4>마이크가 심사에서 막혔다</h4><p>음성 넘기기가 마이크를 쓰는데 켜짐 표시가 작은 버튼 색뿐이라 App Store 2.5.14 리젝. 빨간 점이 깜빡이는 &#x27;마이크 켜짐&#x27; 배너와, 멈추거나 나가면 마이크를 끄는 동작을 넣었다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>레시피가 두 가지뿐이다</h4><p>레시피마다 일을 셋으로 나눠 손으로 적어야 해서 늘리기가 느리다. 다시 올 이유가 적다.</p><div class="src"><span>솔루션 선택</span><span>저니 01</span></div></div>
+<div class="item"><h4>무료 앱이 무료 · Pro로 나뉘었다</h4><p>파스타 두 접시는 계속 무료, 김치찌개 · 된장찌개 레시피 팩과 Siri · 단축어는 Pro. 소개 페이지의 &#x27;모든 기능 무료&#x27;도 사실대로 고쳤다.</p><div class="src"><span class="real">실제 기록</span><span>검증 필요</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>3</span></div>
+<p>레시피 밖의 일이거나, 아직 확인하지 못한 것들.</p>
+<div class="item"><h4>내 레시피를 못 넣는다</h4><p>사용자가 레시피를 만드는 길이 없다. 일을 셋으로 나누는 걸 쉽게 할 방법을 아직 못 찾았다.</p><div class="src"><span>남은 일</span><span>I-1</span></div></div>
+<div class="item"><h4>어디서 어긋났는지 돌아보기</h4><p>요리가 끝나면 무엇이 늦었는지 남지 않는다. 다음 요리에 배운 게 이어지지 않는다.</p><div class="src"><span>저니 05</span><span class="st part" data-g="△" style="padding:1px 7px">일부</span></div></div>
+<div class="item"><h4>실기기 음성 인식</h4><p>부엌 소음 속 &quot;다음&quot; 인식과 잠금화면 냄비 상태는 아직 실기기로 충분히 확인하지 못했다.</p><div class="src"><span>검증 필요</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">파스타 두 접시를 해 본 사람이 세 번째 요리를 열게 하려면 레시피를 어떻게 빠르고 정확하게 늘릴 수 있을까?</p><p class="draftnote" style="margin:0">2.5.14 리젝과 마이크 배너 대응, 무료 · Pro 전환과 소개 페이지 수정은 레포의 todo와 커밋에 있는 실제 기록이다. 마인드맵은 &#x27;결제 없음&#x27;이지만 레포는 11월에 무료 · Pro로 바뀌어 레포를 따랐다. 다운로드 수치는 레포에 없고, 나머지는 앱 구조에서 추론한 초안입니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

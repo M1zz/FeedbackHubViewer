@@ -1,0 +1,483 @@
+<!doctype html><html><head><meta charset=utf-8><title>뇌모리 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>뇌모리 설계 캔버스</h1><span>Externalize · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>작은 할 일을 머리에 붙잡고 산다</h2><p>세탁물 찾기, 택배 반품, 엄마에게 전화. 작은 일이 떠오를 때마다 머릿속에 붙잡아 두느라 머리가 무겁고, 그래도 결국 잊는다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>걷다가 “아 맞다, 세탁소” 떠올랐는데 집에 도착하면 이미 사라져 있다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>메모 앱 맨 위의 “반품하기”. 3주째 그대로고, 그 메모를 다시 열어 보지 않는다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>할 일 앱을 깔고 목록 이름, 마감일, 우선순위를 정하다 지쳐 일주일 만에 지운다</div><div class="note" style="--r:-1deg"><small>관찰</small>자려고 누우면 “내일 그거 해야 하는데”가 줄줄이 떠올라 잠이 안 온다</div></div>
+<div class="card"><span class="label">떠오른 일 하나가 지나가는 길</span><div class="flow"><span>떠오름</span><em>→</em><span>머릿속에 붙잡기</span><em>→</em><span>잊음</span><em>→</em><span>다시 떠오름</span><em>→</em><span>또 미룸</span><em>→</em><span>잠들기 전 걱정</span></div><div class="stat"><strong>0회</strong><span>결말을 내는 순간. 적는 곳도 끝내는 순간도 없어서 같은 일이 머릿속을 몇 바퀴 돈다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>떠오른 작은 일을 <mark>정리하는 수고 없이</mark> 머리 밖에 꺼내 두고, 하루에 한 번 결말을 내게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>이미 있는 해결책은 왜 안 쓰일까</h2><p>머릿속 기억, 메모 앱, 할 일 앱, 미리 알림을 &#x27;적는 데 드는 수고&#x27;와 &#x27;다시 보는 계기&#x27; 두 기준으로 나란히 놓았다.</p></div>
+<div class="card"><span class="label">대안 비교 · 떠오른 일 1건 기준</span><table class="cmp"><thead><tr><th>방법</th><th>적는 데 드는 것</th><th>다시 보는 계기</th><th>한계</th></tr></thead><tbody><tr><td>머릿속에 기억</td><td>없음</td><td>우연히 떠오를 때</td><td>잊거나, 계속 떠올라 무겁다</td></tr><tr><td>메모 앱</td><td>앱 열고 새 메모</td><td>없음</td><td>쌓이기만 하고 다시 안 본다</td></tr><tr><td>할 일 앱</td><td>목록 · 마감일 · 우선순위</td><td>마감 알림</td><td>적기 전에 정할 게 많아 그만둔다</td></tr><tr><td>미리 알림에 시각 지정</td><td>시각 정하기</td><td>정한 시각</td><td>언제 할지 모르는 일은 못 넣는다</td></tr><tr class="me"><td>몇 글자 적고 저녁에 끝내기</td><td>몇 글자</td><td>밤 9시 한 번</td><td>알림 허락과 저녁 정리 습관이 필요</td></tr></tbody></table></div>
+<div class="card"><span class="label">플랫폼 · 기술 제약</span><div class="lim"><code>위젯은 글을 못 받음</code><p>잠금화면 위젯에서 바로 타이핑할 수 없다. 탭하면 앱이 빈 입력줄로 열리는 게 최선이다.</p><code>알림 허락</code><p>저녁 정리가 알림 하나에 기댄다. 거절하면 고리가 끊기므로 첫 메모를 적은 직후에 묻는다.</p><code>Siri · 액션 버튼</code><p>앱을 열지 않고 적는 유일한 길. 단축어 문구가 언어마다 맞아야 하고, 한국어 “뇌모리에 기억해”의 실기기 확인은 아직이다.</p><code>중국 본토 AI 규정</code><p>Siri로 여러 개를 한 번에 말하면 기기 안 AI로 나눠 적는다. 중국 본토는 신고 요건 때문에 이 기능을 끈다.</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>문제는 기억력이 아니라 붙잡고 있는 부담이다. 적는 순간 머리가 놓아 줄 수 있어야 한다.</p></div><div class="insight"><b>I-2</b><p>적기 전에 정할 게 있으면 안 적는다. 목록, 폴더, 마감일이 입구를 막는다.</p></div><div class="insight"><b>I-3</b><p>적기만 하면 메모 무덤이 된다. 하기, 시간 정하기, 버리기 중 하나로 결말을 내야 끝난다.</p></div><div class="insight"><b>I-4</b><p>다시 보는 계기는 하루 한 번이면 충분하다. 자주 울리면 또 하나의 소음이 된다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>머릿속이 가장 붐비는 두 사람</h2><p>인사이트에서 가장 극단적인 사용 패턴을 가진 사람을 골랐다. 한 사람은 적는 속도, 한 사람은 쌓인 것을 끝내는 일이 막힌다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">도</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>이도현 · IT 회사 서비스 기획자</h3><div class="meta"><span>29세</span><span>iPhone, 액션 버튼 씀</span><span>회의 많고 걸으며 생각함</span></div><p class="quote">“분명히 뭔가 해야 했는데, 뭐였지?”</p></div></div><div class="split"><div><h4>하루에 떠오르는 일</h4><div class="bars"><span>세탁물 · 택배 같은 심부름</span><div style="--v:80%"></div><span>회의에서 들은 부탁</span><div style="--v:70%"></div><span>연락해야 할 사람</span><div style="--v:60%"></div><span>사야 할 것</span><div style="--v:50%"></div></div></div><div><h4>원하는 것</h4><ul><li>떠오른 자리에서 3초 만에 적기</li><li>정리 없이 그냥 던져 두기</li><li>하루 한 번만 챙기기</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">숙</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>정은숙 · 프리랜서 번역가, 초등생 둘</h3><div class="meta"><span>43세</span><span>iPhone</span><span>집안일과 마감이 뒤섞임</span></div><p class="quote">“할 일 앱은 세 번 깔고 세 번 지웠어요.”</p></div></div><div class="split"><div><h4>하루에 떠오르는 일</h4><div class="bars"><span>미뤄 둔 일</span><div style="--v:90%"></div><span>잠들기 전 걱정</span><div style="--v:80%"></div><span>아이 학교 챙길 것</span><div style="--v:70%"></div><span>오래된 메모</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>목록 정리 없이 적기</li><li>미룬 건 미뤘다고 보이게</li><li>안 할 일은 지워 버리기</li></ul></div></div></div>
+<p class="hand">→ 도현이는 “적는 속도”, 은숙은 “쌓인 것의 결말”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>도현이가 떠오른 일을 잊기까지</h2><p>뇌모리 이전, 출근길에 떠오른 &#x27;세탁물 찾기&#x27; 하나가 하루를 지나는 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>떠오름</div>
+<div class="stage"><small>02</small>붙잡고 있기</div>
+<div class="stage"><small>03</small>잊음</div>
+<div class="stage"><small>04</small>다시 떠오름</div>
+<div class="stage"><small>05</small>잠들기 전</div>
+<div class="rh">행동</div>
+<div>출근길 횡단보도에서 “아 맞다, 세탁물”</div>
+<div>회의 중에도 머릿속 한쪽에 남겨 둠</div>
+<div>퇴근길 세탁소 앞을 그냥 지나침</div>
+<div>밤에 셔츠를 찾다가 다시 생각남</div>
+<div>누워서 내일 할 일이 줄줄이 떠오름</div>
+<div class="rh">생각</div>
+<div>“퇴근길에 찾아야지”</div>
+<div>“잊으면 안 돼, 잊으면 안 돼”</div>
+<div>“…뭔가 있었는데”</div>
+<div>“내일은 꼭”</div>
+<div>“이것도, 저것도…”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 떠오름 3, 붙잡고 있기 2, 잊음 1, 다시 떠오름 2, 잠들기 전 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 85 C 124 90, 217 107, 279 118 C 341 128, 403 150, 465 150 C 527 150, 589 123, 651 118 C 713 112, 806 118, 837 118"/><circle class="emo-dot" cx="93" cy="85" r="8"/><circle class="emo-dot" cx="279" cy="118" r="8"/><circle class="emo-dot" cx="465" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="651" cy="118" r="8"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="465" y="40" text-anchor="middle">최저점: 필요한 순간에 잊음</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">손이 바쁘고, 적을 앱을 열기가 귀찮음<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">작은 일이 머리 한쪽을 차지해 집중이 흐려짐<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>정작 필요한 순간에 기억이 없음<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="pain">같은 일이 결말 없이 또 미뤄짐<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">머리가 복잡해 잠이 안 옴<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">잠금화면이나 말 한마디로 3초 만에 적기</div>
+<div class="opp">적은 순간 놓아도 된다고 믿게</div>
+<div class="opp">저녁에 한 번 남은 것을 보여 주고, 시간을 정한 일은 그때 다시 부르기</div>
+<div class="opp">지금 하기, 시간 정하기, 버리기 중 하나로 결말</div>
+<div class="opp">목록이 비면 머리도 비었다고 보여 주기</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 붙잡는 부담</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 입구를 막는 정리</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 결말이 필요</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>I-4 하루 한 번</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>은숙: 미룬 것</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>떠오른 자리에서 바로 꺼내 둘 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>정할 것 없이 적게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>하나하나 끝을 내게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>소음 없이 다시 보게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>미룬 걸 숨기지 않게?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>잠금화면 위젯 · “뇌모리에 기억해” · 액션 버튼</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>목록 · 폴더 · 마감일 없는 입력줄 하나</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>정리 모드: 지금 하기(2분 타이머) · 시간 정하기 · 버리기</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>밤 9시 한 번 알림, 다 끝냈으면 울리지 않음</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>하루 넘게 남은 것 · 여러 번 미룬 것 표시, 배지와 위젯에 남은 개수</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:10%;bottom:90%">입력줄</div><div class="dot" style="left:35%;bottom:90%">밤 9시 알림</div><div class="dot" style="left:50%;bottom:85%">정리 모드</div><div class="dot" style="left:40%;bottom:75%">잠금화면 위젯</div><div class="dot" style="left:45%;bottom:70%">Siri 단축어</div><div class="dot" style="left:50%;bottom:60%">알림에서 바로 처리</div><div class="dot" style="left:20%;bottom:55%">미룬 것 표시</div><div class="dot v2" style="left:60%;bottom:40%">여러 개 나눠 적기</div><div class="dot" style="left:30%;bottom:35%">백업 금고</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>24시간 뒤 저절로 지워지는 메모</s><span>1.0의 처음 개념. 주차 위치 같은 정보엔 맞지만 할 일은 지워지면 안 된다. I-3 결말이 없다</span></div><div><s>결제와 무료 한도</s><span>I-2: 적는 입구에 한도가 있으면 안 적는다. 출시 전에 뺐다</span></div><div><s>목록 · 폴더 · 마감일</s><span>I-2: 적기 전에 정하게 만든다</span></div><div><s>하루 여러 번 알림</s><span>I-4: 자주 울리면 또 하나의 소음</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>모든 것이 밤 9시 알림 하나에 기대 있다. 알림 허락을 거절하거나 저녁 정리를 몇 번 건너뛰면 다시 메모 무덤이 된다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물·수치, 우선순위 값은 앱 스펙과 관찰을 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.0 출시 이후 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>붙잡고 있던 일을 꺼내 둘 곳과, 하루 한 번 끝내는 순간이 생겼다.</p>
+<div class="item"><h4>떠오른 일을 적을 곳이 멀다</h4><p>화면 아래 입력줄, 잠금화면 위젯, “뇌모리에 기억해”, 액션 버튼. 앱을 열지 않고도 적는다.</p><div class="src"><span>저니 01</span><span>I-1</span></div></div>
+<div class="item"><h4>적기 전에 정할 게 많다</h4><p>목록도 폴더도 마감일도 없다. 몇 글자면 끝이다.</p><div class="src"><span>I-2</span><span>은숙</span></div></div>
+<div class="item"><h4>적은 게 쌓이기만 한다</h4><p>정리 모드가 하나씩 크게 보여 주고 지금 하기, 시간 정하기, 버리기 중 하나를 고르게 한다.</p><div class="src"><span>저니 04</span><span>I-3</span></div></div>
+<div class="item"><h4>미룬 일이 숨는다</h4><p>하루 넘게 남은 것과 여러 번 미룬 것을 표시하고, 아이콘 배지와 위젯에 남은 개수를 띄운다.</p><div class="src"><span>은숙</span></div></div>
+<div class="item"><h4>다시 볼 계기가 없다</h4><p>남은 게 있으면 밤 9시에 한 번. 다 끝냈으면 울리지 않는다. 시각은 설정에서 바꾼다.</p><div class="src"><span>I-4</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>5</span></div>
+<p>“적고 저녁에 끝내기”라는 해법을 고르기까지, 그리고 고른 뒤 따라온 비용들.</p>
+<div class="item"><h4>처음 개념을 통째로 바꿨다</h4><p>1.0은 24시간 뒤 사라지는 단기 메모(주차 위치, 사물함 비번)였다. 10월에 적고 저녁에 끝내는 앱으로 바꾸고 만료 전 메모만 옮겼다. README는 아직 옛 개념을 말한다.</p><div class="src"><span class="real">실제 기록</span><span>문서 정리 필요</span></div></div>
+<div class="item"><h4>심사에서 두 이름이 걸렸다</h4><p>2.3.8 기기 이름과 스토어 이름 불일치, 1.5 지원 페이지 연락 수단. 스토어 이름을 &#x27;뇌모리 (Externalize)&#x27;로 병기하고 이메일 문의를 더해 다시 냈다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>알림이 앱의 심장이 됐다</h4><p>알림 허락을 거절하면 저녁 정리가 사라진다. 그래서 첫 메모를 적은 직후, 이유가 보이는 순간에 묻는다.</p><div class="src"><span>솔루션 선택</span></div></div>
+<div class="item"><h4>기기 안 AI가 현지 규정과 부딪혔다</h4><p>Siri로 여러 개를 말하면 나눠 적는 기능을 중국 본토에서 숨겼다. App Store Connect 규정 준수 신고는 아직 사람이 해야 한다.</p><div class="src"><span class="real">실제 기록</span><span>사람이 할 일</span></div></div>
+<div class="item"><h4>옛 메모가 지워질 뻔했다</h4><p>저장된 메모를 못 읽으면 지우지 않고 두게 고쳤고, 매일 자동 백업하는 금고를 더했다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>플랫폼 한계이거나, 아직 데이터가 없어서 답을 못 낸 것들.</p>
+<div class="item"><h4>필요한 순간에 알려 주지 못한다</h4><p>세탁소 앞을 지날 때가 아니라 밤 9시에 알린다. 장소에 맞춘 알림은 없다.</p><div class="src"><span>저니 03</span><span class="st part" data-g="△" style="padding:1px 7px">일부</span></div></div>
+<div class="item"><h4>끝내는 건 여전히 사람이다</h4><p>앱은 하루 한 번 부를 뿐이다. 저녁 정리를 건너뛰는 사람에게는 메모 앱과 다르지 않다.</p><div class="src"><span>검증 필요</span></div></div>
+<div class="item"><h4>출시 마무리가 덜 됐다</h4><p>한국어 Siri 문구의 실기기 동작 확인, 임시 앱 아이콘 교체가 todo에 남아 있다.</p><div class="src"><span class="real">실제 기록</span></div></div>
+<div class="item"><h4>실제로 쓰이는가</h4><p>다운로드, 저녁 정리까지 간 비율, 일주일 뒤에도 쓰는 비율을 레포에서 확인할 수 없다.</p><div class="src"><span>검증 필요</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">적어 둔 일을 밤 9시가 아니라 그 일이 필요한 순간에 다시 꺼내 줄 수 있을까?</p><p class="draftnote" style="margin:0">심사 리젝(2.3.8, 1.5), 개념 전환, 중국 본토 AI 대응, 옛 메모 보호는 레포의 커밋·todo 기록이고, 나머지는 앱 구조에서 추론한 초안입니다. 다운로드 수치는 레포에 없습니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

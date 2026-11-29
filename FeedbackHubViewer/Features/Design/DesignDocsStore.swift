@@ -81,34 +81,39 @@ final class DesignDocsStore: ObservableObject {
 
     /// 앱마다 한 장씩 있어야 하는 설계 캔버스(문제 정의 · 리서치 · 페르소나 · 저니맵 ·
     /// 솔루션 · 결산). 다른 HTML 은 있어도 그만이지만 이 장은 빠지면 안 된다.
+    /// 사본이 두 군데 있다(화면 설계도와 같은 순서로 찾는다):
+    ///   1. 리포의 `docs/product/process/design-canvas.html` - 맥에서 폴더를 골랐으면 이것이 이긴다.
+    ///   2. 이 앱 안의 `Canvases/canvas-<프로젝트 키>.html` - 폰 · 패드, 폴더를 안 고른 맥.
+    ///      원본은 `scripts/canvases/<키>.json`, `scripts/build-canvases.py` 가 만든다.
     static let canvasFile = "design-canvas.html"
 
     enum CanvasState {
-        /// 폰 · 패드. 리포가 이 기기에 없다.
+        /// 폰 · 패드이고 앱에 든 사본도 없다.
         case unsupported
-        /// `workspace/code` 폴더를 아직 안 골랐다.
+        /// `workspace/code` 폴더를 아직 안 골랐고 앱에 든 사본도 없다.
         case noWorkspace
         /// 이 앱의 리포 폴더를 모른다(`repos` 에 없음).
         case noRepo
         /// 리포는 아는데 캔버스가 없다 - 만들어야 한다.
         case missing(folder: URL)
-        case ready(URL)
+        case ready(DesignBlueprints.Source)
+    }
+
+    static func bundledCanvas(for project: String) -> URL? {
+        Bundle.main.url(forResource: "canvas-\(project)", withExtension: "html")
     }
 
     /// 지켜보는 목록과 따로, 누를 때마다 디스크를 직접 본다. 툴바 단추는 설계 칸을
     /// 연 적이 없어도 맞는 답을 내야 해서.
     func canvasState(for project: String) -> CanvasState {
+        let folder = Self.isSupported && workspace != nil ? folderURL(for: project) : nil
+        if let file = folder?.appendingPathComponent(Self.canvasFile),
+           FileManager.default.fileExists(atPath: file.path) { return .ready(.repo(file)) }
+        if let url = Self.bundledCanvas(for: project) { return .ready(.bundled(url)) }
         guard Self.isSupported else { return .unsupported }
         guard workspace != nil else { return .noWorkspace }
-        guard let folder = folderURL(for: project) else { return .noRepo }
-        let file = folder.appendingPathComponent(Self.canvasFile)
-        return FileManager.default.fileExists(atPath: file.path) ? .ready(file) : .missing(folder: folder)
-    }
-
-    func openCanvas(_ url: URL) {
-        #if os(macOS)
-        NSWorkspace.shared.open(url)
-        #endif
+        guard let folder else { return .noRepo }
+        return .missing(folder: folder)
     }
 
     func docs(for project: String?) -> [Doc] {

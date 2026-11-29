@@ -29,18 +29,16 @@ struct DesignDocsView: View {
                 } else {
                     DesignBlueprintRollCall()
                 }
-                if !DesignDocsStore.isSupported {
-                    message("설계 문서는 앱 리포가 있는 맥에서만 열 수 있습니다.", systemImage: "desktopcomputer")
-                } else if design.workspace == nil {
-                    chooseCard
-                } else if let project, !design.hasRepo(for: project) {
+                if let project {
                     DesignCanvasCard(project: project)
                 } else {
-                    if let project {
-                        DesignCanvasCard(project: project)
-                    } else {
-                        DesignCanvasRollCall()
-                    }
+                    DesignCanvasRollCall()
+                }
+                if !DesignDocsStore.isSupported {
+                    message("다른 설계 문서는 앱 리포가 있는 맥에서만 열 수 있습니다.", systemImage: "desktopcomputer")
+                } else if design.workspace == nil {
+                    chooseCard
+                } else if project.map(design.hasRepo) ?? true {
                     list
                 }
                 if let problem = design.problem {

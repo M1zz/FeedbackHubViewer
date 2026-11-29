@@ -18,12 +18,14 @@ struct DesignCanvasButton: View {
 
     var body: some View {
         Button {
+            #if os(macOS)
             if let project = store.selectedProject,
-               case .ready(let url) = design.canvasState(for: project) {
-                design.openCanvas(url)
-            } else {
-                isShowing.toggle()
+               case .ready(let source) = design.canvasState(for: project) {
+                NSWorkspace.shared.open(source.url)
+                return
             }
+            #endif
+            isShowing.toggle()
         } label: {
             Label("설계 캔버스", systemImage: "info.circle")
                 .imageScale(.large)
@@ -56,19 +58,21 @@ struct DesignCanvasCard: View {
 
     var body: some View {
         switch design.canvasState(for: project) {
-        case .ready(let url):
+        case .ready(let source):
             Card(title: "설계 캔버스", systemImage: "info.circle") {
                 Text("\(store.displayName(for: project))의 문제 정의 · 리서치 · 페르소나 · 저니맵 · 솔루션 · 결산.")
                     .font(.body)
                     .foregroundStyle(.secondary)
-                Button("설계 캔버스 열기") { design.openCanvas(url) }
-                    .buttonStyle(.borderedProminent)
+                BlueprintOpenButton(title: "설계 캔버스 열기", source: source, prominent: true, sheetTitle: "설계 캔버스")
+                Text(source.label)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         case .missing:
             Card(title: "설계 캔버스가 없습니다", systemImage: "exclamationmark.triangle") {
                 Text("모든 앱에는 설계 캔버스가 있어야 합니다. \(store.displayName(for: project))에는 아직 없으니 만들어야 합니다.")
                     .font(.body)
-                Text("리포의 \(DesignDocsStore.folder)/\(DesignDocsStore.canvasFile) 로 저장하면 바로 여기서 열립니다. 문제 정의 · 리서치 · 페르소나 · 유저 저니맵 · 솔루션 · 문제 결산 순서로, ClipKeyboard 의 캔버스를 본보기로 삼으세요.")
+                Text("scripts/canvases/\(project).json 을 쓰고 scripts/build-canvases.py 를 돌리면 앱에 든 사본이 생깁니다. 리포의 \(DesignDocsStore.folder)/\(DesignDocsStore.canvasFile) 로 두어도 여기서 열립니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                 Button("폴더 보기") { design.revealFolder(for: project) }
@@ -91,8 +95,8 @@ struct DesignCanvasCard: View {
                     .buttonStyle(.borderedProminent)
             }
         case .unsupported:
-            Card(title: "맥에서 엽니다", systemImage: "desktopcomputer") {
-                Text("설계 캔버스는 앱 리포가 있는 맥에서만 열 수 있습니다.")
+            Card(title: "설계 캔버스가 없습니다", systemImage: "exclamationmark.triangle") {
+                Text("\(store.displayName(for: project))의 설계 캔버스가 이 앱에 아직 들어 있지 않습니다. 맥에서 scripts/canvases/\(project).json 을 쓰고 scripts/build-canvases.py 로 만드세요.")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }
@@ -106,56 +110,45 @@ struct DesignCanvasRollCall: View {
     @EnvironmentObject private var design: DesignDocsStore
 
     var body: some View {
-        if !DesignDocsStore.isSupported {
-            DesignCanvasCard(project: "")
-        } else if design.workspace == nil {
-            Card(title: "폴더를 한 번 골라 주세요", systemImage: "folder.badge.questionmark") {
-                Text("앱 리포들이 들어 있는 workspace/code 폴더를 고르면 앱마다 설계 캔버스가 있는지 봅니다.")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                Button("폴더 고르기") { design.chooseWorkspace() }
-                    .buttonStyle(.borderedProminent)
-            }
-        } else {
-            let rows = self.rows
-            let lacking = rows.filter { $0.url == nil }.count
-            Card(title: "설계 캔버스", systemImage: "info.circle") {
-                Text(lacking == 0
-                     ? "모든 앱에 설계 캔버스가 있습니다."
-                     : "모든 앱에는 설계 캔버스가 있어야 합니다. \(lacking)개 앱에 없으니 만들어야 합니다.")
-                    .font(.body)
-                    .foregroundStyle(lacking == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
-                ForEach(rows, id: \.project) { row in
-                    HStack(spacing: 8) {
-                        Image(systemName: row.url == nil ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                            .foregroundStyle(row.url == nil ? .orange : .green)
-                        Text(store.displayName(for: row.project))
+        let rows = self.rows
+        let lacking = rows.filter { $0.source == nil }.count
+        Card(title: "설계 캔버스", systemImage: "info.circle") {
+            Text(lacking == 0
+                 ? "모든 앱에 설계 캔버스가 있습니다."
+                 : "모든 앱에는 설계 캔버스가 있어야 합니다. \(lacking)개 앱에 없으니 만들어야 합니다.")
+                .font(.body)
+                .foregroundStyle(lacking == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
+            ForEach(rows, id: \.project) { row in
+                HStack(spacing: 8) {
+                    Image(systemName: row.source == nil ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .foregroundStyle(row.source == nil ? .orange : .green)
+                    Text(store.displayName(for: row.project))
+                        .font(.body)
+                    Spacer(minLength: 8)
+                    if let source = row.source {
+                        BlueprintOpenButton(title: "열기", source: source, sheetTitle: "설계 캔버스")
+                    } else {
+                        Text(row.reason)
                             .font(.body)
-                        Spacer(minLength: 8)
-                        if let url = row.url {
-                            Button("열기") { design.openCanvas(url) }
-                        } else {
-                            Text(row.reason)
-                                .font(.body)
-                                .foregroundStyle(.secondary)
-                        }
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
         }
     }
 
-    private var rows: [(project: String, url: URL?, reason: String)] {
-        let all: [(project: String, url: URL?, reason: String)] = store.allProjectKeys
+    private var rows: [(project: String, source: DesignBlueprints.Source?, reason: String)] {
+        let all: [(project: String, source: DesignBlueprints.Source?, reason: String)] = store.allProjectKeys
             .filter { $0 != Feedback.unclassifiedProject }
             .map { project in
                 switch design.canvasState(for: project) {
-                case .ready(let url): return (project, url, "")
+                case .ready(let source): return (project, source, "")
                 case .missing: return (project, nil, "만들어야 함")
                 case .noRepo: return (project, nil, "리포 모름")
-                case .noWorkspace, .unsupported: return (project, nil, "")
+                case .noWorkspace: return (project, nil, "폴더를 고르면 리포에서 찾음")
+                case .unsupported: return (project, nil, "")
                 }
             }
-        return all.filter { $0.url == nil } + all.filter { $0.url != nil }
+        return all.filter { $0.source == nil } + all.filter { $0.source != nil }
     }
 }

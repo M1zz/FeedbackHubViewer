@@ -1,0 +1,481 @@
+<!doctype html><html><head><meta charset=utf-8><title>쑥쑥용돈 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>쑥쑥용돈 설계 캔버스</h1><span>FamilyBank · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>용돈은 주는데 돈 공부는 안 된다</h2><p>아이에게 저축하라고, 이자가 붙는다고 말로 설명해도 와닿지 않는다. 용돈은 금방 쓰이고 끝나고, 이자 · 투자 · 위험은 겪어 볼 안전한 판이 없다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>만 원을 받은 날 편의점에서 다 쓰고, “엄마 나 돈 없어” 가 다음 날 저녁</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>“이자가 뭐야?” 에 설명했더니 “그럼 은행이 돈을 그냥 줘?” 로 끝난다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>주식이 뭐냐고 묻는데 진짜 돈으로 해 보게 할 수는 없다</div><div class="note" style="--r:-1deg"><small>관찰</small>용돈기입장은 사흘 쓰고 책상 서랍에. 지난달 용돈이 어디 갔는지 아무도 모른다</div></div>
+<div class="card"><span class="label">용돈 한 번이 남기는 것</span><div class="flow"><span>조르기</span><em>→</em><span>현금 주기</span><em>→</em><span>바로 쓰기</span><em>→</em><span>다 씀</span><em>→</em><span>설교</span><em>→</em><span>다음 용돈</span></div><div class="stat"><strong>0번</strong><span>아이가 모은 돈이 스스로 불어나는 걸 본 횟수. 저축은 참는 일로만 남는다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>아이가 진짜 돈의 위험 없이 <mark>우리 집 안에서 용돈 · 저축 · 투자를 직접 겪어 보며</mark> 돈의 원리를 익히게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>경제 교육 방법은 많은데 왜 몸에 안 남을까</h2><p>부모가 이미 써 보는 방법을 같은 기준으로 놓고, 겪어 보는 것과 안전한 것을 함께 만족하는 판을 찾았다.</p></div>
+<div class="card"><span class="label">대안 비교 · 돈의 원리 하나 기준</span><table class="cmp"><thead><tr><th>방법</th><th>직접 겪나</th><th>실패해도 괜찮나</th><th>한계</th></tr></thead><tbody><tr><td>현금 용돈 + 용돈기입장</td><td class="n">쓰기만</td><td class="n">예</td><td>이자 · 투자는 없고 기록은 사흘이면 멈춘다</td></tr><tr><td>어린이 체크카드 · 용돈 앱</td><td class="n">예</td><td class="n">아니오</td><td>진짜 돈이라 투자 실패를 연습할 수 없다</td></tr><tr><td>경제 동화 · 학습지</td><td class="n">아니오</td><td class="n">예</td><td>읽고 끝. 내 돈이 아니라 남의 이야기</td></tr><tr><td>부루마블 같은 보드게임</td><td class="n">놀이로</td><td class="n">예</td><td>판이 끝나면 돈도 사라진다. 일상과 이어지지 않는다</td></tr><tr class="me"><td>우리 집 화폐 은행</td><td class="n">예</td><td class="n">예</td><td>부모가 은행 일을 맡아야 한다</td></tr></tbody></table></div>
+<div class="card"><span class="label">플랫폼 · 심사 제약</span><div class="lim"><code>2.3.8</code><p>이름 · 부제에 ‘아이 · Kids’를 쓰면 어린이 카테고리 앱으로 읽힌다. 1.0.3 이 이 이유로 거절됐다.</p><code>진짜 돈 아님</code><p>금융 서비스가 아니다. 계좌 · 카드와 잇지 않고 집 안 화폐로만 움직인다.</p><code>같은 iCloud</code><p>기본 동기화는 같은 iCloud 계정의 기기끼리다. 각자 Apple ID 인 가족은 공유 구성이 더 필요하다.</p><code>부모 PIN</code><p>용돈 지급 · 차감과 자녀 폰 모드 벗어나기는 부모 PIN 4자리 뒤에만 둔다.</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>돈의 원리는 들어서가 아니라 겪어서 남는다. 아이 손으로 모으고, 쓰고, 잃어 봐야 한다.</p></div><div class="insight"><b>I-2</b><p>이자와 복리는 너무 느려서 안 보인다. 매주 붙는 이자로 시간을 줄여야 불어나는 게 눈에 보인다.</p></div><div class="insight"><b>I-3</b><p>투자의 핵심은 수익이 아니라 위험이다. 잃어도 괜찮은 돈이어야 위험을 가르칠 수 있다.</p></div><div class="insight"><b>I-4</b><p>집의 규칙이 흐리면 용돈은 협상이 된다. 간식 · 게임 시간에 가격표가 붙으면 조르기가 선택으로 바뀐다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>돈 이야기를 시작하고 싶은 두 부모</h2><p>같은 경제 교육이라도 가르치고 싶은 것이 다른 두 사람을 골랐다. 한 명은 모으기, 한 명은 위험.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">미</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>윤미선 · 초등 3학년 아들을 둔 회사원</h3><div class="meta"><span>38세</span><span>iPhone</span><span>아이는 엄마 폰 · 패드로</span></div><p class="quote">“저축하라고 하면 ‘왜?’ 라고 해요. 저도 설명을 못 하겠어요.”</p></div></div><div class="split"><div><h4>자주 드는 걱정</h4><div class="bars"><span>받자마자 다 씀</span><div style="--v:90%"></div><span>게임 시간 협상</span><div style="--v:80%"></div><span>용돈 기록 없음</span><div style="--v:60%"></div><span>설교가 잔소리로</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>모으면 불어나는 걸 보여 주기</li><li>간식 · 게임 시간을 약속으로</li><li>잔소리 대신 장부</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">재</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>강재훈 · 초등 5학년 딸을 둔 금융권 직장인</h3><div class="meta"><span>44세</span><span>iPhone</span><span>딸도 자기 폰이 있음</span></div><p class="quote">“주식 해 보고 싶다는데, 진짜 돈으로 잃어 보라고 할 순 없잖아요.”</p></div></div><div class="split"><div><h4>자주 드는 걱정</h4><div class="bars"><span>위험을 모르는 투자</span><div style="--v:90%"></div><span>물가 개념</span><div style="--v:60%"></div><span>딸 폰에서 따로 보기</span><div style="--v:60%"></div><span>설명이 너무 어려움</span><div style="--v:50%"></div></div></div><div><h4>원하는 것</h4><ul><li>잃어도 되는 연습판</li><li>딸 폰은 딸 화면만</li><li>개념을 순서대로 이야기하기</li></ul></div></div></div>
+<p class="hand">→ 미선 씨는 “모으는 습관과 집 규칙”, 재훈 씨는 “위험과 수익, 아이 혼자 쓰는 폰”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>미선 씨가 아들에게 저축을 가르치려다</h2><p>쑥쑥용돈 이전, 용돈 한 주의 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>조르기</div>
+<div class="stage"><small>02</small>현금 주기</div>
+<div class="stage"><small>03</small>바로 쓰기</div>
+<div class="stage"><small>04</small>설교</div>
+<div class="stage"><small>05</small>기입장 포기</div>
+<div class="rh">행동</div>
+<div>아이가 친구들은 용돈을 받는다며 조른다</div>
+<div>주말에 만 원을 준다</div>
+<div>다음 날 편의점에서 다 쓴다</div>
+<div>저축과 이자를 설명하지만 아이는 딴청</div>
+<div>용돈기입장은 사흘 만에 서랍으로</div>
+<div class="rh">생각</div>
+<div>“이제 용돈을 줘야 할 때인가”</div>
+<div>“이번엔 좀 모아 보겠지”</div>
+<div>“또 다 썼어?”</div>
+<div>“내가 설명을 못 하는 건가”</div>
+<div>“역시 우리 애는 안 되나 봐”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 조르기 3, 현금 주기 3, 바로 쓰기 2, 설교 1, 기입장 포기 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 85 C 124 85, 217 80, 279 85 C 341 90, 403 107, 465 118 C 527 128, 589 150, 651 150 C 713 150, 806 123, 837 118"/><circle class="emo-dot" cx="93" cy="85" r="8"/><circle class="emo-dot" cx="279" cy="85" r="8"/><circle class="emo-dot" cx="465" cy="118" r="8"/><circle class="emo-dot" cx="651" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="651" y="40" text-anchor="middle">최저점: 설명이 닿지 않음</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">얼마를, 어떤 규칙으로 줄지 정한 적이 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">준 돈이 어디에도 기록되지 않는다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">쓰는 건 즉시인데 모으는 보상은 보이지 않는다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>이자는 너무 느려서 말로만 존재한다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">기록이 부모 일이 되어 오래 못 간다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">우리 집 화폐 이름과 지급 규칙을 정하는 첫 설정</div>
+<div class="opp">모든 돈의 이동이 장부에 바로 남기</div>
+<div class="opp">가게 가격표로 쓰기 전에 한 번 비교하게</div>
+<div class="opp">매주 복리 이자가 붙는 저축통장과 미리 보기</div>
+<div class="opp">아이 폰을 아이 전용 지갑 화면으로</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다. 부모는 중앙은행, 아이는 고객이라는 그림 하나로 묶었다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 겪어야 남는다</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-4 규칙이 흐리다</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-2 이자가 안 보인다</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>I-3 위험을 가르친다</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>재훈: 아이 혼자 쓰는 폰</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>아이 손으로 돈을 움직이게 할 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>조르기를 선택으로 바꿀 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>불어나는 걸 눈으로 보게 할 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>잃어도 괜찮게 투자해 볼 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>아이 폰은 아이 것만 보이게 할 수 있을까?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>우리 집 화폐 이름 정하기, PIN 잠긴 부모 모드로 지급 · 차감</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>간식 · 게임 시간 가격표를 단 우리 집 가게, 바코드 결제</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>매주 복리 이자 저축통장, 복리 계산기</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>하루 한 번 시세가 바뀌는 모의 펀드 세 가지와 수익률 차트</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>자녀 폰 모드와 초대장 QR, 10단계 부모 가이드</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:35%;bottom:95%">용돈 지급 · 장부</div><div class="dot" style="left:40%;bottom:90%">저축 복리 이자</div><div class="dot" style="left:40%;bottom:80%">우리 집 가게</div><div class="dot v2" style="left:60%;bottom:75%">모의 펀드</div><div class="dot" style="left:45%;bottom:65%">부모 가이드</div><div class="dot v2" style="left:70%;bottom:60%">자녀 폰 모드</div><div class="dot" style="left:50%;bottom:45%">시장 탭 물가</div><div class="dot" style="left:55%;bottom:40%">바코드 결제</div><div class="dot v2" style="left:75%;bottom:55%">iCloud 동기화</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>실제 계좌 · 카드 연결</s><span>I-3: 진짜 돈이면 잃어 볼 수 없다. 금융 서비스가 된다</span></div><div><s>실제 주식 시세 연동</s><span>I-3: 아이가 볼 시장으로는 너무 크고 빠르다. 하루 한 번이면 충분하다</span></div><div><s>아이끼리 순위 · 경쟁</s><span>I-1: 비교가 아니라 내 돈의 변화를 겪는 게 목적이다</span></div><div><s>어린이 카테고리 · 아이 대상 이름</s><span>2.3.8 거절. 쓰는 사람은 부모다</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>부모가 이자율을 정하고, 지급하고, 가게 가격표를 관리해야 한다. 부모가 지치면 집 은행이 문을 닫는다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물 · 장면은 앱 스펙과 스토어 문구를 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.0.5 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>말로만 있던 이자 · 투자 · 집 규칙이 아이가 만지는 숫자가 됐다.</p>
+<div class="item"><h4>이자가 말로만 있다</h4><p>저축통장에 매주 복리 이자가 붙고, 얼마나 불어날지 미리 본다.</p><div class="src"><span>저니 04</span><span>I-2</span></div></div>
+<div class="item"><h4>투자를 진짜 돈으로 할 수 없다</h4><p>안정형 · 보통형 · 위험형 모의 펀드로 사고팔며 위험과 수익을 비교한다.</p><div class="src"><span>I-3</span><span>재훈</span></div></div>
+<div class="item"><h4>용돈이 협상이 된다</h4><p>간식 · 게임 시간에 부모가 정한 가격표. 아이는 가게에서 고르고 결제한다.</p><div class="src"><span>저니 03</span><span>I-4</span><span>미선</span></div></div>
+<div class="item"><h4>기록이 사흘이면 멈춘다</h4><p>모든 돈의 이동이 장부에 저절로 남아 날짜 · 구성원 · 종류별로 돌아본다.</p><div class="src"><span>저니 02</span><span>저니 05</span></div></div>
+<div class="item"><h4>기록을 열지 못하면 꺼졌다</h4><p>1.0.3 에서 고쳤고, 매일 자동 백업과 되살리기를 붙였다.</p><div class="src"><span class="real">실제 기록</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>4</span></div>
+<p>“부모가 중앙은행”을 고른 순간 따라온 비용들.</p>
+<div class="item"><h4>부모가 은행 일을 맡는다</h4><p>지급 · 이자율 · 가격표를 정하고 지켜야 한다. 용돈기입장의 수고가 부모 쪽 관리로 옮겨 갔다.</p><div class="src"><span>솔루션 선택</span><span>추론</span></div></div>
+<div class="item"><h4>아이 대상이라 심사에 걸렸다</h4><p>1.0.3 이 2.3.8(이름 · 부제의 아이 대상 표현)과 2.1(b)(샌드박스에서 구매 단추가 안 섬)로 거절. 14개 언어 이름 · 12개 언어 부제와 검색 그림 20개 언어를 다시 썼다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>“모든 기능 무료”를 고쳐 써야 했다</h4><p>11월 6일 무료 · Plus · Pro 를 들였고, 다음 날 23개 언어 소개 페이지의 무료 문구를 사실대로 고쳤다. 상품을 못 불러온 기기는 한도로 막지 않게 했다.</p><div class="src"><span class="real">실제 기록</span><span>가격</span></div></div>
+<div class="item"><h4>동기화가 유료 칸이 됐다</h4><p>아이 폰과 부모 폰이 같은 장부를 보는 iCloud 동기화가 Pro 다. 자녀 폰 모드를 제대로 쓰려면 결제가 따라온다.</p><div class="src"><span>가격</span><span>재훈</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>3</span></div>
+<p>플랫폼 한계이거나, 기록이 없어서 답을 못 낸 것들.</p>
+<div class="item"><h4>각자 Apple ID 인 가족</h4><p>기본 동기화는 같은 iCloud 계정끼리다. 아이가 자기 Apple ID 를 쓰면 공유 구성이 더 필요하다.</p><div class="src"><span>플랫폼 한계</span></div></div>
+<div class="item"><h4>진짜 돈으로 이어지나</h4><p>우리 집 화폐에서 배운 저축이 실제 용돈 습관으로 옮겨 가는지는 앱이 알 수 없다.</p><div class="src"><span>검증 필요</span></div></div>
+<div class="item"><h4>부모에게 닿기</h4><p>아이 대상 표현을 뺀 뒤 ‘가족 · 집’ 말로 검색에 걸리는지, 다운로드 기록이 레포에 없다.</p><div class="src"><span>유입</span><span>검증 필요</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">부모의 은행 일을 줄이면서도 아이가 매주 자기 돈의 변화를 보러 오게 하려면 어떻게 할 수 있을까?</p><p class="draftnote" style="margin:0">1.0.3 심사 거절, 요금제 도입과 문구 정정, 릴리즈 노트는 실제 기록, 페르소나와 사용 장면은 앱 구조에서 추론한 초안입니다. 다운로드 수치는 레포에 없습니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

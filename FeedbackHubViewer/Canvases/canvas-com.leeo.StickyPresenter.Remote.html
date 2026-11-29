@@ -1,0 +1,483 @@
+<!doctype html><html><head><meta charset=utf-8><title>StickyPresenterRemote 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>StickyPresenterRemote 설계 캔버스</h1><span>StickyPresenter Remote · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>발표 중엔 Mac의 타이머에 손이 닿지 않는다</h2><p>강단에 서면 Mac은 저만치 떨어져 있다. 시간을 늘리거나 슬라이드를 가린 타이머를 옮기려면 청중 앞에서 Mac까지 걸어가야 한다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>질문이 길어지자 발표자가 말을 멈추고 노트북까지 걸어가 타이머에 1분을 더한다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>타이머 창이 그래프 범례를 가렸는데, 끌어 옮기려면 트랙패드를 만져야 한다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>뒷자리 학생이 “몇 분 남았어요?” 묻는다. 타이머 글씨가 작다</div><div class="note" style="--r:-1deg"><small>관찰</small>Mac을 만지는 순간 화면에 커서와 메뉴가 떠 청중이 그쪽을 본다</div></div>
+<div class="card"><span class="label">발표 중 타이머를 고치는 일</span><div class="flow"><span>말 멈춤</span><em>→</em><span>Mac까지 이동</span><em>→</em><span>창 찾기</span><em>→</em><span>고치기</span><em>→</em><span>돌아오기</span><em>→</em><span>말 다시 잇기</span></div><div class="stat"><strong>몇 걸음</strong><span>강단과 Mac 사이를 오가는 동안 청중의 시선이 발표자에서 노트북 화면으로 옮겨 간다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>Mac에서 멀리 떨어진 강단에서도 <mark>손안의 iPhone으로</mark> Mac 타이머를 그대로 조작하게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>이미 있는 리모컨은 왜 타이머를 못 다룰까</h2><p>발표 중 Mac을 멀리서 다루는 방법을 같은 기준(타이머를 다루는지, 설정 없이 붙는지)으로 비교했다. 이 앱은 혼자 쓰는 앱이 아니라 Mac용 StickyPresenter의 짝이다.</p></div>
+<div class="card"><span class="label">대안 비교 · 강단에서 타이머를 고칠 때</span><table class="cmp"><thead><tr><th>방법</th><th>타이머 조작</th><th>준비</th><th>한계</th></tr></thead><tbody><tr><td>Mac까지 걸어가기</td><td>가능</td><td>없음</td><td>흐름이 끊기고 청중이 화면을 본다</td></tr><tr><td>슬라이드 넘김 리모컨</td><td>불가</td><td>기기 구입</td><td>넘기기만 하고 시간은 못 다룬다</td></tr><tr><td>화면 공유 · 원격 앱</td><td>가능하지만 작음</td><td>계정, 설정</td><td>작은 폰에 Mac 화면 전체, 손이 많이 간다</td></tr><tr class="me"><td>짝 맺은 타이머 리모컨</td><td>버튼 하나</td><td>같은 Wi-Fi, 코드 한 번</td><td>Mac 앱이 꼭 있어야 한다</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 · 심사 제약</span><div class="lim"><code>같은 Wi-Fi</code><p>서버 없이 로컬 네트워크로 직접 주고받는다. 로컬 네트워크 허용을 받아야 한다.</p><code>짝 앱</code><p>혼자서는 아무것도 안 된다. 심사에서도 Mac과 함께 쓰는 모습을 화면 녹화로 보여 줘야 했다.</p><code>ITMS-90626</code><p>워치 Siri 설명에 기기 이름이 들어가자 업로드가 막혔다.</p><code>한 레코드</code><p>1.2.0부터 Mac 앱과 같은 App Store 레코드. 이름 · 부제 · 개인정보 주소가 Mac과 글자까지 같아야 한다.</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>발표자가 멀리서 하고 싶은 건 Mac 전체가 아니라 타이머 몇 가지다. 버튼 몇 개면 된다.</p></div><div class="insight"><b>I-2</b><p>연결은 발표 직전에 한다. 매번 코드를 넣게 하면 무대에서 쓰지 않는다.</p></div><div class="insight"><b>I-3</b><p>타이머가 슬라이드를 가리는 일이 생각보다 잦다. 옮기기도 리모컨의 일이다.</p></div><div class="insight"><b>I-4</b><p>발표 중엔 화면도 못 본다. 손목이 울려 주면 보지 않고도 안다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>Mac과 멀어지는 두 사람</h2><p>강단에서 Mac과의 거리가 가장 먼 두 사람을 골랐다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">규</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>정규민 · 큰 강의실의 강사</h3><div class="meta"><span>45세</span><span>MacBook + iPhone + Apple Watch</span><span>Mac 앱 StickyPresenter 사용</span></div><p class="quote">“Mac은 교탁에 있고, 저는 칠판 앞에 있어요.”</p></div></div><div class="split"><div><h4>수업 중 반복되는 일</h4><div class="bars"><span>시간 늘리러 교탁까지</span><div style="--v:90%"></div><span>쉬는 시간 타이머 시작</span><div style="--v:70%"></div><span>타이머 크게 키우기</span><div style="--v:60%"></div><span>남은 시간 힐끔</span><div style="--v:70%"></div></div></div><div><h4>원하는 것</h4><ul><li>손안에서 30초 더하기</li><li>프리셋으로 바로 새 타이머</li><li>손목 진동으로 5분 전 알림</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">나</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>오나래 · 행사 사회자</h3><div class="meta"><span>31세</span><span>iPhone</span><span>무대 위, Mac은 음향석</span></div><p class="quote">“타이머가 연사 슬라이드를 가렸는데 음향석까지 갈 수가 없었어요.”</p></div></div><div class="split"><div><h4>행사 중 반복되는 일</h4><div class="bars"><span>연사별 타이머 바꾸기</span><div style="--v:80%"></div><span>가린 타이머 옮기기</span><div style="--v:80%"></div><span>청중에게 타이머 감추기</span><div style="--v:50%"></div><span>연결 끊김 확인</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>축소판 화면에서 끌어 옮기기</li><li>한 번 맺으면 저절로 연결</li><li>못 붙을 때 이유</li></ul></div></div></div>
+<p class="hand">→ 규민이는 “시간 조정과 손목 알림”, 나래는 “타이머 위치와 연결 안정”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>규민이의 90분 강의 중 질문 시간</h2><p>리모컨 이전, 강단에서 질문을 받다 타이머를 고쳐야 했던 순간의 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>질문</div>
+<div class="stage"><small>02</small>이동</div>
+<div class="stage"><small>03</small>가림</div>
+<div class="stage"><small>04</small>확인</div>
+<div class="stage"><small>05</small>다음 수업</div>
+<div class="rh">행동</div>
+<div>질문이 이어져 시간이 모자람</div>
+<div>말을 끊고 교탁까지 걸어감</div>
+<div>다음 장표에서 타이머가 그래프를 가림</div>
+<div>판서하며 남은 시간을 볼 수 없음</div>
+<div>다른 강의실에서 리모컨을 다시 연결</div>
+<div class="rh">생각</div>
+<div>“2분만 더 받고 싶은데”</div>
+<div>“학생들 앞에서 이게 뭐람”</div>
+<div>“저걸 또 옮기러 가야 하나”</div>
+<div>“지금 몇 분 남았지”</div>
+<div>“코드 또 넣어야 하나, 와이파이가 달라서 안 붙나”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 질문 3, 이동 1, 가림 2, 확인 2, 다음 수업 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 85 C 124 96, 217 145, 279 150 C 341 155, 403 123, 465 118 C 527 112, 589 118, 651 118 C 713 118, 806 118, 837 118"/><circle class="emo-dot" cx="93" cy="85" r="8"/><circle class="emo-dot" cx="279" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="465" cy="118" r="8"/><circle class="emo-dot" cx="651" cy="118" r="8"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="279" y="40" text-anchor="middle">최저점: 말을 끊고 Mac까지</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">시간을 늘리려면 Mac까지 가야 한다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>청중 앞에서 흐름이 끊긴다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">떠 있는 타이머가 슬라이드 내용을 가린다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">화면을 볼 틈이 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">연결이 안 될 때 이유를 모른다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">손안에서 30초 더하기 · 빼기</div>
+<div class="opp">강단을 떠나지 않는 조작</div>
+<div class="opp">Mac 화면 축소판에서 끌어 옮기기</div>
+<div class="opp">Apple Watch에 크게, 5분 · 1분 전 진동</div>
+<div class="opp">짝 맺은 Mac에 저절로 연결, 원인 체크리스트</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 타이머 몇 가지면 된다</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 발표 직전 연결</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 가리는 타이머</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>I-4 보지 않고 알기</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>나래: 연결 불안</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>버튼 몇 개로 끝낼 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>한 번 맺으면 저절로?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>Mac을 안 만지고 비켜 놓게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>손목으로 알게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>못 붙을 때 이유를?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>시작 · 일시정지 · 초기화, 30초 더하기 · 빼기, 3 · 5 · 10 · 15분 프리셋</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>네 자리 코드 한 번, 그다음은 짝 맺은 Mac에 자동 연결</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>Mac 화면 축소판에서 끌어 옮기기, 감추기, 크기 S · M · L</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>Apple Watch 남은 시간, 5분 · 1분 · 끝 진동, Digital Crown 30초</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>Mac을 못 찾으면 원인 체크리스트</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:30%;bottom:95%">타이머 버튼</div><div class="dot" style="left:15%;bottom:85%">30초 더하기 · 빼기</div><div class="dot" style="left:50%;bottom:80%">자동 재연결</div><div class="dot v2" style="left:65%;bottom:65%">축소판에서 옮기기</div><div class="dot" style="left:15%;bottom:55%">프리셋 타이머</div><div class="dot" style="left:25%;bottom:50%">연결 원인 체크리스트</div><div class="dot v2" style="left:70%;bottom:55%">Apple Watch</div><div class="dot" style="left:20%;bottom:30%">단축어 시작</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>슬라이드 넘기기</s><span>타이머만 다룬다. 앱에 없는 기능이라 키워드에서도 뺐다</span></div><div><s>노트 · 대본을 폰으로 보내기</s><span>대본은 Mac 밖으로 나가지 않는다는 약속</span></div><div><s>서버 · 계정 연결</s><span>같은 Wi-Fi 직접 연결로. 계정도 분석도 없다</span></div><div><s>따로 사는 리모컨 Pro</s><span>Mac과 두 번 사야 했다. 같은 레코드로 합쳐 한 번 사면 양쪽</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>Mac 앱 없이 이 앱만 받은 사람은 아무것도 할 수 없다. 강의실 Wi-Fi가 기기끼리 통신을 막으면 연결 자체가 안 된다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물은 앱 스펙과 스토어 설명을 바탕으로 재구성한 초안입니다. 이 번들 ID(com.leeo.StickyPresenter.Remote)는 1.2.0에서 Mac 앱의 번들 ID로 합쳐졌고, 레포는 Auto/StickyPresenter/StickyPresenterRemote 에 있습니다.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.2.0에서 Mac 앱과 하나가 된 이후 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>강단을 떠나지 않고 타이머를 다룬다.</p>
+<div class="item"><h4>시간을 늘리러 Mac까지 간다</h4><p>손안에서 30초씩 더하고 뺀다.</p><div class="src"><span>저니 01</span><span>I-1</span></div></div>
+<div class="item"><h4>청중 앞에서 흐름이 끊긴다</h4><p>폰에서 누르면 Mac 타이머가 바로 반응한다.</p><div class="src"><span>저니 02</span></div></div>
+<div class="item"><h4>타이머가 슬라이드를 가린다</h4><p>Mac 화면 축소판에서 끌어 옮기고, 옆 화면으로 넘기거나 감춘다.</p><div class="src"><span>저니 03</span><span>I-3</span></div></div>
+<div class="item"><h4>판서 중 시간을 못 본다</h4><p>Apple Watch가 남은 시간을 보여 주고 5분 · 1분 전에 손목이 울린다.</p><div class="src"><span>저니 04</span><span>I-4</span></div></div>
+<div class="item"><h4>매번 코드를 넣는다</h4><p>한 번 짝을 맺으면 그 Mac에만 저절로 붙는다.</p><div class="src"><span>I-2</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>5</span></div>
+<p>“Mac의 짝”이라는 구조가 만든 비용들.</p>
+<div class="item"><h4>혼자 쓰는 앱이 아니라 설명해야 한다</h4><p>스토어 첫 줄과 온보딩 첫 장에서 Mac 앱이 필요하다고 먼저 밝힌다.</p><div class="src"><span>솔루션 선택</span></div></div>
+<div class="item"><h4>심사가 정보를 더 달라고 했다</h4><p>iPhone 판이 2.1 Information Needed로 멈췄다. 실기기 화면 녹화와 여섯 항목 답을 붙였다.</p><div class="src"><span class="real">실제 기록</span><span>심사</span></div></div>
+<div class="item"><h4>번들 ID를 바꿔야 했다</h4><p>한 번 사면 양쪽에서 열리게 하려고 리모컨을 Mac 레코드로 옮겼다. 리모컨 전용 상품과 옛 사용자 판정은 뺐다.</p><div class="src"><span class="real">실제 기록</span><span>전환 비용</span></div></div>
+<div class="item"><h4>권한 문구가 모두 한국어였다</h4><p>로컬 네트워크 허용을 모든 언어에서 한국어로 묻고 있었다. 24개 언어로 고쳤다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>무료가 3번까지로</h4><p>합친 뒤 리모컨은 발표 3번까지 무료, 그다음은 Pro.</p><div class="src"><span>결제</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>구조상 남았거나 숫자가 없는 것들.</p>
+<div class="item"><h4>기기끼리 막힌 Wi-Fi</h4><p>학교 · 행사장 Wi-Fi가 기기 간 통신을 막으면 붙지 않는다. 체크리스트로 알릴 뿐이다.</p><div class="src"><span>플랫폼 한계</span><span>저니 05</span></div></div>
+<div class="item"><h4>워치는 iPhone을 거친다</h4><p>워치로 조작하려면 iPhone에서 리모컨이 열려 있어야 한다.</p><div class="src"><span>기술 제약</span></div></div>
+<div class="item"><h4>옛 리모컨 사용자</h4><p>따로 받은 옛 앱 사용자가 새 레코드로 옮겨 왔는지 알 기록이 없다.</p><div class="src"><span>검증 필요</span></div></div>
+<div class="item"><h4>누가 쓰는가</h4><p>다운로드와 Mac 대비 연결 비율 수치가 레포에 없다.</p><div class="src"><span>검증 필요</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">Mac 앱을 쓰는 발표자가 리모컨이 있다는 걸 발표 전에 알고 한 번에 짝을 맺게 하려면 어떻게 안내해야 할까?</p><p class="draftnote" style="margin:0">번들 ID 합치기, 2.1 Information Needed, ITMS-90626, 권한 문구 오류, 무료 3번 한도는 레포의 실제 기록이고, 페르소나와 저니맵, 우선순위 값은 추론한 초안입니다. 마인드맵의 ‘결제 없음’은 합치기 이전 기준입니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

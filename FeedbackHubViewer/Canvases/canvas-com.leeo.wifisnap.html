@@ -1,0 +1,484 @@
+<!doctype html><html><head><meta charset=utf-8><title>마이파이 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>마이파이 설계 캔버스</h1><span>WifiSnap · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>와이파이 비밀번호를 불러 주고 받아 적는다</h2><p>카페 벽의 비밀번호는 0과 O, 대문자와 소문자 사이에서 몇 번씩 틀린다. 집이나 가게에서는 손님이 올 때마다 같은 열두 글자를 다시 불러 준다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>카페 안내판 앞에서 &quot;이거 영어 오예요, 숫자 영이에요?&quot; 하고 직원을 다시 부른다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>세 번째 틀리고 나서야 대문자였다는 걸 안다. 그사이 커피가 식는다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>집들이 온 친구가 &quot;와이파이 뭐야?&quot; 묻자 공유기 밑바닥을 뒤집어 사진을 찍어 보낸다</div><div class="note" style="--r:-1deg"><small>관찰</small>펜션 사장님은 비밀번호를 손글씨로 써서 코팅해 붙였다. 비밀번호를 바꾸면 다시 쓴다</div></div>
+<div class="card"><span class="label">안내판 와이파이 연결 1회에 드는 동작</span><div class="flow"><span>안내판 찾기</span><em>→</em><span>설정 앱 열기</span><em>→</em><span>와이파이 목록에서 이름 고르기</span><em>→</em><span>비밀번호 입력</span><em>→</em><span>틀림</span><em>→</em><span>다시 입력</span></div><div class="stat"><strong>2~3번</strong><span>헷갈리는 글자 때문에 다시 친다. 실패 이유를 알려 주지 않아 어느 글자가 틀렸는지 모른다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>와이파이 비밀번호를 <mark>한 글자도 받아 적지 않고</mark>, 찍거나 비추기만 하면 연결되게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>iOS 기본 공유와 QR 생성기가 있는데 왜 여전히 불러 줄까</h2><p>접속하는 사람과 비밀번호를 나눠 주는 사람, 양쪽 입장에서 기존 방법을 같은 기준으로 비교하고 iOS 와이파이 API의 제약을 먼저 확인했다.</p></div>
+<div class="card"><span class="label">대안 비교 · 연결 1회 기준</span><table class="cmp"><thead><tr><th>방법</th><th>받아 적기</th><th>누가 되나</th><th>한계</th></tr></thead><tbody><tr><td>비밀번호 불러 주기</td><td>있음</td><td>누구나</td><td>헷갈리는 글자, 매번 반복</td></tr><tr><td>iOS 기본 암호 공유</td><td>없음</td><td>서로 연락처에 있는 Apple 기기끼리</td><td>손님 · 안드로이드 · 처음 보는 사람은 안 됨</td></tr><tr><td>웹 QR 생성기</td><td>없음(만들 때 한 번)</td><td>카메라 있는 누구나</td><td>꾸미기 · 인쇄 · 다시 고치기가 따로</td></tr><tr class="me"><td>찍어서 연결 + QR 안내판</td><td>없음</td><td>누구나</td><td>iOS는 저장된 비밀번호를 앱에 주지 않음</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 제약 (iOS 와이파이)</span><div class="lim"><code>비밀번호 비공개</code><p>iOS는 어떤 앱에도 와이파이 비밀번호를 주지 않는다. 내 와이파이 QR은 처음 한 번 직접 입력해야 한다</p><code>위치 권한</code><p>지금 연결된 와이파이 이름을 읽으려면 위치 권한이 필요하다. 사용자가 이유를 묻는 지점</p><code>Hotspot API</code><p>앱이 직접 연결하는 기능은 실기기에서만, 앞에 떠 있는 앱에서만 된다. 위젯은 연결 정보를 못 읽는다</p><code>OCR 오독</code><p>사진 글자 인식은 0 · O, 1 · l · I, 5 · S를 자주 헷갈린다. 인식만으로는 끝나지 않는다</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>문제는 비밀번호가 길어서가 아니라 사람 손과 귀를 거쳐서다. 글자를 옮기는 사람을 빼면 틀릴 일이 없다.</p></div><div class="insight"><b>I-2</b><p>인식은 늘 조금 틀린다. 틀렸을 때 어느 글자가 의심스러운지 보여 주는 게 완벽한 인식보다 중요하다.</p></div><div class="insight"><b>I-3</b><p>나눠 주는 쪽은 한 번 만든 걸 오래 쓴다. 사장님에게는 공유가 아니라 벽에 붙일 물건이 필요하다.</p></div><div class="insight"><b>I-4</b><p>같은 곳은 다시 간다. 그때 그 와이파이를 장소로 기억해 두면 다시 찾지 않아도 된다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>비밀번호의 양쪽 끝에 선 두 사람</h2><p>한 사람은 매일 남의 와이파이에 붙고, 한 사람은 매일 자기 와이파이를 알려 준다. 같은 비밀번호, 다른 고통이다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">예</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>조예린 · 카페를 옮겨 다니며 일하는 프리랜서 번역가</h3><div class="meta"><span>30세</span><span>iPhone + MacBook</span><span>일주일에 카페 네댓 곳</span></div><p class="quote">“비밀번호 세 번 틀리면 그냥 핫스팟 켜요.”</p></div></div><div class="split"><div><h4>자주 겪는 순간</h4><div class="bars"><span>0이냐 O냐</span><div style="--v:90%"></div><span>대소문자 틀림</span><div style="--v:80%"></div><span>지난번 그 카페 비번</span><div style="--v:65%"></div><span>직원 다시 부르기</span><div style="--v:55%"></div></div></div><div><h4>원하는 것</h4><ul><li>안내판을 찍으면 바로 연결</li><li>틀린 글자가 어디인지 알기</li><li>다시 가면 저절로 꺼내 주기</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">태</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>문태호 · 바닷가 펜션 네 동을 운영하는 사장님</h3><div class="meta"><span>47세</span><span>iPhone 주사용</span><span>주말마다 손님 체크인</span></div><p class="quote">“체크인할 때마다 와이파이 비번을 세 번은 불러 줘요.”</p></div></div><div class="split"><div><h4>자주 겪는 순간</h4><div class="bars"><span>체크인 때 불러 주기</span><div style="--v:90%"></div><span>손님 전화 &quot;와이파이 안 돼요&quot;</span><div style="--v:70%"></div><span>안내판 다시 만들기</span><div style="--v:60%"></div><span>동마다 다른 비번</span><div style="--v:75%"></div></div></div><div><h4>원하는 것</h4><ul><li>방마다 붙일 안내판 몇 장</li><li>가게 이름과 로고 넣기</li><li>집에서 바로 인쇄</li></ul></div></div></div>
+<p class="hand">→ 예린이는 “받아 적지 않고 연결”, 태호 씨는 “불러 주지 않아도 되는 안내판”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>예린이가 처음 간 카페에서 와이파이에 붙기까지</h2><p>마이파이 이전, 마감 원고를 들고 낯선 카페에 들어가 접속하는 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>자리 잡기</div>
+<div class="stage"><small>02</small>옮겨 적기</div>
+<div class="stage"><small>03</small>틀림</div>
+<div class="stage"><small>04</small>직원 부르기</div>
+<div class="stage"><small>05</small>다음 방문</div>
+<div class="rh">행동</div>
+<div>노트북을 펴고 벽의 와이파이 안내판을 찾는다</div>
+<div>설정 앱에서 이름을 고르고 비밀번호를 친다</div>
+<div>&quot;암호가 올바르지 않습니다&quot;가 두 번 뜬다</div>
+<div>줄 선 손님 사이로 직원에게 비밀번호를 다시 묻는다</div>
+<div>일주일 뒤 같은 카페에서 똑같이 다시 친다</div>
+<div class="rh">생각</div>
+<div>“어디 붙어 있지? 아 저기 계산대 옆”</div>
+<div>“cafe_B 랑 cafe_B_5G 중에 뭐지?”</div>
+<div>“…0이 아니라 O였나? 대문자였나?”</div>
+<div>“바쁘신데 죄송하네…”</div>
+<div>“지난번에 분명 했는데 왜 또 치고 있지”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 자리 잡기 3, 옮겨 적기 3, 틀림 1, 직원 부르기 2, 다음 방문 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 85 C 124 85, 217 74, 279 85 C 341 96, 403 145, 465 150 C 527 155, 589 123, 651 118 C 713 112, 806 118, 837 118"/><circle class="emo-dot" cx="93" cy="85" r="8"/><circle class="emo-dot" cx="279" cy="85" r="8"/><circle class="emo-dot" cx="465" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="651" cy="118" r="8"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="465" y="40" text-anchor="middle">최저점: 어느 글자가 틀렸는지 모름</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">안내판이 멀거나 영수증 구석에 작게 있다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="pain">이름이 비슷한 와이파이가 여러 개라 고르기 어렵다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>어느 글자가 틀렸는지 알 길이 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">남의 시간을 빼앗는 미안함<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">와이파이를 장소와 함께 기억하지 못한다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">멀리서 찍은 사진, 영수증 사진도 읽게</div>
+<div class="opp">읽은 이름을 주변 와이파이와 맞춰 바로 채우게</div>
+<div class="opp">헷갈리는 글자와 대소문자를 바꿔 다시 시도하게</div>
+<div class="opp">사장님 쪽에서 찍기만 하면 되는 QR 안내판을 두게</div>
+<div class="opp">연결한 곳을 지도에 남기고 근처에 오면 먼저 보여 주게</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다. 접속하는 쪽은 무료, 나눠 주는 쪽의 물건은 Plus로 선을 그었다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 사람 손을 뺀다</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 틀린 곳을 보여 준다</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-1 불러 주지 않는다</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>I-3 벽에 붙일 물건</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>I-4 장소로 기억</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>찍기만 하면 연결되게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>인식이 틀려도 내가 고치게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>내 와이파이를 비추기만 하면 나누게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>사장님이 몇 번 탭으로 안내판을?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>다시 가면 저절로 꺼내 주게?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>안내판 · 영수증 사진을 읽어 바로 연결, 카메라를 대기만 해도 읽기</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>사진에서 뽑은 조각을 끌어다 칸에 넣기, 헷갈린 글자 · 대소문자 바로 고치기</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>지금 와이파이 · 핫스팟 QR, 보여 줄 때 화면 자동 밝기</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>7가지 테마 안내판, 카드형 · A4 포스터, AirPrint 인쇄</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>연결했던 곳 지도, 근처 150m 와이파이를 맨 위에, 위젯 QR</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:55%;bottom:95%">찍어서 연결</div><div class="dot" style="left:50%;bottom:80%">조각 끌어 고치기</div><div class="dot" style="left:35%;bottom:75%">헷갈린 글자 다시 시도</div><div class="dot" style="left:25%;bottom:85%">내 와이파이 QR</div><div class="dot" style="left:45%;bottom:80%">손님 안내판</div><div class="dot" style="left:30%;bottom:55%">A4 · 로고</div><div class="dot" style="left:40%;bottom:55%">근처 와이파이 · 지도</div><div class="dot" style="left:45%;bottom:50%">위젯 QR</div><div class="dot" style="left:40%;bottom:35%">Siri · 검색 · 단축어</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>저장된 비밀번호 자동으로 가져오기</s><span>iOS가 어떤 앱에도 비밀번호를 주지 않음</span></div><div><s>주변 공개 와이파이 비밀번호 공유 지도</s><span>남의 비밀번호를 퍼뜨리는 일, 개인정보와 신뢰 문제</span></div><div><s>서버에 와이파이 백업</s><span>비밀번호는 기기 안에만, 백업도 기기 · iCloud 파일로</span></div><div><s>NFC 태그 안내판</s><span>태그를 따로 사야 해 사장님 문턱이 높음, 인쇄로 충분</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>찍어서 연결은 실기기에서만 확인할 수 있고, 조명 · 글꼴에 따라 인식률이 흔들린다. 무료 한도(와이파이 20개, 안내판 1장)가 사장님에게 너무 일찍, 접속하는 사람에게는 거의 오지 않는다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물 · 장면은 앱 스펙과 관찰을 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.0.6 출시 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>6</span></div>
+<p>처음 정의한 문제의 핵심, 비밀번호를 사람이 옮겨 적는 일은 대부분 사라졌다.</p>
+<div class="item"><h4>비밀번호를 옮겨 친다</h4><p>안내판이나 영수증을 찍거나 카메라를 대기만 하면 아이디와 비밀번호를 읽어 바로 연결한다.</p><div class="src"><span>저니 02</span><span>I-1</span></div></div>
+<div class="item"><h4>어느 글자가 틀렸는지 모른다</h4><p>연결이 안 되면 0 · O, 1 · l 같은 헷갈린 글자와 대소문자를 바로 바꿔 다시 시도한다(1.0.3).</p><div class="src"><span>저니 03</span><span>I-2</span></div></div>
+<div class="item"><h4>인식이 틀리면 처음부터</h4><p>사진 위를 문지르거나 뽑은 조각을 끌어다 칸에 넣어 사람이 마지막을 고친다.</p><div class="src"><span>I-2</span></div></div>
+<div class="item"><h4>손님에게 불러 준다</h4><p>지금 와이파이와 핫스팟을 QR 한 장으로. 비출 때 화면이 자동으로 밝아진다.</p><div class="src"><span>저니 04</span><span>태호</span></div></div>
+<div class="item"><h4>안내판을 손으로 만든다</h4><p>7가지 테마, 가게 이름 · 로고, 카드형 · A4 포스터로 만들어 바로 인쇄한다.</p><div class="src"><span>I-3</span><span>태호</span></div></div>
+<div class="item"><h4>갔던 곳에서 또 찾는다</h4><p>연결했던 곳을 지도에 남기고, 근처에 오면 그곳 와이파이를 맨 위에 보여 준다.</p><div class="src"><span>저니 05</span><span>I-4</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>5</span></div>
+<p>&#x27;찍어서 연결&#x27;과 &#x27;나눠 주는 물건&#x27;을 고른 순간 따라온 비용들.</p>
+<div class="item"><h4>위치 권한을 왜 묻는지 설명해야 한다</h4><p>지금 와이파이 이름을 읽고 근처 와이파이를 고르려면 위치가 필요하다. 와이파이 앱이 위치를 묻는 게 낯설다.</p><div class="src"><span>기술 제약</span><span>첫 실행</span></div></div>
+<div class="item"><h4>내 와이파이 비밀번호는 결국 한 번 친다</h4><p>iOS가 비밀번호를 주지 않아, 공유하는 쪽은 처음 한 번 직접 입력해야 한다.</p><div class="src"><span>플랫폼 한계</span></div></div>
+<div class="item"><h4>유료 칸이 심사에서 두 번 설명을 요구했다</h4><p>Plus · Pro, 주 · 월 · 연 · 평생, 팁까지 인앱 13개. 앞선 구매가 있어야 보이는 2개를 심사가 못 찾아 2.1(b) 문제가 생겼고, 찾는 길을 심사 메모에 적었다.</p><div class="src"><span class="real">실제 기록</span><span>유료화</span></div></div>
+<div class="item"><h4>무료 선이 사장님에게만 빨리 온다</h4><p>안내판은 무료로 1장, 테마 2개까지. 접속하는 사람은 거의 막히지 않고, 돈을 낼 사람은 사장님 쪽에 몰린다.</p><div class="src"><span>솔루션 선택</span><span>검증 필요</span></div></div>
+<div class="item"><h4>화면이 잘 안 열리던 버튼들</h4><p>같은 화면에 시트가 둘이라 QR · 사진 고르기가 서로 막혔고, 현재 와이파이를 못 읽으면 버튼이 반응하지 않았다. 하나로 묶고 직접 입력 길을 더했다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>플랫폼 한계이거나, 아직 데이터가 없어서 답을 못 낸 것들.</p>
+<div class="item"><h4>안내판이 없는 곳</h4><p>비밀번호를 말로만 알려 주는 곳에서는 여전히 받아 적는다.</p><div class="src"><span>범위 밖</span></div></div>
+<div class="item"><h4>비밀번호가 바뀌면 옛 안내판이 남는다</h4><p>사장님이 비밀번호를 바꾸면 인쇄한 안내판을 다시 뽑아야 한다. 바뀐 걸 알려 줄 길이 없다.</p><div class="src"><span>태호</span><span class="st part" data-g="△" style="padding:1px 7px">일부</span></div></div>
+<div class="item"><h4>실제 인식률</h4><p>글꼴 · 조명 · 손글씨에 따른 성공률을 실기기 데이터로 모은 적이 없다.</p><div class="src"><span>검증 필요</span></div></div>
+<div class="item"><h4>사장님은 어디서 이 앱을 알게 되나</h4><p>검색어는 &#x27;와이파이 비밀번호&#x27;로 접속하는 사람 쪽이다. 안내판을 찾는 사장님에게 닿는 길은 아직 없다.</p><div class="src"><span>유입</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">비밀번호를 바꾼 사장님이 이미 붙여 둔 안내판까지 한 번에 바로잡게 하려면 어떻게 할까?</p><p class="draftnote" style="margin:0">2.1(b) 심사 메모, 버튼 · 시트 버그 수정, 무료 한도(와이파이 20개 · 안내판 1장)는 레포의 실제 기록입니다. 다운로드 수치는 레포에 없어 쓰지 않았고, 나머지는 앱 구조에서 추론한 초안입니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

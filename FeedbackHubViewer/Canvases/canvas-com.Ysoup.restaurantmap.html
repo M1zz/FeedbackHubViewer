@@ -1,0 +1,483 @@
+<!doctype html><html><head><meta charset=utf-8><title>인생 맛집 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>인생 맛집 설계 캔버스</h1><span>RestaurantMap · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>맛있게 먹은 집이 어디였는지, 뭐가 좋았는지 잊는다</h2><p>인생 맛집을 만나도 저장은 지도 앱 별표, 인스타 저장, 메모앱에 흩어진다. 다시 가려 할 때면 그 집에서 무엇을 먹었는지가 남아 있지 않다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>친구가 &quot;거기 라멘집 어디였더라?&quot; 묻자 지도 앱 저장 목록 200곳을 스크롤하다 포기한다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>두 번째 간 오마카세에서 &quot;지난번에 뭐가 제일 좋았지?&quot;를 떠올리지 못해 같은 걸 또 시킨다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>인스타 릴스로 본 맛집을 저장해 뒀는데, 가볼 곳과 가본 곳이 한 목록에 섞여 있다</div><div class="note" style="--r:-1deg"><small>관찰</small>별 4개를 준 집 두 곳이 사실은 전혀 다르게 좋았는데, 별점으로는 구별이 안 된다</div></div>
+<div class="card"><span class="label">다시 갈 맛집 하나를 고르는 데 드는 동작</span><div class="flow"><span>지도 앱 저장 목록</span><em>→</em><span>인스타 저장 뒤지기</span><em>→</em><span>메모앱 검색</span><em>→</em><span>사진첩 날짜 거슬러 보기</span><em>→</em><span>기억 더듬기</span><em>→</em><span>결국 리뷰 검색</span></div><div class="stat"><strong>남의 리뷰</strong><span>내 기록을 못 찾으면 결국 남의 별점으로 돌아간다. 내 입맛은 어디에도 남지 않았다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>다녀온 식당과 그때 먹은 맛을 <mark>내 입맛 기준으로</mark> 한 지도에 쌓아, 다시 갈 곳을 내가 고르게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>지도 앱과 리뷰 앱이 있는데 왜 내 맛집은 남지 않을까</h2><p>지도 앱 저장, 리뷰 플랫폼, SNS 저장을 &#x27;내가 먹은 맛이 남는가&#x27; 기준으로 비교했다. 장소는 남는다. 맛은 남지 않는다.</p></div>
+<div class="card"><span class="label">대안 비교 · 맛집 한 곳을 기록하고 다시 찾을 때</span><table class="cmp"><thead><tr><th>방법</th><th>먹은 메뉴 · 맛</th><th>가볼 곳 / 가본 곳</th><th>한계</th></tr></thead><tbody><tr><td>지도 앱 별표 저장</td><td>없음</td><td class="n">섞임</td><td>장소만 남음, 목록이 끝없이 길어짐</td></tr><tr><td>리뷰 플랫폼</td><td>남의 것</td><td class="n">없음</td><td>남의 입맛, 광고와 섞임</td></tr><tr><td>인스타 · 블로그 저장</td><td>글쓴이 것</td><td class="n">가볼 곳만</td><td>앱마다 따로, 다녀온 뒤 기록은 안 됨</td></tr><tr class="me"><td>내 맛집 지도 + 방문 기록</td><td>방문마다 점수 · 메뉴 · 맛</td><td class="n">나뉨</td><td>내가 적어야 쌓임</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 · 플랫폼 제약</span><div class="lim"><code>장소 검색</code><p>국내는 카카오, 해외는 Apple 지도로 찾는다. 같은 가게가 두 곳에서 다르게 나온다</p><code>공유 확장</code><p>인스타 · 블로그 글에서 가게 이름을 뽑으려면 제목 · 소개글 · 해시태그를 추측해야 한다. 못 찾으면 사람이 고른다</p><code>CloudKit</code><p>새 칸이 생길 때마다 운영 스키마를 배포해야 스토어 빌드에서 보인다. 잊으면 백업 · 공개 후기가 조용히 빈다</p><code>공개 후기</code><p>남이 쓴 글을 보여 주려면 신고 · 차단 · 규칙 동의가 필요하다(심사 지침 1.2)</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>맛집의 가치는 장소가 아니라 &#x27;거기서 무엇이 좋았나&#x27;다. 방문마다 먹은 메뉴와 맛이 쌓여야 다시 고를 수 있다.</p></div><div class="insight"><b>I-2</b><p>별점 하나로는 입맛이 안 남는다. 라멘과 오마카세는 맛을 보는 기준부터 다르다.</p></div><div class="insight"><b>I-3</b><p>저장은 이미 다른 앱에서 한다. 인스타 · 구글 지도 · 사진첩에 있는 걸 끌어와야 첫 기록이 쉽다.</p></div><div class="insight"><b>I-4</b><p>남의 리뷰를 믿지 못하는 이유는 몇 번 갔는지 모르기 때문이다. 여러 번 간 사람의 한마디만 믿을 만하다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>맛을 기록하고 싶은 두 사람</h2><p>한 사람은 한 음식을 깊게 파고, 한 사람은 SNS에서 본 곳을 넓게 모은다. 기록의 방향이 반대다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">혁</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>권재혁 · 주말마다 라멘집을 도는 회사원</h3><div class="meta"><span>36세</span><span>iPhone 주사용</span><span>라멘집 60곳 넘게 다님</span></div><p class="quote">“같은 집도 갈 때마다 국물이 달라요. 그게 기록이 안 돼요.”</p></div></div><div class="split"><div><h4>남기고 싶은 것</h4><div class="bars"><span>먹은 메뉴와 점수</span><div style="--v:90%"></div><span>국물 · 면의 맛 변화</span><div style="--v:80%"></div><span>내 순위 여섯 곳</span><div style="--v:75%"></div><span>또 시킬지</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>음식 종류마다 다른 맛 기준</li><li>방문마다 점수 흐름 보기</li><li>내 이름을 건 맛집 순위</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">소</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>남소희 · 릴스로 맛집을 저장하는 대학원생</h3><div class="meta"><span>26세</span><span>iPhone 주사용</span><span>인스타 저장 수백 개</span></div><p class="quote">“저장은 엄청 했는데 막상 어디 갈지 고를 때는 못 찾아요.”</p></div></div><div class="split"><div><h4>남기고 싶은 것</h4><div class="bars"><span>릴스에서 본 집</span><div style="--v:90%"></div><span>가볼 곳 목록</span><div style="--v:80%"></div><span>친구 추천</span><div style="--v:55%"></div><span>다녀온 뒤 사진</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>공유 버튼 한 번에 가볼 곳으로</li><li>보고 저장한 글로 다시 가기</li><li>지도에서 가볼 곳 · 가본 곳 나눠 보기</li></ul></div></div></div>
+<p class="hand">→ 재혁이는 “한 음식의 깊은 기록”, 소희는 “흩어진 저장을 한 지도로”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>재혁이가 지난달 그 라멘집에 다시 가기까지</h2><p>인생 맛집 이전, 좋았던 집을 다시 찾아 주문하는 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>인생 라멘</div>
+<div class="stage"><small>02</small>흩어짐</div>
+<div class="stage"><small>03</small>다시 찾기</div>
+<div class="stage"><small>04</small>주문</div>
+<div class="stage"><small>05</small>추천해 주기</div>
+<div class="rh">행동</div>
+<div>골목 라멘집에서 감동하고 사진을 몇 장 찍는다</div>
+<div>다음 주, 인스타에서 본 다른 라멘집도 저장해 둔다</div>
+<div>한 달 뒤 지도 앱 별표 200곳에서 그 집을 찾는다</div>
+<div>메뉴판 앞에서 지난번에 뭘 먹었는지 떠올리지 못한다</div>
+<div>친구가 라멘 맛집을 묻자 리뷰 앱 링크를 보낸다</div>
+<div class="rh">생각</div>
+<div>“여기는 꼭 다시 와야지”</div>
+<div>“가볼 곳도 일단 별표”</div>
+<div>“이름이 뭐였더라, 을지로였나?”</div>
+<div>“…그때 그 진한 거, 뭐였지?”</div>
+<div>“내 순위가 있으면 좋을 텐데”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 인생 라멘 5, 흩어짐 3, 다시 찾기 2, 주문 1, 추천해 주기 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 20 C 124 31, 217 69, 279 85 C 341 101, 403 107, 465 118 C 527 128, 589 150, 651 150 C 713 150, 806 123, 837 118"/><circle class="emo-dot" cx="93" cy="20" r="8"/><circle class="emo-dot" cx="279" cy="85" r="8"/><circle class="emo-dot" cx="465" cy="118" r="8"/><circle class="emo-dot" cx="651" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="651" y="40" text-anchor="middle">최저점: 뭘 먹었는지 기억 안 남</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">어디에 남길지 몰라 사진과 지도 별표만 남긴다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">가본 곳과 가볼 곳이 한 목록에 섞인다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">장소는 있는데 왜 좋았는지가 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>먹은 메뉴와 맛이 기억에서 사라졌다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">내 입맛 순위를 보여 줄 방법이 없다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">지도의 그 가게를 눌러 바로 저장, 방문 기록과 함께</div>
+<div class="opp">가본 곳 · 가볼 곳을 나누고, 공유 버튼으로 가볼 곳에</div>
+<div class="opp">방문마다 100점 점수 · 메뉴 · 사진 · 메모를 쌓게</div>
+<div class="opp">메뉴마다 사진 · 점수 · 또 시킬지를 남기게</div>
+<div class="opp">내 이름을 건 맛집 여섯 곳, 단골 카드를 그림으로</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다. 남의 리뷰가 아니라 내 기록이 중심이다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 맛이 남아야 한다</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 음식마다 다른 기준</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 저장은 이미 다른 데서</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>재혁: 내 순위</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>I-4 여러 번 간 사람의 말</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>갈 때마다 무엇이 좋았는지?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>별점 너머의 입맛을?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>흩어진 저장을 끌어오게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>내 입맛 순위를 보여 주게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>믿을 만한 남의 기록만?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>방문마다 100점 점수 · 메뉴(사진 · 점수 · 또 시킬지) · 메모, 점수 흐름 그래프</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>음식 종류마다 다른 맛 평가, 맵기 · 단맛 같은 취향 차트, 맛의 변화</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>공유 확장(인스타 · 블로그 글 → 가볼 곳), 구글 지도 저장 가져오기, 사진첩 음식 사진으로 불러오기</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>평균 점수 순 &#x27;내 이름을 건 맛집&#x27; 여섯 곳, 단골 카드 내보내기</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>네 번 넘게 간 집에만 올리는 단골 후기, 신고 · 차단 · 나만 쓰기</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:30%;bottom:90%">지도에 저장</div><div class="dot" style="left:35%;bottom:90%">방문 기록 · 점수</div><div class="dot" style="left:30%;bottom:75%">메뉴별 기록</div><div class="dot" style="left:45%;bottom:65%">음식별 맛 평가</div><div class="dot v2" style="left:65%;bottom:80%">공유 버튼으로 담기</div><div class="dot" style="left:55%;bottom:65%">구글 지도 · 사진 가져오기</div><div class="dot" style="left:20%;bottom:60%">내 맛집 여섯 곳</div><div class="dot v2" style="left:70%;bottom:45%">단골 후기(공개)</div><div class="dot" style="left:50%;bottom:55%">iCloud 백업</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>추천 탭</s><span>미리 정한 가게 이름에 무작위 점수를 붙여 보여 주고 있었음, 통째로 걷어냄</span></div><div><s>누구나 쓰는 리뷰 게시판</s><span>I-4: 한 번 간 사람의 말은 믿기 어렵고 심사 · 운영 부담이 큼, 단골만</span></div><div><s>별점 하나로 끝내기</s><span>I-2: 입맛이 안 남음, 100점 절대 점수와 맛 축으로</span></div><div><s>다른 앱 저장 자동 동기화</s><span>다른 앱 데이터를 읽을 길이 없음, 공유 버튼 · 가져오기로</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>공유 글에서 가게 이름을 추측하는 일은 틀릴 수 있다. 기능이 빠르게 늘어 처음 쓰는 사람에게 무엇부터 할지 흐려질 수 있다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물 · 장면은 앱 스펙과 관찰을 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.0.6 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>처음 정의한 문제의 핵심, 무엇을 먹었는지 잊는 일은 줄었다.</p>
+<div class="item"><h4>뭘 먹었는지 기억 안 난다</h4><p>방문마다 100점 점수와 메뉴 · 사진 · 메모를 남기고, 메뉴마다 점수와 또 시킬지를 적는다. 중국어 사용자 의견으로 메뉴 사진 · 점수가 들어왔다.</p><div class="src"><span>저니 04</span><span>I-1</span><span class="real">실제 기록</span></div></div>
+<div class="item"><h4>가본 곳과 가볼 곳이 섞인다</h4><p>지도와 목록에서 가본 곳 · 가볼 곳이 나뉜다. 인스타 · 블로그에서 공유를 누르면 가게를 찾아 링크와 함께 가볼 곳에 넣는다(1.0.6).</p><div class="src"><span>저니 02</span><span>I-3</span><span class="real">실제 기록</span></div></div>
+<div class="item"><h4>별점으로는 입맛이 안 남는다</h4><p>음식 종류마다 다른 맛 평가, 취향 차트, 이 집 맛이 처음과 요즘 어떻게 달라졌는지를 보여 준다.</p><div class="src"><span>I-2</span><span>재혁</span></div></div>
+<div class="item"><h4>흩어진 기록을 옮기기 싫다</h4><p>구글 지도 저장을 한 번에 가져오고, 사진첩 음식 사진으로 지난 맛집을 한꺼번에 불러온다.</p><div class="src"><span>I-3</span><span>소희</span></div></div>
+<div class="item"><h4>지도에서 바로 저장이 안 된다</h4><p>지도에 그려진 식당을 눌러 바로 저장한다. 중국어 사용자 의견으로 들어왔다.</p><div class="src"><span>저니 01</span><span class="real">실제 기록</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>5</span></div>
+<p>기능을 빠르게 늘리고 유료화를 바꾸며 따라온 비용들.</p>
+<div class="item"><h4>추천 탭이 지어낸 식당을 보여 줬다</h4><p>추천 탭은 미리 정한 가게 이름에 무작위 점수를 붙여 보여 주고 있었다. 통째로 걷어내고 단골만 올리는 후기로 바꿨다(2026-11-20).</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>공개 후기가 운영 일을 데려왔다</h4><p>남의 글을 보여 주려면 신고 · 차단 · 규칙 동의 · 세 사람 신고 시 가리기 · 원격 끄기가 필요했다. 혼자 쓰고 싶은 사람을 위해 &#x27;나만 쓰기&#x27;도 따로 만들었다.</p><div class="src"><span>솔루션 선택</span><span>운영 비용</span></div></div>
+<div class="item"><h4>백업이 기록을 지울 수 있었다</h4><p>임시 저장소로 열린 실행에서 백업하면 빈 기록으로 iCloud 백업을 덮고 지난 사진까지 지웠다. 코드 검토로 찾아 막았지만 실제 iCloud 계정으로는 아직 돌려 보지 않았다.</p><div class="src"><span class="real">실제 기록</span><span>확인 필요</span></div></div>
+<div class="item"><h4>유료 앱에서 무료 + 요금제로</h4><p>2.99 USD 유료 앱을 무료 · Plus · Pro로 바꾸고(무료는 식당 30곳), 이미 산 사람(빌드 5까지)은 Pro 평생으로 지켰다.</p><div class="src"><span class="real">실제 기록</span><span>유료화</span></div></div>
+<div class="item"><h4>영어 맛 단어가 안 통했다</h4><p>&#x27;Punchy&#x27;가 무슨 뜻이냐는 영어 사용자 질문을 받고 Spicy &amp; salty로 바꿨다. 언어마다 맛 단어를 다시 골라야 한다.</p><div class="src"><span class="real">실제 기록</span><span>현지화</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>아직 확인하지 못했거나, 결과를 모르는 것들.</p>
+<div class="item"><h4>공유 글에서 가게를 맞게 찾는가</h4><p>인스타 게시물 · 릴스, 네이버 블로그, 지도 앱 공유를 실기기에서 아직 다 확인하지 못했다. CloudKit 새 칸 배포도 남았다.</p><div class="src"><span class="real">실제 기록</span><span>확인 필요</span></div></div>
+<div class="item"><h4>AppHookup 딜의 결과</h4><p>Pro 평생 26.99 USD를 오퍼 코드 MATJIP으로 무료(1만 회, 12-08 만료)로 준비했다. 올린 뒤 몇 명이 받고 남았는지는 아직 기록이 없다.</p><div class="src"><span class="real">실제 기록</span><span>검증 필요</span></div></div>
+<div class="item"><h4>기록하는 습관</h4><p>가게 50m 안에 들어오면 기록하라고 알리지만, 위치 권한을 켠 사람에게만 닿는다.</p><div class="src"><span>저니 01</span><span class="st part" data-g="△" style="padding:1px 7px">일부</span></div></div>
+<div class="item"><h4>의견을 준 사람에게 답장</h4><p>기능을 만든 영어 · 중국어 사용자에게 업데이트 뒤 답장하는 일이 남았다.</p><div class="src"><span class="real">실제 기록</span><span>사람이 할 일</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">SNS에서 본 맛집이 &#x27;가볼 곳&#x27;에서 &#x27;다녀온 곳&#x27;으로 넘어가는 그 첫 방문을 어떻게 기록으로 이어 줄까?</p><p class="draftnote" style="margin:0">지어낸 추천 탭 제거, 영어 · 중국어 사용자 의견과 반영, 백업 덮어쓰기 위험, 유료 앱에서 무료 전환, MATJIP 오퍼 코드 준비는 레포(todo.md, 커밋, marketing/)의 실제 기록입니다. 다운로드 수치는 레포에 없어 쓰지 않았고, 나머지는 추론한 초안입니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,483 @@
+<!doctype html><html><head><meta charset=utf-8><title>초견 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>초견 설계 캔버스</h1><span>StaffSinger · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>헷갈리는 두 마디가 머릿속으로 안 들린다</h2><p>처음 받은 악보는 대부분 읽히는데, 꼭 한두 마디의 박자나 음높이에서 막힌다. 피아노를 못 치면 그 소리를 확인할 길이 없다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>연습 전날 밤 단톡방에 악보 PDF가 온다. 훑어보다 셋잇단이 붙임줄로 넘어가는 마디에서 손가락으로 박을 세다 멈춘다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>“제 파트가 화음 속에서 무슨 음인지 모르겠어요.” 알토 단원은 소프라노 멜로디에 끌려가 자기 음을 잃는다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>덧줄이 세 개 붙은 높은 음을 보고 “이게 솔이야 라야?” 하고 줄 수를 다시 센다</div><div class="note" style="--r:-1deg"><small>관찰</small>물어볼 반주자는 연습 당일에만 있다. 결국 연습 때 옆 사람 소리를 듣고 따라 부른다</div></div>
+<div class="card"><span class="label">막힌 마디 하나를 확인하는 동작</span><div class="flow"><span>악보 보며 박 세기</span><em>→</em><span>틀린 것 같아 다시 세기</span><em>→</em><span>유튜브에서 같은 곡 찾기</span><em>→</em><span>그 마디 위치 찾아 되감기</span><em>→</em><span>다른 편곡이라 포기</span><em>→</em><span>연습 날 옆 사람 따라 부르기</span></div><div class="stat"><strong>1주</strong><span>악보를 받은 날부터 연습 날까지. 그동안 틀린 박자를 그대로 외워 버리기 쉽다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>피아노를 못 쳐도 헷갈리는 마디를 <mark>그 자리에서 옮겨 적고</mark>, 박자와 음높이 그대로 바로 들어 볼 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>왜 이미 있는 방법으로는 안 들릴까</h2><p>막힌 마디를 확인하는 방법을 같은 기준으로 비교하고, 가로 화면 한 장과 기기 안 음성 인식, 사진 인식의 한계를 먼저 확인했다.</p></div>
+<div class="card"><span class="label">대안 비교 · 막힌 마디 하나 기준</span><table class="cmp"><thead><tr><th>방법</th><th>필요한 것</th><th>걸리는 시간</th><th>한계</th></tr></thead><tbody><tr><td>머릿속으로 세기</td><td>없음</td><td>바로</td><td>틀려도 틀린 줄 모른다</td></tr><tr><td>피아노로 쳐 보기</td><td>건반과 칠 줄 아는 손</td><td>몇 분</td><td>못 치면 시작도 못 한다</td></tr><tr><td>유튜브 · 파트 연습 음원</td><td>같은 곡, 같은 편곡</td><td>찾는 데 수십 분</td><td>없거나 편곡이 다르다, 그 마디만 못 듣는다</td></tr><tr><td>작곡용 악보 앱</td><td>곡 전체 입력</td><td>길다</td><td>두 마디 들으려고 곡을 다 만들어야 한다</td></tr><tr class="me"><td>두 마디만 적고 바로 듣기</td><td>폰</td><td>1분 안팎</td><td>옮겨 적는 수고는 남는다</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 제약</span><div class="lim"><code>가로 한 화면</code><p>아이폰 가로 폭에 음표를 읽을 크기로 놓으면 두 마디가 한계. 그래서 2마디 고정, 가로 전용으로 정했다</p><code>기기 안 음성 인식</code><p>계이름 받아쓰기는 기기 안에서만 처리한다. 박에 맞춰 말해야 박자가 잡히고, 마이크 형식이 어긋나 죽던 버그도 있었다</p><code>단성부 인쇄 악보만</code><p>사진 악보 읽기는 의존성 없는 고전 영상 처리. 한 줄짜리 인쇄 악보만 읽고 쉼표 · 점 · 화음 · 임시표는 모른다</p><code>박 단위 스케줄러</code><p>메트로놈이 긴 음과 화음 중에도 박을 놓치지 않게 박 단위로 소리를 예약한다. 음원은 기본 내장 소리</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>문제는 곡 전체가 아니라 헷갈리는 두 마디다. 나머지는 이미 읽힌다.</p></div><div class="insight"><b>I-2</b><p>보는 것과 듣는 것 사이가 막혀 있다. 피아노를 못 치는 사람에게는 확인할 수단 자체가 없다.</p></div><div class="insight"><b>I-3</b><p>박자는 세는 것이 아니라 들어야 잡힌다. 기준 박(카운트인과 메트로놈)이 있어야 틀린 걸 안다.</p></div><div class="insight"><b>I-4</b><p>가장 큰 비용은 옮겨 적기다. 들어 보기 전에 지치면 다시 머릿속으로 세게 된다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>악보 앞에서 가장 자주 막히는 두 사람</h2><p>확인할 수단이 아예 없는 사람과, 확인할 양이 너무 많은 사람을 골랐다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">은</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>오은정 · 성당 성가대 알토 단원</h3><div class="meta"><span>38세</span><span>회사원</span><span>피아노 못 침</span><span>주 1회 연습</span></div><p class="quote">“제 파트만 따로 들어 볼 수 있으면 좋겠어요.”</p></div></div><div class="split"><div><h4>연습 전 자주 막히는 것</h4><div class="bars"><span>붙임줄 · 셋잇단 박자</span><div style="--v:90%"></div><span>화음 속 내 파트 음</span><div style="--v:85%"></div><span>덧줄 붙은 높은 음 읽기</span><div style="--v:60%"></div><span>조표 바뀐 마디</span><div style="--v:50%"></div></div></div><div><h4>원하는 것</h4><ul><li>피아노 없이 내 음 듣기</li><li>박자를 메트로놈에 맞춰 듣기</li><li>연습 전날 밤 혼자 확인하기</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">준</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>김준호 · 음대 입시생 (성악)</h3><div class="meta"><span>19세</span><span>레슨 주 2회</span><span>시창 · 청음 준비</span><span>아이패드와 아이폰</span></div><p class="quote">“정답을 들어 봐야 내가 맞게 불렀는지 알죠.”</p></div></div><div class="split"><div><h4>하루 반복 연습</h4><div class="bars"><span>시창 문제 정답 확인</span><div style="--v:90%"></div><span>계이름으로 읽기</span><div style="--v:80%"></div><span>가온 · 낮은음자리표</span><div style="--v:60%"></div><span>템포 바꿔 다시 듣기</span><div style="--v:55%"></div></div></div><div><h4>원하는 것</h4><ul><li>말로 빨리 적어 넣기</li><li>세 가지 음자리표</li><li>악보 사진에서 바로 옮기기</li></ul></div></div></div>
+<p class="hand">→ 은정이는 “확인할 수단이 없음”, 준호는 “확인할 양이 많아 옮겨 적기가 벅참”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>은정이가 막힌 마디를 확인하기까지</h2><p>초견 이전, 다음 주 미사곡 악보를 받은 한 주의 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>악보 도착</div>
+<div class="stage"><small>02</small>훑어보다 막힘</div>
+<div class="stage"><small>03</small>머릿속으로 세기</div>
+<div class="stage"><small>04</small>찾아도 없음</div>
+<div class="stage"><small>05</small>연습 날 따라 부르기</div>
+<div class="rh">행동</div>
+<div>단톡방에 PDF 악보, “다음 주까지 알토 파트 익혀 오세요”</div>
+<div>대부분 읽히는데 7, 8마디 붙임줄과 셋잇단에서 멈춤</div>
+<div>손가락으로 책상을 두드리며 박을 세고, 화음 속 내 음을 짐작</div>
+<div>유튜브에서 곡을 찾지만 편곡이 다르고, 알토만 따로 들을 수 없다</div>
+<div>옆 사람 소리를 듣고 따라 부르다 틀린 박자를 그대로 굳힘</div>
+<div class="rh">생각</div>
+<div>“이번엔 좀 쉬우려나”</div>
+<div>“여기 몇 박을 끄는 거지?”</div>
+<div>“세 번 셌는데 세 번 다 다르네”</div>
+<div>“…결국 물어볼 사람도 없고, 그냥 자자”</div>
+<div>“또 남의 소리에 기대고 있네”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 악보 도착 3, 훑어보다 막힘 2, 머릿속으로 세기 2, 찾아도 없음 1, 연습 날 따라 부르기 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 85 C 124 90, 217 112, 279 118 C 341 123, 403 112, 465 118 C 527 123, 589 150, 651 150 C 713 150, 806 123, 837 118"/><circle class="emo-dot" cx="93" cy="85" r="8"/><circle class="emo-dot" cx="279" cy="118" r="8"/><circle class="emo-dot" cx="465" cy="118" r="8"/><circle class="emo-dot" cx="651" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="651" y="40" text-anchor="middle">최저점: 확인할 수단이 없음</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">종이나 PDF라 소리가 함께 오지 않는다<br><span class="st no" data-g="✕">미해결</span></div>
+<div class="pain">어느 두 마디가 문제인지는 아는데 소리가 안 그려진다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">기준 박이 없어 틀려도 틀린 줄 모른다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>피아노를 못 쳐서 스스로 확인할 수단이 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">혼자 익혀 오지 못해 자신감이 떨어진다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">받은 악보에서 바로 소리로 넘어가는 길</div>
+<div class="opp">막힌 두 마디만 따로 꺼내 듣게</div>
+<div class="opp">카운트인과 메트로놈 위에서 음표가 울리게</div>
+<div class="opp">피아노 없이 오선을 누르면 소리가 나게</div>
+<div class="opp">내 파트만 적어 두고 연습 전에 다시 듣기</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다. 곡 전체가 아니라 두 마디에 맞춘 것이 모든 선택의 기준이다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 두 마디가 문제</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 확인할 수단이 없음</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 들어야 잡히는 박자</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>은정: 화음 속 내 음</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>I-4 옮겨 적기가 비용</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>막힌 마디만 빨리 옮겨 적게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>피아노 없이 음을 확인하게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>기준 박 위에서 듣게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>여러 파트 속 내 음을 듣게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>손으로 찍지 않고 적게?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>가로 화면 2마디 오선, 길게 눌러 음높이 고르기와 2옥타브 건반</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>넣는 순간 소리, 음이름 · 계이름 표시, 재생 중 음표를 색으로 짚기</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>카운트인과 메트로놈 재생, 템포 · 박자표 바꾸기</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>화음과 여러 성부, 높은 · 가온 · 낮은음자리표, 조표</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>계이름 받아쓰기, 카메라로 악보 읽기(실험)</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:40%;bottom:95%">오선 탭 입력</div><div class="dot" style="left:50%;bottom:90%">메트로놈 재생</div><div class="dot" style="left:30%;bottom:70%">건반 입력</div><div class="dot" style="left:55%;bottom:75%">화음 · 성부</div><div class="dot" style="left:30%;bottom:55%">음자리표 3종</div><div class="dot v2" style="left:70%;bottom:65%">계이름 받아쓰기</div><div class="dot v2" style="left:95%;bottom:75%">카메라 악보 읽기</div><div class="dot v2" style="left:70%;bottom:40%">흥얼거려 고치기</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>곡 전체 악보 편집</s><span>I-1: 두 마디를 들으려고 곡을 다 만들게 하는 구조. 작곡가용은 대상 밖</span></div><div><s>세로 화면</s><span>가로 한 화면이 아니면 두 마디가 읽을 크기로 안 들어간다</span></div><div><s>글로 붙여넣어 악보 채우기</s><span>1.0.2에 넣었다가 뺐다. 정해진 규칙대로 적어야 하는 입력이라 말로 읽는 받아쓰기로 정리했다(뺀 이유는 추론)</span></div><div><s>MusicXML · MIDI 불러오기</s><span>단원이 받는 건 PDF와 종이라 당장의 길이 아니다. 아이디어로만 남김</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>옮겨 적는 수고가 여전히 첫 재생 앞을 막는다. 카메라 읽기가 그 수고를 없앨 열쇠지만 아직 실험 단계라 틀린 음을 손으로 고쳐야 한다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물 · 장면은 앱 스펙과 스토어 문구를 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.0.9 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>처음 정의한 핵심, 막힌 마디를 혼자 들어 볼 수 없던 문제는 풀렸다.</p>
+<div class="item"><h4>피아노 없이는 음을 확인 못 한다</h4><p>오선을 누르거나 건반을 치면 그 음이 바로 울리고 음이름과 계이름이 함께 뜬다.</p><div class="src"><span>저니 04</span><span>I-2</span></div></div>
+<div class="item"><h4>박을 세다 틀린다</h4><p>카운트인 뒤 메트로놈에 맞춰 재생하고, 지금 울리는 음표를 색으로 짚어 준다.</p><div class="src"><span>저니 03</span><span>I-3</span></div></div>
+<div class="item"><h4>어느 마디가 문제인지 아는데 못 꺼낸다</h4><p>2마디 고정 오선이라 막힌 두 마디만 적고 바로 듣는다.</p><div class="src"><span>저니 02</span><span>I-1</span></div></div>
+<div class="item"><h4>화음 속 내 음을 모른다</h4><p>같은 박에 음을 쌓아 화음으로 듣고, 성부를 나눠 내 파트만 따로 적는다.</p><div class="src"><span>은정</span></div></div>
+<div class="item"><h4>음자리표가 달라 못 읽는다</h4><p>높은 · 가온 · 낮은음자리표와 조표. 처음 열 때 주로 보는 음자리표를 묻고 기억한다.</p><div class="src"><span>준호</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>5</span></div>
+<p>“손을 덜어 주는 기능” 과 결제를 더하면서 따라온 비용들.</p>
+<div class="item"><h4>인앱 결제를 못 찾아 심사에 걸렸다</h4><p>1.0.6 (10) 에서 설정 옆 패널에 화면 이동 틀이 없어 &#x27;개발자 응원하기&#x27; 줄이 회색으로 죽어 있었다. App Store 가 2.1(b) 로 물었고, 패널을 고치고 결제 위치를 적어 답장했다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>무료라던 앱에 잠긴 칸이 생겼다</h4><p>받아쓰기와 사진 채보를 3번 체험 뒤 Pro 로 묶으면서, 소개 페이지의 &#x27;모든 기능 무료&#x27; 를 사실대로 고쳐야 했다. 적고 듣기는 계속 무료다.</p><div class="src"><span class="real">실제 기록</span><span>솔루션 선택</span></div></div>
+<div class="item"><h4>카메라에 기대가 앞선다</h4><p>비추면 읽힌다는 인상과 달리 단성부 인쇄 악보만 읽는다. 못 읽은 음표는 빨갛게 표시하고 그 음만 다시 읽게 했다.</p><div class="src"><span>기술 제약</span><span class="st part" data-g="△" style="padding:1px 7px">정확도 개선 중</span></div></div>
+<div class="item"><h4>입력 방법이 넷으로 늘었다</h4><p>탭, 건반, 받아쓰기, 카메라. 첫 실행 안내가 없어 탭 입력만 아는 채로 쓰일 수 있다.</p><div class="src"><span>I-4 역설</span></div></div>
+<div class="item"><h4>두 마디라는 틀이 한계도 된다</h4><p>막힌 곳에 집중하게 해 주지만, 세 마디째로 이어지는 프레이즈는 나눠 들어야 한다.</p><div class="src"><span>솔루션 선택</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>아직 만들지 않았거나 플랫폼 밖의 일이라 답을 못 낸 것들.</p>
+<div class="item"><h4>적은 악보가 남지 않는다</h4><p>다음 날 다시 들으려면 처음부터 다시 적어야 한다. 이어 쓰기는 로드맵에 예정.</p><div class="src"><span>저니 05</span><span>예정</span></div></div>
+<div class="item"><h4>내가 맞게 불렀는지 모른다</h4><p>정답은 들려주지만 내 노래와 비교해 주지는 않는다. 부른 음 확인은 로드맵에 예정.</p><div class="src"><span>준호</span><span>예정</span></div></div>
+<div class="item"><h4>천천히, 여러 번 반복 연습</h4><p>구간 반복과 느리게 연습하기가 아직 없다. 템포를 손으로 낮추는 수밖에 없다.</p><div class="src"><span>예정</span></div></div>
+<div class="item"><h4>받은 악보에서 소리까지 한 번에</h4><p>PDF 악보를 바로 불러오지 못하고 사진 읽기도 실험 단계다. 옮겨 적는 수고가 남아 있다.</p><div class="src"><span>저니 01</span><span>I-4</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">받은 악보를 옮겨 적지 않고, 사진 한 장으로 막힌 두 마디를 바로 들을 수 있게 하려면 무엇이 정확해져야 할까?</p><p class="draftnote" style="margin:0">2.1(b) 심사 문의와 답장, 소개 페이지 문구 정정, Pro 3번 체험 구조는 레포의 실제 기록이고, 다운로드 수치는 레포에 없어 쓰지 않았습니다. 나머지는 앱 구조에서 추론한 초안입니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

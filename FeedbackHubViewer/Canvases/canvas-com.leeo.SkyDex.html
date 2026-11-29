@@ -1,0 +1,483 @@
+<!doctype html><html><head><meta charset=utf-8><title>하늘색 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>하늘색 설계 캔버스</h1><span>SkyDex · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>하늘은 자주 찍는데 다시 보지 않는다</h2><p>노을이 예쁘면 폰을 든다. 하지만 찍은 하늘은 캡처와 영수증 사이에 묻히고, 모으는 재미도 다시 볼 이유도 없다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>퇴근길 횡단보도에서 노을을 찍고, 신호가 바뀌자 그대로 주머니에 넣는다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>사진첩을 넘기다 하늘 사진이 스크린샷 사이에 끼어 있어 “이거 언제 찍었지?”</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>비슷한 하늘이 스무 장, 무엇이 달랐는지 말로 할 수 없다</div><div class="note" style="--r:-1deg"><small>관찰</small>흐린 날엔 “찍을 게 없네” 하고 하늘을 올려다보지도 않는다</div></div>
+<div class="card"><span class="label">하늘 사진 한 장의 일생</span><div class="flow"><span>올려다봄</span><em>→</em><span>찍기</span><em>→</em><span>주머니에</span><em>→</em><span>사진첩에 묻힘</span><em>→</em><span>잊힘</span></div><div class="stat"><strong>한 번</strong><span>찍는 순간 한 번 보고 끝난다. 모이지도, 이름이 붙지도, 다시 꺼내지지도 않는다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>하늘을 찍을 때마다 그 색이 판의 한 칸을 채워, 찍은 하늘이 <mark>모아 가는 수집</mark>이 되게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>이미 있는 방법은 왜 하늘을 모으지 못할까</h2><p>하늘 사진을 남기는 방법을 같은 기준(모이는 모양이 있는지, 흐린 날도 의미가 있는지)으로 비교했다. 앱 자체도 판정하는 도감에서 무엇이든 받아 주는 판으로 여러 번 바뀌었다.</p></div>
+<div class="card"><span class="label">대안 비교 · 하늘 한 장 기준</span><table class="cmp"><thead><tr><th>방법</th><th>모이는 모양</th><th>흐린 날</th><th>한계</th></tr></thead><tbody><tr><td>사진 앱 앨범</td><td>없음, 날짜순</td><td>찍을 이유 없음</td><td>다른 사진에 묻힌다</td></tr><tr><td>날씨 앱</td><td>없음</td><td>예보일 뿐</td><td>내가 본 하늘이 아니다</td></tr><tr><td>사진 일기 앱</td><td>날짜 칸</td><td>그날 일만</td><td>하늘은 배경으로 지나간다</td></tr><tr class="me"><td>색의 판에 채우기</td><td>48칸 판</td><td>회색도 한 칸</td><td>판이 차면 다음 목표가 필요</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 제약</span><div class="lim"><code>번들 ID</code><p>번들 ID가 곧 저장소 주소다. 2026-08-12에 바꿨다가 예전 사진이 빈 판으로 보이는 일이 실제로 있었다.</p><code>메모리</code><p>12MP 사진을 들여올 때 순간 메모리가 크게 늘어 실기기에서 강제 종료될 수 있었다.</p><code>색 보간</code><p>RGB로 섞으면 새벽 파랑이 탁한 회색을 지난다. 48색은 시각마다 기준을 박고 CIELAB에서 섞었다.</p><code>계정 없음</code><p>서버도 계정도 없다. 기록을 지키는 길은 내 iCloud와 백업뿐이다.</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>사진이 묻히는 건 모양이 없어서다. 빈칸이 보이면 채우고 싶어진다.</p></div><div class="insight"><b>I-2</b><p>판정하면 흐린 날은 탈락이다. 찍으면 무조건 들어가야 매일 올려다본다.</p></div><div class="insight"><b>I-3</b><p>하늘색은 하루의 시각을 따라 바뀐다. 시각으로 놓으면 판이 하루 한 바퀴 그림이 된다.</p></div><div class="insight"><b>I-4</b><p>다 채운 판은 끝이다. 시간이 지나면 옅어져야 다시 찍을 이유가 생긴다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>하늘을 찍고 잊는 두 사람</h2><p>찍는 이유가 가장 다른 두 사람을 골랐다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">은</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>임은채 · 퇴근길에 노을을 찍는 회사원</h3><div class="meta"><span>29세</span><span>iPhone 주사용</span><span>사진첩 하늘 사진 수백 장</span></div><p class="quote">“찍을 땐 예쁜데, 나중에 보면 다 비슷해요.”</p></div></div><div class="split"><div><h4>자주 하는 일</h4><div class="bars"><span>노을 찍기</span><div style="--v:90%"></div><span>사진첩에서 하늘 찾기</span><div style="--v:60%"></div><span>비슷한 사진 지우기</span><div style="--v:50%"></div><span>흐린 날 그냥 지나침</span><div style="--v:70%"></div></div></div><div><h4>원하는 것</h4><ul><li>찍은 하늘이 한데 모이기</li><li>색에 이름 붙이기</li><li>홈 화면에서 오늘의 판 보기</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">호</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>배정호 · 아침 산책을 하는 프리랜서</h3><div class="meta"><span>41세</span><span>iPhone 주사용</span><span>매일 같은 길을 같은 시각에</span></div><p class="quote">“어제 일곱 시 하늘이랑 오늘 일곱 시 하늘이 달랐거든요.”</p></div></div><div class="split"><div><h4>자주 하는 일</h4><div class="bars"><span>같은 시각 하늘 보기</span><div style="--v:80%"></div><span>새벽 하늘 찍기</span><div style="--v:70%"></div><span>한 마디 메모</span><div style="--v:50%"></div><span>계절 변화 느끼기</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>같은 시각 하늘 나란히 비교</li><li>찍고 바로 한 마디</li><li>계정 없이 내 기기에만</li></ul></div></div></div>
+<p class="hand">→ 은채는 “모이는 재미와 다시 보기”, 정호는 “같은 시각의 차이와 기록”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>은채가 노을 한 장을 찍은 날</h2><p>하늘색 이전, 퇴근길 노을 한 장이 찍히고 잊히기까지의 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>올려다봄</div>
+<div class="stage"><small>02</small>찍기</div>
+<div class="stage"><small>03</small>묻힘</div>
+<div class="stage"><small>04</small>다시 볼 때</div>
+<div class="stage"><small>05</small>흐린 날</div>
+<div class="rh">행동</div>
+<div>횡단보도에서 주황빛 하늘을 봄</div>
+<div>급히 한 장 찍고 주머니에</div>
+<div>그날 밤 캡처와 영수증 사진이 위로 쌓임</div>
+<div>한 달 뒤 사진첩을 넘기다 발견</div>
+<div>다음 날은 흐려서 올려다보지 않음</div>
+<div class="rh">생각</div>
+<div>“오늘 하늘 진짜 예쁘다”</div>
+<div>“신호 바뀌겠다”</div>
+<div>“생각조차 안 함”</div>
+<div>“이건 언제였지, 다 비슷하네”</div>
+<div>“오늘은 찍을 게 없네”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 올려다봄 5, 찍기 4, 묻힘 2, 다시 볼 때 1, 흐린 날 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 20 C 124 25, 217 36, 279 52 C 341 69, 403 101, 465 118 C 527 134, 589 150, 651 150 C 713 150, 806 123, 837 118"/><circle class="emo-dot" cx="93" cy="20" r="8"/><circle class="emo-dot" cx="279" cy="52" r="8"/><circle class="emo-dot" cx="465" cy="118" r="8"/><circle class="emo-dot" cx="651" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="651" y="40" text-anchor="middle">최저점: 다 비슷해 보임</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">찍을 이유가 그 순간의 감탄뿐이다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="pain">남길 말이 있어도 그냥 지나간다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">하늘 사진이 다른 사진에 묻힌다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>무엇이 달랐는지, 언제였는지 말할 수 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">흐린 하늘은 찍을 이유가 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">찍으면 판의 한 칸이 채워진다</div>
+<div class="opp">찍자마자 한 마디 카드</div>
+<div class="opp">하늘만 모이는 48칸 판</div>
+<div class="opp">색 이름과 시각, 같은 시각 하늘 비교</div>
+<div class="opp">판정 없이 회색도 한 칸, 옅어진 칸 다시 채우기</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 모양이 없다</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 판정하면 탈락</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 하늘은 시각을 따른다</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>I-4 다 채우면 끝</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>정호: 기록</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>찍은 하늘이 모이게 할 수 있을까?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>흐린 날도 의미 있게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>하늘마다 다르게 기억하게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>다시 찍을 이유를?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>그 순간의 말을 남기게?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>가장 가까운 색 칸을 채우는 48칸 판</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>판정 없이 찍으면 무조건 들어가기</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>살얼음색 같은 색 이름, 시각 순 판, 같은 시각 하늘 비교</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>일주일 뒤부터 천천히 옅어지는 칸</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>찍자마자 한 마디 카드, 오늘의 판 위젯</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:55%;bottom:95%">48칸 판 채우기</div><div class="dot" style="left:15%;bottom:85%">판정 없이 저장</div><div class="dot" style="left:35%;bottom:70%">색 이름</div><div class="dot" style="left:30%;bottom:65%">옅어지는 칸</div><div class="dot" style="left:20%;bottom:50%">한 마디 카드</div><div class="dot" style="left:40%;bottom:45%">같은 시각 비교</div><div class="dot" style="left:45%;bottom:50%">오늘의 판 위젯</div><div class="dot v2" style="left:60%;bottom:55%">iCloud 동기화</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>하늘인지 판정해 도감에 등록</s><span>I-2: 흐린 날과 애매한 사진이 탈락한다. 판정을 지웠다</span></div><div><s>“N / 37” 분모 표시</s><span>남은 숫자가 숙제가 된다. “모은 하늘 N장”으로</span></div><div><s>원형 다이얼 화면</s><span>한 장일 때 초라하고 읽기 어렵다. 격자를 거쳐 구슬 판으로</span></div><div><s>연속 기록 · 하루 목표</s><span>끊기면 잃는 구조. 아무것도 자동으로 지우지 않고 연속 기록도 없다</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>판의 48칸이 다 차고 나면 옅어지는 칸 말고는 다시 올 이유가 약하다. 기록이 기기와 iCloud에만 있어 잃으면 되돌릴 곳이 백업뿐이다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물은 앱 스펙과 심사 메모의 목적 설명을 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.0.6과 Plus · Pro 도입 이후 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>하늘 사진은 이제 모양 있는 수집이 된다.</p>
+<div class="item"><h4>하늘 사진이 묻힌다</h4><p>찍으면 사진첩이 아니라 48칸 판의 한 칸으로 간다.</p><div class="src"><span>저니 03</span><span>I-1</span></div></div>
+<div class="item"><h4>흐린 날은 찍을 이유가 없다</h4><p>판정이 없어 회색 하늘도 그대로 한 칸이 된다.</p><div class="src"><span>저니 05</span><span>I-2</span></div></div>
+<div class="item"><h4>다 비슷해 보인다</h4><p>색마다 이름이 붙고 시각 순으로 놓여 하루 한 바퀴로 읽힌다.</p><div class="src"><span>저니 04</span><span>I-3</span></div></div>
+<div class="item"><h4>한 번 보고 끝난다</h4><p>일주일 뒤부터 칸이 옅어져 다시 찍을 이유가 생긴다.</p><div class="src"><span>I-4</span></div></div>
+<div class="item"><h4>그 순간의 말이 사라진다</h4><p>찍자마자 한 마디 카드가 열린다.</p><div class="src"><span>저니 02</span><span>정호</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>5</span></div>
+<p>사진을 앱 안에 모으기로 한 순간 따라온 비용들.</p>
+<div class="item"><h4>기록이 사라져 보였다</h4><p>2026-08-12 번들 ID를 바꾸며 예전 사진이 빈 판으로 보였다. 같은 iCloud 컨테이너와 복구 절차로 그물을 쳤다.</p><div class="src"><span class="real">실제 기록</span><span>데이터</span></div></div>
+<div class="item"><h4>실행하면 죽는다는 제보</h4><p>시뮬레이터에선 재현되지 않았지만, 사진 들여오기의 메모리 폭증 등 근거 있는 결함 세 가지를 고쳤다.</p><div class="src"><span class="real">실제 기록</span><span>사용자 제보</span></div></div>
+<div class="item"><h4>심사가 결제를 못 찾았다</h4><p>2.1(b) 두 번: 처음엔 결제를 찾는 길이 심사 노트에 없었고, 두 번째는 결제 화면이 없는 빌드 8로 심사가 돌았다.</p><div class="src"><span class="real">실제 기록</span><span>심사</span></div></div>
+<div class="item"><h4>“모든 기능 무료”가 틀린 말이 됐다</h4><p>판은 끝까지 무료지만 팔레트 · 되풀이는 Plus, iCloud · 위젯은 Pro. 소개 페이지를 23개 언어로 고쳤다.</p><div class="src"><span class="real">실제 기록</span><span>결제</span></div></div>
+<div class="item"><h4>상품이 여덟 개</h4><p>Plus와 Pro에 주 · 월 · 연 · 평생. 조용한 수집 앱에 고를 것이 많다.</p><div class="src"><span>솔루션 선택</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>확인하지 못했거나 아직 답이 없는 것들.</p>
+<div class="item"><h4>판을 다 채운 다음</h4><p>48칸이 차면 옅어지는 칸 말고 다음 목표가 없다. 계절판 같은 두 번째 판은 아직 제안 단계다.</p><div class="src"><span>재방문</span></div></div>
+<div class="item"><h4>실기기 카메라 경로</h4><p>시뮬레이터엔 카메라가 없어 촬영과 미리보기를 끝까지 돌려 보지 못한 기록이 남아 있다.</p><div class="src"><span>검증 필요</span></div></div>
+<div class="item"><h4>제보된 크래시의 진짜 원인</h4><p>재현하지 못한 채 근거 있는 결함만 고쳤다. 같은 원인인지 모른다.</p><div class="src"><span>검증 필요</span></div></div>
+<div class="item"><h4>누가 얼마나 쓰는가</h4><p>다운로드와 결제 수치가 레포에 없다.</p><div class="src"><span>검증 필요</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">48칸 판을 다 채운 사람이 다음 계절에도 하늘을 올려다보게 하려면 무엇을 새로 모으게 해야 할까?</p><p class="draftnote" style="margin:0">판정 제거와 판 모양의 변천, 번들 ID 사고, 크래시 제보, 2.1(b) 심사 대응, Plus · Pro 도입은 레포의 실제 기록이고, 페르소나와 저니맵, 우선순위 값은 추론한 초안입니다. 마인드맵의 ‘결제 없음’은 지금 앱과 달라 Plus · Pro 기준으로 적었습니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>

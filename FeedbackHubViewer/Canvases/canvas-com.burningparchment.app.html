@@ -1,0 +1,484 @@
+<!doctype html><html><head><meta charset=utf-8><title>불타는 내인생 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>불타는 내인생 설계 캔버스</h1><span>Burning Parchment · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>퇴근 후 저녁이 모르게 사라진다</h2><p>저녁에는 하고 싶은 게 있었다. 그런데 정신을 차리면 자정이 넘어 있고, 그 사이 무엇을 했는지 하나도 남아 있지 않다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>“유튜브 하나만 보고 씻자” 하고 소파에 앉았는데, 다음에 본 시계가 00:40</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>잠금화면의 21:14와 23:52는 그냥 숫자다. 두 시간 반이 사라졌는데 줄어든 느낌이 없다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>침대에 누워서도 폰을 놓지 못한다. 오늘을 여기서 끝낸다는 신호가 어디에도 없다</div><div class="note" style="--r:-1deg"><small>관찰</small>다음 날 점심, “어제 저녁에 뭐 했어?”라는 말에 아무것도 떠오르지 않는다</div></div>
+<div class="card"><span class="label">흘려보낸 저녁 하나</span><div class="flow"><span>퇴근</span><em>→</em><span>소파에서 폰</span><em>→</em><span>쇼츠 넘기기</span><em>→</em><span>시계 보기</span><em>→</em><span>“벌써?”</span><em>→</em><span>늦게 잠</span></div><div class="stat"><strong>0번</strong><span>남은 시간이 줄어든다고 느낀 순간. 시계를 봐도 숫자만 지나간다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>남은 저녁 시간을 숫자가 아니라 눈으로 아깝게 느끼게 하고, <mark>하루를 스스로 끄는 순간</mark>을 만들 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>시간을 알려 주는 건 많은데 왜 저녁은 사라질까</h2><p>취침 알림, 스크린타임, 디데이 앱, 일기 앱을 같은 기준으로 봤다. 기준은 “남은 시간이 줄어드는 게 느껴지는가”와 “하루를 끝내는 동작이 있는가”다.</p></div>
+<div class="card"><span class="label">대안 비교 · 저녁 하루 기준</span><table class="cmp"><thead><tr><th>방법</th><th>남은 시간 체감</th><th>하루 마무리</th><th>한계</th></tr></thead><tbody><tr><td>iOS 수면 시간표 · 취침 알림</td><td class="n">약함</td><td>알림 한 번</td><td>끄면 끝, 그 뒤로는 아무 일도 없다</td></tr><tr><td>스크린타임 제한</td><td class="n">없음</td><td>막기</td><td>막히면 “15분 더”를 누른다. 혼나는 느낌</td></tr><tr><td>디데이 · 카운트다운 앱</td><td class="n">숫자</td><td>없음</td><td>줄어드는 숫자는 금방 익숙해진다</td></tr><tr><td>일기 앱</td><td class="n">없음</td><td>쓰기</td><td>쓰는 부담이 커서 며칠 만에 멈춘다</td></tr><tr class="me"><td>타는 양피지 + 후 불어 끄기</td><td class="n">눈앞에서 탐</td><td>입김 한 번 + 한 줄</td><td>불꽃이 무겁다, 마이크 권한이 필요</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 제약</span><div class="lim"><code>불꽃 렌더링</code><p>불꽃과 입자를 매 프레임 그리면 화면 전체가 다시 계산된다. 발열 · 배터리 · 스크롤 끊김으로 바로 드러난다.</p><code>Live Activity</code><p>다이나믹 아일랜드를 누르면 앱이 열리는 건 iOS 동작이라 막을 수 없다. 늘 떠 있으면 손에 걸린다.</p><code>마이크</code><p>입김은 음량만 보고 알아챈다. 녹음하지 않지만 권한은 필요하고, 감도는 실기기에서 불어 봐야만 맞출 수 있다.</p><code>HealthKit</code><p>실제로 언제 잠들었는지는 건강 앱 기록이 있어야 안다. 워치 유무에 따라 기록의 질이 다르다.</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>시간은 숫자로 보면 줄지 않는다. 타서 없어지는 모양이어야 아깝다.</p></div><div class="insight"><b>I-2</b><p>하루를 끝내는 건 결심이 아니라 의식이다. 몸으로 하는 작은 동작 하나가 스위치가 된다.</p></div><div class="insight"><b>I-3</b><p>돌아보기는 짧아야 남는다. 한 줄이면 충분하고, 안 남긴 날을 벌주면 앱을 닫는다.</p></div><div class="insight"><b>I-4</b><p>줄어드는 것만 보면 불안해진다. 옆에 쌓이는 것(재 · 조각 · 함께한 날)이 있어야 계속 본다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>남은 시간이 다르게 아픈 두 사람</h2><p>한 사람은 오늘 저녁이, 한 사람은 몇 년 단위의 시간이 아프다. 앱이 다루는 시간의 양 끝을 골랐다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">도</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>김도윤 · IT 회사 마케터, 혼자 산다</h3><div class="meta"><span>32세</span><span>iPhone 주사용</span><span>평소 새벽 1시 넘어 잠듦</span></div><p class="quote">“씻고 나면 9시, 정신 차리면 1시예요.”</p></div></div><div class="split"><div><h4>저녁을 잡아먹는 것</h4><div class="bars"><span>쇼츠 넘기기</span><div style="--v:90%"></div><span>침대에서 폰</span><div style="--v:80%"></div><span>내일 일 걱정</span><div style="--v:50%"></div><span>미뤄 둔 운동</span><div style="--v:40%"></div></div></div><div><h4>원하는 것</h4><ul><li>남은 시간이 눈에 보이기</li><li>오늘을 끝내는 신호</li><li>하루 한 줄만 남기기</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">수</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>이수정 · 프리랜서 번역가, 중학생 둘 엄마</h3><div class="meta"><span>45세</span><span>iPhone + iPad</span><span>마감이 늘 두세 개</span></div><p class="quote">“애들 크는 건 금방이라는데, 같이 보낼 주말이 몇 번이나 남았을까요?”</p></div></div><div class="split"><div><h4>자주 드는 생각</h4><div class="bars"><span>아이들과 남은 주말</span><div style="--v:90%"></div><span>마감까지 며칠</span><div style="--v:80%"></div><span>부모님 뵐 날</span><div style="--v:70%"></div><span>내 시간이 있긴 한가</span><div style="--v:60%"></div></div></div><div><h4>원하는 것</h4><ul><li>마감까지 남은 시간 보기</li><li>소중한 사람과 남은 시간 세기</li><li>함께한 날을 쌓아 두기</li></ul></div></div></div>
+<p class="hand">→ 도윤은 “오늘 저녁과 잠”, 수정은 “긴 시간과 사람”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>도윤이의 저녁이 사라지기까지</h2><p>불타는 내인생 이전, 평일 저녁 하나의 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>퇴근</div>
+<div class="stage"><small>02</small>잠깐 폰</div>
+<div class="stage"><small>03</small>시계 보기</div>
+<div class="stage"><small>04</small>침대에서도 폰</div>
+<div class="stage"><small>05</small>다음 날 아침</div>
+<div class="rh">행동</div>
+<div>21시 집 도착, 씻고 소파에 앉는다</div>
+<div>알림 하나 확인하려다 쇼츠를 넘긴다</div>
+<div>23:52, 숫자를 보고 다시 화면으로</div>
+<div>불 끄고 누워서도 01:30까지 화면을 본다</div>
+<div>알람을 세 번 끄고 일어난다</div>
+<div class="rh">생각</div>
+<div>“오늘은 책 좀 읽고 일찍 자야지”</div>
+<div>“딱 하나만”</div>
+<div>“벌써? 그래도 아직 괜찮아”</div>
+<div>“…오늘 뭐 했지. 이제 진짜 자야 하는데”</div>
+<div>“어제 저녁은 어디로 갔지”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 퇴근 4, 잠깐 폰 3, 시계 보기 2, 침대에서도 폰 1, 다음 날 아침 2"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 52 C 124 58, 217 74, 279 85 C 341 96, 403 107, 465 118 C 527 128, 589 150, 651 150 C 713 150, 806 123, 837 118"/><circle class="emo-dot" cx="93" cy="52" r="8"/><circle class="emo-dot" cx="279" cy="85" r="8"/><circle class="emo-dot" cx="465" cy="118" r="8"/><circle class="emo-dot" cx="651" cy="150" r="9" style="stroke:var(--p1)"/><circle class="emo-dot" cx="837" cy="118" r="8"/><text class="emo-lbl" x="651" y="40" text-anchor="middle">최저점: 끝낼 수 없는 밤</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">계획은 있는데 남은 시간에 대한 감각이 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">잠깐이 한 시간이 된다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="pain">숫자 시계로는 시간이 줄어든다는 감각이 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>하루를 마무리하는 의식이 없어 끝낼 수가 없다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">시간이 어디로 갔는지 돌아볼 길이 없다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">기상부터 취침까지 남은 시간을 타는 양피지로</div>
+<div class="opp">앱을 안 열어도 보이게: 위젯, 잠들기 1시간 전 다이나믹 아일랜드</div>
+<div class="opp">숫자 대신 타들어 가는 모양으로 아깝게</div>
+<div class="opp">잠들기 30분 전, 양피지에 후 불어 불을 끄는 동작</div>
+<div class="opp">남은 조각 뒷면에 한 줄, 재의 흐름으로 돌아보기</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다. 의식은 무료로 두었다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 숫자는 안 줄어든다</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 의식이 스위치</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 짧아야 남는다</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>도윤: 앱을 안 연다</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>I-4 쌓이는 것 · 수정</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>남은 시간을 아깝게 보이게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>하루를 몸으로 끄게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>부담 없이 돌아보게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>앱 밖에서도 눈에 띄게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>긴 시간과 사람도 세어 보게?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>타들어 가는 양피지(하루 · 주 · 달 · 해), 마감까지 남은 시간</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>잠들기 30분 전 후 불어 불 끄기(입김으로만, 녹음 없음)</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>조각 뒷면 한 줄 회고, 주제별 항아리, 남기지 않은 날은 재로 날아감</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>홈 · 잠금화면 위젯, 잠들기 전 1시간 다이나믹 아일랜드</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>남은 시간 세기(주말 · 보름달 · 생일), 소중한 사람과 함께한 날</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot v2" style="left:60%;bottom:95%">타는 양피지</div><div class="dot" style="left:55%;bottom:85%">후 불어 끄기</div><div class="dot" style="left:45%;bottom:75%">한 줄 회고 · 항아리</div><div class="dot" style="left:50%;bottom:70%">위젯 · 다이나믹 아일랜드</div><div class="dot" style="left:50%;bottom:60%">남은 시간 세기 · 함께한 날</div><div class="dot" style="left:45%;bottom:50%">재의 흐름 · 불씨 달력</div><div class="dot" style="left:30%;bottom:45%">마감 카운트</div><div class="dot" style="left:55%;bottom:35%">테마 · 불꽃 종류</div><div class="dot" style="left:25%;bottom:30%">Siri “몇 시간 남았어?”</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>아침 확인 · 그을음(건강 앱 수면 기록 연동)</s><span>만들어 두고 1.1.2에서 껐다. 아침마다 묻는 흐름이 번거롭다는 판단, I-3</span></div><div><s>눌러서 불 끄기</s><span>I-2: 누르면 의식이 가벼워진다. 입김으로만 꺼지게 일부러 두지 않았다</span></div><div><s>취침 직후 변명 시트</s><span>I-3: 늦게 잔 날을 따지는 느낌. 지웠다</span></div><div><s>하루 종일 떠 있는 다이나믹 아일랜드를 기본으로</s><span>화면 위를 건드릴 때마다 앱이 열렸다. 기본은 잠들기 전 1시간</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>불꽃이 예쁠수록 무겁다. 실기기에서 발열 · 배터리 · 프레임, 그리고 입김 감도가 말소리에 꺼지지 않는지는 아직 확인이 남았다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물 · 수치는 앱 스펙과 관찰을 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. 1.2.8 출시 이후 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>5</span></div>
+<p>처음 정의한 문제의 핵심, “줄어드는 감각이 없다”와 “끝낼 신호가 없다”는 풀렸다.</p>
+<div class="item"><h4>숫자로는 시간이 안 줄어든다</h4><p>기상부터 취침까지 양피지가 위에서부터 타들어 간다. 주 · 달 · 해도 같은 모양으로 본다.</p><div class="src"><span>저니 03</span><span>I-1</span></div></div>
+<div class="item"><h4>하루를 끝내는 의식이 없다</h4><p>잠들기 30분 전 후 불어 불을 끈다. 끈 자리에서 양피지가 멈추고 남은 조각이 모인다.</p><div class="src"><span>저니 04</span><span>I-2</span></div></div>
+<div class="item"><h4>앱을 열어야만 보인다</h4><p>홈 · 잠금화면 위젯과 잠들기 전 1시간 다이나믹 아일랜드로 남은 시간이 눈앞에 있다.</p><div class="src"><span>저니 02</span><span>도윤</span></div></div>
+<div class="item"><h4>시간이 어디로 갔는지 모른다</h4><p>조각 뒷면 한 줄, 주제별 항아리, 분포 그래프와 불씨 달력으로 돌아본다.</p><div class="src"><span>저니 05</span><span>I-3</span></div></div>
+<div class="item"><h4>긴 시간과 사람은 셀 수 없었다</h4><p>남은 주말 · 보름달 · 생일을 세고, 소중한 사람과 함께한 날을 한 줄씩 쌓는다.</p><div class="src"><span>I-4</span><span>수정</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>6</span></div>
+<p>“불타는 모습”과 “의식”이라는 해법을 고른 순간 따라온 비용들.</p>
+<div class="item"><h4>예쁜 불꽃이 무거웠다</h4><p>설정 화면 스크롤이 끊긴다는 피드백. 가려진 불꽃을 멈춰 시뮬레이터 CPU 약 65%에서 12~18%로 낮췄고, 1.2.8에서는 시간당 67초 멈춰 있던 문제를 고쳤다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>다이나믹 아일랜드가 손에 걸린다</h4><p>하루 종일 떠 있어 화면 위쪽을 누를 때마다 앱이 열렸다. 막을 수 없어 설정 스위치와 잠들기 전 1시간 기본값을 넣었다.</p><div class="src"><span class="real">실제 기록</span><span class="st part" data-g="△" style="padding:1px 7px">일부 해결</span></div></div>
+<div class="item"><h4>입김으로만 꺼진다</h4><p>마이크 권한을 거절하면 의식을 할 수 없고 설정 열기 단추만 보인다. 감도는 실기기에서 아직 맞추는 중이다.</p><div class="src"><span>솔루션 선택</span><span>저니 04</span></div></div>
+<div class="item"><h4>기능이 늘어 첫날이 복잡해졌다</h4><p>마감 · 테마 · 남은 시간 세기 · 함께한 날 · 회고 책. 처음 쓰는 사람에게 “오늘 밤 할 두 가지”를 따로 안내해야 했다.</p><div class="src"><span>I-2 역설</span><span>온보딩</span></div></div>
+<div class="item"><h4>요금제가 여러 번 바뀌었다</h4><p>평생 한 번 구매(1.0.7)에서 Plus · Pro(연 구독과 평생)로, Pro 평생은 $29.99로 올렸다. 무료 경계를 설명하는 글이 길어졌다.</p><div class="src"><span class="real">실제 기록</span><span>비즈니스 모델</span></div></div>
+<div class="item"><h4>iPad 심사 오류</h4><p>세로 고정 앱이 iPad 멀티태스킹 방향 요건에 걸려 심사 오류. 전체 화면 고정으로 넘긴 뒤, 1.2.2에서 iPad 가로세로를 지원했다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>앱 밖의 일이거나, 아직 데이터가 없어서 답을 못 낸 것들.</p>
+<div class="item"><h4>“잠깐”이 길어지는 건 그대로</h4><p>양피지는 보여 줄 뿐 막지 않는다. 쇼츠를 끄는 건 여전히 사람 몫이다.</p><div class="src"><span>저니 02</span><span>범위 밖</span></div></div>
+<div class="item"><h4>정말 일찍 자게 됐는가</h4><p>수면 기록 연동을 뺐으니 잠든 시각이 바뀌었는지 모른다. 첫 회고까지 간 비율도 이제야 허브로 모으기 시작했다.</p><div class="src"><span>검증 필요</span></div></div>
+<div class="item"><h4>실기기에서만 알 수 있는 것</h4><p>입김 감도, 셰이더 불꽃의 발열과 배터리, 폴더블 화면 배치는 시뮬레이터로 확인하지 못했다.</p><div class="src"><span>확인 남음</span></div></div>
+<div class="item"><h4>검색에서 잘 안 보인다</h4><p>한국어 키워드 14개가 2주 넘게 50위 밖이었다. 덜 붐비는 말로 다시 짰고 결과는 지켜보는 중이다.</p><div class="src"><span class="real">실제 기록</span><span>유입</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">후 불어 불을 끈 사람이 다음 날 밤에도 다시 끄러 오게 하려면 무엇이 있어야 할까?</p><p class="draftnote" style="margin:0">스크롤 끊김 피드백과 성능 수치(시뮬레이터 측정), 다이나믹 아일랜드 문제, iPad 심사 오류, 요금제 변경, 키워드 순위는 레포의 실제 기록입니다. 다운로드 · 매출 수치는 레포에 없어 쓰지 않았고, 인물과 저니는 재구성한 초안입니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>
