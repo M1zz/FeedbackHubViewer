@@ -138,7 +138,8 @@ extension KeywordStore {
             for (path, name) in [(DeviceTestReport.relativePath, KeywordStore.deviceTestsFile),
                                  (TestCoverageReport.relativePath, KeywordStore.testCoverageFile),
                                  (QAChecklistReport.relativePath, KeywordStore.qaChecklistFile),
-                                 (QATodoReport.relativePath, KeywordStore.qaTodoFile)] {
+                                 (QATodoReport.relativePath, KeywordStore.qaTodoFile),
+                                 (AppPlatforms.relativePath, KeywordStore.appPlatformsFile)] {
                 if let data = try? Data(contentsOf: folder.appendingPathComponent(path)) {
                     CacheFile.mirror(data, named: name)
                 }

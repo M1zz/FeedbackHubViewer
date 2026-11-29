@@ -1,7 +1,7 @@
 #!/bin/zsh
 # 배포 날 — 허브 '배포' 탭 캘린더에서 오늘 앱과, 이번 주기에 배포 날이 지났는데 아직 안 나간 앱을 찾아,
 # Claude 가 ~/CLAUDE.md '배포 실행' 규칙대로 확인하고 DeployBar 로 심사 제출까지 하나씩 낸다.
-# QA 는 하루 한 앱(배포 전날)이지만, 배포는 하루에 여러 개 해도 된다(사용자, 2026-11-29).
+# 모든 앱이 2주에 한 번 나가도록 하루에 여러 앱이 자리를 갖는다(사용자, 2026-11-30). 배포는 하나씩 차례로.
 #
 # launchd(com.leeo.deploy-day) 가 매일 밤 10시에 부른다. 하루에 한 번만 돈다(잠자다 깨어나도 다시 안 돈다).
 #   scripts/deploy-day.sh          오늘 앱 배포
@@ -13,15 +13,19 @@ set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export LANG=ko_KR.UTF-8
 
-# 내일 QA 할 목록(허브 배포 탭 QA 칩)을 오늘 레포 상태로 새로 만든다. 가볍다 - 깃 로그만 읽는다.
-[[ ${1:-} == --dry ]] || python3 "${0:A:h}/qa-todo.py" >/dev/null 2>&1
+# 내일 QA 할 목록(허브 배포 탭 QA 칩)과 앱마다 플랫폼(품질 탭)을 오늘 레포 상태로 새로 만든다. 가볍다 - 파일만 읽는다.
+if [[ ${1:-} != --dry ]]; then
+  python3 "${0:A:h}/qa-todo.py" >/dev/null 2>&1
+  python3 "${0:A:h}/app-platforms.py" >/dev/null 2>&1
+fi
 
 today=$(date +%F)
 days=$(( ( $(date -j -f %F "$today" +%s) - $(date -j -f %F 2026-11-16 +%s) ) / 86400 ))
 slot=$(( (days % 14 + 14) % 14 ))
 slots=$(defaults export com.Ysoup.FeedbackHubViewer - 2>/dev/null \
   | plutil -extract deploy-calendar-daily raw -o - - 2>/dev/null)
-bundle=$(print -r -- "$slots" | awk -F'\t' -v s="$slot" '$2 == s { print $1; exit }')
+# 오늘 자리의 앱들 — 하루에 여럿일 수 있다(모든 앱이 2주에 한 번 나가게).
+bundle=$(print -r -- "$slots" | awk -F'\t' -v s="$slot" '$2 == s { print $1 }' | paste -sd' ' -)
 # 이번 주기에서 오늘보다 앞 자리의 앱 — 놓쳤으면 오늘 함께 낸다
 earlier=$(print -r -- "$slots" | awk -F'\t' -v s="$slot" '$2 != "" && $2 < s { print $2 "\t" $1 }' | sort -n | cut -f2 | paste -sd' ' -)
 cycle_start=$(date -j -v-${slot}d -f %F "$today" +%F)
@@ -43,10 +47,10 @@ fi
 
 cd ~   # ~/CLAUDE.md 가 읽히게
 claude -p --dangerously-skip-permissions > $log 2>&1 <<EOF
-오늘($today)은 허브 배포 캘린더에서 번들 ID \`${bundle:-없음}\` 앱의 배포 날이다. 사람은 이 Mac 앞에 없다 — 끝까지 혼자 한다.
+오늘($today)은 허브 배포 캘린더에서 번들 ID \`${bundle:-없음}\` 앱들의 배포 날이다(여럿이면 공백으로 나뉜다). 사람은 이 Mac 앞에 없다 — 끝까지 혼자 한다.
 배포는 하루에 여러 개 해도 된다. 이번 주기(시작 $cycle_start)에 배포 날이 이미 지난 앱 \`${earlier:-없음}\` 중
 이번 주기에 아직 안 나간 앱(레포의 \`deploy-*\` 태그 날짜가 $cycle_start 보다 앞이고, 심사 중도 아닌 앱)이 있으면 그 앱들도 오늘 낸다.
-오늘 앱을 먼저, 그다음 놓친 앱을 자리 순서대로 — 한 번에 하나씩(빌드 · 배포를 겹치지 않는다). 아래 1~4 를 앱마다 한다.
+오늘 앱들을 먼저, 그다음 놓친 앱을 자리 순서대로 — 한 번에 하나씩(빌드 · 배포를 겹치지 않는다). 아래 1~4 를 앱마다 한다.
 
 0. 먼저 지난 배포 날 결과(\`~/Library/Logs/deploy-day/\` 의 최근 로그)에 나온 앱이 출시됐는지
    \`/Applications/DeployBar.app/Contents/MacOS/DeployBar --ready\` 로 보고, 거절됐으면 이유를 한 줄 적는다.

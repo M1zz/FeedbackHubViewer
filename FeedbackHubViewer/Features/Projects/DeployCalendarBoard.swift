@@ -4,7 +4,7 @@
 //
 //  홈의 배포 캘린더 — 2주 스프린트 안에서 날마다 **배포할 앱**과 **QA 할 앱**(사람이 기기에서 시험)을
 //  한 줄씩 늘어놓는다. 맨 위는 오늘 할 일 두 칸(오늘 테스트 · 오늘 배포), 그 아래 스프린트의 날들.
-//  QA 는 사람이 하니 하루 한 앱, 배포는 DeployBar 가 하니 하루에 여러 개 — 오늘 배포에는 놓친 앱도 함께 선다.
+//  모든 앱이 2주 안에 하루씩 자리를 갖는다(하루에 두세 개) — 오늘 배포에는 놓친 앱도 함께 선다.
 //  배포한 앱은 초록 체크와 흐린 글씨, 배포해야 할 앱은 굵은 글씨 — 둘이 한눈에 갈린다.
 //  오늘 줄은 주황 테두리. 앱을 다른 날 줄에 끌어 놓으면 그날 배포로 옮겨진다.
 //  날을 나누고 판정하는 것은 `DeployCalendar` 가 한다. 여기는 그린다.
@@ -66,8 +66,7 @@ struct DeployCalendarBoard: View {
                            deploys: on(slot), tests: on(DeployCalendar.deploySlot(forQA: slot)), slots: slots)
                 }
             }
-            resting(apps.filter { slots[$0.project] == nil })
-            Text("QA 는 하루에 한 앱 — 그래서 2주에 14개 앱이 하루씩 돌고(전날 QA, 다음 날 배포), 나머지는 쉽니다. 배포는 하루에 여러 개 해도 되니, 배포 날을 놓친 앱은 다음 날 밤 10시 자동 배포가 함께 냅니다. 앱을 다른 날 줄에 끌어 놓으면 그날 앱과 자리를 바꿉니다.")
+            Text("모든 앱이 2주에 한 번씩 나가도록 하루에 두세 개씩 나눴습니다. 전날 QA, 다음 날 밤 10시 자동 배포가 하나씩 냅니다. 배포 날을 놓친 앱은 다음 날 함께 냅니다. 앱을 다른 날 줄에 끌어 놓으면 그날로 옮겨집니다.")
                 .font(.hubCaption)
                 .foregroundStyle(.secondary)
         }
@@ -99,10 +98,23 @@ struct DeployCalendarBoard: View {
                 }
             }
             .font(.hubCaption)
+            legend
         }
     }
 
-    /// 오늘 할 일 — 테스트할 앱(하루 하나) · 배포할 앱(오늘 앱 + 이번 주기에 놓친 앱, 밤 10시 자동 배포가 하나씩 낸다).
+    /// 칩 오른쪽 그림의 뜻 — 배포 칸은 이번 주기의 상태, QA 칸은 시험할 기기.
+    private var legend: some View {
+        FlowLayout(spacing: 12) {
+            ForEach([DeployCalendar.State.shipped, .inFlight, .today, .upcoming, .missed, .blocked], id: \.self) { state in
+                Label(state.label, systemImage: state.systemImage).foregroundStyle(state.tint)
+            }
+            Label("QA 칸: 시험할 기기(폰 · 맥 · 워치)", systemImage: "iphone").foregroundStyle(.purple)
+        }
+        .font(.caption2)
+        .labelStyle(.titleAndIcon)
+    }
+
+    /// 오늘 할 일 — 테스트할 앱 · 배포할 앱(오늘 앱 + 이번 주기에 놓친 앱, 밤 10시 자동 배포가 하나씩 낸다).
     private func todayCards(todaySlot: Int, today: Date, on: (Int) -> [AppGridHome.Row]) -> some View {
         let start = DeployCalendar.cycleStart(containing: today)
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: today))!
@@ -178,29 +190,6 @@ struct DeployCalendarBoard: View {
             savedRaw = DeployCalendar.encode(DeployCalendar.move(project, to: slot, in: slots))
             return true
         } isTargeted: { dropTarget = $0 ? date : (dropTarget == date ? nil : dropTarget) }
-    }
-
-    /// 쉬는 앱 — 하루 한 자리가 다 차서 이번 2주에 안 도는 앱. 날 줄에 끌어 놓으면 그날 앱과 바꾼다.
-    @ViewBuilder
-    private func resting(_ rows: [AppGridHome.Row]) -> some View {
-        if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("쉬는 앱 \(rows.count)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                FlowLayout(spacing: 6) {
-                    ForEach(rows) { row in
-                        Button {
-                            store.open(project: row.project, section: .release)
-                        } label: {
-                            chipLabel(row, systemImage: "moon.zzz", tint: .secondary, faded: true, border: .clear)
-                        }
-                        .buttonStyle(.plain)
-                        .draggable(row.project)
-                        .accessibilityLabel("\(row.name) 쉬는 앱, \(detail(row))")
-                    }
-                }
-            }
-            .padding(.top, 6)
-        }
     }
 
     /// 배포 · QA 칸 — 제목 아래 앱들이 줄바꿈하며 늘어선다.
@@ -283,9 +272,10 @@ struct DeployCalendarBoard: View {
         return ([version] + platforms(row)).filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// 이 앱이 도는 플랫폼 — 사용 기록에 찍힌 것. 기록이 없으면 iOS 로 본다.
+    /// 이 앱이 도는 플랫폼 — 레포가 빌드하는 것과 사용 기록에 찍힌 것. 둘 다 없으면 iOS 로 본다.
     private func platforms(_ row: AppGridHome.Row) -> [String] {
         let seen = Set(store.snapshots(for: row.project).compactMap { AppQuality.Platform.normalize($0.platform) })
+            .union(keywords.appPlatforms[row.project.lowercased()] ?? [])
         let names = AppQuality.Platform.order.filter(seen.contains)
         return names.isEmpty ? ["iOS"] : names
     }

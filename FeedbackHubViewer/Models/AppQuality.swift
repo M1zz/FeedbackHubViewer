@@ -74,12 +74,13 @@ struct AppQuality: Identifiable {
 
     enum Platform {
         /// 보여 주는 차례 — 테스트 스크립트(`scripts/device-qa.py`)와 같다.
-        static let order = ["iOS", "macOS", "watchOS", "visionOS", "tvOS"]
+        static let order = ["iOS", "iPadOS", "macOS", "watchOS", "visionOS", "tvOS"]
 
-        /// 사용 기록 · 테스트 결과에 적힌 이름을 다섯 가지로. iPadOS 는 iOS 판이고, Mac Catalyst 는 맥에서 도는 판이다.
+        /// 사용 기록 · 테스트 결과에 적힌 이름을 여섯 가지로. 아이패드는 따로 보고, Mac Catalyst 는 맥에서 도는 판이다.
         static func normalize(_ raw: String) -> String? {
             switch raw.lowercased() {
-            case "ios", "ipados": return "iOS"
+            case "ios": return "iOS"
+            case "ipados": return "iPadOS"
             case "macos", "maccatalyst", "mac catalyst", "osx": return "macOS"
             case "watchos": return "watchOS"
             case "visionos", "xros": return "visionOS"
@@ -90,6 +91,7 @@ struct AppQuality: Identifiable {
 
         static func systemImage(_ platform: String) -> String {
             switch platform {
+            case "iPadOS": return "ipad"
             case "macOS": return "macbook"
             case "watchOS": return "applewatch"
             case "visionOS": return "visionpro"

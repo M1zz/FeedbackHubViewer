@@ -57,9 +57,10 @@ struct QualityBoard: View {
 
     // MARK: - 재료
 
-    /// 이 앱이 지원하는 플랫폼 — 사용 기록의 OS 와 테스트 결과의 플랫폼을 합친다. 모르면 iOS 하나.
+    /// 이 앱이 지원하는 플랫폼 — 레포가 빌드하는 것, 사용 기록의 OS, 테스트 결과의 플랫폼을 합친다. 모르면 iOS 하나.
     private func platforms(for project: String) -> [String] {
         var found = Set(store.snapshots(for: project).compactMap { AppQuality.Platform.normalize($0.platform) })
+        found.formUnion(keywords.appPlatforms[project.lowercased()] ?? [])
         let prefix = project.lowercased() + "|"
         for key in keywords.deviceTests.keys where key.hasPrefix(prefix) {
             found.insert(String(key.dropFirst(prefix.count)))
