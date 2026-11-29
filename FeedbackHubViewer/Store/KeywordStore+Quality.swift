@@ -41,6 +41,7 @@ extension KeywordStore {
     nonisolated static let deviceTestsFile = "quality-tests"
     nonisolated static let testCoverageFile = "test-coverage"
     nonisolated static let qaChecklistFile = "qa-checklist"
+    nonisolated static let qaTodoFile = "qa-todo"
 
     /// 별점은 하루에 크게 움직이지 않는다.
     private static let ratingsFreshness: TimeInterval = 24 * 3600
@@ -59,6 +60,8 @@ extension KeywordStore {
         if deviceTests != tests { deviceTests = tests }
         if testCoverage != coverage { testCoverage = coverage }
         if qaChecklists != checklists { qaChecklists = checklists }
+        let todos = QATodoReport.load(CacheFile.url(Self.qaTodoFile).flatMap { try? Data(contentsOf: $0) })
+        if qaTodos != todos { qaTodos = todos }
     }
 
     /// 나라마다 한 번씩 묻는다. 어느 기기든 하루 안에 받았으면 묻지 않는다. 못 받은 나라는 지난 값을 둔다.

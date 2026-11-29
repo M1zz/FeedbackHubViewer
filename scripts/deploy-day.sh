@@ -13,6 +13,9 @@ set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export LANG=ko_KR.UTF-8
 
+# 내일 QA 할 목록(허브 배포 탭 QA 칩)을 오늘 레포 상태로 새로 만든다. 가볍다 - 깃 로그만 읽는다.
+[[ ${1:-} == --dry ]] || python3 "${0:A:h}/qa-todo.py" >/dev/null 2>&1
+
 today=$(date +%F)
 days=$(( ( $(date -j -f %F "$today" +%s) - $(date -j -f %F 2026-11-16 +%s) ) / 86400 ))
 slot=$(( (days % 14 + 14) % 14 ))

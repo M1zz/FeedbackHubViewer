@@ -21,6 +21,8 @@ struct DeployCalendarBoard: View {
     @ObservedObject private var icons = StoreIcons.shared
     @AppStorage("deploy-calendar-daily") private var savedRaw = ""
     @State private var dropTarget: Date?
+    /// QA 칩을 누른 앱 - 그 앱에서 할 QA 목록이 뜬다.
+    @State private var qaProject: String?
     /// 지난 2주를 펼쳐 보는가 — 처음엔 오늘부터 보인다.
     @State private var showPast = false
 
@@ -39,6 +41,13 @@ struct DeployCalendarBoard: View {
 
         VStack(alignment: .leading, spacing: 16) {
             header(start: start, today: today, apps: apps, slots: slots)
+                .sheet(isPresented: Binding(get: { qaProject != nil }, set: { if !$0 { qaProject = nil } })) {
+                    if let qaProject {
+                        QATodoSheet(project: qaProject)
+                            .environmentObject(store)
+                            .environmentObject(keywords)
+                    }
+                }
             todayCards(todaySlot: todaySlot, today: today, on: on)
             Button {
                 withAnimation { showPast.toggle() }
@@ -233,17 +242,20 @@ struct DeployCalendarBoard: View {
         deploy == nil || deploy == .shipped || deploy == .inFlight
     }
 
-    /// QA 앱 — 사람이 기기에서 시험할 것. 다음 날 배포가 이미 끝났으면 흐리게.
+    /// QA 앱 — 사람이 기기에서 시험할 것. 누르면 할 QA 목록(`QATodoSheet`). 다음 날 배포가 이미 끝났으면 흐리게.
     private func testChip(_ row: AppGridHome.Row, deploy: DeployCalendar.State?) -> some View {
         let done = qaDone(deploy)
+        let count = keywords.qaTodos[row.project.lowercased()]?.urgentCount ?? 0
         return Button {
-            store.open(project: row.project, section: .release)
+            qaProject = row.project
         } label: {
             chipLabel(row, systemImage: done ? "checkmark.circle.fill" : "iphone",
                       tint: done ? .green : .purple, faded: done, border: .clear)
         }
         .buttonStyle(.plain)
+        .help(count > 0 ? "먼저 볼 것 \(count)개 — 눌러서 할 QA 보기" : "눌러서 할 QA 보기")
         .accessibilityLabel("\(row.name) QA, \(detail(row))")
+        .accessibilityHint("할 QA 목록을 엽니다")
     }
 
     private func chipLabel(_ row: AppGridHome.Row, systemImage: String, tint: Color, faded: Bool, border: Color) -> some View {

@@ -137,7 +137,8 @@ extension KeywordStore {
             // 시험 결과는 캐시로 옮겨 읽는다 — 그 캐시가 iCloud 로 아이폰에 간다.
             for (path, name) in [(DeviceTestReport.relativePath, KeywordStore.deviceTestsFile),
                                  (TestCoverageReport.relativePath, KeywordStore.testCoverageFile),
-                                 (QAChecklistReport.relativePath, KeywordStore.qaChecklistFile)] {
+                                 (QAChecklistReport.relativePath, KeywordStore.qaChecklistFile),
+                                 (QATodoReport.relativePath, KeywordStore.qaTodoFile)] {
                 if let data = try? Data(contentsOf: folder.appendingPathComponent(path)) {
                     CacheFile.mirror(data, named: name)
                 }
