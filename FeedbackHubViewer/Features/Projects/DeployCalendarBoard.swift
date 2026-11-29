@@ -249,7 +249,7 @@ struct DeployCalendarBoard: View {
         return Button {
             qaProject = row.project
         } label: {
-            chipLabel(row, systemImage: done ? "checkmark.circle.fill" : "iphone",
+            chipLabel(row, systemImage: done ? "checkmark.circle.fill" : deviceImage(row),
                       tint: done ? .green : .purple, faded: done, border: .clear)
         }
         .buttonStyle(.plain)
@@ -280,9 +280,19 @@ struct DeployCalendarBoard: View {
     private func detail(_ row: AppGridHome.Row) -> String {
         var version = keywords.storeApp(for: row.project)?.version.map { "v\($0)" } ?? ""
         if let next = row.cadence?.next { version += version.isEmpty ? next : " → \(next)" }
-        let platforms = Set(store.snapshots(for: row.project).compactMap { AppQuality.Platform.normalize($0.platform) })
-        let names = AppQuality.Platform.order.filter(platforms.contains)
-        return ([version] + (names.isEmpty ? ["iOS"] : names)).filter { !$0.isEmpty }.joined(separator: " · ")
+        return ([version] + platforms(row)).filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// 이 앱이 도는 플랫폼 — 사용 기록에 찍힌 것. 기록이 없으면 iOS 로 본다.
+    private func platforms(_ row: AppGridHome.Row) -> [String] {
+        let seen = Set(store.snapshots(for: row.project).compactMap { AppQuality.Platform.normalize($0.platform) })
+        let names = AppQuality.Platform.order.filter(seen.contains)
+        return names.isEmpty ? ["iOS"] : names
+    }
+
+    /// QA 할 기기 그림 — 칩에 적힌 첫 플랫폼의 것. 맥 앱에 아이폰이 그려지지 않게.
+    private func deviceImage(_ row: AppGridHome.Row) -> String {
+        AppQuality.Platform.systemImage(platforms(row)[0])
     }
 
     /// 맥은 옆으로, 아이폰은 폭이 모자라 위아래로.
