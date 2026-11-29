@@ -25,6 +25,8 @@ struct DeployCalendarBoard: View {
     @State private var qaProject: String?
     /// 지난 2주를 펼쳐 보는가 — 처음엔 오늘부터 보인다.
     @State private var showPast = false
+    /// 도움말 — 칩 그림의 뜻과 캘린더가 도는 방식.
+    @State private var showHelp = false
 
     /// 스토어에 나가 있는 앱만 — 배포할 데가 없는 앱은 캘린더에 둘 까닭이 없다.
     private var apps: [AppGridHome.Row] {
@@ -66,9 +68,6 @@ struct DeployCalendarBoard: View {
                            deploys: on(slot), tests: on(DeployCalendar.deploySlot(forQA: slot)), slots: slots)
                 }
             }
-            Text("모든 앱이 2주에 한 번씩 나가도록 하루에 두세 개씩 나눴습니다. 전날 QA, 다음 날 밤 10시 자동 배포가 하나씩 냅니다. 배포 날을 놓친 앱은 다음 날 함께 냅니다. 앱을 다른 날 줄에 끌어 놓으면 그날로 옮겨집니다.")
-                .font(.hubCaption)
-                .foregroundStyle(.secondary)
         }
         .task(id: apps.map(\.project)) {
             // 처음 보거나 앱이 늘었으면 정한 자리를 남긴다 — 다음에 열어도 같은 날이게.
@@ -89,7 +88,15 @@ struct DeployCalendarBoard: View {
         let range = "\(start.formatted(day)) ~ \(DeployCalendar.sprintEnd(cycleStart: start).formatted(day))"
 
         return VStack(alignment: .leading, spacing: 6) {
-            Text("스프린트 \(range)").font(.title3.weight(.semibold))
+            HStack {
+                Text("스프린트 \(range)").font(.title3.weight(.semibold))
+                Spacer()
+                Button { showHelp = true } label: {
+                    Label("도움말", systemImage: "questionmark.circle")
+                }
+                .buttonStyle(.borderless)
+                .popover(isPresented: $showHelp) { DeployCalendarHelp() }
+            }
             HStack(spacing: 14) {
                 Label("배포됨 \(done)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 Label("배포할 것 \(states.count - done - late)", systemImage: "circle").foregroundStyle(.secondary)
@@ -98,20 +105,7 @@ struct DeployCalendarBoard: View {
                 }
             }
             .font(.hubCaption)
-            legend
         }
-    }
-
-    /// 칩 오른쪽 그림의 뜻 — 배포 칸은 이번 주기의 상태, QA 칸은 시험할 기기.
-    private var legend: some View {
-        FlowLayout(spacing: 12) {
-            ForEach([DeployCalendar.State.shipped, .inFlight, .today, .upcoming, .missed, .blocked], id: \.self) { state in
-                Label(state.label, systemImage: state.systemImage).foregroundStyle(state.tint)
-            }
-            Label("QA 칸: 시험할 기기(폰 · 맥 · 워치)", systemImage: "iphone").foregroundStyle(.purple)
-        }
-        .font(.caption2)
-        .labelStyle(.titleAndIcon)
     }
 
     /// 오늘 할 일 — 테스트할 앱 · 배포할 앱(오늘 앱 + 이번 주기에 놓친 앱, 밤 10시 자동 배포가 하나씩 낸다).
@@ -292,5 +286,65 @@ struct DeployCalendarBoard: View {
         #else
         AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
         #endif
+    }
+}
+
+/// 배포 탭 도움말 — 칩 오른쪽 그림의 뜻과 캘린더가 도는 방식. 맨 위 '도움말' 단추로 언제든 다시 본다.
+private struct DeployCalendarHelp: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                section("배포 칸 그림") {
+                    ForEach([DeployCalendar.State.shipped, .inFlight, .today, .upcoming, .missed, .blocked], id: \.self) { state in
+                        row(state.systemImage, state.tint, state.label, meaning(state))
+                    }
+                    row("clock", .secondary, "지난 주기", "지난 2주의 자리 — 그때 냈는지는 기록이 없어 흐리게만")
+                }
+                section("QA 칸 그림") {
+                    row("iphone", .purple, "기기", "그 기기(폰 · 아이패드 · 맥 · 워치)로 시험할 앱. 누르면 할 QA 목록")
+                    row("checkmark.circle.fill", .green, "끝", "다음 날 배포가 이미 나가 QA 할 필요 없음")
+                }
+                section("이렇게 돈다") {
+                    Text("""
+                    모든 앱이 2주 안에 하루씩 자리를 갖습니다. 하루에 두세 개.
+                    배포 전날 QA, 그날 밤 10시 자동 배포가 하나씩 차례로 냅니다.
+                    배포 날을 놓친 앱은 다음 날 함께 냅니다.
+                    앱을 다른 날 줄에 끌어 놓으면 그날로 옮겨집니다.
+                    테두리: 주황은 오늘, 빨강은 놓침 · 막힘. 흐린 글씨는 이미 끝난 앱.
+                    """)
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(20)
+        }
+        .frame(minWidth: 340, idealWidth: 400, minHeight: 420)
+    }
+
+    private func meaning(_ state: DeployCalendar.State) -> String {
+        switch state {
+        case .shipped: "이번 2주에 이미 나감"
+        case .inFlight: "심사 중 · 출시 대기"
+        case .today: "오늘 밤 낼 앱"
+        case .upcoming: "아직 날이 안 옴"
+        case .missed: "날이 지났는데 안 나감 — 다음 날 함께 냄"
+        case .blocked: "거절 · 빌드 오류로 막힘 — 고쳐야 나감"
+        }
+    }
+
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.headline)
+            content()
+        }
+    }
+
+    private func row(_ image: String, _ tint: Color, _ label: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: image).foregroundStyle(tint).frame(width: 22)
+            Text(label).font(.callout.weight(.semibold)).frame(width: 64, alignment: .leading)
+            Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
