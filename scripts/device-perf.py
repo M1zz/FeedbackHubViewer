@@ -61,7 +61,8 @@ def table(trace, schema):
     return rows
 
 
-def record(target, device, out, launch_template=True):
+def record(target, device, out, launch_template=True, attach=None):
+    """target 을 켜며 기록한다. attach 에 pid 를 주면 이미 켜진 그 프로세스에 붙어 기록한다."""
     free_gb = shutil.disk_usage(WORK).free / 1e9
     if free_gb < MIN_FREE_GB:
         raise SystemExit(f"디스크 남은 공간 {free_gb:.1f}GB — {MIN_FREE_GB}GB 아래라 멈춤")
@@ -73,7 +74,7 @@ def record(target, device, out, launch_template=True):
     cmd += ["--output", out]
     if device:
         cmd += ["--device", device]
-    code, text = run(cmd + ["--launch", "--", target], 300)
+    code, text = run(cmd + (["--attach", str(attach)] if attach else ["--launch", "--", target]), 300)
     sweep_ktrace()
     return os.path.exists(out), text
 
@@ -173,7 +174,11 @@ def mac_timer():
 
 
 def measure_mac(app, stem):
-    """맥: App Launch 는 맥에서 첫 화면 단계를 남기지 않는다 — 켠 뒤 첫 창까지를 직접 재고, 멈춤은 Hangs 만."""
+    """맥: App Launch 는 맥에서 첫 화면 단계를 남기지 않는다 — 켠 뒤 첫 창까지를 직접 재고, 멈춤은 Hangs 만.
+
+    멈춤은 첫 창이 뜬 뒤에 붙어서 잰다. 켜면서 기록하면 맥의 Hangs 는 첫 화면을 그리는 동안(실행 시간에 이미
+    든 몫)을 멈춤으로 센다 — 아이폰 Hangs 는 그 구간을 세지 않아, 같은 앱이 맥에서만 시간당 수백 초로 나왔다
+    (디자인실습 · 골드위크, 2026-11-30: 켤 때 한 번 0.4~1.7초, 붙어서 재면 0)."""
     timer = mac_timer()
     launches = []
     for _ in range(RUNS):
@@ -181,12 +186,17 @@ def measure_mac(app, stem):
         if code == 0 and out.strip().splitlines()[-1].isdigit():
             launches.append(float(out.strip().splitlines()[-1]))
         time.sleep(2)
+    code, out = run([timer, app, "--keep"], 60)
+    last = out.strip().splitlines()[-1].split() if code == 0 and out.strip() else []
+    if len(last) != 2 or not last[1].isdigit():
+        return result(launches, 0.0, 0)
+    pid = int(last[1])
     trace = fresh_trace(stem, 0)
-    ok, text = record(app, None, trace, launch_template=False)
+    ok, text = record(app, None, trace, launch_template=False, attach=pid)
     check_disk(ok, text)
     hang_seconds = trace_hangs(trace) if ok else 0.0
     subprocess.run(["rm", "-rf", trace])
-    run(["pkill", "-f", os.path.join(app, "Contents", "MacOS")], 10)
+    run(["kill", str(pid)], 10)
     return result(launches, hang_seconds, SECONDS if ok else 0)
 
 
