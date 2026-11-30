@@ -114,6 +114,12 @@ def written_metric_keys(repo: str) -> set:
     return keys
 
 
+# 앱이 부품을 쓰면 LeeoKit 이 대신 보내는 이벤트 (부품 이름 → 이벤트 기본형).
+LEEOKIT_EVENTS = {
+    'LeeoCrashLoopGuard': 'launch_incomplete',   # reportIncompleteLaunches → "launch_incomplete:<name>"
+}
+
+
 def mentioned_strings(repo: str) -> set:
     """앱 코드에 나오는 문자열 낱말 전부 — **이벤트 이름 확인용.**
 
@@ -127,6 +133,8 @@ def mentioned_strings(repo: str) -> set:
     prefixes = set()      # 보간 바로 앞 글자: "funnel_\\(rawValue)" 의 "funnel_"
     raw_values = set()    # enum 원시값: case firstTodo = "first_todo"
     for _, src in _swift_sources(repo):
+        # LeeoKit 부품이 이름을 정해 보내는 이벤트 — 앱 코드에는 부품만 있고 이름은 없다.
+        tokens.update(event for part, event in LEEOKIT_EVENTS.items() if part in src)
         for literal in re.findall(r'"([^"\n]*?)(?:\\\(|")', src):
             tokens.add(literal)
             # 보간으로 만드는 이름은 앞부분만 코드에 있다:
