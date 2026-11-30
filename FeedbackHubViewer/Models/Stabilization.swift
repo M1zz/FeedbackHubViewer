@@ -156,12 +156,12 @@ enum Stabilization {
     /// - Parameters:
     ///   - releases: 제출된 버전 전부(차례 무관).
     ///   - tallies: 버전 → 설치 · 불안정 설치. 전 기간 누적.
-    ///   - stabilityKnown: 불안정 이벤트를 믿을 수 있는가(`ReleaseHealth` 머리말).
+    ///   - stabilityKnown: 그 버전의 불안정 이벤트를 믿을 수 있는가(`ReleaseSpec.trustsStability`).
     ///   - cohorts: 버전 → 그 버전 동안 깐 설치의 잔존.
     ///   - reviews: 이 앱의 리뷰. 아직 안 받았으면 nil.
     static func measure(source: Source,
                         tallies: [String: Tally],
-                        stabilityKnown: Bool,
+                        stabilityKnown: (String) -> Bool,
                         cohorts: [String: Cohort],
                         crashes: [CrashReport],
                         reviews: [CustomerReview]?,
@@ -186,7 +186,7 @@ enum Stabilization {
                     && $0.feedbackType?.trimmingCharacters(in: .whitespaces).lowercased() == "bug"
             }.count
             let crashFree: Double? = {
-                guard stabilityKnown, let tally, tally.installs > 0 else { return nil }
+                guard stabilityKnown(release.version), let tally, tally.installs > 0 else { return nil }
                 return Double(tally.installs - tally.unstable) / Double(tally.installs)
             }()
             return Row(version: release.version,
@@ -204,7 +204,7 @@ enum Stabilization {
         }
 
         return Report(rows: rows,
-                      signals: [crashSignal(rows, stabilityKnown: stabilityKnown),
+                      signals: [crashSignal(rows, stabilityKnown: rows.first.map { stabilityKnown($0.version) } ?? false),
                                 retentionSignal(rows),
                                 reviewSignal(rows),
                                 hotfixSignal(ordered),

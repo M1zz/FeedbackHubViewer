@@ -17,6 +17,7 @@
       "events": ["cooldown_started"],
       "note": "충동 구매 앞에 대기 시간을 거는 순간이 이 앱이 하는 일의 시작이다."
     },
-    "stabilityEvents": ["launch_incomplete"]
+    "stabilityEvents": ["launch_incomplete"],
+    "stabilitySince": "2026.49.1"
   }
 }

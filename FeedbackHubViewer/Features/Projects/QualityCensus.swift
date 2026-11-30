@@ -68,8 +68,7 @@ enum QualityCensus {
             "coreAction": spec?.coreAction.map { ["label": $0.label, "events": $0.events] } ?? NSNull(),
             "hasOnboardingSpec": spec?.hasOnboarding ?? true,
             "onboardingEventsEver": Array(Set(events.filter { $0.hasPrefix("onboarding") })).sorted(),
-            "stabilityKnown": (spec ?? .fallback).stabilityEventsDeclared
-                || !Set(events).isDisjoint(with: (spec ?? .fallback).stabilityEvents),
+            "stabilityKnown": newest.first.map { (spec ?? .fallback).trustsStability(of: $0, everSeen: Set(events)) } ?? false,
             "minInstallsForVerdict": (spec ?? .fallback).thresholds.minInstallsForVerdict,
             "versionInstalls": Dictionary(uniqueKeysWithValues: newest.map { ($0, tallies[$0]?.installs.count ?? 0) }),
             "crashReports": store.crashes(for: project).count,

@@ -32,6 +32,7 @@ import Foundation
 ///     "release": {
 ///       "coreAction": { "label": "키보드로 넣은 사람", "events": ["keyboard_used"], "note": "..." },
 ///       "stabilityEvents": ["launch_incomplete"],
+///       "stabilitySince": "2026.49.1",
 ///       "thresholds": { "crashFreeInstallsMin": 0.99, "coreActionDropMax": 0.2, "minInstallsForVerdict": 20 },
 ///       "promises": [ { "id": "...", "title": "...", "guard": "..." } ],
 ///       "onboarding": false
@@ -46,6 +47,9 @@ struct ReleaseSpec: Decodable, Equatable {
     /// 약속한 것이라, 한 건도 안 왔어도 "불안정 설치 0"으로 믿는다. 기본값만 쓰는
     /// 앱은 그 이벤트가 한 번이라도 도착했어야 믿는다.
     var stabilityEventsDeclared: Bool
+    /// 불안정 이벤트를 처음 실은 버전. 그 앞 버전은 이벤트를 안 보냈으니 "불안정 0" 이 아니라 모름이다.
+    /// 없으면 모든 버전이 보낸다고 본다.
+    var stabilitySince: String?
     var thresholds: Thresholds
     /// 이 앱이 릴리즈마다 지키기로 한 약속. 화면에 그대로 적는다.
     var promises: [Promise]
@@ -105,6 +109,13 @@ struct ReleaseSpec: Decodable, Equatable {
 
     static let defaultStabilityEvents = ["launch_incomplete"]
 
+    /// 이 버전의 불안정 이벤트를 믿을 수 있는가 — 앱이 보낸다고 약속했거나(스펙에 적음) 한 번이라도 왔고,
+    /// 그 버전이 `stabilitySince` 보다 옛 버전이 아니어야 한다. `everSeen` 은 도착한 이벤트 기본형들.
+    func trustsStability(of version: String, everSeen: Set<String>) -> Bool {
+        guard stabilityEventsDeclared || !everSeen.isDisjoint(with: stabilityEvents) else { return false }
+        return stabilitySince.map { !ReleaseHealth.isOlder(version, than: $0) } ?? true
+    }
+
     /// 스펙에 `release` 절이 없는 앱이 쓰는 값.
     static let fallback = ReleaseSpec(coreAction: nil,
                                       stabilityEvents: defaultStabilityEvents,
@@ -122,7 +133,7 @@ struct ReleaseSpec: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case coreAction, stabilityEvents, thresholds, promises, onboarding
+        case coreAction, stabilityEvents, stabilitySince, thresholds, promises, onboarding
     }
 
     init(from decoder: Decoder) throws {
@@ -131,6 +142,7 @@ struct ReleaseSpec: Decodable, Equatable {
         let declared = try c.decodeIfPresent([String].self, forKey: .stabilityEvents)
         stabilityEvents = declared ?? Self.defaultStabilityEvents
         stabilityEventsDeclared = declared != nil
+        stabilitySince = try c.decodeIfPresent(String.self, forKey: .stabilitySince)
         thresholds = try c.decodeIfPresent(Thresholds.self, forKey: .thresholds) ?? .fallback
         promises = try c.decodeIfPresent([Promise].self, forKey: .promises) ?? []
         hasOnboarding = try c.decodeIfPresent(Bool.self, forKey: .onboarding) ?? true
@@ -418,7 +430,7 @@ enum ReleaseHealth {
         let previousVersion = line.dropFirst().first
 
         let stabilityNames = Set(spec.stabilityEvents)
-        let stabilityKnown = spec.stabilityEventsDeclared || !everSeenEvents.isDisjoint(with: stabilityNames)
+        let stabilityKnown = spec.trustsStability(of: latestVersion, everSeen: everSeenEvents)
         // 핵심 행동도 한 번이라도 온 적이 있어야 센다. 스펙에 먼저 적고 앱은 다음 버전에 싣는 일이 흔한데,
         // 그사이 모든 사용자를 "핵심 행동까지 못 감"으로 칠하면 릴리즈 탭이 온통 주황이 된다(2026-11-27).
         let coreNames = spec.coreAction.map { Set($0.events) }
@@ -432,6 +444,7 @@ enum ReleaseHealth {
         })
 
         func metrics(for version: String, includeNewSignatures: Bool) -> VersionMetrics {
+            let trusted = spec.trustsStability(of: version, everSeen: everSeenEvents)
             let group = byVersion[version, default: []]
             var installs: Set<String> = []
             var core: Set<String> = []
@@ -478,14 +491,14 @@ enum ReleaseHealth {
                 version: version,
                 activeInstalls: installs.count,
                 coreActionInstalls: coreNames == nil ? nil : core.count,
-                unstableInstalls: stabilityKnown ? unstable.count : nil,
+                unstableInstalls: trusted ? unstable.count : nil,
                 unstableBySlice: unstableSlices.mapValues(\.count),
                 crashReports: crashesInWindow,
                 newSignatures: fresh,
                 feedback: notes.count,
                 bugFeedback: typed.isEmpty ? nil : bugs,
                 platforms: Set(group.map(\.platform)),
-                people: Self.people(installs: installs, unstable: stabilityKnown ? unstable : nil,
+                people: Self.people(installs: installs, unstable: trusted ? unstable : nil,
                                core: coreNames == nil ? nil : core)
             )
             result.performance = Performance(performanceReports.filter {

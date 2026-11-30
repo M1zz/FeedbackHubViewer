@@ -435,7 +435,7 @@ struct AppQuality: Identifiable {
     /// 불안정 이벤트를 믿을 수 있으면 그 설치를 빼고, 아니면 그 버전의 크래시 보고 한 건을 한 설치로 보고
     /// 어림한다(아래 한계). `crashReports` 가 nil 이면 진단을 한 번도 안 보낸 앱 — 크래시 0건은 모르는 것이다.
     static func stability(tallies: [String: UsageVersionTally], minInstalls: Int,
-                          stabilityKnown: Bool, crashReports: [String: Int]?) -> Stability? {
+                          stabilityKnown: (String) -> Bool, crashReports: [String: Int]?) -> Stability? {
         func installs(_ version: String) -> Int { tallies[version]?.installs.count ?? 0 }
         let newest = tallies.keys.sorted { ReleaseHealth.isOlder($1, than: $0) }
         guard let version = newest.first(where: { installs($0) >= minInstalls }), let tally = tallies[version] else {
@@ -444,7 +444,7 @@ struct AppQuality: Identifiable {
         }
         var result = Stability(version: version, installs: tally.installs.count, minInstalls: minInstalls)
         let count = Double(tally.installs.count)
-        if stabilityKnown {
+        if stabilityKnown(version) {
             result.rate = (count - Double(tally.unstable.count)) / count
         } else if let crashReports {
             result.rate = max(0, 1 - Double(crashReports[version] ?? 0) / count)

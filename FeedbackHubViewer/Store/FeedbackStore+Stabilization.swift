@@ -35,8 +35,6 @@ extension FeedbackStore {
                 String($0.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)[0])
             })
             let spec = ProjectStatsSpecCatalog.spec(for: project)?.release ?? .fallback
-            let stabilityKnown = spec.stabilityEventsDeclared
-                || !everSeen.isDisjoint(with: spec.stabilityEvents)
             let tallies = (rollups.versionTallies[project] ?? [:]).mapValues {
                 Stabilization.Tally(installs: $0.installs.count, unstable: $0.unstable.count)
             }
@@ -47,7 +45,7 @@ extension FeedbackStore {
             }
             return Stabilization.measure(source: source,
                                          tallies: tallies,
-                                         stabilityKnown: stabilityKnown,
+                                         stabilityKnown: { spec.trustsStability(of: $0, everSeen: everSeen) },
                                          cohorts: releaseCohorts(for: project, releases: source.releases),
                                          crashes: crashes(for: project),
                                          reviews: reviewFeed.flatMap { $0.fetchedAt == nil ? nil : $0.reviews },

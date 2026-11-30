@@ -59,7 +59,7 @@ extension FeedbackStore {
         }
         return AppQuality.stability(tallies: rollups.versionTallies[project] ?? [:],
                                     minInstalls: spec.thresholds.minInstallsForVerdict,
-                                    stabilityKnown: spec.stabilityEventsDeclared || !everSeen.isDisjoint(with: spec.stabilityEvents),
+                                    stabilityKnown: { spec.trustsStability(of: $0, everSeen: everSeen) },
                                     crashReports: crashReports)
     }
 
