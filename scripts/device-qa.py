@@ -195,8 +195,9 @@ def built_app(dd, suffix="-iphoneos"):
     apps = [a for a in glob.glob(os.path.join(dd, f"Build/Products/*{suffix}/*.app"))
             if not a.endswith("-Runner.app")]
     if suffix == "":
-        # macOS 는 꼬리 없는 폴더(Debug/) — 다른 플랫폼 폴더(Debug-iphoneos/)는 뺀다.
-        apps = [a for a in apps if "-" not in os.path.basename(os.path.dirname(a))]
+        # macOS 는 꼬리 없는 폴더(Debug/), 맥 카탈리스트 앱은 Debug-maccatalyst/ — 다른 플랫폼 폴더(Debug-iphoneos/)는 뺀다.
+        apps = [a for a in apps if "-" not in os.path.basename(os.path.dirname(a))
+                or os.path.dirname(a).endswith("-maccatalyst")]
     # 앱 클립도 같은 자리에 나온다 — 클립의 번들 id 로 적으면 허브가 그 앱을 못 찾는다.
     return next((a for a in apps if not is_app_clip(a)), apps[0] if apps else None)
 
@@ -393,8 +394,12 @@ def save(entry, device_name):
     except Exception:
         report = {"apps": []}
     key = (entry["folder"], entry.get("platform") or "iOS")
-    report["apps"] = [a for a in report.get("apps", [])
-                      if (unicodedata.normalize("NFC", a.get("folder", "")), a.get("platform") or "iOS") != key] + [entry]
+    same = lambda a: (unicodedata.normalize("NFC", a.get("folder", "")), a.get("platform") or "iOS") == key
+    # device-perf.py 가 단 실행 속도 · 멈춤은 다시 잴 때까지 남긴다 — 테스트만 다시 돌려도 지워지지 않게.
+    old_perf = next((a["perf"] for a in report.get("apps", []) if same(a) and a.get("perf")), None)
+    if old_perf and not entry.get("perf"):
+        entry["perf"] = old_perf
+    report["apps"] = [a for a in report.get("apps", []) if not same(a)] + [entry]
     report["apps"].sort(key=lambda a: (a["folder"], a.get("platform") or "iOS"))
     report["generatedAt"] = now_iso()
     report["device"] = device_name

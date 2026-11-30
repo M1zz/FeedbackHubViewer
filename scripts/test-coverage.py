@@ -128,6 +128,13 @@ repos_cache = list(repos())
 
 def main():
     results = xcresults_by_repo()
+    # 지난 결과 — xcresult 는 임시 폴더 · DerivedData 와 함께 사라진다. 이번에 못 읽은 플랫폼은 지난 값을 남긴다.
+    try:
+        with open(OUT, encoding="utf-8") as fh:
+            previous_apps = json.load(fh).get("apps", [])
+    except Exception:
+        previous_apps = []
+    previous = {a["folder"]: a.get("byPlatform", {}) for a in previous_apps}
     apps = []
     for name, root in repos_cache:
         ids = bundle_ids(root)
@@ -143,16 +150,20 @@ def main():
             lines = coverage(xcresult)
             if not lines:
                 continue
-            entry = dict(coveredLines=lines[0], executableLines=lines[1], measuredAt=iso(os.path.getmtime(xcresult)))
-            by_platform[platform] = entry
-            if "coveredLines" not in app:
-                app.update(entry)
+            by_platform[platform] = dict(coveredLines=lines[0], executableLines=lines[1], measuredAt=iso(os.path.getmtime(xcresult)))
+        for platform, entry in previous.get(name, {}).items():
+            if platform not in by_platform or entry["measuredAt"] > by_platform[platform]["measuredAt"]:
+                by_platform[platform] = entry
         if by_platform:
+            app.update(max(by_platform.values(), key=lambda e: e["measuredAt"]))  # 맨 위는 가장 새 것 하나
             app["byPlatform"] = by_platform
         apps.append(app)
         kind = (" · ".join(f"{p} {v['coveredLines'] / v['executableLines']:.0%}" for p, v in app["byPlatform"].items())
                 if "byPlatform" in app else f"정적 · 테스트 {tests}개")
         print(f"{name}: {kind}", flush=True)
+    # 이번에 못 본 폴더(옮기거나 잠깐 빠진 레포)는 지난 줄을 그대로 둔다 — 지우는 건 사람이 한다.
+    seen = {a["folder"] for a in apps}
+    apps += [a for a in previous_apps if a["folder"] not in seen]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     with open(OUT, "w", encoding="utf-8") as fh:
