@@ -13,10 +13,12 @@ set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export LANG=ko_KR.UTF-8
 
-# 내일 QA 할 목록(허브 배포 탭 QA 칩)과 앱마다 플랫폼(품질 탭)을 오늘 레포 상태로 새로 만든다. 가볍다 - 파일만 읽는다.
+# 내일 QA 할 목록(허브 배포 탭 QA 칩), 앱마다 플랫폼(품질 탭), QA 차례(QARotation 메인 · 서브)를 새로 만든다. 가볍다 - 파일만 읽는다.
 if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/qa-todo.py" >/dev/null 2>&1
   python3 "${0:A:h}/app-platforms.py" >/dev/null 2>&1
+  # 사람이 QA 할 차례 — 결제 · 유입 순 메인 · 서브. 바뀌었을 때만 QARotation 레포에 올린다.
+  python3 "${0:A:h}/qa-focus.py" >/dev/null 2>&1
 fi
 
 today=$(date +%F)
