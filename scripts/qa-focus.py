@@ -25,6 +25,8 @@ DAYS = 28
 MAIN = 5
 REVENUE_WEIGHT, ACQUISITION_WEIGHT = 0.6, 0.4
 FIRST_DOWNLOAD = {"1", "1F", "1T", "F1"}
+# 더 관리하지 않는 앱 — 허브 FeedbackStore.retiredProjects 와 같게.
+RETIRED = {"com.devkoan.ScheduleDensityApp"}
 
 
 def load(name):
@@ -63,7 +65,7 @@ def main():
 
     top_r = max(revenue.values(), default=0) or 1
     top_d = max(downloads.values(), default=0) or 1
-    bundles = set(apps) | set(revenue) | set(downloads)
+    bundles = (set(apps) | set(revenue) | set(downloads)) - RETIRED
     scored = sorted(bundles, key=lambda b: (-(REVENUE_WEIGHT * revenue.get(b, 0) / top_r
                                               + ACQUISITION_WEIGHT * downloads.get(b, 0) / top_d),
                                             apps.get(b, {}).get("name", b)))

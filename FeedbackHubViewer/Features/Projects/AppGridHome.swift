@@ -26,6 +26,7 @@
 //
 
 import SwiftUI
+import Charts
 
 struct AppGridHome: View {
     @EnvironmentObject private var store: FeedbackStore
@@ -582,7 +583,10 @@ struct AppGridHome: View {
         }
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
             detailButton(.apps) {
-                figure("앱", value: "\(rows.count)개") {
+                figure("앱", value: "\(rows.count)개",
+                       bars: [.init(label: "오름", count: up, tint: .green),
+                              .init(label: "그대로", count: rows.count - up - down, tint: .gray),
+                              .init(label: "내림", count: down, tint: .red)]) {
                     Text("오른 앱 \(up) · 내린 앱 \(down)")
                         .foregroundStyle(.secondary)
                 }
@@ -595,7 +599,9 @@ struct AppGridHome: View {
             }
             let growing = rows.filter { !$0.good.isEmpty }
             detailButton(.good) {
-            figure("좋은 소식", value: growing.isEmpty ? "없음" : "\(growing.count)개 앱") {
+            figure("좋은 소식", value: growing.isEmpty ? "없음" : "\(growing.count)개 앱",
+                   bars: Signal.Kind.allCases.filter { $0.tier == .good }.map { kind in
+                       SummaryBar(label: kind.label, count: rows.filter { $0.has(kind) }.count, tint: .green) }) {
                 let kinds = Signal.Kind.allCases.filter { $0.tier == .good }.compactMap { kind -> String? in
                     let apps = rows.filter { $0.has(kind) }.count
                     return apps > 0 ? "\(kind.label) \(apps)" : nil
@@ -606,7 +612,9 @@ struct AppGridHome: View {
             }
             releaseFigure(rows)
             detailButton(.critical) {
-                figure("급한 앱", value: critical.isEmpty ? "없음" : "\(critical.count)개") {
+                figure("급한 앱", value: critical.isEmpty ? "없음" : "\(critical.count)개",
+                       bars: Signal.Kind.allCases.filter { $0.tier == .critical }.map { kind in
+                           SummaryBar(label: kind.label, count: rows.filter { $0.has(kind) }.count, tint: .red) }) {
                     Text(critical.isEmpty ? "크래시 · 릴리즈 빨강 · 사용 급감 없음" : criticalKinds.joined(separator: " · "))
                         .foregroundStyle(critical.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
                 }
@@ -647,7 +655,11 @@ struct AppGridHome: View {
             let blocked = known.filter { $0.status == .blocked }.count
             let inFlight = known.filter { $0.status == .inFlight }.count
             detailButton(.release) {
-                figure("2주 배포", value: "\(onTrack)/\(known.count)개") {
+                figure("2주 배포", value: "\(onTrack)/\(known.count)개",
+                       bars: [.init(label: "지킴", count: onTrack, tint: .green),
+                              .init(label: "대기", count: inFlight, tint: .blue),
+                              .init(label: "넘김", count: overdue, tint: .red),
+                              .init(label: "거절", count: blocked, tint: .orange)]) {
                     let parts = [overdue > 0 ? "넘김 \(overdue)" : nil, blocked > 0 ? "거절 \(blocked)" : nil,
                                  inFlight > 0 ? "심사 · 출시 대기 \(inFlight)" : nil].compactMap { $0 }
                     Text(parts.isEmpty ? "모두 2주 안에 냈어요" : parts.joined(separator: " · "))
@@ -684,15 +696,26 @@ struct AppGridHome: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func figure(_ title: String, value: String, @ViewBuilder note: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.body)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.title2.weight(.semibold).monospacedDigit())
-            note()
-                .font(.body.monospacedDigit())
+    /// 숫자와 그 옆의 작은 막대 — 활동 · 다운로드 카드의 30일 선과 같은 자리에 무엇으로 이뤄졌나를 그린다.
+    private func figure(_ title: String, value: String, bars: [SummaryBar] = [],
+                        @ViewBuilder note: () -> some View) -> some View {
+        HStack(alignment: .bottom, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                Text(value)
+                    .font(.title2.weight(.semibold).monospacedDigit())
+                note()
+                    .font(.body.monospacedDigit())
+                    .lineLimit(2)
+            }
+            .layoutPriority(1)
+            if bars.contains(where: { $0.count > 0 }) {
+                SummaryBars(bars: bars)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1533,5 +1556,36 @@ struct HomeDelta: View {
         guard previous >= 10 else { return "\(arrow)\(AppFormat.count(abs(delta)))" }
         let percent = (Double(abs(delta)) / Double(previous) * 100).rounded()
         return percent >= 1000 ? "\(arrow)\(Int(percent / 100))배" : "\(arrow)\(Int(percent))%"
+    }
+}
+
+
+/// 요약 카드 옆 막대 하나.
+struct SummaryBar: Identifiable {
+    let label: String
+    let count: Int
+    let tint: Color
+    var id: String { label }
+}
+
+/// 요약 카드 옆 작은 막대그래프 — 축 없이 막대와 위의 숫자만. 0 인 칸도 자리를 지켜 늘 같은 모양이다.
+private struct SummaryBars: View {
+    let bars: [SummaryBar]
+
+    var body: some View {
+        Chart(bars) { bar in
+            BarMark(x: .value("", bar.label), y: .value("", bar.count), width: .ratio(0.6))
+                .foregroundStyle(bar.tint.opacity(bar.count > 0 ? 0.85 : 0.2))
+                .cornerRadius(3)
+                .annotation(position: .top, spacing: 2) {
+                    if bar.count > 0 {
+                        Text("\(bar.count)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                }
+        }
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .chartYScale(domain: 0...max(1, (bars.map(\.count).max() ?? 1)) * 5 / 4)
+        .accessibilityLabel(bars.map { "\($0.label) \($0.count)" }.joined(separator: ", "))
     }
 }

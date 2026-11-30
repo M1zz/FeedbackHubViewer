@@ -1861,8 +1861,16 @@ final class FeedbackStore: ObservableObject {
     private var lastTrackingInputs: (absent: Set<String>, versions: [String: AppVersionStatus])?
 
     /// 숨긴 앱 + 추적하지 않는 앱. 목록에서 빼는 곳은 모두 이것을 본다.
-    var excludedProjects: Set<String> { untracked.isEmpty ? hiddenProjects : hiddenProjects.union(untracked.keys) }
-    func isExcluded(_ project: String) -> Bool { hiddenProjects.contains(project) || untracked[project] != nil }
+    var excludedProjects: Set<String> { hiddenProjects.union(untracked.keys).union(Self.retiredProjects) }
+    func isExcluded(_ project: String) -> Bool {
+        hiddenProjects.contains(project) || untracked[project] != nil || Self.retiredProjects.contains(project)
+    }
+
+    /// 더 관리하지 않는 앱 — 스토어에 남아 있어도 목록 · 홈 · 배포 · 키워드 어디에도 세우지 않는다.
+    /// 숨기기(`hiddenProjects`)는 기기 사이 동기화로 되살아날 수 있어, 그만둔 앱은 여기 박아 둔다.
+    nonisolated static let retiredProjects: Set<String> = [
+        "com.devkoan.ScheduleDensityApp",   // 무지개 공방 (2026-12-01, 사용자: "왜 아직도 관리하지 빼줘")
+    ]
 
     /// 스토어 조회 · App Store Connect 상태가 바뀔 때마다.
     func updateStoreTracking(absent: Set<String>, versions: [String: AppVersionStatus]) {

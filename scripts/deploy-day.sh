@@ -26,6 +26,8 @@ days=$(( ( $(date -j -f %F "$today" +%s) - $(date -j -f %F 2026-11-16 +%s) ) / 8
 slot=$(( (days % 14 + 14) % 14 ))
 slots=$(defaults export com.Ysoup.FeedbackHubViewer - 2>/dev/null \
   | plutil -extract deploy-calendar-daily raw -o - - 2>/dev/null)
+# 더 관리하지 않는 앱은 내지 않는다(허브 FeedbackStore.retiredProjects 와 같게).
+slots=$(print -r -- "$slots" | grep -v -F -e com.devkoan.ScheduleDensityApp)
 # 오늘 자리의 앱들 — 하루에 여럿일 수 있다(모든 앱이 2주에 한 번 나가게).
 bundle=$(print -r -- "$slots" | awk -F'\t' -v s="$slot" '$2 == s { print $1 }' | paste -sd' ' -)
 # 이번 주기에서 오늘보다 앞 자리의 앱 — 놓쳤으면 오늘 함께 낸다
