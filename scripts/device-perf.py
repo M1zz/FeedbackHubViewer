@@ -145,6 +145,10 @@ def measure(target, device, stem):
         starts = [int(r["start"][1]) for r in periods if r.get("start") and r["start"][1]]
         active = [int(r["start"][1]) for r in periods
                   if r.get("period") and r["period"][0].startswith("Foreground") and r["start"][1]]
+        # 짧게 찍으면 Foreground 줄이 trace 에 안 남는다 — 첫 프레임 그리기(Initial Frame Rendering)가 끝난 때가 같은 순간이다.
+        active = active or [int(r["start"][1]) + int(r["duration"][1]) for r in periods
+                            if r.get("period") and r["period"][0].endswith("Initial Frame Rendering")
+                            and r["start"][1] and r.get("duration") and r["duration"][1]]
         if starts and active:
             launches.append((min(active) - min(starts)) / 1e6)
         subprocess.run(["rm", "-rf", trace])
