@@ -1,8 +1,10 @@
 // 맥 앱을 새로 켜서 첫 창이 화면에 뜰 때까지 걸린 밀리초를 찍고 앱을 끈다.
-// 메뉴 막대에만 사는 앱(LSUIElement)은 켤 때 창이 없다 — 켜기를 마친 때(메뉴 막대 아이콘이 서는 때)까지 잰다.
+// 메뉴 막대에만 사는 앱(LSUIElement, 또는 켜면서 스스로 .accessory 로 바꾸는 앱)은 켤 때 창이 없다
+// — 켜기를 마친 때(메뉴 막대 아이콘이 서는 때)까지 잰다.
 // Instruments App Launch 는 맥에서 "첫 화면" 단계를 남기지 않아 이것으로 잰다(device-perf.py 가 부른다).
 //
 //     mac-launch-time <앱 경로>          →  표준 출력에 밀리초 한 줄, 못 재면 종료 코드 1
+//                                           (화면이 잠겨 창이 못 뜬 것이면 종료 코드 3)
 //     mac-launch-time <앱 경로> --keep   →  "밀리초 pid" 한 줄, 앱은 켜 둔다(멈춤을 붙어서 잴 때)
 import AppKit
 
@@ -30,13 +32,26 @@ func hasWindow(_ pid: pid_t) -> Bool {
 }
 
 // 메뉴 막대 아이콘은 창 목록에 나오지 않는다(macOS 26~) — 켜기를 마쳤다는 알림으로 대신한다.
+// Info.plist 에 LSUIElement 가 없어도 applicationDidFinishLaunching 에서 .accessory 로 바꾸는 앱이 있다
+// (탭클립키보드) — 켜기를 마친 뒤의 실제 정책을 본다.
 func isReady(_ app: NSRunningApplication) -> Bool {
-    menuBarOnly ? app.isFinishedLaunching : hasWindow(app.processIdentifier)
+    if app.isFinishedLaunching && (menuBarOnly || app.activationPolicy != .regular) { return true }
+    return hasWindow(app.processIdentifier)
+}
+
+// 화면이 잠겨 있으면 SwiftUI(AppKit) 앱은 앞으로 나오지 못해 첫 창을 열지 않는다 — 앱 탓이 아니니 따로 알린다.
+func screenLocked() -> Bool {
+    (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
 }
 
 let deadline = Date().addingTimeInterval(30)
 while !isReady(app) {
-    if Date() > deadline || app.isTerminated { app.forceTerminate(); exit(1) }
+    if Date() > deadline || app.isTerminated {
+        // forceTerminate 는 권한 창을 기다리며 멈춘 앱을 못 끈 적이 있다(서명 없는 빌드 4개가 남았다) — 바로 죽인다.
+        kill(app.processIdentifier, SIGKILL)
+        if screenLocked() { FileHandle.standardError.write("화면이 잠겨 있어 창이 뜨지 않음\n".data(using: .utf8)!); exit(3) }
+        exit(1)
+    }
     // 런 루프를 돌려야 isFinishedLaunching 이 갱신된다.
     RunLoop.current.run(until: Date().addingTimeInterval(0.002))
 }

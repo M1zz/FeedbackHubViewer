@@ -173,6 +173,10 @@ def mac_timer():
     return binary
 
 
+class ScreenLocked(Exception):
+    """화면이 잠겨 SwiftUI 앱이 첫 창을 열지 못했다 — 앱 탓이 아니니 '재지 못함' 으로 남기지 않는다."""
+
+
 def measure_mac(app, stem):
     """맥: App Launch 는 맥에서 첫 화면 단계를 남기지 않는다 — 켠 뒤 첫 창까지를 직접 재고, 멈춤은 Hangs 만.
 
@@ -183,6 +187,8 @@ def measure_mac(app, stem):
     launches = []
     for _ in range(RUNS):
         code, out = run([timer, app], 60)
+        if code == 3:
+            raise ScreenLocked
         if code == 0 and out.strip().splitlines()[-1].isdigit():
             launches.append(float(out.strip().splitlines()[-1]))
         time.sleep(2)
@@ -211,8 +217,15 @@ def mac_app(bundle_id):
     def built_at(app):
         binaries = [os.path.join(app, "Contents", "MacOS", f) for f in os.listdir(os.path.join(app, "Contents", "MacOS"))]
         return max(map(os.path.getmtime, binaries), default=0)
-    apps.sort(key=built_at, reverse=True)
+    # 샌드박스 빌드를 먼저 — 사용자가 받는 앱은 샌드박스 안이다. 서명 없이(샌드박스 없이) 만든 빌드는 LeeoKit 백업이
+    # 진짜 문서 폴더를 읽으려다 권한 창을 기다리며 첫 창 전에 멈춘다(마이파이 · 장표스냅 · 탭클립키보드 build/dd).
+    apps.sort(key=lambda app: (sandboxed(app), built_at(app)), reverse=True)
     return apps[0] if apps else None
+
+
+def sandboxed(app):
+    code, out = run(["codesign", "-d", "--entitlements", "-", "--xml", app], 30)
+    return code == 0 and "com.apple.security.app-sandbox" in out
 
 
 def save(folder, platform, perf):
@@ -263,7 +276,11 @@ def main():
                 log("   이 맥에 깔린 앱이 없어 건너뜀")
                 continue
         stem = re.sub(r"\W", "_", app["folder"]) + "-" + platform
-        perf = measure(target, device, stem) if platform == "iOS" else measure_mac(target, stem)
+        try:
+            perf = measure(target, device, stem) if platform == "iOS" else measure_mac(target, stem)
+        except ScreenLocked:
+            log("   화면이 잠겨 있어 창이 뜨지 않음 — 잠금을 푼 뒤 다시 잰다")
+            continue
         if perf:
             save(app["folder"], platform, perf)
             log(f"   실행 {perf['launchMs']}ms · 멈춤 시간당 {perf['hangPerHour']}초 ({perf['samples']}번)")
