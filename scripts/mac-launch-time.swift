@@ -4,7 +4,8 @@
 // Instruments App Launch 는 맥에서 "첫 화면" 단계를 남기지 않아 이것으로 잰다(device-perf.py 가 부른다).
 //
 //     mac-launch-time <앱 경로>          →  표준 출력에 밀리초 한 줄, 못 재면 종료 코드 1
-//                                           (화면이 잠겨 창이 못 뜬 것이면 종료 코드 3)
+//                                           (화면이 잠겨 창이 못 뜬 것이면 종료 코드 3,
+//                                            창이 서기 전에 앱이 끝나 버렸으면 — 켜자마자 죽음 — 종료 코드 4)
 //     mac-launch-time <앱 경로> --keep   →  "밀리초 pid" 한 줄, 앱은 켜 둔다(멈춤을 붙어서 잴 때)
 import AppKit
 
@@ -46,7 +47,10 @@ func screenLocked() -> Bool {
 
 let deadline = Date().addingTimeInterval(30)
 while !isReady(app) {
-    if Date() > deadline || app.isTerminated {
+    // 창이 서기 전에 끝났으면 켜자마자 죽은 것이다 — 30초를 기다린 '재지 못함' 과 나눠 알린다
+    // (무지개 공방 1.1.14 가 켜자마자 죽는 것을 '첫 창이 안 뜸' 으로만 보고 한참 헤맸다, 2026-12-01).
+    if app.isTerminated { exit(4) }
+    if Date() > deadline {
         // forceTerminate 는 권한 창을 기다리며 멈춘 앱을 못 끈 적이 있다(서명 없는 빌드 4개가 남았다) — 바로 죽인다.
         kill(app.processIdentifier, SIGKILL)
         if screenLocked() { FileHandle.standardError.write("화면이 잠겨 있어 창이 뜨지 않음\n".data(using: .utf8)!); exit(3) }

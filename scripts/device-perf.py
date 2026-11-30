@@ -177,6 +177,10 @@ class ScreenLocked(Exception):
     """화면이 잠겨 SwiftUI 앱이 첫 창을 열지 못했다 — 앱 탓이 아니니 '재지 못함' 으로 남기지 않는다."""
 
 
+class LaunchCrashed(Exception):
+    """첫 창이 서기 전에 앱이 끝났다 — 켜자마자 죽는 앱 버그다. 충돌 기록을 보라고 알린다."""
+
+
 def measure_mac(app, stem):
     """맥: App Launch 는 맥에서 첫 화면 단계를 남기지 않는다 — 켠 뒤 첫 창까지를 직접 재고, 멈춤은 Hangs 만.
 
@@ -189,6 +193,8 @@ def measure_mac(app, stem):
         code, out = run([timer, app], 60)
         if code == 3:
             raise ScreenLocked
+        if code == 4:
+            raise LaunchCrashed
         if code == 0 and out.strip().splitlines()[-1].isdigit():
             launches.append(float(out.strip().splitlines()[-1]))
         time.sleep(2)
@@ -280,6 +286,9 @@ def main():
             perf = measure(target, device, stem) if platform == "iOS" else measure_mac(target, stem)
         except ScreenLocked:
             log("   화면이 잠겨 있어 창이 뜨지 않음 — 잠금을 푼 뒤 다시 잰다")
+            continue
+        except LaunchCrashed:
+            log(f"   켜자마자 죽음 — 앱 버그다. 충돌 기록: ~/Library/Logs/DiagnosticReports ({target})")
             continue
         if perf:
             save(app["folder"], platform, perf)
