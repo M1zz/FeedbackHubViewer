@@ -5,7 +5,9 @@ import ImageIO
 import UniformTypeIdentifiers
 
 // 표지(색 바탕 + 큰 글씨 + 전후 그림) → 기능마다 한 장(번호 · 제목 · 한 줄 · 아래로 잘린 폰 화면) → 마지막 장(아이콘 · 요점 · 검색 안내).
-struct Feature: Decodable { let label: String; let headline: String; let text: String; var screen: String?; var top: Double?; var before: String?; var after: String? }
+struct Feature: Decodable { let label: String; let headline: String; let text: String; var screen: String?; var top: Double?; var before: String?; var after: String?
+    /// 전후 그림의 꼬리표. 없으면 한국어("찍은 그대로" · "장표스냅"). 영어 덱은 "As shot" · "CatchSlide".
+    var beforeTag: String?; var afterTag: String? }
 struct Deck: Decodable {
     let name: String; let icon: String; let accent: String
     let kicker: String; let cover: String; let coverScreens: [String]
@@ -62,19 +64,19 @@ struct TopBar: View {
 
 /// 전후 비교: 비스듬히 찍힌 사진 위에 반듯해진 장표.
 struct BeforeAfter: View {
-    let before: String, after: String
+    let before: String, after: String; var beforeTag = "찍은 그대로", afterTag = "장표스냅"
     var body: some View {
         let a = img(after)
         ZStack(alignment: .topLeading) {
             Image(nsImage: img(before)).resizable().aspectRatio(contentMode: .fill)
                 .frame(width: 600, height: 450).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .overlay(alignment: .topLeading) { Tag(text: "찍은 그대로", dark: true).padding(22) }
+                .overlay(alignment: .topLeading) { Tag(text: beforeTag, dark: true).padding(22) }
                 .rotationEffect(.degrees(-5)).shadow(color: .black.opacity(0.25), radius: 24, y: 12)
             Image(nsImage: a).resizable().frame(width: 640, height: 640 * a.size.height / a.size.width)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: .black.opacity(0.22), radius: 30, y: 16)
                 .overlay { Corners().padding(-30) }
-                .overlay(alignment: .bottomTrailing) { Tag(text: "장표스냅", dark: false).padding(22) }
+                .overlay(alignment: .bottomTrailing) { Tag(text: afterTag, dark: false).padding(22) }
                 .offset(x: 300, y: 300)
         }.frame(width: 940, height: 640, alignment: .topLeading)
     }
@@ -131,7 +133,7 @@ struct FeatureSlide: View {
             if let s = f.screen {
                 Phone(screen: s, top: f.top ?? 0).frame(maxWidth: .infinity)
             } else if let b = f.before, let a = f.after {
-                BeforeAfter(before: b, after: a).frame(maxWidth: .infinity).padding(.bottom, 70)
+                BeforeAfter(before: b, after: a, beforeTag: f.beforeTag ?? "찍은 그대로", afterTag: f.afterTag ?? "장표스냅").frame(maxWidth: .infinity).padding(.bottom, 70)
             }
         }.padding(.horizontal, 80).padding(.top, 64)
             .frame(width: W, height: H, alignment: .topLeading).background(paper).clipped()

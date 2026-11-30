@@ -49,9 +49,9 @@ struct SectionMetrics {
         var action: String? = nil
     }
 
-    /// 앱 한 줄에 적는 키워드 말 — 할 일(다시 짤 때)과 기다리는 상태(출시 기다림).
+    /// 앱 한 줄에 적는 키워드 말 — 할 일(다시 짤 때)과 끝낸 상태(새로 짬 · 배포 때 반영).
     static let keywordDueAction = "다시 짤 때"
-    static let keywordWaitingAction = "출시 기다림"
+    static let keywordWaitingAction = "새로 짬 · 배포 때 반영"
 
     // MARK: - Badge
 
@@ -172,8 +172,8 @@ struct SectionMetrics {
                 }
                 // 이미 레포에서 다시 짰고 출시를 기다린다 — 할 일이 아니라 상태라 흐리게.
                 return keywords.awaitingRelease(projects: projects).isEmpty ? nil
-                    : Badge(count: 1, systemImage: "hourglass", tint: .secondary,
-                            name: "새 키워드 출시 기다림", action: Self.keywordWaitingAction)
+                    : Badge(count: 1, systemImage: "checkmark.circle", tint: .secondary,
+                            name: "키워드 새로 짬 · 다음 배포 때 스토어에 반영", action: Self.keywordWaitingAction)
             }
             let fresh = SectionChanges.shared.unacknowledgedDue(due).count
             return fresh > 0 ? Badge(count: fresh, systemImage: "arrow.triangle.2.circlepath", tint: .orange,

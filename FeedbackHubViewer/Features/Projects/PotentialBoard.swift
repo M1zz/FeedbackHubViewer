@@ -64,7 +64,7 @@ struct PotentialBoard: View {
                     .font(.body)
                     .foregroundStyle(.orange)
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 360, maximum: 560), spacing: 14)], spacing: 14) {
+            LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
                 ForEach(shown) { app in
                     Button {
                         store.open(project: app.input.project, section: section(for: app))
@@ -329,7 +329,7 @@ struct PotentialBoard: View {
                 .lineLimit(2)
         }
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)

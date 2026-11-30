@@ -260,11 +260,15 @@ struct DeployCalendarBoard: View {
         .accessibilityHint("할 QA 목록을 엽니다")
     }
 
+    /// 배포 · QA 칩 한 장의 너비.
+    static let chipWidth: CGFloat = 200
+
     private func chipLabel(_ row: AppGridHome.Row, badges: [Badge], faded: Bool, border: Color) -> some View {
         HStack(spacing: 6) {
             AppIcon(url: icons.url(for: row.project, keywords: keywords), size: 20)
             // 이름만 — 버전 · 플랫폼은 마우스를 올리면(도움말) 보인다. 칸이 붐비지 않게.
             Text(row.name).font(.hubCaption.weight(faded ? .regular : .semibold)).lineLimit(1)
+            Spacer(minLength: 4)
             ForEach(Array(badges.enumerated()), id: \.offset) { _, badge in
                 HStack(spacing: 1) {
                     if let device = badge.device {
@@ -277,6 +281,8 @@ struct DeployCalendarBoard: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
+        // 칩은 모두 같은 크기 — 이름이 길면 줄이고, 상태 그림은 오른쪽 끝에 맞춘다. 칸이 그리드처럼 줄 선다.
+        .frame(width: Self.chipWidth, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(border, lineWidth: 1.5))
         .opacity(faded ? 0.55 : 1)

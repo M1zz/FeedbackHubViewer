@@ -36,7 +36,7 @@ struct AppChartsBoard: View {
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 440), spacing: 16)], spacing: 16) {
+            LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
                 revenueChart
                 growthChart
                 exposureChart
@@ -303,7 +303,7 @@ private struct ChartCard<Content: View>: View {
             content
         }
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 14).fill(.quaternary.opacity(0.5)))
     }
 }

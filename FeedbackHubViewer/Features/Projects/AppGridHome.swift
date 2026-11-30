@@ -305,7 +305,7 @@ struct AppGridHome: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 120)
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 300, maximum: 440), spacing: 14)], spacing: 14) {
+                    LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
                         ForEach(shown) { row in
                             tile(row)
                                 .modifier(HoverLift(isOff: reduceMotion))
@@ -1319,7 +1319,7 @@ struct AppGridHome: View {
             signalRow(row)
         }
         .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(row.isCritical ? AnyShapeStyle(.red.opacity(0.5))
@@ -1473,6 +1473,13 @@ struct RecentDiagnostics {
             }
         }
     }
+}
+
+/// 홈 탭(지금 · 잠재력 · 품질 · 차트)의 앱 카드 그리드 — 탭을 옮겨도 카드 크기가 같게 한 곳에서 정한다.
+/// 한 줄의 카드는 가장 긴 카드에 맞춰 같은 높이가 된다(카드가 `maxHeight: .infinity` 로 채운다).
+enum HubGrid {
+    static let spacing: CGFloat = 14
+    static let columns = [GridItem(.adaptive(minimum: 360, maximum: 560), spacing: spacing, alignment: .top)]
 }
 
 /// 홈에서 무엇을 볼까.

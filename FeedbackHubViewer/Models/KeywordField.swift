@@ -136,6 +136,14 @@ struct KeywordRefreshState: Identifiable {
         func normalized(_ terms: [String]) -> Set<String> { Set(terms.map { $0.lowercased() }) }
         return normalized(repoTerms) != normalized(current.terms)
     }
+    /// 레포에 새로 짠 말과 스토어 칸의 차이 — 새로 넣은 말 · 뺀 말. 출시를 기다리는 칸에만 있다.
+    var repoChange: (added: [String], removed: [String])? {
+        guard awaitingRelease, let repoTerms else { return nil }
+        let live = Set(current.terms.map { $0.lowercased() })
+        let next = Set(repoTerms.map { $0.lowercased() })
+        return (repoTerms.filter { !live.contains($0.lowercased()) },
+                current.terms.filter { !next.contains($0.lowercased()) })
+    }
     /// 다시 짤 때 — 자리 잡을 만큼 지났고, 이미 새로 짠 말이 출시를 기다리는 중도 아니다.
     var isDue: Bool { isSettled && !awaitingRelease }
 

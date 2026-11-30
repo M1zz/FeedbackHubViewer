@@ -31,13 +31,13 @@ struct KeywordRefreshCard: View {
             } else {
                 let settled = states.allSatisfy(\.isSettled)
                 let waiting = states.contains(where: \.awaitingRelease) && !states.contains(where: \.isDue)
-                Text(waiting ? "새로 짠 키워드가 출시를 기다려요 — 레포에는 있고 스토어에는 아직 옛 말이에요"
+                Text(waiting ? "키워드는 다 새로 짰어요 — 다음 배포 때 스토어에 올라가요"
                              : headline(states, settled: settled))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(settled ? Color.primary : Color.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if waiting {
-                    Text("다음 배포가 심사를 통과하면 스토어 칸이 바뀌고, 그날부터 다시 두 주를 잽니다. 지금은 할 일이 없어요.")
+                    Text("레포의 APPSTORE.md 에는 새 키워드가 들어 있고, 스토어에는 아직 옛 키워드가 걸려 있어요. 배포가 심사를 통과하면 바뀌고, 그날부터 다시 두 주를 잽니다. 지금은 할 일이 없어요.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -77,6 +77,13 @@ struct KeywordRefreshCard: View {
                 if state.awaitingRelease {
                     Tag(text: SectionMetrics.keywordWaitingAction, isCompact: true)
                 }
+            }
+            if let change = state.repoChange {
+                Text("새로 짠 키워드: 새로 넣은 말 \(change.added.count)개 · 뺀 말 \(change.removed.count)개"
+                     + (change.added.isEmpty ? "" : " — " + change.added.prefix(6).joined(separator: ", ")))
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(summary(state))
                 .font(.body)
@@ -129,7 +136,7 @@ struct KeywordRefreshOverviewCard: View {
             } else if due.isEmpty {
                 Text(waiting.isEmpty
                      ? "다시 짤 앱이 없어요 — 칸을 지켜보는 앱 \(watched.count)개 모두 바꾼 지 \(KeywordField.settleDays)일이 안 됐어요."
-                     : "다시 짤 앱이 없어요 — 새로 짠 키워드가 출시를 기다리는 앱 \(waiting.count)개: " + waiting.map(store.displayName(for:)).joined(separator: ", "))
+                     : "다시 짤 앱이 없어요 — 키워드를 다 새로 짜고 다음 배포를 기다리는 앱 \(waiting.count)개: " + waiting.map(store.displayName(for:)).joined(separator: ", "))
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -138,7 +145,7 @@ struct KeywordRefreshOverviewCard: View {
                 Text("다시 짤 때가 된 앱 \(due.count)개")
                     .font(.title3.weight(.semibold))
                 if !waiting.isEmpty {
-                    Text("새로 짠 키워드가 출시를 기다리는 앱 \(waiting.count)개는 뺐어요: " + waiting.map(store.displayName(for:)).joined(separator: ", "))
+                    Text("키워드를 이미 새로 짠 앱 \(waiting.count)개는 뺐어요(다음 배포 때 스토어에 반영): " + waiting.map(store.displayName(for:)).joined(separator: ", "))
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -187,7 +194,7 @@ struct KeywordRefreshOverviewCard: View {
     }
 }
 
-/// 레포 폴더를 아직 안 골랐으면 고르게 하는 한 줄. 골라야 "출시 기다림" 을 가린다.
+/// 레포 폴더를 아직 안 골랐으면 고르게 하는 한 줄. 골라야 "새로 짬 · 배포 때 반영" 을 가린다.
 struct RepoFolderNote: View {
     @EnvironmentObject private var keywords: KeywordStore
 
@@ -197,7 +204,7 @@ struct RepoFolderNote: View {
             HStack(spacing: 8) {
                 Button("레포 폴더 연결") { keywords.chooseRepoFolder() }
                     .buttonStyle(.bordered)
-                Text("workspace/Auto 를 한 번 고르면, 레포에서 이미 다시 짠 앱은 \"출시 기다림\" 으로 따로 보여요.")
+                Text("workspace/Auto 를 한 번 고르면, 레포에서 이미 다시 짠 앱은 \"새로 짬 · 배포 때 반영\" 으로 따로 보여요.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

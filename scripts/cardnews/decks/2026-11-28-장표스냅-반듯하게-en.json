@@ -1,0 +1,51 @@
+{
+ "name": "CatchSlide",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/장표스냅-1024.png",
+ "accent": "2F6BEA",
+ "kicker": "Did you know? · CatchSlide",
+ "cover": "Why do your\nlecture slides\nlook crooked?",
+ "features": [
+  {
+   "label": "The side-seat shot",
+   "headline": "Off to the side,\nthe slide leans",
+   "text": "The far edge shrinks and the wall sneaks in.\nCropping later won't fix the angle.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/01-share.png",
+   "top": 0.0
+  },
+  {
+   "label": "Four corners",
+   "headline": "It finds the\nfour corners",
+   "text": "Aim from any seat. It flattens the slide\nlike you sat front and center.",
+   "before": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/before.jpg",
+   "after": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/장표스냅-화면/after-en.jpg",
+   "beforeTag": "As shot",
+   "afterTag": "CatchSlide"
+  },
+  {
+   "label": "What you keep",
+   "headline": "Just the slide,\nno wall",
+   "text": "Tap Original any time\nto see the photo you took.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/03-slide.png",
+   "top": 0.28
+  },
+  {
+   "label": "Already shot some?",
+   "headline": "Old photos\nget fixed too",
+   "text": "Share lecture photos from Photos.\nEach one is straightened, in the order you took it.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/01-share.png",
+   "top": 0.12
+  }
+ ],
+ "outro": "Sit anywhere.\nThe slide still\nfaces you",
+ "points": [
+  "No shutter sound",
+  "Free for up to 10 presentations",
+  "No account, stays on your iPhone"
+ ],
+ "search": "Search “CatchSlide” on the App Store",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/02-list.png",
+  "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/03-slide.png",
+  "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/05-search.png"
+ ]
+}
