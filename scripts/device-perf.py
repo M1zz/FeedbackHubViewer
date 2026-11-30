@@ -206,7 +206,12 @@ def mac_app(bundle_id):
     apps = [p for p in out.splitlines() if p.endswith(".app") and "/DerivedData/" not in p and "/tmp/" not in p
             and not re.search(r"-(iphone|xr|watch|appletv)(os|simulator)/", p)
             and os.path.isdir(os.path.join(p, "Contents", "MacOS"))]
-    apps.sort(key=lambda p: (not p.startswith("/Applications/"), len(p)))
+    # 가장 최근에 만든 것 — 경로 길이로 고르면 몇 주 묵은 빌드나 서명 없이 만든 빌드를 잰 적이 있다
+    # (디자인실습 11-14 빌드, 마이파이 build/dd 의 샌드박스 없는 빌드는 켜자마자 문서 폴더 권한을 기다리며 멈췄다).
+    def built_at(app):
+        binaries = [os.path.join(app, "Contents", "MacOS", f) for f in os.listdir(os.path.join(app, "Contents", "MacOS"))]
+        return max(map(os.path.getmtime, binaries), default=0)
+    apps.sort(key=built_at, reverse=True)
     return apps[0] if apps else None
 
 
