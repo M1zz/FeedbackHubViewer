@@ -17,9 +17,11 @@ struct KeywordRefreshCard: View {
     @EnvironmentObject private var keywords: KeywordStore
     @EnvironmentObject private var charts: ChartStore
     let project: String
+    /// 이 나라 칸만. nil 이면 모든 나라.
+    var country: String? = nil
 
     var body: some View {
-        let states = keywords.refreshStates(for: project)
+        let states = keywords.refreshStates(for: project).filter { country == nil || $0.country == country }
         Card(title: "키워드 다시 짜기", systemImage: "arrow.triangle.2.circlepath") {
             if states.isEmpty {
                 Text("스토어에 걸린 키워드 칸을 아직 읽지 못했습니다. App Store Connect 키가 있으면 하루 한 번 읽어, 칸의 말을 저절로 추적하고 바뀐 날을 적습니다.")
@@ -67,7 +69,7 @@ struct KeywordRefreshCard: View {
     private func stateRow(_ state: KeywordRefreshState) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text("\(ChartStorefronts.flag(state.country)) \(state.locale)")
+                Text("\(Storefront.flag(state.country)) \(state.locale)")
                     .font(.headline)
                 Text(state.changedAt.map { "\($0.formatted(.dateTime.month().day())) 바뀜" } ?? "바뀐 날 모름")
                     .font(.body)

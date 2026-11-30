@@ -30,14 +30,17 @@ struct KeywordsView: View {
     @State private var addCountries: Set<String> = []
     @State private var expanded: TrackedKeyword.ID?
     @AppStorage("keywords-shows-more") private var showsMore = false
+    /// 보고 있는 나라. 빈 값이면 모든 나라.
+    @AppStorage("keywords-viewing-country") private var viewing = ""
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
+                if keywords.countries.count > 1 { viewingBar }
                 // 먼저 답할 것 — 지금 어떤가, 무엇을 할까. 나머지는 고칠 때 펼쳐 본다.
                 if project == nil { KeywordRefreshOverviewCard() }
                 // "다시 짤 때" 뱃지를 보고 들어왔으면 할 일이 맨 위에 있어야 한다.
-                if let project, linkedApp != nil, isRefreshDue { KeywordRefreshCard(project: project) }
+                if let project, linkedApp != nil, isRefreshDue { KeywordRefreshCard(project: project, country: viewingCountry) }
                 if linkedApp == nil { unlinkedCard }
                 if needsTerms, linkedApp != nil { startCard }
                 if project != nil, !standings.isEmpty { rankCard }
@@ -49,7 +52,7 @@ struct KeywordsView: View {
             }
             .padding(16)
         }
-        .task { addCountries = Set(keywords.countries.prefix(1)) }
+        .task { addCountries = Set(viewingCountry.map { [$0] } ?? Array(keywords.countries.prefix(1))) }
         .task(id: project) { keywords.fillPopularity(for: project) }
         .task(id: project) {
             guard let project, connect.isConfigured else { return }
@@ -93,14 +96,14 @@ struct KeywordsView: View {
     private var recommendationCard: some View {
         if let project, linkedApp != nil {
             KeywordRecommendationCard(project: project,
-                                      country: addCountries.first ?? keywords.countries.first ?? "kr")
+                                      country: viewingCountry ?? addCountries.first ?? keywords.countries.first ?? "kr")
         }
     }
 
     @ViewBuilder
     private var moreCards: some View {
         if let app = linkedApp { linkedAppCard(app) }
-        if let project, linkedApp != nil, !isRefreshDue { KeywordRefreshCard(project: project) }
+        if let project, linkedApp != nil, !isRefreshDue { KeywordRefreshCard(project: project, country: viewingCountry) }
         if !needsTerms { addCard }
         // 전체로 보면 줄이 어느 앱의 말인지 안 적혀 있어 원본으로 둔다.
         if project == nil, !standings.isEmpty { rankCard }
@@ -249,7 +252,7 @@ struct KeywordsView: View {
             HStack(spacing: 6) {
                 ForEach(keywords.countries, id: \.self) { code in
                     let on = addCountries.contains(code)
-                    FilterChip(title: Storefront.name(for: code), isSelected: on) {
+                    FilterChip(title: Storefront.label(for: code), isSelected: on) {
                         if on { addCountries.remove(code) } else { addCountries.insert(code) }
                     }
                 }
@@ -283,7 +286,29 @@ struct KeywordsView: View {
 
     // MARK: - Ranks
 
-    private var standings: [KeywordStanding] { keywords.standings(for: project) }
+    private var standings: [KeywordStanding] {
+        let all = keywords.standings(for: project)
+        guard let country = viewingCountry else { return all }
+        return all.filter { $0.keyword.country == country }
+    }
+
+    /// 고른 나라가 아직 추적 목록에 있으면 그 나라. 없거나 '모든 나라' 면 nil.
+    private var viewingCountry: String? { keywords.countries.contains(viewing) ? viewing : nil }
+
+    /// 나라를 바꿔 가며 본다 — 순위 · 추천 · 다시 짜기가 그 나라 것만 남는다.
+    private var viewingBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                FilterChip(title: "🌐 모든 나라", isSelected: viewingCountry == nil) { viewing = "" }
+                ForEach(keywords.countries, id: \.self) { code in
+                    FilterChip(title: Storefront.label(for: code), isSelected: viewingCountry == code) {
+                        viewing = code
+                        addCountries = [code]
+                    }
+                }
+            }
+        }
+    }
 
     /// 이 검색어가 스토어에 나가 있는 메타데이터의 어디에 적혀 있나. 메타데이터를 못 읽었으면 nil.
     private func source(of keyword: TrackedKeyword) -> KeywordField.Source? {
@@ -632,7 +657,7 @@ private struct KeywordRow: View {
         return Tag(text: text, systemImage: image, tint: tint, isCompact: true)
     }
 
-    private var subtitle: String { Storefront.name(for: standing.keyword.country) }
+    private var subtitle: String { Storefront.label(for: standing.keyword.country) }
 
     /// 순위 숫자 대신 이것 하나 — 내 앞에 있으면서 나보다 작지 않은 앱 수. 18위여도 위 17개 중
     /// 7개가 나보다 작으면 넘어야 할 것은 10개다. 리뷰 수를 아직 못 읽었으면 위에 있는 앱 수 그대로.

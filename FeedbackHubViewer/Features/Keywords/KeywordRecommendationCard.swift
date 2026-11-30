@@ -25,8 +25,13 @@ struct KeywordRecommendationCard: View {
 
     var body: some View {
         Card(title: "추천 검색어", systemImage: "star.bubble") {
-            if let report = keywords.recommendations[project] {
+            if let report = keywords.recommendations[project], report.country == country {
                 content(report)
+            } else if keywords.recommendations[project] != nil {
+                Text("\(Storefront.label(for: country)) 추천은 아직 없어요. 아래 단추로 이 나라 것을 만듭니다.")
+                    .font(.hubCallout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("자동완성에 얼마나 빨리 뜨는지로 **많이 검색되는 말**을 고르고, 그 말에서 지금 몇 위인지로 **올라갈 수 있는 말**을 가려 순위를 매깁니다.")
                     .font(.hubCallout)
@@ -140,7 +145,7 @@ struct KeywordRecommendationCard: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        Text("\(Storefront.name(for: report.country)) · \(AppFormat.relative(report.measuredAt)) 기준. 인기는 검색량이 아니라 자동완성에 뜨는 빠르기로 잰 차례입니다. Apple 은 검색량을 공개하지 않습니다. 경쟁은 그 검색어 상위 5개 앱의 평점 수로 잽니다.")
+        Text("\(Storefront.label(for: report.country)) · \(AppFormat.relative(report.measuredAt)) 기준. 인기는 검색량이 아니라 자동완성에 뜨는 빠르기로 잰 차례입니다. Apple 은 검색량을 공개하지 않습니다. 경쟁은 그 검색어 상위 5개 앱의 평점 수로 잽니다.")
             .font(.hubCaption2)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -302,7 +307,7 @@ struct KeywordRecommendationCard: View {
             Button {
                 keywords.recommend(for: project, country: country)
             } label: {
-                Label(keywords.recommendations[project] == nil ? "추천 만들기" : "다시 만들기",
+                Label(keywords.recommendations[project]?.country == country ? "다시 만들기" : "추천 만들기",
                       systemImage: "wand.and.stars")
             }
             .buttonStyle(.bordered)
