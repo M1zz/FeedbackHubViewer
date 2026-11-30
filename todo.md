@@ -1,5 +1,12 @@
 # todo
 
+## 피드백 채택이 쌓이면 구독권 (2026-11-30)
+- [x] 허브: 같은 사람 × 같은 앱 채택 수를 세고, 답장에 adoptedCount · adoptGoal · adoptNextTier 를 싣는다 (FeedbackRewards: 10개 Plus, 20개 Pro, 그 뒤 10개마다 Pro)
+- [x] LeeoKit: 보낸 의견 화면에 "채택된 의견 3 / 10 · Plus 구독권까지 7개" 진행 막대, 채택됨 표시 (PR)
+- [x] CloudKit Development 스키마에 FeedbackReply 필드 3개 추가
+- [ ] Production 스키마 배포 — 하기 전에는 Production 허브에서 채택 답장이 실패한다
+- [ ] LeeoKit PR 머지 · 태그 → 앱들 LeeoKit 올리기
+
 ## 지금 탭 요약 카드 세부 (2026-11-30)
 - [x] 요약 카드 6장(앱 · 활동 · 다운로드 · 좋은 소식 · 2주 배포 · 급한 앱)을 누르면 앱마다 나눈 시트 (HomeSummaryDetail)
 - [x] 블랙프라이데이 첫 구독 할인 점검 도구 (-auditIntroOffers, 개발 빌드 전용)

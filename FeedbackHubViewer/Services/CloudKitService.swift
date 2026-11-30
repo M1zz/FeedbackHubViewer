@@ -108,6 +108,16 @@ final class CloudKitService {
         var readAt: Date?
         /// 채택하고 보낸 선물의 등급("Plus" · "Pro"). 선물이 없으면 nil.
         var gift: String?
+        /// 채택했으면 그 사람의 이 앱 누적 채택 수(이번 것 포함). 채택하지 않았으면 nil.
+        var adoptedCount: Int?
+    }
+
+    /// 채택 — 답장에 "이번이 몇 개째 · 다음 목표 · 다음 등급" 을 싣는다(`FeedbackRewards`).
+    /// 사용자 앱(LeeoKit `LeeoFeedbackAdoption`)이 "채택된 의견 3 / 10 · Plus 구독권까지 7개" 로 보여 준다.
+    struct ReplyAdoption {
+        let count: Int
+        let goal: Int
+        let nextTier: String
     }
 
     /// 채택 선물 — 답장에 **표시만** 싣는다. 앱(LeeoKit `LeeoFeedbackGift`)이 `pool` 묶음에서 코드를 꺼낸다.
@@ -148,11 +158,12 @@ final class CloudKitService {
         for start in stride(from: 0, to: ids.count, by: 200) {
             let batch = ids[start..<min(start + 200, ids.count)]
             let recordIDs = batch.map(Self.replyRecordID(forFeedback:)) + batch.map(Self.receiptRecordID(forFeedback:))
-            guard let results = try? await database.records(for: recordIDs, desiredKeys: ["message", "gift"]) else { continue }
+            guard let results = try? await database.records(for: recordIDs, desiredKeys: ["message", "gift", "adoptedCount"]) else { continue }
             for id in batch {
                 guard case .success(let reply)? = results[Self.replyRecordID(forFeedback: id)],
                       let message = reply["message"] as? String else { continue }
-                var status = ReplyStatus(message: message, gift: reply["gift"] as? String)
+                var status = ReplyStatus(message: message, gift: reply["gift"] as? String,
+                                         adoptedCount: (reply["adoptedCount"] as? NSNumber)?.intValue)
                 if case .success(let receipt)? = results[Self.receiptRecordID(forFeedback: id)],
                    receipt["message"] as? String == message {
                     status.readAt = receipt.modificationDate
@@ -165,7 +176,8 @@ final class CloudKitService {
 
     /// Writes (or rewrites) the reply. The sender sees it in their app under
     /// Settings > 보낸 의견, whether or not they left an email.
-    func saveReply(_ message: String, forFeedback id: String, appId: String?, gift: ReplyGift? = nil) async throws {
+    func saveReply(_ message: String, forFeedback id: String, appId: String?, gift: ReplyGift? = nil,
+                   adoption: ReplyAdoption? = nil) async throws {
         let recordID = Self.replyRecordID(forFeedback: id)
         let record = (try? await database.record(for: recordID))
             ?? CKRecord(recordType: Self.replyRecordType, recordID: recordID)
@@ -176,6 +188,11 @@ final class CloudKitService {
             record["gift"] = gift.tier
             record["giftPool"] = gift.pool
             record["appStoreID"] = gift.appStoreID
+        }
+        if let adoption {
+            record["adoptedCount"] = adoption.count as NSNumber
+            record["adoptGoal"] = adoption.goal as NSNumber
+            record["adoptNextTier"] = adoption.nextTier
         }
         _ = try await database.save(record)
     }

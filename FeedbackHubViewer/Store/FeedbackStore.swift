@@ -545,6 +545,7 @@ final class FeedbackStore: ObservableObject {
         triage = Self.decodeTriage(defaults.data(forKey: Self.triageKey))
         repliedIDs = Set(defaults.stringArray(forKey: Self.repliedIDsKey) ?? [])
         gifted = defaults.dictionary(forKey: Self.giftedKey) as? [String: String] ?? [:]
+        adoptedIDs = Set(defaults.stringArray(forKey: Self.adoptedKey) ?? [])
         replyReadAt = defaults.data(forKey: Self.replyReadAtKey)
             .flatMap { try? JSONDecoder().decode([String: Date].self, from: $0) } ?? [:]
         reviewsDone = defaults.data(forKey: Self.reviewsDoneKey)
@@ -1540,6 +1541,9 @@ final class FeedbackStore: ObservableObject {
     /// 채택하고 선물을 보낸 피드백 → 등급. 같은 사람의 다음 채택이 Pro 가 되는지 가른다.
     @Published private(set) var gifted: [String: String] = [:]
     private static let giftedKey = "feedbackGifted"
+    /// 채택한 피드백(`FeedbackRewards`). 허브의 답장 레코드 `adoptedCount` 로도 되찾는다.
+    @Published private(set) var adoptedIDs: Set<String> = []
+    private static let adoptedKey = "feedbackAdopted"
     private var lastReplyCheck: Date?
 
     func isReplied(_ feedback: Feedback) -> Bool { repliedIDs.contains(feedback.id) }
@@ -1560,30 +1564,56 @@ final class FeedbackStore: ObservableObject {
         return await service.fetchScreenshots(forFeedback: feedback.id, keys: keys)
     }
 
-    func sendReply(_ message: String, for feedback: Feedback, gift: CloudKitService.ReplyGift? = nil) async throws {
-        try await service.saveReply(message, forFeedback: feedback.id, appId: feedback.appId, gift: gift)
-        apply(replies: [feedback.id: .init(message: message, gift: gift?.tier ?? gifted[feedback.id])])
+    func sendReply(_ message: String, for feedback: Feedback, gift: CloudKitService.ReplyGift? = nil,
+                   adoption: CloudKitService.ReplyAdoption? = nil) async throws {
+        try await service.saveReply(message, forFeedback: feedback.id, appId: feedback.appId, gift: gift,
+                                    adoption: adoption)
+        apply(replies: [feedback.id: .init(message: message, gift: gift?.tier ?? gifted[feedback.id],
+                                           adoptedCount: adoption?.count)])
         markRead(feedback)
     }
 
-    // MARK: - 채택 선물
+    // MARK: - 채택 (쌓이면 구독권)
 
-    /// 이 사람에게 채택 선물을 준 적이 있는가 — 첫 채택은 Plus, 그다음부터 Pro.
-    func hasBeenGifted(_ feedback: Feedback) -> Bool {
-        guard let creator = feedback.creatorID else { return false }
-        return allFeedback.contains { $0.id != feedback.id && $0.creatorID == creator && gifted[$0.id] != nil }
+    /// 채택한 피드백인가. 예전 방식(채택 = 바로 선물)으로 선물을 보낸 것도 채택으로 센다.
+    func isAdopted(_ feedback: Feedback) -> Bool {
+        adoptedIDs.contains(feedback.id) || gifted[feedback.id] != nil
     }
 
-    /// 이 피드백에 보낼 선물. 첫 채택이고 Plus 묶음에 남은 장이 있으면 Plus, 아니면 Pro 묶음.
-    /// 묶음이 비었으면 nil — 허브의 선물 묶음 화면에서 채운 뒤에 보낸다.
-    func giftOffer(for feedback: Feedback, connect: AppStoreConnectStore) -> CloudKitService.ReplyGift? {
-        guard let bundle = feedback.appId, !bundle.isEmpty else { return nil }
-        let pools = GiftCodePool.shared
-        let keys = GiftCodePool.poolKeys(for: bundle).filter { (pools.statuses[$0]?.left ?? 0) > 0 }
-        let plus = keys.first { GiftCodePool.tierLabel($0) == "Plus" }
-        let pro = keys.first { GiftCodePool.tierLabel($0) == "Pro" }
-        guard let key = hasBeenGifted(feedback) ? (pro ?? plus) : (plus ?? pro) else { return nil }
-        return .init(tier: GiftCodePool.tierLabel(key), pool: key, appStoreID: connect.connectApp(for: bundle)?.id)
+    /// 이 사람이 이 앱에서 채택된 의견 수. 보낸 사람을 모르면 이 한 건만 본다.
+    func adoptedCount(sameSenderAs feedback: Feedback) -> Int {
+        guard let creator = feedback.creatorID else { return isAdopted(feedback) ? 1 : 0 }
+        return allFeedback.filter { $0.creatorID == creator && $0.appId == feedback.appId && isAdopted($0) }.count
+    }
+
+    struct AdoptionPlan {
+        /// 이번에 채택하면 몇 개째인가.
+        let count: Int
+        /// 이번에 닿는 등급. 문턱이 아니면 nil.
+        let reward: String?
+        /// 닿는 등급의 선물 — 묶음이 비었으면 nil.
+        let gift: CloudKitService.ReplyGift?
+        let adoption: CloudKitService.ReplyAdoption
+        /// 문턱인데 그 등급의 묶음이 비었다.
+        var isBlocked: Bool { reward != nil && gift == nil }
+    }
+
+    /// 이 피드백을 채택하면 — 몇 개째, 선물이 가나, 다음 목표는.
+    func adoptionPlan(for feedback: Feedback, connect: AppStoreConnectStore) -> AdoptionPlan {
+        let count = adoptedCount(sameSenderAs: feedback) + (isAdopted(feedback) ? 0 : 1)
+        let reward = FeedbackRewards.reward(at: count)
+        let next = FeedbackRewards.next(after: count)
+        var gift: CloudKitService.ReplyGift?
+        if let reward, let bundle = feedback.appId, !bundle.isEmpty {
+            let pools = GiftCodePool.shared
+            if let key = GiftCodePool.poolKeys(for: bundle).first(where: {
+                GiftCodePool.tierLabel($0) == reward && (pools.statuses[$0]?.left ?? 0) > 0
+            }) {
+                gift = .init(tier: reward, pool: key, appStoreID: connect.connectApp(for: bundle)?.id)
+            }
+        }
+        return AdoptionPlan(count: count, reward: reward, gift: gift,
+                            adoption: .init(count: count, goal: next.goal, nextTier: next.tier))
     }
 
     /// 아직 답장을 모르는 피드백에 답장이 달렸는지, 답장을 아직 안 읽은 피드백은 읽었는지 허브에서
@@ -1608,6 +1638,11 @@ final class FeedbackStore: ObservableObject {
         if !ids.isSubset(of: repliedIDs) {
             repliedIDs.formUnion(ids)
             defaults.set(Array(repliedIDs), forKey: Self.repliedIDsKey)
+        }
+        let adopted = adoptedIDs.union(replies.filter { $0.value.adoptedCount != nil }.map(\.key))
+        if adopted != adoptedIDs {
+            adoptedIDs = adopted
+            defaults.set(Array(adopted), forKey: Self.adoptedKey)
         }
         var gifts = gifted
         for (id, status) in replies { if let tier = status.gift { gifts[id] = tier } }
