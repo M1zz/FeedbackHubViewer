@@ -245,6 +245,16 @@ struct FeedbackDetailView: View {
                 })
     }
 
+    /// Claude 에게 넘길 피드백 — 본문 · 별점 · 자동 첨부(기기 · 버전)와 메모.
+    private var claudeText: String {
+        var parts = [feedback.text]
+        if let rating = feedback.rating { parts.append("별점 \(rating) / 5") }
+        parts += feedback.attachedInfoLines
+        let note = store.note(for: feedback).trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty { parts.append("내 메모: \(note)") }
+        return parts.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
@@ -256,6 +266,11 @@ struct FeedbackDetailView: View {
                     Tag(text: type, tint: .teal)
                 }
                 StatusChip(status: store.status(of: feedback))
+                Spacer(minLength: 8)
+                ClaudeTerminalButton(
+                    project: feedback.projectKey,
+                    prompt: ClaudeTerminal.prompt(kind: "피드백", appName: projectLabel, text: claudeText),
+                    promptTitle: "이 피드백을 들고 열기")
             }
             if let rating = feedback.rating {
                 HStack(spacing: 8) {

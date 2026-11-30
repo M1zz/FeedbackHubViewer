@@ -268,6 +268,7 @@ private struct ProjectReviewsView: View {
                             .foregroundStyle(.secondary)
                         ForEach(shown) { review in
                             ReviewCard(review: review,
+                                       project: project,
                                        onRespond: { editing = review },
                                        onDelete: { deleting = review })
                         }
@@ -401,6 +402,7 @@ private struct AllReviewsView: View {
                                 ReviewCard(review: item.review,
                                            appName: store.displayName(for: item.project),
                                            onOpenApp: { store.open(project: item.project, section: .reviews) },
+                                           project: item.project,
                                            onRespond: { editing = item },
                                            onDelete: { deleting = item })
                             }
@@ -487,6 +489,8 @@ struct ReviewCard: View {
     /// 모든 앱을 한 목록에 볼 때만 — 어느 앱의 리뷰인지, 누르면 그 앱으로.
     var appName: String? = nil
     var onOpenApp: (() -> Void)? = nil
+    /// 이 리뷰의 앱 — 있으면 "Claude Code" 단추로 레포에서 터미널을 연다.
+    var project: String? = nil
     let onRespond: () -> Void
     let onDelete: () -> Void
 
@@ -593,6 +597,13 @@ struct ReviewCard: View {
         HStack(spacing: 12) {
             CopyButton(text: review.fullText, title: "리뷰 복사")
                 .font(.hubCaption)
+            if let project {
+                ClaudeTerminalButton(
+                    project: project,
+                    prompt: ClaudeTerminal.prompt(kind: "App Store 리뷰", appName: appName ?? project,
+                                                  text: "별점 \(review.rating) / 5 · \(review.territoryName)\n\(review.fullText)"),
+                    promptTitle: "이 리뷰를 들고 열기", isCompact: true)
+            }
             Spacer(minLength: 8)
             if review.response != nil {
                 Button(role: .destructive, action: onDelete) {

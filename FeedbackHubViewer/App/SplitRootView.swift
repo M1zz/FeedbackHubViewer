@@ -302,6 +302,13 @@ struct SplitRootView: View {
             DesignCanvasButton()
         }
 
+        // 지금 보는 앱의 레포에서 터미널 · Claude Code. 모든 앱 화면에서는 없다.
+        ToolbarItem(placement: .status) {
+            if let project = dashboardProject, !store.showsHome {
+                ClaudeTerminalButton(project: project)
+            }
+        }
+
         // 새로 온 피드백 · 진단 · 리뷰. 누르면 앱마다 무엇이 왔는지.
         ToolbarItem(placement: .primaryAction) {
             AttentionButton()

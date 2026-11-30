@@ -100,6 +100,25 @@ struct FeedbackHubViewerApp: App {
                         say("🔔 [testPurchasePush] ④ 구독 \(subs.map { $0.map(\.subscriptionID).joined(separator: ",") } ?? "읽기 실패")")
                         say("🔔 [testPurchasePush] done")
                     }
+                    // 화면 없이 첫 구독 할인이 걸려 있는지 본다: -auditIntroOffers "<번들>,<번들>"
+                    // 구독 상품마다 파는 나라 수 · 오늘 할인이 걸린 나라 수 · 방식 · 기간 · 미국 정가와 할인가.
+                    if let list = UserDefaults.standard.string(forKey: "auditIntroOffers"), let client = purchases.client {
+                        func say(_ line: String) { FileHandle.standardError.write(Data((line + "\n").utf8)) }
+                        for bundleID in list.split(separator: ",").map(String.init) {
+                            do {
+                                let app = try await purchases.resolveApp(bundleID)
+                                let audit = try await client.introOfferAudit(bundleID: bundleID, appID: app.id)
+                                if audit.products.isEmpty { say("🏷 [audit] \(bundleID) 구독 없음") }
+                                for p in audit.products {
+                                    let pct = p.usRegular.flatMap { r in p.usOffer.map { o in r > 0 ? Int(((1 - o / r) * 100).rounded()) : 0 } }
+                                    say("🏷 [audit] \(bundleID) | \(p.productID) | 판매 \(p.territories.map(String.init) ?? "?")개국 | 할인 \(p.activeTerritories)개국 (지난·앞 \(p.inactiveTerritories)) | \(p.modes) | \(p.windows) | US \(p.usRegular.map { "$\($0)" } ?? "?") → \(p.usOffer.map { "$\($0)" } ?? "없음")\(pct.map { " (\($0)%)" } ?? "")")
+                                }
+                            } catch {
+                                say("🏷 [audit] \(bundleID) 실패 \(error)")
+                            }
+                        }
+                        say("🏷 [audit] done")
+                    }
                     #endif
                     await store.awaitRestore()
                     keywords.start(bundleIds: store.allProjectKeys)

@@ -46,6 +46,8 @@ struct AppGridHome: View {
     /// "지금 급한 것" 을 끝까지 펼쳤나.
     @State private var showsAllUrgent = false
     @State private var showsAllVoices = false
+    /// 누른 요약 카드 — 그 숫자를 앱마다 나눈 시트(`HomeSummaryDetail`).
+    @State private var summaryDetail: HomeSummaryDetail.Kind?
     /// 첫 화면에서 연 리뷰 · 피드백 — 한 번 본 것은 다시 펴지 않는다. 줄마다 하나, 최근 500개만 둔다.
     @AppStorage("home-voices-seen") private var seenVoicesRaw = ""
     /// 가린 급한 것 · 좋은 소식 — "앱|종류|가릴 때의 수|가린 때" 를 줄마다. 언제 다시 서는지는 `isDismissed`.
@@ -579,17 +581,20 @@ struct AppGridHome: View {
             return apps > 0 ? "\(kind.label) \(apps)" : nil
         }
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
-            figure("앱", value: "\(rows.count)개") {
-                Text("오른 앱 \(up) · 내린 앱 \(down)")
-                    .foregroundStyle(.secondary)
+            detailButton(.apps) {
+                figure("앱", value: "\(rows.count)개") {
+                    Text("오른 앱 \(up) · 내린 앱 \(down)")
+                        .foregroundStyle(.secondary)
+                }
             }
             if let activity = Self.activity(nil, store: store, purchases: purchases) {
-                figure(activity, tint: Self.activityTint)
+                detailButton(.activity) { figure(activity, tint: Self.activityTint) }
             }
             if let downloads = totalDownloads(rows) {
-                figure(downloads, tint: Self.downloadTint)
+                detailButton(.downloads) { figure(downloads, tint: Self.downloadTint) }
             }
             let growing = rows.filter { !$0.good.isEmpty }
+            detailButton(.good) {
             figure("좋은 소식", value: growing.isEmpty ? "없음" : "\(growing.count)개 앱") {
                 let kinds = Signal.Kind.allCases.filter { $0.tier == .good }.compactMap { kind -> String? in
                     let apps = rows.filter { $0.has(kind) }.count
@@ -598,15 +603,41 @@ struct AppGridHome: View {
                 Text(kinds.isEmpty ? "이번 주는 아직" : kinds.joined(separator: " · "))
                     .foregroundStyle(growing.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.green))
             }
-            releaseFigure(rows)
-            figure("급한 앱", value: critical.isEmpty ? "없음" : "\(critical.count)개") {
-                Text(critical.isEmpty ? "크래시 · 릴리즈 빨강 · 사용 급감 없음" : criticalKinds.joined(separator: " · "))
-                    .foregroundStyle(critical.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
             }
+            releaseFigure(rows)
+            detailButton(.critical) {
+                figure("급한 앱", value: critical.isEmpty ? "없음" : "\(critical.count)개") {
+                    Text(critical.isEmpty ? "크래시 · 릴리즈 빨강 · 사용 급감 없음" : criticalKinds.joined(separator: " · "))
+                        .foregroundStyle(critical.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+                }
+            }
+        }
+        .sheet(item: $summaryDetail) { kind in
+            HomeSummaryDetail(kind: kind, rows: rows) { project, section in
+                store.open(project: project, section: section)
+            }
+            .environmentObject(keywords)
         }
     }
 
-    /// 배포 리듬 — 2주 안에 낸 앱이 몇 개인가. 넘긴 앱 · 길 위의 앱을 함께. 누르면 오래된 순으로.
+    /// 요약 카드 한 장을 단추로 — 누르면 그 숫자를 앱마다 나눈 시트가 뜬다.
+    private func detailButton(_ kind: HomeSummaryDetail.Kind, @ViewBuilder label: () -> some View) -> some View {
+        Button { summaryDetail = kind } label: {
+            label()
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "chevron.right")
+                        .font(.body)
+                        .foregroundStyle(.tertiary)
+                        .padding(12)
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .modifier(HoverLift(isOff: reduceMotion))
+        .help("눌러서 앱마다 보기")
+    }
+
+    /// 배포 리듬 — 2주 안에 낸 앱이 몇 개인가. 넘긴 앱 · 길 위의 앱을 함께. 누르면 앱마다 나눈 시트.
     @ViewBuilder
     private func releaseFigure(_ rows: [Row]) -> some View {
         let known = rows.compactMap(\.cadence).filter { $0.status != .unknown }
@@ -615,7 +646,7 @@ struct AppGridHome: View {
             let overdue = known.filter { $0.status == .overdue }.count
             let blocked = known.filter { $0.status == .blocked }.count
             let inFlight = known.filter { $0.status == .inFlight }.count
-            Button { sortRaw = Sort.release.rawValue } label: {
+            detailButton(.release) {
                 figure("2주 배포", value: "\(onTrack)/\(known.count)개") {
                     let parts = [overdue > 0 ? "넘김 \(overdue)" : nil, blocked > 0 ? "거절 \(blocked)" : nil,
                                  inFlight > 0 ? "심사 · 출시 대기 \(inFlight)" : nil].compactMap { $0 }
@@ -623,8 +654,6 @@ struct AppGridHome: View {
                         .foregroundStyle(overdue + blocked > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                 }
             }
-            .buttonStyle(.plain)
-            .help("마지막 배포가 \(ReleaseCadence.goalDays)일 안이거나 다음 버전이 심사 · 출시 대기인 앱. 누르면 배포 오래된 순으로")
         }
     }
 
