@@ -175,12 +175,14 @@ struct DeployCalendarBoard: View {
         let border: Color = state == .missed || state == .blocked ? .red : state == .today ? .orange : .clear
         let releases = purchases.platformReleases[row.project] ?? []
         let all = parts.map { part in
-            Badge(device: part.release?.systemImage, image: part.state?.systemImage ?? "clock", tint: part.state?.tint ?? .secondary,
+            Badge(devices: [part.release?.systemImage ?? deviceImage(row)], image: part.state?.systemImage ?? "clock", tint: part.state?.tint ?? .secondary,
                   label: [part.release?.name, part.state?.label ?? "지난 주기"].compactMap { $0 }.joined(separator: " "))
         }
         // 플랫폼끼리 상태가 같으면 그림 하나 — 다를 때만 플랫폼마다 따로 보인다.
         let badges = Set(parts.map(\.state)).count > 1 ? all
-            : [Badge(image: state?.systemImage ?? "clock", tint: state?.tint ?? .secondary, label: state?.label ?? "지난 주기")]
+            : [Badge(devices: parts.contains { $0.release != nil }
+                        ? parts.compactMap { $0.release?.systemImage } : platforms(row).map(AppQuality.Platform.systemImage),
+                     image: state?.systemImage ?? "clock", tint: state?.tint ?? .secondary, label: state?.label ?? "지난 주기")]
         let summary = all.map(\.label).joined(separator: ", ")
         return Button {
             store.open(project: row.project, section: .release)
@@ -193,9 +195,9 @@ struct DeployCalendarBoard: View {
         .accessibilityLabel("\(row.name) 배포, \(summary), \(detail(row))")
     }
 
-    /// 칩 오른쪽 그림 하나 — 플랫폼이 여럿이면 기기 그림이 앞에 붙는다.
+    /// 칩 오른쪽 그림 하나 — 앞에 어느 기기의 상태인지 기기 그림이 붙는다(아이폰만 있어도).
     private struct Badge {
-        var device: String?
+        var devices: [String] = []
         var image: String
         var tint: Color
         var label: String
@@ -271,7 +273,7 @@ struct DeployCalendarBoard: View {
             Spacer(minLength: 4)
             ForEach(Array(badges.enumerated()), id: \.offset) { _, badge in
                 HStack(spacing: 1) {
-                    if let device = badge.device {
+                    ForEach(badge.devices, id: \.self) { device in
                         Image(systemName: device).font(.caption2).foregroundStyle(.secondary)
                     }
                     Image(systemName: badge.image).foregroundStyle(badge.tint)
