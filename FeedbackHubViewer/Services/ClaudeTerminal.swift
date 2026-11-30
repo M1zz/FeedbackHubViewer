@@ -4,7 +4,7 @@
 //
 //  앱의 레포 폴더에서 터미널을 열고 Claude Code 를 켠다 — 피드백 · 리뷰를 읽다가 바로 고치러 가게.
 //
-//  허브는 샌드박스라 `workspace/code` · `workspace/배포됨` 을 읽지 못한다. 그래서 레포 찾기는 터미널의
+//  허브는 샌드박스라 `workspace/Auto` · `개발중` · `code` 를 읽지 못한다. 그래서 레포 찾기는 터미널의
 //  셸에 맡긴다: 허브는 작은 zsh 스크립트를 자기 컨테이너에 써 두고, 터미널에게 그것을 `source` 하라고만
 //  말한다(Apple Events — entitlements 의 apple-events 예외 · Info.plist 의 NSAppleEventsUsageDescription).
 //  스크립트는 두 폴더의 Xcode 프로젝트 · project.yml 에서 번들 ID 를 찾아 그 레포로 cd 하고 `claude` 를 켠다.
@@ -102,7 +102,7 @@ enum ClaudeTerminal {
     }
 
     /// 터미널이 `source` 하는 스크립트. 인자: 번들 ID, 첫 말 파일(없으면 빈 글).
-    /// 두 폴더(배포됨 먼저)에서 그 번들 ID 를 가진 프로젝트 파일을 찾고, 여럿이면 경로가 가장 짧은 것
+    /// 세 폴더(Auto → 개발중 → code 순서)에서 그 번들 ID 를 가진 프로젝트 파일을 찾고, 여럿이면 경로가 가장 짧은 것
     /// (레포 맨 위의 프로젝트 — 안쪽에 복사해 둔 옛 사본보다).
     private static let script = #"""
     __hub_open_claude() {
@@ -110,7 +110,7 @@ enum ClaudeTerminal {
       local bundle="$1" prompt_file="$2" root hit best="" best_root="" rel repo
       local escaped="${bundle//./\\.}"
       local pattern="PRODUCT_BUNDLE_IDENTIFIER[[:space:]]*[=:][[:space:]]*\"?${escaped}\"?;?[[:space:]]*\$"
-      for root in "$HOME/Documents/workspace/배포됨" "$HOME/Documents/workspace/code"; do
+      for root in "$HOME/Documents/workspace/Auto" "$HOME/Documents/workspace/개발중" "$HOME/Documents/workspace/code"; do
         [[ -d "$root" ]] || continue
         while IFS= read -r hit; do
           [[ -n "$hit" ]] || continue
@@ -121,8 +121,8 @@ enum ClaudeTerminal {
         [[ -n "$best" ]] && break
       done
       if [[ -z "$best" ]]; then
-        echo "⚠️  $bundle 의 레포를 workspace/배포됨 · workspace/code 에서 찾지 못했습니다."
-        cd "$HOME/Documents/workspace/code" 2>/dev/null
+        echo "⚠️  $bundle 의 레포를 workspace/Auto · 개발중 · code 에서 찾지 못했습니다."
+        cd "$HOME/Documents/workspace" 2>/dev/null
         [[ -n "$prompt_file" ]] && rm -f "$prompt_file"
         return 1
       fi
