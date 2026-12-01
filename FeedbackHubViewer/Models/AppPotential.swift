@@ -129,8 +129,12 @@ struct AppPotential: Identifiable {
     }
 
     /// 시간을 어떻게 나눌까.
-    enum Tier: String {
+    enum Tier: String, CaseIterable, Comparable {
         case a = "A 집중", b = "B 후보", c = "C 유지", d = "D 정리"
+        /// A 가 가장 앞 — 선언 순서가 곧 차례다.
+        static func < (l: Tier, r: Tier) -> Bool {
+            allCases.firstIndex(of: l)! < allCases.firstIndex(of: r)!
+        }
     }
 
     /// 깔때기 한 단계 — 이 앱의 비율과 기준.
@@ -256,7 +260,7 @@ struct AppPotential: Identifiable {
                             headline: headline, action: action, isSleeper: isSleeper, upsidePayers: upside)
     }
 
-    /// 여러 앱을 한꺼번에 — 수익이 가장 큰 앱 하나가 A, 고치면 가장 많이 오를 앱부터 차례.
+    /// 여러 앱을 한꺼번에 — 수익이 가장 큰 앱 하나가 A. 등급(A → D) 순, 같은 등급이면 고치면 가장 많이 오를 앱부터.
     static func rank(_ inputs: [Input]) -> [AppPotential] {
         var all = inputs.map(make)
         if let top = all.indices.max(by: { (all[$0].input.proceedsKRW ?? 0) < (all[$1].input.proceedsKRW ?? 0) }),
@@ -264,6 +268,7 @@ struct AppPotential: Identifiable {
             all[top].tier = .a
         }
         return all.sorted {
+            if $0.tier != $1.tier { return $0.tier < $1.tier }
             if $0.upsidePayers != $1.upsidePayers { return $0.upsidePayers > $1.upsidePayers }
             return $0.input.downloads > $1.input.downloads
         }
