@@ -270,7 +270,8 @@ struct AppGridHome: View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases,
                                      design: design, charts: charts, news: news)
         let all = Self.rows(store: store, metrics: metrics, keywords: keywords, purchases: purchases)
-        // 읽음으로 가린 것은 요약 카드 · 앱 카드에서도 뺀다 — 아래 목록에서만 사라지면 위에 계속 남아 보인다.
+        // 읽음으로 가린 것은 앱 카드에서도 뺀다. 요약 카드는 빼지 않는다 — 읽음은 볼 일 목록에서
+        // 치우는 것이지 일어난 일이 없어지는 것이 아니다. 구매를 읽었다고 "좋은 소식 없음" 이 되면 틀린 말이다.
         let unread = unread(all, freshOnly: false)
         let shown = sorted(filtered(unread))
 
@@ -296,7 +297,7 @@ struct AppGridHome: View {
                 } else if modeRaw == HomeMode.purchases.rawValue {
                     PurchaseHistoryBoard()
                 } else {
-                summary(self.unread(all, freshOnly: true))
+                summary(self.unread(all, freshOnly: true, keepsRead: true))
                 urgent(all)
                 growing(all)
                 dismissedNotice(all)
@@ -846,15 +847,16 @@ struct AppGridHome: View {
     private static let dismissibleKinds: Set<Signal.Kind> =
         Set(Signal.Kind.allCases.filter { $0.tier == .critical } + [.purchase, .referral, .usageUp])
 
-    /// 읽음으로 가린 것을 뺀 줄들. `freshOnly` 면 목록처럼 최근 3일 안의 일만 남긴다 — 요약 카드의 수가
-    /// 아래 목록의 수와 같게.
-    private func unread(_ rows: [Row], freshOnly: Bool) -> [Row] {
+    /// 읽음으로 가린 것을 뺀 줄들. `freshOnly` 면 목록처럼 최근 3일 안의 일만 남긴다.
+    /// `keepsRead` 면 읽은 것도 남긴다 — 요약 카드는 읽었든 아니든 일어난 일을 센다.
+    private func unread(_ rows: [Row], freshOnly: Bool, keepsRead: Bool = false) -> [Row] {
         let map = dismissed
         return rows.map { row in
             var copy = row
             copy.signals = row.signals.filter { signal in
                 guard Self.dismissibleKinds.contains(signal.kind) else { return true }
-                return !Self.isDismissed(signal, row: row, in: map) && (!freshOnly || Self.isFresh(signal, row: row))
+                return (keepsRead || !Self.isDismissed(signal, row: row, in: map))
+                    && (!freshOnly || Self.isFresh(signal, row: row))
             }
             return copy
         }
