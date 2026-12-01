@@ -547,9 +547,9 @@ final class AppStoreConnectStore: ObservableObject {
     }
 
     /// 마지막으로 할 일을 연 뒤에 들어온 결제 수. 한 번도 안 열었으면 0(처음부터 쌓인 것을 새것으로 치지 않는다).
-    func newReceiptCount(seenAt: Double) -> Int {
+    func newReceiptCount(seenAt: Double, skip: (_ bundleID: String) -> Bool = { _ in false }) -> Int {
         guard seenAt > 0 else { return 0 }
-        return recentReceipts.filter { $0.occurredAt.timeIntervalSince1970 > seenAt }.count
+        return recentReceipts.filter { $0.occurredAt.timeIntervalSince1970 > seenAt && !skip($0.bundleID) }.count
     }
 
     /// 최근 `days` 일(어제까지)의 돈을 낸 인앱 결제 줄 — 날짜("yyyy-MM-dd")와 함께, 최근 날부터.

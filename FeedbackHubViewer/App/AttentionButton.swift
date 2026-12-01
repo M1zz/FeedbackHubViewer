@@ -20,7 +20,8 @@ struct AttentionButton: View {
     @AppStorage(InboxView.purchasesSeenKey) private var purchasesSeenAt: Double = 0
 
     var body: some View {
-        let total = store.attentionCount + connect.newReceiptCount(seenAt: purchasesSeenAt)
+        // 할 일 화면과 같은 기준 — 숨긴 앱의 결제는 할 일에 안 서니 세지 않는다.
+        let total = store.attentionCount + connect.newReceiptCount(seenAt: purchasesSeenAt, skip: store.isExcluded)
         // 누르면 할 일로 — 볼 것을 모아 둔 곳은 거기 하나다(손볼 것 + 맨 위 "알아 둘 것").
         Button {
             if store.usesStackNavigation {

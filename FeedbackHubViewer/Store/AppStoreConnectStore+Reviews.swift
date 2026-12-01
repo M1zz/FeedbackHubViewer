@@ -100,6 +100,17 @@ extension AppStoreConnectStore {
         }
     }
 
+    /// 종 · 앱 아이콘 배지가 세는 새 리뷰 — 안 봤고 아직 답하지 않은 것. 할 일 화면과 같은 기준이라
+    /// 배지를 눌렀는데 아무것도 없는 일이 없다. `skip` 은 숨긴 앱 · 완료로 둔 리뷰를 빼는 쪽(허브 상태).
+    func newOpenReviewCount(skip: (_ bundleID: String, _ reviewID: String) -> Bool) -> Int {
+        reviewFeeds.reduce(0) { total, entry in
+            guard let viewed = viewedReviewIDs[entry.key] else { return total }
+            return total + entry.value.reviews.filter {
+                !viewed.contains($0.id) && $0.response == nil && !skip(entry.key, $0.id)
+            }.count
+        }
+    }
+
     /// 아직 안 본 리뷰의 id.
     func newReviewIDs(for bundleID: String?) -> Set<String> {
         let keys = bundleID.map { [$0] } ?? Array(reviewFeeds.keys)

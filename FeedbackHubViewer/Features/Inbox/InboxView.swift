@@ -87,6 +87,8 @@ struct InboxView: View {
                 purchasesSeenBefore = purchasesSeenAt
                 await purchases.loadReceipts()
                 purchasesSeenAt = Date().timeIntervalSince1970
+                // 할 일에서 본 리뷰는 본 것 — 종이 그 리뷰를 계속 세지 않게(결제와 같다)
+                purchases.markReviewsViewed(bundleID: nil)
             }
             .sheet(item: $replying) { item in
                 ReviewResponseSheet(review: item.review, project: item.project)
