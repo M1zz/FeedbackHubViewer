@@ -15,7 +15,7 @@
 - [x] LeeoKit: 보낸 의견 화면에 "채택된 의견 3 / 10 · Plus 구독권까지 7개" 진행 막대, 채택됨 표시 (PR)
 - [x] CloudKit Development 스키마에 FeedbackReply 필드 3개 추가
 - [ ] Production 스키마 배포 — 하기 전에는 Production 허브에서 채택 답장이 실패한다
-- [ ] LeeoKit PR 머지 · 태그 → 앱들 LeeoKit 올리기
+- [x] LeeoKit PR 머지 · 태그 (v3.59.0) → 앱 올리기는 아래 화폐 항목에서
 
 ## 지금 탭 요약 카드 세부 (2026-11-30)
 - [x] 요약 카드 6장(앱 · 활동 · 다운로드 · 좋은 소식 · 2주 배포 · 급한 앱)을 누르면 앱마다 나눈 시트 (HomeSummaryDetail)
@@ -1278,5 +1278,6 @@
 - [x] LeeoKit: 보낸 의견 맨 위에 모은 채택 · 바꿀 것 · 받은 코드, 바꾸면 쓴 기록 `feedbackspend-…-<n>`(LeeoFeedbackSpend) + 묶음에서 코드, 못 꺼내면 돌려줌
 - [x] 개발 환경 스키마에 두 타입 추가(cktool)
 - [ ] Production 스키마 배포 (FeedbackReply.adoptedCount · LeeoFeedbackWallet · LeeoFeedbackSpend) — 사용자 승인 필요
-- [ ] LeeoKit PR #25 에 올리고 합치기 · 태그
+- [x] LeeoKit PR #25 · #28(읽음 확인) 합치고 v3.59.0 태그 (2026-12-01)
+- [ ] 앱들 LeeoKit 을 v3.59.0 으로 올리기
 - [ ] 실제 기기에서 채택 → 지갑 → 바꾸기 → 코드 사용 한 바퀴
