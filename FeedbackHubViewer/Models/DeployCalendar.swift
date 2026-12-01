@@ -133,7 +133,7 @@ enum DeployCalendar {
             switch self {
             case .blocked, .missed: .red
             case .today: .orange
-            case .inFlight: .blue
+            case .inFlight: .yellow
             case .upcoming: .secondary
             case .shipped: .green
             }
@@ -141,10 +141,10 @@ enum DeployCalendar {
 
         var systemImage: String {
             switch self {
-            case .blocked: "xmark.octagon.fill"
+            case .blocked: "xmark.square.fill"
             case .missed: "exclamationmark.circle.fill"
             case .today: "arrow.up.circle.fill"
-            case .inFlight: "paperplane.fill"
+            case .inFlight: "clock.fill"
             case .upcoming: "circle"
             case .shipped: "checkmark.circle.fill"
             }
@@ -157,7 +157,8 @@ enum DeployCalendar {
     static func state(slot: Int, cadence: ReleaseCadence?, release: StorePlatformRelease,
                       shippedVersion: String?, today: Date) -> State {
         if let next = release.next, next.tone != .live {
-            if next.tone == .blocked { return .blocked }
+            // 개발자 거절됨도 다시 내야 하는 버전이다 — App Store Connect 처럼 막힘으로 본다
+            if next.tone == .blocked || next.state == "DEVELOPER_REJECTED" { return .blocked }
             if next.state != "PREPARE_FOR_SUBMISSION" { return .inFlight }
         }
         let start = cycleStart(containing: today)

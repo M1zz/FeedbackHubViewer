@@ -175,14 +175,18 @@ struct DeployCalendarBoard: View {
         let border: Color = state == .missed || state == .blocked ? .red : state == .today ? .orange : .clear
         let releases = purchases.platformReleases[row.project] ?? []
         let all = parts.map { part in
-            Badge(devices: [part.release?.systemImage ?? deviceImage(row)], image: part.state?.systemImage ?? "clock", tint: part.state?.tint ?? .secondary,
+            // 스토어에서 온 상태(막힘 · 심사 중)는 그 버전의 App Store Connect 그림 그대로 — 심사 통과는 초록 체크
+            let store = part.state == .blocked || part.state == .inFlight ? part.release?.next : nil
+            return Badge(devices: [part.release?.systemImage ?? deviceImage(row)],
+                  image: store?.ascSymbol ?? part.state?.systemImage ?? "clock", tint: store?.ascTint ?? part.state?.tint ?? .secondary,
                   label: [part.release?.name, part.state?.label ?? "지난 주기"].compactMap { $0 }.joined(separator: " "))
         }
-        // 플랫폼끼리 상태가 같으면 그림 하나 — 다를 때만 플랫폼마다 따로 보인다.
-        let badges = Set(parts.map(\.state)).count > 1 ? all
+        // 플랫폼끼리 그림이 같으면 하나 — 다를 때만 플랫폼마다 따로 보인다.
+        let badges = Set(all.map(\.image)).count > 1 ? all
             : [Badge(devices: parts.contains { $0.release != nil }
                         ? parts.compactMap { $0.release?.systemImage } : platforms(row).map(AppQuality.Platform.systemImage),
-                     image: state?.systemImage ?? "clock", tint: state?.tint ?? .secondary, label: state?.label ?? "지난 주기")]
+                     image: all.first?.image ?? state?.systemImage ?? "clock", tint: all.first?.tint ?? state?.tint ?? .secondary,
+                     label: state?.label ?? "지난 주기")]
         let summary = all.map(\.label).joined(separator: ", ")
         return Button {
             store.open(project: row.project, section: .release)
@@ -358,11 +362,11 @@ private struct DeployCalendarHelp: View {
     private func meaning(_ state: DeployCalendar.State) -> String {
         switch state {
         case .shipped: "이번 2주에 이미 나감"
-        case .inFlight: "심사 중 · 출시 대기"
+        case .inFlight: "제출 준비 · 심사 대기 · 심사 중 — App Store Connect 와 같은 노란 시계. 심사를 통과하면 초록 체크"
         case .today: "오늘 밤 낼 앱"
         case .upcoming: "아직 날이 안 옴"
         case .missed: "날이 지났는데 안 나감 — 다음 날 함께 냄"
-        case .blocked: "거절 · 빌드 오류로 막힘 — 고쳐야 나감"
+        case .blocked: "거절 · 개발자 거절됨 · 빌드 오류 — App Store Connect 와 같은 빨간 ✕. 고쳐서 다시 내야 나감"
         }
     }
 

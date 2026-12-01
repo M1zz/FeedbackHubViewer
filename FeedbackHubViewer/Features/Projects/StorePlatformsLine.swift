@@ -70,3 +70,18 @@ struct StorePlatformsLine: View {
         return parts.joined(separator: "\n")
     }
 }
+
+/// App Store Connect 가 버전 옆에 그리는 그림 그대로 — 허브에서 본 상태를 웹에서 다시 알아보게.
+/// 빨간 ✕ 네모(거절 · 개발자 거절됨) · 노란 시계(준비 · 심사 대기 · 심사 중) · 초록 ✓ 동그라미(심사 통과 · 배포 준비됨).
+extension AppVersionStatus {
+    private var ascRejected: Bool { tone == .blocked || state == "DEVELOPER_REJECTED" }
+    private var ascApproved: Bool {
+        tone == .live || state == "PENDING_DEVELOPER_RELEASE" || state == "PENDING_APPLE_RELEASE"
+    }
+
+    var ascSymbol: String {
+        ascRejected ? "xmark.square.fill" : ascApproved ? "checkmark.circle.fill" : "clock.fill"
+    }
+
+    var ascTint: Color { ascRejected ? .red : ascApproved ? .green : .yellow }
+}
