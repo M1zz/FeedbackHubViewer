@@ -1370,6 +1370,9 @@ struct AppGridHome: View {
                 }
                 Spacer(minLength: 4)
             }
+            // 플랫폼 줄 · 배포 줄의 있고 없음에 따라 머리 높이가 달라지지 않게 자리를 고정한다.
+            .frame(height: Self.headerHeight, alignment: .leading)
+            .clipped()
 
             Group {
                 if row.activity != nil || row.downloads != nil {
@@ -1405,6 +1408,8 @@ struct AppGridHome: View {
     /// 좋은 소식 줄 — 늘 이름까지 적은 초록 뱃지. 없으면 자리를 차지하지 않는다.
     /// 숫자 두 칸(제목 · 수 · 30일 선)의 자리. 모든 카드가 같은 높이로 서게 고정한다.
     private static let numbersHeight: CGFloat = 104
+    /// 이름 · 배포 · 플랫폼 세 줄의 자리.
+    private static let headerHeight: CGFloat = 68
 
     /// 좋은 소식이 없어도 자리는 남긴다 — 카드 높이가 앱마다 달라지지 않게.
     @ViewBuilder
