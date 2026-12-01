@@ -809,10 +809,18 @@ struct AppGridHome: View {
 
     private func saveDismissed(_ map: [String: Dismissal]) {
         let cutoff = Date().addingTimeInterval(-Self.dismissalLifetime)
-        dismissedRaw = map.filter { $0.value.at >= cutoff }
+        var lines = map.filter { $0.value.at >= cutoff }
             .sorted { $0.key < $1.key }.suffix(500)
             .map { "\($0.key)|\($0.value.count)|\(Int($0.value.at.timeIntervalSince1970))" }
-            .joined(separator: "\n")
+        // "다시 보기" 를 누른 시각은 그대로 둔다 — 기기 사이에서 합칠 때 그 전 것을 버리는 기준이다.
+        lines += dismissedRaw.split(separator: "\n").filter { $0.hasPrefix(SyncedDefaults.dismissalResetPrefix) }.map(String.init)
+        dismissedRaw = lines.joined(separator: "\n")
+    }
+
+    /// 가린 것을 모두 되돌린다. 그냥 비우면 다른 기기 · iCloud 에 남은 묶음과 합쳐져 도로 가려지므로
+    /// 비운 시각을 남긴다.
+    private func resetDismissed() {
+        dismissedRaw = "\(SyncedDefaults.dismissalResetPrefix)\(Int(Date().timeIntervalSince1970))"
     }
 
     private static func dismissKey(_ project: String, _ kind: Signal.Kind) -> String {
@@ -909,7 +917,7 @@ struct AppGridHome: View {
                 Label("읽은 것 \(count)개 — 새로 올라오면 다시 보입니다", systemImage: "checkmark.circle")
                     .font(.body)
                     .foregroundStyle(.secondary)
-                Button("다시 보기") { withAnimation(listAnimation) { dismissedRaw = "" } }
+                Button("다시 보기") { withAnimation(listAnimation) { resetDismissed() } }
                     .buttonStyle(.borderless)
                     .font(.body)
             }

@@ -45,8 +45,10 @@ enum SyncedDefaults {
         SupportersStore.defaultsKey: nil,
         // 캠페인 링크의 제공자 토큰(pt) — 계정에 하나.
         CampaignProvider.defaultsKey: nil,
-        // 홈에서 확인해 가린 신호 — "다시 보기" 로 비울 수 있어 합치지 않고 마지막 쓰기가 이긴다.
-        "home-dismissed-signals": nil,
+        // 홈에서 확인해 가린 신호 — 줄마다 가린 시각이 늦은 쪽. 통째로 마지막 쓰기가 이기게 두면
+        // 켤 때마다 저장소의 옛 묶음이 방금 누른 읽음을 덮어, 읽은 것이 계속 되살아났다.
+        // "다시 보기" 는 비운 시각을 한 줄 남겨, 그 전에 가린 것이 다른 기기에서 돌아오지 않게 한다.
+        "home-dismissed-signals": { mergeDismissals($0, $1) },
         // 홈에서 본 한 문장 의견 — 기기마다 최근 500개로 자르므로 합치면 끝없이 늘어난다. 마지막 쓰기.
         "home-voices-seen": nil,
         // 스토어 문구 후보로 별을 단 의견 — 뗄 수 있어 마지막 쓰기가 이긴다.
@@ -106,6 +108,9 @@ enum SyncedDefaults {
             let remote = store.object(forKey: prefix + name)
             guard !same(local, remote) else { continue }
             let result = (keys[name] ?? nil).map { $0(local, remote) } ?? local
+            // 합친 것이 이 기기 것과 다르면(저장소에만 있던 줄) 미러도 고친다.
+            if let result, !same(result, local) { defaults.set(result, forKey: name) }
+            guard !same(result, remote) else { continue }
             if let result { store.set(result, forKey: prefix + name) } else { store.removeObject(forKey: prefix + name) }
         }
     }
@@ -165,6 +170,35 @@ enum SyncedDefaults {
         let right = b as? [String] ?? []
         if a == nil && b == nil { return nil }
         return Array(Set(left).union(right)).sorted()
+    }
+
+    /// 홈에서 가린 신호의 "다시 보기" 줄 머리 — `#reset|<초>`. 이 시각까지 가린 것은 버린다.
+    nonisolated static let dismissalResetPrefix = "#reset|"
+
+    /// 가린 신호 두 묶음을 합친다. 줄은 `앱|종류|수|가린 시각`, 같은 앱 · 종류는 늦게 가린 쪽.
+    /// 비운 시각(`#reset|초`)은 늦은 쪽을 남기고, 그때까지 가린 줄은 뺀다.
+    nonisolated static func mergeDismissals(_ a: Any?, _ b: Any?) -> Any? {
+        if a == nil && b == nil { return nil }
+        var reset = 0.0
+        var entries: [String: (line: String, at: Double)] = [:]
+        for raw in [a as? String ?? "", b as? String ?? ""] {
+            for line in raw.split(separator: "\n") {
+                if line.hasPrefix(dismissalResetPrefix) {
+                    reset = max(reset, Double(line.dropFirst(dismissalResetPrefix.count)) ?? 0)
+                    continue
+                }
+                let parts = line.split(separator: "|", omittingEmptySubsequences: false)
+                guard parts.count >= 3 else { continue }
+                // 시각이 없는 예전 줄은 가장 늦은 것으로 — 되살아나지 않게.
+                let at = parts.count > 3 ? Double(parts[3]) ?? .greatestFiniteMagnitude : .greatestFiniteMagnitude
+                let key = "\(parts[0])|\(parts[1])"
+                if let had = entries[key], had.at >= at { continue }
+                entries[key] = (String(line), at)
+            }
+        }
+        var lines = entries.values.filter { $0.at > reset }.map(\.line).sorted()
+        if reset > 0 { lines.append("\(dismissalResetPrefix)\(Int(reset))") }
+        return lines.joined(separator: "\n")
     }
 
     private static func later(_ a: Any?, _ b: Any?) -> Any? {
