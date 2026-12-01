@@ -7,15 +7,16 @@
   "appId": "com.burningparchment.app",
   "appName": "불타는내인생",
   "eventLabels": {
+    "reflection_saved": "회고 남김",
     "funnel_first_reflection": "첫 회고 남김",
     "onboarding_completed": "온보딩 마침",
     "onboarding_skipped": "온보딩 건너뜀"
   },
   "release": {
     "coreAction": {
-      "label": "오늘을 처음 한 줄로 남긴 사람",
-      "events": ["funnel_first_reflection"],
-      "note": "타는 하루를 보기만 하던 사람이 오늘을 한 줄로 남겨 재 항아리에 쌓기 시작하는 순간이 이 앱의 가치를 받는 때다."
+      "label": "오늘을 한 줄로 남긴 사람",
+      "events": ["reflection_saved", "funnel_first_reflection"],
+      "note": "타는 하루를 보기만 하던 사람이 오늘을 한 줄로 남겨 재 항아리에 쌓는 순간이 이 앱의 가치를 받는 때다. reflection_saved 는 남길 때마다 온다(1.2.8 다음 배포부터). funnel_first_reflection 은 설치당 한 번뿐이라 업데이트한 사람을 못 세서, 앞 버전과 이어 보려고만 둔다."
     }
   }
 }
