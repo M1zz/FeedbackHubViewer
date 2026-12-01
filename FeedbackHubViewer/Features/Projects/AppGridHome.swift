@@ -214,7 +214,7 @@ struct AppGridHome: View {
         /// 다운로드(없으면 신규 설치) 추이.
         let downloads: Metric?
         /// 이 앱에 선 표시들, 무거운 것부터.
-        let signals: [Signal]
+        var signals: [Signal]
         /// 종류마다 가장 최근 일이 난 때. 사용 추이처럼 기간으로 보는 것 · 모르는 것은 없다.
         var latest: [Signal.Kind: Date] = [:]
         /// 마지막 배포 뒤 며칠 — 2주에 한 번 목표에 견준다. 스토어에 없는 앱은 nil.
@@ -270,7 +270,9 @@ struct AppGridHome: View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases,
                                      design: design, charts: charts, news: news)
         let all = Self.rows(store: store, metrics: metrics, keywords: keywords, purchases: purchases)
-        let shown = sorted(filtered(all))
+        // 읽음으로 가린 것은 요약 카드 · 앱 카드에서도 뺀다 — 아래 목록에서만 사라지면 위에 계속 남아 보인다.
+        let unread = unread(all, freshOnly: false)
+        let shown = sorted(filtered(unread))
 
         GeometryReader { viewport in
         ScrollView {
@@ -294,7 +296,7 @@ struct AppGridHome: View {
                 } else if modeRaw == HomeMode.purchases.rawValue {
                     PurchaseHistoryBoard()
                 } else {
-                summary(all)
+                summary(self.unread(all, freshOnly: true))
                 urgent(all)
                 growing(all)
                 dismissedNotice(all)
@@ -621,7 +623,9 @@ struct AppGridHome: View {
             }
         }
         .sheet(item: $summaryDetail) { kind in
-            HomeSummaryDetail(kind: kind, rows: rows) { project, section in
+            HomeSummaryDetail(kind: kind, rows: rows,
+                              total: kind == .activity ? Self.activity(nil, store: store, purchases: purchases)
+                                  : kind == .downloads ? totalDownloads(rows) : nil) { project, section in
                 store.open(project: project, section: section)
             }
             .environmentObject(keywords)
@@ -669,6 +673,9 @@ struct AppGridHome: View {
         }
     }
 
+    /// 요약 카드 한 장의 높이(안쪽 여백 포함) — 제목 · 큰 수 · 두 줄 설명이 들어가는 만큼.
+    private static let figureHeight: CGFloat = 112
+
     static let activityTint = Color.accentColor
     static let downloadTint = Color.orange
 
@@ -690,7 +697,8 @@ struct AppGridHome: View {
                 .frame(height: 52)
         }
         .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // 요약 카드는 모두 같은 높이 — 설명이 두 줄로 넘어가는 카드가 혼자 커지지 않게.
+        .frame(maxWidth: .infinity, minHeight: Self.figureHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: metric.current)
         .accessibilityElement(children: .combine)
@@ -718,7 +726,8 @@ struct AppGridHome: View {
             }
         }
         .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // 요약 카드는 모두 같은 높이 — 설명이 두 줄로 넘어가는 카드가 혼자 커지지 않게.
+        .frame(maxWidth: .infinity, minHeight: Self.figureHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
         .accessibilityElement(children: .combine)
     }
@@ -823,6 +832,24 @@ struct AppGridHome: View {
         if let latest = row.latest[signal.kind] { return latest <= stored.at }
         let isTrend = signal.kind == .usageUp || signal.kind == .usageDrop
         return signal.count < stored.count + (isTrend ? trendStep : 1)
+    }
+
+    /// 읽음 단추가 있는 것 — 급한 것 목록과 좋은 소식 목록에 서는 종류.
+    private static let dismissibleKinds: Set<Signal.Kind> =
+        Set(Signal.Kind.allCases.filter { $0.tier == .critical } + [.purchase, .referral, .usageUp])
+
+    /// 읽음으로 가린 것을 뺀 줄들. `freshOnly` 면 목록처럼 최근 3일 안의 일만 남긴다 — 요약 카드의 수가
+    /// 아래 목록의 수와 같게.
+    private func unread(_ rows: [Row], freshOnly: Bool) -> [Row] {
+        let map = dismissed
+        return rows.map { row in
+            var copy = row
+            copy.signals = row.signals.filter { signal in
+                guard Self.dismissibleKinds.contains(signal.kind) else { return true }
+                return !Self.isDismissed(signal, row: row, in: map) && (!freshOnly || Self.isFresh(signal, row: row))
+            }
+            return copy
+        }
     }
 
     private func dismiss(_ items: [(row: Row, signal: Signal)]) {
@@ -1308,35 +1335,46 @@ struct AppGridHome: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 AppIcon(url: icons.url(for: row.project, keywords: keywords), size: 44)
+                // 카드마다 같은 높이 — 이름 · 배포 · 플랫폼 세 줄 자리를 늘 잡아 둔다(없으면 빈 줄).
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name)
                         .font(.title3.weight(.semibold))
-                    if let cadence = row.cadence {
-                        Label(cadence.line, systemImage: cadence.systemImage)
-                            .font(.body)
-                            .foregroundStyle(cadence.status == .fresh || cadence.status == .unknown
-                                             ? AnyShapeStyle(.secondary) : AnyShapeStyle(cadence.tint))
-                            .lineLimit(1)
-                            .help("목표: \(ReleaseCadence.goalDays)일에 한 번 배포")
+                        .lineLimit(1)
+                    Group {
+                        if let cadence = row.cadence {
+                            Label(cadence.line, systemImage: cadence.systemImage)
+                                .foregroundStyle(cadence.status == .fresh || cadence.status == .unknown
+                                                 ? AnyShapeStyle(.secondary) : AnyShapeStyle(cadence.tint))
+                                .help("목표: \(ReleaseCadence.goalDays)일에 한 번 배포")
+                        } else {
+                            Text(" ")
+                        }
                     }
+                    .font(.body)
+                    .lineLimit(1)
                     if let releases = purchases.platformReleases[row.project], !releases.isEmpty {
-                        StorePlatformsLine(releases: releases)
+                        StorePlatformsLine(releases: releases, singleLine: true)
+                    } else {
+                        Text(" ").font(.body)
                     }
                 }
                 Spacer(minLength: 4)
             }
 
-            if row.activity != nil || row.downloads != nil {
-                HStack(alignment: .top, spacing: 12) {
-                    number(row.activity, placeholder: "사용 기록 없음", tint: Self.activityTint)
-                    number(row.downloads, placeholder: "다운로드 기록 없음", tint: Self.downloadTint)
+            Group {
+                if row.activity != nil || row.downloads != nil {
+                    HStack(alignment: .top, spacing: 12) {
+                        number(row.activity, placeholder: "사용 기록 없음", tint: Self.activityTint)
+                        number(row.downloads, placeholder: "다운로드 기록 없음", tint: Self.downloadTint)
+                    }
+                } else {
+                    Text("사용 · 다운로드 기록 없음")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
                 }
-            } else {
-                Text("사용 · 다운로드 기록 없음")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
             }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(height: Self.numbersHeight, alignment: .topLeading)
 
             goodRow(row)
             signalRow(row)
@@ -1355,6 +1393,10 @@ struct AppGridHome: View {
     /// 카드 맨 아래 — 종류마다 따로 선 표시. 급한 것 · 목소리는 이름까지, 알아만 둘 것은 기호와
     /// 수만. 자리가 모자라면 전부 기호와 수로 줄인다. 누르면 그 칸으로 바로 간다.
     /// 좋은 소식 줄 — 늘 이름까지 적은 초록 뱃지. 없으면 자리를 차지하지 않는다.
+    /// 숫자 두 칸(제목 · 수 · 30일 선)의 자리. 모든 카드가 같은 높이로 서게 고정한다.
+    private static let numbersHeight: CGFloat = 104
+
+    /// 좋은 소식이 없어도 자리는 남긴다 — 카드 높이가 앱마다 달라지지 않게.
     @ViewBuilder
     private func goodRow(_ row: Row) -> some View {
         if !row.good.isEmpty {
@@ -1363,6 +1405,8 @@ struct AppGridHome: View {
                 chips(row.good, project: row.project, compact: true)
             }
             .frame(height: 28, alignment: .leading)
+        } else {
+            Color.clear.frame(height: 28)
         }
     }
 
@@ -1372,7 +1416,7 @@ struct AppGridHome: View {
             Text("볼 것 없음")
                 .font(.body)
                 .foregroundStyle(.tertiary)
-                .frame(height: 26, alignment: .leading)
+                .frame(height: 28, alignment: .leading)
         } else {
             ViewThatFits(in: .horizontal) {
                 chips(row.issues, project: row.project, compact: false)

@@ -31,6 +31,8 @@ struct FeedbackDetailView: View {
     @State private var replyDraft = ""
     @State private var sentReply: String?
     @State private var replyState: ReplyState = .idle
+    /// 보낸 사람의 이 앱 채택 지갑(번 것 · 쓴 것). 채택한 피드백에서만 읽는다.
+    @State private var wallet: FeedbackRewards.Wallet?
 
     private enum ReplyState: Equatable {
         case idle, sending, sent
@@ -315,23 +317,21 @@ struct FeedbackDetailView: View {
         }
     }
 
-    /// 쓸모 있는 의견을 채택한다 — 같은 사람 · 같은 앱의 채택이 쌓여 문턱(`FeedbackRewards`)에 닿으면
-    /// 그 등급 구독권이 같이 간다. 답장 글과 함께 가고, 사용자 앱의 보낸 의견에 "채택된 의견 3 / 10" 이 뜬다.
-    /// 코드는 싣지 않고, 앱이 묶음에서 꺼낸다(LeeoKit `LeeoFeedbackGift`).
+    /// 쓸모 있는 의견을 채택한다 — 채택 하나가 그 사람의 이 앱 지갑에 1개로 쌓이고(`FeedbackRewards`),
+    /// 사용자는 사용자 앱의 보낸 의견에서 모은 개수로 Plus(5개) · Pro(10개)를 바꿔 간다.
+    /// 코드는 싣지 않는다 — 사용자 앱이 바꿀 때 묶음에서 꺼낸다(LeeoKit `LeeoFeedbackWallet`).
     @ViewBuilder
     private var giftRow: some View {
         if store.isAdopted(feedback) {
-            let count = store.adoptedCount(sameSenderAs: feedback)
-            let next = FeedbackRewards.next(after: count)
             VStack(alignment: .leading, spacing: 4) {
-                Label("채택함 · 이 사람의 이 앱 채택 \(count)개 · \(next.tier) 구독권까지 \(next.goal - count)개",
-                      systemImage: "checkmark.seal.fill")
+                Label(walletText, systemImage: "checkmark.seal.fill")
                 if let tier = store.gifted[feedback.id] {
                     Label("\(tier) 구독권을 같이 보냈어요 · 사용자 앱의 보낸 의견에서 받아요", systemImage: "gift.fill")
                 }
             }
             .font(.body)
             .foregroundStyle(.secondary)
+            .task(id: feedback.id) { wallet = await store.wallet(for: feedback) }
         } else if feedback.appId != nil {
             let plan = store.adoptionPlan(for: feedback, connect: purchases)
             VStack(alignment: .leading, spacing: 6) {
@@ -340,13 +340,13 @@ struct FeedbackDetailView: View {
                         .font(.body)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button(plan.reward.map { "채택하고 \($0) 구독권 보내기" } ?? "채택하고 보내기") {
-                        sendReply(gift: plan.gift, adoption: plan.adoption)
+                    Button("채택하고 보내기") {
+                        sendReply(adoption: plan.adoption)
                     }
-                    .disabled(replyDraft.trimmed.isEmpty || replyState == .sending || plan.isBlocked)
+                    .disabled(replyDraft.trimmed.isEmpty || replyState == .sending)
                 }
-                if plan.isBlocked {
-                    Text("\(plan.reward ?? "") 선물 코드 묶음이 비어 있어요 · 앱 내 구입 화면의 선물 묶음을 채운 뒤 채택하세요")
+                if !plan.emptyTiers.isEmpty {
+                    Text("\(plan.emptyTiers.joined(separator: " · ")) 선물 코드 묶음이 비어 있어요 · 사용자가 바꾸려 해도 못 받으니 앱 내 구입 화면에서 채워 두세요")
                         .font(.body)
                         .foregroundStyle(.orange)
                 }
@@ -354,11 +354,20 @@ struct FeedbackDetailView: View {
         }
     }
 
+    /// "채택함 · 이 사람의 이 앱 채택 7개 · 5개 씀 · 2개 남음".
+    private var walletText: String {
+        let count = store.adoptedCount(sameSenderAs: feedback)
+        guard let wallet else { return "채택함 · 이 사람의 이 앱 채택 \(count)개" }
+        let earned = max(wallet.earned, count)
+        let spent = wallet.spends.isEmpty ? "아직 안 씀"
+            : "\(wallet.spends.map(\.tier).joined(separator: " · ")) 로 \(wallet.spent)개 씀"
+        return "채택함 · 이 사람의 이 앱 채택 \(earned)개 · \(spent) · \(max(0, earned - wallet.spent))개 남음"
+    }
+
     private func planText(_ plan: FeedbackStore.AdoptionPlan) -> String {
-        if let reward = plan.reward {
-            return "채택하면 이 사람의 \(plan.count)개째 — \(reward) 구독권이 같이 가요"
-        }
-        return "채택하면 이 사람의 \(plan.count)개째 · \(plan.adoption.nextTier) 구독권까지 \(plan.adoption.goal - plan.count)개 남아요"
+        let prices = plan.adoption.shop.map { "\($0.tier) \($0.cost)개" }.joined(separator: " · ")
+        let tail = prices.isEmpty ? "이 앱엔 바꿀 선물 묶음이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
+        return "채택하면 이 사람의 \(plan.count)개째 · \(tail)"
     }
 
     /// 사용자가 이 답장을 읽은 시각 — 허브의 읽음 확인. 스토어가 10분마다 새로 보니 여기 상태로 두지 않는다.
@@ -380,12 +389,13 @@ struct FeedbackDetailView: View {
         return false
     }
 
-    private func sendReply(gift: CloudKitService.ReplyGift? = nil, adoption: CloudKitService.ReplyAdoption? = nil) {
+    private func sendReply(adoption: CloudKitService.ReplyAdoption? = nil) {
         let message = replyDraft.trimmed
         replyState = .sending
         Task {
             do {
-                try await store.sendReply(message, for: feedback, gift: gift, adoption: adoption)
+                try await store.sendReply(message, for: feedback, adoption: adoption)
+                if adoption != nil { wallet = await store.wallet(for: feedback) }
                 sentReply = message
                 replyState = .sent
             } catch {

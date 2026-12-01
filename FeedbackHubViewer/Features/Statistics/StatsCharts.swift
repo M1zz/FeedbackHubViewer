@@ -93,7 +93,8 @@ struct RetentionCurveChart: View {
                 PointMark(x: .value("깐 지", point.day), y: .value("쓴 비율", point.ratio))
                     .foregroundStyle(Color.accentColor)
                     .symbolSize(50)
-                    .annotation(position: .top, spacing: 4) {
+                    .annotation(position: .top, spacing: 4,
+                                overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                         Text("\(point.day)일 \(StatsAnalysis.percent(point.ratio))")
                             .font(.body)
                             .foregroundStyle(.primary)

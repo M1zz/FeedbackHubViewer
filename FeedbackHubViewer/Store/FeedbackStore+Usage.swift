@@ -955,8 +955,10 @@ extension FeedbackStore {
         let last = max(starts.max() ?? today, today)
 
         var points: [TrendPoint] = []
-        var cursor = first
-        // 400 buckets is the same safety stop the apps use.
+        // 400 buckets is the same safety stop the apps use — counted back from
+        // today, so a long daily history keeps its newest days, not its oldest.
+        let floor = calendar.date(byAdding: unit.component, value: -399, to: last) ?? first
+        var cursor = max(first, bucketStart(floor) ?? first)
         while cursor <= last && points.count < 400 {
             points.append(TrendPoint(date: cursor,
                                      events: eventCounts[cursor] ?? 0,

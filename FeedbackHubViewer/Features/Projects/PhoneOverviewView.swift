@@ -8,10 +8,10 @@
 //  주머니에서 꺼내 몇 초 보는 기기라, 고르기 전에 답부터 보여야 한다. 그래서 위에서부터:
 //
 //   1. 한 줄 판정 — 손볼 것이 있나, 없나.
-//   2. 지금 볼 것 — 뱃지가 선 기능마다 그 안의 것 자체. "피드백 4" 가 아니라 그 피드백 글,
-//      새 리뷰의 별과 본문, 빨강인 까닭, 바뀐 숫자. 열어 보지 않아도 무슨 일인지 읽힌다.
-//   3. 숫자 타일 — 설치 · 활성 · 릴리즈 · 진단 · 피드백 · 리뷰 · 차트 · 키워드. 두 칸씩.
-//   4. 앱별 — 앱마다 카드 하나에 이름 · 주 지표 · 신호등, 그리고 할 말이 있는 것만 칩으로.
+//   2. 지금 볼 것 — 손을 대야 하는 칸(릴리즈 빨강 · 진단 · 리뷰 · 피드백)마다 그 안의 것 자체를 둘까지.
+//      "피드백 4" 가 아니라 그 피드백 글 앞부분. 바뀐 숫자 · 소식은 알아 둘 것이라 여기 세우지 않는다.
+//   3. 숫자 타일 — 사용 · 릴리즈 · 진단 · 리뷰 넷.
+//   4. 손볼 앱 — 뱃지 · 빨강 · 2주 배포 넘김인 앱만 카드로. 나머지는 "모든 앱 보기".
 //
 //  숫자와 말은 모두 `SectionMetrics` 에서 읽는다(기능 목록 · 앱 목록과 같은 셈). 글자는
 //  자르지 않는다 — 넘치면 줄을 넘기고, 칩은 다음 줄로 흐른다.
@@ -33,11 +33,16 @@ struct PhoneOverviewView: View {
 
     /// 앱 카드를 처음엔 이만큼만 — 나머지는 "모두 보기".
     @State private var showsAllApps = false
-    private static let initialApps = 6
+    private static let initialApps = 5
 
-    /// 숫자 타일에 올릴 기능, 이 차례로.
+    /// 숫자 타일 — 넷만. 피드백 · 리뷰는 "지금 볼 것" 에 글로 서고, 차트 · 키워드 · 소식은 앱 상태 · 할 일 탭에.
     private static let tileSections: [FeedbackStore.ProjectSection] = [
-        .stats, .release, .crashes, .feedback, .reviews, .charts, .keywords, .news,
+        .stats, .release, .crashes, .reviews,
+    ]
+
+    /// "지금 볼 것" 에 세우는 칸 — 손을 대야 하는 것만. 바뀐 숫자 · 소식은 알아 둘 것이라 각 탭에 둔다.
+    private static let attentionSections: [FeedbackStore.ProjectSection] = [
+        .release, .crashes, .reviews, .feedback,
     ]
 
     var body: some View {
@@ -100,8 +105,7 @@ struct PhoneOverviewView: View {
     private func attentionItems(_ metrics: SectionMetrics) -> [Attention] {
         // 할 일은 안 읽은 피드백 · 답 안 한 리뷰를 다시 센 것이라 따로 세지 않는다 — 그 글들은
         // 피드백 · 리뷰 카드에 그대로 나온다.
-        FeedbackStore.PhoneTab.allCases.flatMap(\.sections)
-            .filter { $0 != .inbox }
+        Self.attentionSections
             .compactMap { section in
                 metrics.badge(section, project: nil).map {
                     Attention(section: section, badge: $0, detail: metrics.label(section, project: nil))
@@ -204,31 +208,6 @@ struct PhoneOverviewView: View {
         }
 
 
-        // 소식 — 안 읽은 것.
-        if let badge = metrics.badge(.news, project: nil) {
-            let fresh = news.items.filter { $0.foundAt > news.lastReadAt }
-                .sorted { $0.date > $1.date }
-            let items = fresh.map { item -> Finding.Item in
-                Finding.Item(id: "news|\(item.id)", title: name(item.project),
-                             meta: AppFormat.relative(item.date),
-                             lines: [item.title, item.body].map(\.trimmed).filter { !$0.isEmpty },
-                             emphasizesFirstLine: true,
-                             route: .project(nil, .news))
-            }
-            result.append(Finding(section: .news, badge: badge, items: items))
-        }
-
-        // 본 뒤 바뀐 숫자 — 통계 · 키워드 · 차트 · 분석 … 칸마다, 앱마다 무엇이 어떻게.
-        for section in SectionChanges.tracked where section != .release {
-            guard let badge = metrics.badge(section, project: nil) else { continue }
-            let items = SectionChanges.shared.pendingLines(section, metrics: metrics).map { entry in
-                Finding.Item(id: "\(section.rawValue)|\(entry.project)", title: name(entry.project),
-                             meta: nil, lines: entry.lines, route: .project(entry.project, section))
-            }
-            guard !items.isEmpty else { continue }
-            result.append(Finding(section: section, badge: badge, items: items))
-        }
-
         return result
     }
 
@@ -326,10 +305,27 @@ struct PhoneOverviewView: View {
         }
     }
 
+    /// 손볼 앱 — 뱃지가 섰거나 릴리즈가 빨강 · 노랑이거나 2주 배포를 넘겼거나 막힌 앱.
+    private func needsLook(_ key: String, metrics: SectionMetrics) -> Bool {
+        if AppCard.watched.contains(where: { metrics.badge($0, project: key) != nil }) { return true }
+        if let level = store.releaseLevel(for: key), level == .red || level == .yellow { return true }
+        if let status = cadence(key)?.status, status == .overdue || status == .blocked { return true }
+        return false
+    }
+
+    private func cadence(_ key: String) -> ReleaseCadence? {
+        keywords.storeApp(for: key).map { app in
+            ReleaseCadence(releasedAt: app.releasedAt, liveVersion: app.version, latest: purchases.versions[key])
+        }
+    }
+
+    /// 처음엔 손볼 앱만(많아야 다섯). 손볼 앱이 없으면 많이 쓰는 앱 셋. 나머지는 "모든 앱 보기".
     private func appsSection(_ apps: [(key: String, count: Int)], metrics: SectionMetrics) -> some View {
-        let shown = showsAllApps ? apps : Array(apps.prefix(Self.initialApps))
+        let flagged = apps.filter { needsLook($0.key, metrics: metrics) }
+        let initial = flagged.isEmpty ? Array(apps.prefix(3)) : Array(flagged.prefix(Self.initialApps))
+        let shown = showsAllApps ? apps : initial
         return VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("앱별 · \(apps.count)개")
+            sectionTitle(flagged.isEmpty ? "많이 쓰는 앱" : "손볼 앱 · \(flagged.count)개")
             ForEach(shown, id: \.key) { entry in
                 // 누르면 그 앱의 기능 목록 — 한 앱을 리뷰 · 통계 · 진단으로 넘겨 본다.
                 NavigationLink(value: FeedbackStore.AppRoute(project: entry.key)) {
@@ -339,19 +335,15 @@ struct PhoneOverviewView: View {
                             traffic: store.trafficByProject[entry.key],
                             release: store.releaseLevel(for: entry.key),
                             metrics: metrics,
-                            cadence: keywords.storeApp(for: entry.key).map { app in
-                                ReleaseCadence(releasedAt: app.releasedAt, liveVersion: app.version,
-                                               latest: purchases.versions[entry.key])
-                            },
-                            releases: purchases.platformReleases[entry.key] ?? [])
+                            cadence: cadence(entry.key))
                 }
                 .buttonStyle(.plain)
             }
-            if apps.count > Self.initialApps {
+            if apps.count > initial.count {
                 Button {
                     withAnimation { showsAllApps.toggle() }
                 } label: {
-                    Text(showsAllApps ? "접기" : "앱 \(apps.count - Self.initialApps)개 더 보기")
+                    Text(showsAllApps ? "접기" : "모든 앱 \(apps.count)개 보기")
                         .font(.body.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -435,14 +427,12 @@ private struct AppCard: View {
     let traffic: FeedbackStore.Traffic?
     let release: ReleaseHealth.Level?
     let metrics: SectionMetrics
-    /// 마지막 배포 뒤 며칠 — 2주에 한 번 목표(`ReleaseCadence`).
+    /// 마지막 배포 뒤 며칠 — 2주에 한 번 목표(`ReleaseCadence`). 넘겼거나 곧일 때만 적는다.
     var cadence: ReleaseCadence?
-    /// 플랫폼마다 판매 중 · 다음 버전.
-    var releases: [StorePlatformRelease] = []
 
-    /// 앱 카드가 뱃지를 보는 칸 — 카드를 누르면 뱃지가 선 첫 칸으로 연다.
+    /// 앱 카드가 칩으로 세우는 칸 — 손을 대야 하는 것만. 차트 · 키워드 · 바뀐 숫자는 앱 화면 안에.
     static let watched: [FeedbackStore.ProjectSection] = [
-        .feedback, .crashes, .reviews, .release, .stats, .charts, .keywords,
+        .feedback, .crashes, .reviews, .release,
     ]
 
     private struct Chip: Identifiable {
@@ -463,13 +453,6 @@ private struct AppCard: View {
         if crashes.last7Days > 0, metrics.badge(.crashes, project: project) == nil {
             chips.append(Chip(text: "진단 7일 \(crashes.last7Days)건", systemImage: "exclamationmark.triangle", tint: .red))
         }
-        let chart = metrics.label(.charts, project: project)
-        if metrics.count(.charts, project: project) > 0 {
-            chips.append(Chip(text: chart, systemImage: "list.number", tint: .indigo))
-        }
-        if metrics.keywords.standings(for: project).contains(where: \.isRanked) {
-            chips.append(Chip(text: "키워드 \(metrics.label(.keywords, project: project))", systemImage: "magnifyingglass", tint: .mint))
-        }
         return chips
     }
 
@@ -486,15 +469,11 @@ private struct AppCard: View {
                         .font(.body.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let cadence {
+                    if let cadence, cadence.status != .fresh, cadence.status != .unknown {
                         Label(cadence.line, systemImage: cadence.systemImage)
                             .font(.body)
-                            .foregroundStyle(cadence.status == .fresh || cadence.status == .unknown
-                                             ? AnyShapeStyle(.secondary) : AnyShapeStyle(cadence.tint))
+                            .foregroundStyle(cadence.tint)
                             .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !releases.isEmpty {
-                        StorePlatformsLine(releases: releases)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -582,7 +561,8 @@ fileprivate struct Finding: Identifiable {
 /// "더 보기" 로 칸을 연다. 글은 자르지 않는다.
 private struct FindingCard: View {
     let finding: Finding
-    private static let shown = 3
+    /// 현황에는 둘까지 — 나머지는 "N개 더" 로 그 칸에서.
+    private static let shown = 2
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -664,11 +644,12 @@ private struct ItemRow: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                ForEach(Array(item.lines.enumerated()), id: \.offset) { index, line in
+                // 현황에서는 글 앞부분만 — 세 줄. 전부는 눌러서.
+                ForEach(Array(item.lines.prefix(2).enumerated()), id: \.offset) { index, line in
                     lineText(line)
                         .font(index == 0 && item.emphasizesFirstLine ? .body.weight(.semibold) : .body)
                         .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(3)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

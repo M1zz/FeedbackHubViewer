@@ -11,8 +11,37 @@ import SwiftUI
 
 struct StorePlatformsLine: View {
     let releases: [StorePlatformRelease]
+    /// 늘 한 줄 — 그리드 카드가 같은 높이로 서게. 다 안 들어가면 플랫폼 기호만(누르기 전 도움말에 전부).
+    var singleLine = false
 
     var body: some View {
+        if singleLine {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    ForEach(releases) { release in
+                        Label(release.line, systemImage: release.systemImage)
+                            .foregroundStyle(Self.tint(release))
+                            .fixedSize()
+                            .help(Self.help(release))
+                    }
+                }
+                HStack(spacing: 8) {
+                    ForEach(releases) { release in
+                        Image(systemName: release.systemImage)
+                            .foregroundStyle(Self.tint(release))
+                            .help(Self.help(release))
+                    }
+                }
+            }
+            .font(.body)
+            .lineLimit(1)
+            .accessibilityElement(children: .combine)
+        } else {
+            flow
+        }
+    }
+
+    private var flow: some View {
         FlowLayout(spacing: 10, lineSpacing: 4) {
             ForEach(releases) { release in
                 Label(release.line, systemImage: release.systemImage)

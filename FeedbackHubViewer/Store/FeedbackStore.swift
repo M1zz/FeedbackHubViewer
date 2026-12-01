@@ -327,8 +327,11 @@ final class FeedbackStore: ObservableObject {
     enum PhoneTab: String, CaseIterable, Identifiable {
         /// 첫 탭 — 모든 기능의 지금을 한 장에(`PhoneOverviewView`). 담는 무리는 없다.
         case overview = "현황"
+        /// 할 일 — 안 읽은 피드백 · 답할 리뷰를 곧바로. 피드백 · 리뷰 전체 목록 · 소식은 이 탭 오른쪽 위에서.
+        /// (예전 "목소리" 탭은 같은 글을 한 번 더 세어 뱃지가 둘로 섰다 — 이 탭에 합쳤다.)
         case today = "할 일"
-        case voice = "목소리"
+        /// 결제 · 환불만 날짜 순으로(`PurchaseHistoryBoard`) — 맥 홈의 '결제' 와 같은 것. 담는 무리는 없다.
+        case purchases = "결제"
         case status = "앱 상태"
         case marketing = "마케팅"
         var id: String { rawValue }
@@ -337,8 +340,8 @@ final class FeedbackStore: ObservableObject {
         var groups: [ProjectSection.Group] {
             switch self {
             case .overview: []
-            case .today: [.today]
-            case .voice: [.voice]
+            case .today: [.today, .voice]
+            case .purchases: []
             case .status: [.quality, .growth, .revenue, .build]
             case .marketing: [.marketing]
             }
@@ -350,7 +353,7 @@ final class FeedbackStore: ObservableObject {
             switch self {
             case .overview: "square.grid.2x2"
             case .today: "tray.full"
-            case .voice: "bubble.left.and.bubble.right"
+            case .purchases: "creditcard"
             case .status: "waveform.path.ecg"
             case .marketing: "megaphone"
             }
@@ -1587,33 +1590,30 @@ final class FeedbackStore: ObservableObject {
     }
 
     struct AdoptionPlan {
-        /// 이번에 채택하면 몇 개째인가.
+        /// 이번에 채택하면 이 사람의 이 앱 몇 개째인가 — 곧 지갑에 쌓이는 수.
         let count: Int
-        /// 이번에 닿는 등급. 문턱이 아니면 nil.
-        let reward: String?
-        /// 닿는 등급의 선물 — 묶음이 비었으면 nil.
-        let gift: CloudKitService.ReplyGift?
         let adoption: CloudKitService.ReplyAdoption
-        /// 문턱인데 그 등급의 묶음이 비었다.
-        var isBlocked: Bool { reward != nil && gift == nil }
+        /// 살 수 있는 것 중 선물 코드 묶음이 빈 것 — 사용자가 바꾸려 해도 못 받는다.
+        let emptyTiers: [String]
     }
 
-    /// 이 피드백을 채택하면 — 몇 개째, 선물이 가나, 다음 목표는.
+    /// 이 피드백을 채택하면 — 몇 개째, 사용자 앱에서 무엇을 바꿀 수 있나.
     func adoptionPlan(for feedback: Feedback, connect: AppStoreConnectStore) -> AdoptionPlan {
         let count = adoptedCount(sameSenderAs: feedback) + (isAdopted(feedback) ? 0 : 1)
-        let reward = FeedbackRewards.reward(at: count)
-        let next = FeedbackRewards.next(after: count)
-        var gift: CloudKitService.ReplyGift?
-        if let reward, let bundle = feedback.appId, !bundle.isEmpty {
-            let pools = GiftCodePool.shared
-            if let key = GiftCodePool.poolKeys(for: bundle).first(where: {
-                GiftCodePool.tierLabel($0) == reward && (pools.statuses[$0]?.left ?? 0) > 0
-            }) {
-                gift = .init(tier: reward, pool: key, appStoreID: connect.connectApp(for: bundle)?.id)
-            }
-        }
-        return AdoptionPlan(count: count, reward: reward, gift: gift,
-                            adoption: .init(count: count, goal: next.goal, nextTier: next.tier))
+        let bundle = feedback.appId ?? ""
+        let shop = bundle.isEmpty ? [] : FeedbackRewards.shop(for: bundle)
+        let pools = GiftCodePool.shared
+        let empty = shop.filter { (pools.statuses[$0.poolKey]?.left ?? 0) == 0 }.map(\.tier)
+        return AdoptionPlan(count: count,
+                            adoption: .init(count: count, user: feedback.creatorID, bundleID: bundle, shop: shop,
+                                            appStoreID: bundle.isEmpty ? nil : connect.connectApp(for: bundle)?.id),
+                            emptyTiers: empty)
+    }
+
+    /// 보낸 사람의 이 앱 지갑(번 것 · 쓴 것). 보낸 사람을 모르거나 지갑이 아직 없으면 nil.
+    func wallet(for feedback: Feedback) async -> FeedbackRewards.Wallet? {
+        guard let user = feedback.creatorID, let bundle = feedback.appId, !bundle.isEmpty else { return nil }
+        return await service.wallet(bundleID: bundle, user: user)
     }
 
     /// 아직 답장을 모르는 피드백에 답장이 달렸는지, 답장을 아직 안 읽은 피드백은 읽었는지 허브에서

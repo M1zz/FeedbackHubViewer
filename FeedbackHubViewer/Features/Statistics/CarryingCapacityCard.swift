@@ -172,7 +172,7 @@ struct CarryingCapacityCard: View {
                     RuleMark(x: .value("기간", date, unit: result.period.component))
                         .foregroundStyle(Color.secondary.opacity(0.35))
                         .annotation(position: .top, spacing: 4,
-                                    overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                    overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                             ChartReadout(title: title(for: date, period: result.period),
                                          items: readout(at: date, result: result))
                         }

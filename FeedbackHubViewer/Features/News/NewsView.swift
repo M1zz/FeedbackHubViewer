@@ -5,7 +5,9 @@
 //  "소식" — 맨 위는 오늘의 브리핑(지난 하루 중 볼 만한 것만, 그래서 무엇을 할지까지),
 //  그 아래는 일어난 일 전부의 기록. 숫자가 아니라 사건이다(`AppNews.swift`).
 //
-//  위에서 종류(경고 · 스토어 · 사람들 · 이정표)와 앱을 고른다. 한 줄을 누르면
+//  거르기는 맨 위 단추 하나("모든 소식 ▾") — 누르면 종류(경고 · 스토어 · 사람들 · 이정표)와 앱을
+//  고르는 메뉴. 다섯 칸 세그먼트와 앱 메뉴를 한 줄에 늘어놓던 것은 무엇을 눌러야 할지 읽히지 않았다.
+//  한 줄을 누르면
 //  바깥 링크가 있으면 그 글을, 없으면 그 앱의 해당 칸을 연다. 화면을 연 순간 전에 찾은
 //  것까지 읽은 것으로 치고, 그때 새로 온 것에는 점을 남겨 둔다.
 //
@@ -67,27 +69,66 @@ struct NewsView: View {
 
     private var filterBar: some View {
         HStack(spacing: 10) {
-            Picker("종류", selection: $category) {
-                Text("전체").tag(NewsCategory?.none)
-                ForEach(NewsCategory.allCases) { Text($0.rawValue).tag(Optional($0)) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-
             Menu {
-                Picker("앱", selection: $project) {
-                    Text("모든 앱").tag(String?.none)
-                    ForEach(appsWithNews, id: \.self) { key in
-                        Text(store.displayName(for: key)).tag(Optional(key))
+                Section("종류") {
+                    Picker("종류", selection: $category) {
+                        Label("모든 종류", systemImage: "tray.full").tag(NewsCategory?.none)
+                        ForEach(NewsCategory.allCases) { kind in
+                            Label(kind.rawValue, systemImage: Self.symbol(kind)).tag(Optional(kind))
+                        }
                     }
+                    .pickerStyle(.inline)
+                }
+                Section("앱") {
+                    Picker("앱", selection: $project) {
+                        Text("모든 앱").tag(String?.none)
+                        ForEach(appsWithNews, id: \.self) { key in
+                            Text(store.displayName(for: key)).tag(Optional(key))
+                        }
+                    }
+                    .pickerStyle(.inline)
                 }
             } label: {
-                Label(project.map { store.displayName(for: $0) } ?? "모든 앱",
-                      systemImage: "line.3.horizontal.decrease.circle")
+                HStack(spacing: 6) {
+                    Image(systemName: isFiltered ? "line.3.horizontal.decrease.circle.fill"
+                                                 : "line.3.horizontal.decrease.circle")
+                    Text(filterTitle)
+                        .fontWeight(.semibold)
+                    Image(systemName: "chevron.down")
+                        .font(.body.weight(.semibold))
+                }
+                .font(.body)
             }
             .fixedSize()
+
+            Spacer(minLength: 8)
+
+            if isFiltered {
+                Button("풀기") {
+                    category = nil
+                    project = nil
+                }
+                .font(.body)
+            }
         }
         .hubHeaderBar(verticalPadding: 8)
+    }
+
+    private var isFiltered: Bool { category != nil || project != nil }
+
+    /// 단추에 적는 지금 거른 것 — "모든 소식" · "경고" · "세끼 · 경고".
+    private var filterTitle: String {
+        let parts = [project.map { store.displayName(for: $0) }, category?.rawValue].compactMap { $0 }
+        return parts.isEmpty ? "모든 소식" : parts.joined(separator: " · ")
+    }
+
+    private static func symbol(_ kind: NewsCategory) -> String {
+        switch kind {
+        case .warning: "exclamationmark.triangle"
+        case .store: "bag"
+        case .people: "person.2"
+        case .milestone: "flag"
+        }
     }
 
     private var appsWithNews: [String] {
@@ -189,14 +230,14 @@ struct NewsView: View {
                                 .accessibilityLabel("새 소식")
                         }
                         Text(AppFormat.relative(group.first.date))
-                            .font(.footnote)
+                            .font(.body)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                             .fixedSize()
                     }
                     if let detail = detail(group) {
                         Text(detail)
-                            .font(.callout)
+                            .font(.body)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }

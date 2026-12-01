@@ -10,6 +10,7 @@
 //
 
 import SwiftUI
+import Charts
 
 struct HomeSummaryDetail: View {
 
@@ -42,6 +43,8 @@ struct HomeSummaryDetail: View {
 
     let kind: Kind
     let rows: [AppGridHome.Row]
+    /// 카드에 그린 모든 앱의 합(7일 활성 · 7일 다운로드) — 그래프의 재료. 나머지 종류는 nil.
+    var total: AppGridHome.Metric? = nil
     /// 줄을 눌렀을 때 — 앱과 열 칸.
     let open: (String, FeedbackStore.ProjectSection?) -> Void
 
@@ -53,6 +56,9 @@ struct HomeSummaryDetail: View {
         NavigationStack {
             List {
                 Section {
+                    insightCard
+                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                } footer: {
                     Text(kind.explanation)
                         .font(.body)
                         .foregroundStyle(.secondary)
@@ -69,6 +75,183 @@ struct HomeSummaryDetail: View {
         #if os(macOS)
         .frame(minWidth: 520, idealWidth: 600, minHeight: 520, idealHeight: 680)
         #endif
+    }
+
+    // MARK: - 요약 · 그래프
+
+    /// 맨 위 — 한눈에 읽히는 요약 몇 줄과 그래프. 앱마다의 목록은 그 아래.
+    private var insightCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(insights.enumerated()), id: \.offset) { index, line in
+                    Text(line)
+                        .font(index == 0 ? .title3.weight(.semibold) : .body)
+                        .foregroundStyle(index == 0 ? .primary : .secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            chart
+        }
+        .padding(.vertical, 4)
+    }
+
+    private struct Bar: Identifiable {
+        let label: String
+        let value: Double
+        let tint: Color
+        var id: String { label }
+    }
+
+    @ViewBuilder
+    private var chart: some View {
+        switch kind {
+        case .activity, .downloads:
+            if let total, !total.points.isEmpty {
+                let tint: Color = kind == .activity ? AppGridHome.activityTint : AppGridHome.downloadTint
+                Chart(total.points, id: \.date) { point in
+                    AreaMark(x: .value("날", point.date, unit: .day), y: .value("수", point.count))
+                        .foregroundStyle(tint.opacity(0.18))
+                        .interpolationMethod(.monotone)
+                    LineMark(x: .value("날", point.date, unit: .day), y: .value("수", point.count))
+                        .foregroundStyle(tint)
+                        .interpolationMethod(.monotone)
+                }
+                .chartXAxis { AxisMarks(values: .stride(by: .day, count: 7)) { _ in
+                    AxisGridLine(); AxisValueLabel(format: .dateTime.month().day())
+                } }
+                .frame(height: 180)
+            }
+            // 앱마다 몫 — 위 다섯.
+            barChart(metricBars(kind == .activity ? \.activity : \.downloads, tint: kind == .activity
+                                ? AppGridHome.activityTint : AppGridHome.downloadTint))
+        case .apps:
+            barChart(moverBars)
+        case .good:
+            barChart(kindBars(tier: .good))
+        case .critical:
+            barChart(kindBars(tier: .critical))
+        case .release:
+            barChart(releaseBars)
+        }
+    }
+
+    @ViewBuilder
+    private func barChart(_ bars: [Bar]) -> some View {
+        if !bars.isEmpty {
+            Chart(bars) { bar in
+                BarMark(x: .value("값", bar.value), y: .value("이름", bar.label))
+                    .foregroundStyle(bar.tint)
+                    .annotation(position: bar.value < 0 ? .leading : .trailing) {
+                        Text(bar.value.rounded() == bar.value ? AppFormat.count(Int(bar.value)) : String(format: "%.0f%%", bar.value))
+                            .font(.body.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+            }
+            .chartYAxis { AxisMarks { _ in AxisValueLabel().font(.body) } }
+            .frame(height: CGFloat(max(bars.count, 2)) * 34)
+        }
+    }
+
+    /// 앱마다 몫 — 많은 다섯.
+    private func metricBars(_ key: KeyPath<AppGridHome.Row, AppGridHome.Metric?>, tint: Color) -> [Bar] {
+        rows.compactMap { row in row[keyPath: key].map { (row.name, $0.current) } }
+            .sorted { $0.1 > $1.1 }.prefix(5)
+            .map { Bar(label: $0.0, value: Double($0.1), tint: tint) }
+    }
+
+    /// 가장 크게 오른 셋 · 내린 셋(지난주 대비 %).
+    private var moverBars: [Bar] {
+        let moves = rows.compactMap { row -> (String, Double)? in
+            guard let metric = row.activity ?? row.downloads, metric.delta != 0 else { return nil }
+            return (row.name, Double(metric.delta) / Double(max(metric.previous, 5)) * 100)
+        }
+        let up = moves.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(3)
+        let down = moves.filter { $0.1 < 0 }.sorted { $0.1 < $1.1 }.prefix(3)
+        return (Array(up) + Array(down)).map { Bar(label: $0.0, value: $0.1.rounded(), tint: $0.1 > 0 ? .green : .red) }
+    }
+
+    /// 종류마다 그 일이 있는 앱 수.
+    private func kindBars(tier: AppGridHome.Signal.Kind.Tier) -> [Bar] {
+        AppGridHome.Signal.Kind.allCases.filter { $0.tier == tier }.compactMap { kind in
+            let count = rows.filter { $0.has(kind) }.count
+            return count > 0 ? Bar(label: kind.label, value: Double(count), tint: kind.tint) : nil
+        }
+    }
+
+    private var releaseBars: [Bar] {
+        let statuses = rows.compactMap(\.cadence?.status)
+        let groups: [(String, [ReleaseCadence.Status], Color)] = [
+            ("넘김 · 거절", [.blocked, .overdue], .red), ("곧 낼 때", [.soon], .orange),
+            ("심사 · 출시 대기", [.inFlight], .blue), ("2주 안에 냄", [.fresh], .green),
+        ]
+        return groups.compactMap { title, members, tint in
+            let count = statuses.filter { members.contains($0) }.count
+            return count > 0 ? Bar(label: title, value: Double(count), tint: tint) : nil
+        }
+    }
+
+    /// 요약 — 첫 줄이 결론, 그다음이 근거.
+    private var insights: [String] {
+        switch kind {
+        case .activity, .downloads:
+            let key: KeyPath<AppGridHome.Row, AppGridHome.Metric?> = kind == .activity ? \.activity : \.downloads
+            let items = rows.compactMap { row in row[keyPath: key].map { (row.name, $0) } }
+            var lines: [String] = []
+            if let total {
+                let pct = total.previous > 0 ? Double(total.delta) / Double(total.previous) * 100 : nil
+                lines.append("\(total.title) \(AppFormat.count(total.current))"
+                             + (pct.map { String(format: " · 지난주보다 %@%.0f%%", $0 >= 0 ? "▲" : "▼", abs($0)) } ?? ""))
+                lines.append("지난주 \(AppFormat.count(total.previous)) → 이번 주 \(AppFormat.count(total.current))")
+            }
+            let sum = max(items.reduce(0) { $0 + $1.1.current }, 1)
+            let top = items.sorted { $0.1.current > $1.1.current }.prefix(3)
+            if !top.isEmpty {
+                let share = Double(top.reduce(0) { $0 + $1.1.current }) / Double(sum) * 100
+                lines.append("상위 \(top.count)개 앱(\(top.map(\.0).joined(separator: " · ")))이 \(Int(share.rounded()))%")
+            }
+            if let up = items.max(by: { $0.1.delta < $1.1.delta }), up.1.delta > 0 {
+                lines.append("가장 많이 늘어난 앱: \(up.0) +\(AppFormat.count(up.1.delta))")
+            }
+            if let down = items.min(by: { $0.1.delta < $1.1.delta }), down.1.delta < 0 {
+                lines.append("가장 많이 줄어든 앱: \(down.0) \(AppFormat.count(down.1.delta))")
+            }
+            return lines
+        case .apps:
+            let up = rows.filter { $0.direction > 0 }.count, down = rows.filter { $0.direction < 0 }.count
+            var lines = [up > down ? "오른 앱이 더 많습니다 — 오름 \(up) · 내림 \(down)"
+                         : up < down ? "내린 앱이 더 많습니다 — 오름 \(up) · 내림 \(down)"
+                         : "오름 \(up) · 내림 \(down)으로 비슷합니다"]
+            if let best = moverBars.first, best.value > 0 { lines.append("가장 크게 오른 앱: \(best.label) ▲\(Int(best.value))%") }
+            if let worst = moverBars.last, worst.value < 0 { lines.append("가장 크게 내린 앱: \(worst.label) ▼\(Int(-worst.value))%") }
+            lines.append("작은 앱이 크게 보이지 않게, 지난주가 5보다 작으면 5로 나눠 셉니다.")
+            return lines
+        case .good:
+            let apps = rows.filter { !$0.good.isEmpty }
+            guard !apps.isEmpty else { return ["이번 주는 아직 좋은 소식이 없습니다"] }
+            var lines = ["\(apps.count)개 앱에 좋은 소식이 있습니다"]
+            lines += kindBars(tier: .good).map { "\($0.label) \(Int($0.value))개 앱" }
+            return lines
+        case .critical:
+            let apps = rows.filter(\.isCritical)
+            guard !apps.isEmpty else { return ["급한 앱이 없습니다"] }
+            var lines = ["\(apps.count)개 앱을 먼저 보세요"]
+            if let first = apps.max(by: { $0.impact < $1.impact }) {
+                lines.append("가장 급한 앱: \(first.name) — 쓰는 사람이 많을수록 앞에 섭니다")
+            }
+            lines += kindBars(tier: .critical).map { "\($0.label) \(Int($0.value))개 앱" }
+            return lines
+        case .release:
+            let known = rows.compactMap { row in row.cadence.map { (row, $0) } }.filter { $0.1.status != .unknown }
+            let onTrack = known.filter { $0.1.isOnTrack }.count
+            var lines = ["\(known.count)개 앱 중 \(onTrack)개가 2주 안에 냈거나 다음 버전이 가는 중"]
+            if let oldest = known.filter({ $0.1.status == .overdue || $0.1.status == .soon })
+                .max(by: { ($0.1.days ?? 0) < ($1.1.days ?? 0) }), let days = oldest.1.days {
+                lines.append("가장 오래 안 낸 앱: \(oldest.0.name) \(days)일")
+            }
+            let soon = known.filter { $0.1.status == .soon }.count
+            if soon > 0 { lines.append("이번 주 안에 낼 때가 된 앱 \(soon)개") }
+            return lines
+        }
     }
 
     // MARK: - 종류마다

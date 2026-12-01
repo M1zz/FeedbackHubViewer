@@ -2,7 +2,7 @@
 //  PhoneRootView.swift
 //  FeedbackHubViewer
 //
-//  The iPhone layout: 하단 탭 다섯 — 현황 · 할 일 · 목소리 · 앱 상태 · 마케팅(`FeedbackStore.PhoneTab`).
+//  The iPhone layout: 하단 탭 다섯 — 현황 · 할 일 · 결제 · 앱 상태 · 마케팅(`FeedbackStore.PhoneTab`).
 //  현황은 모든 기능의 지금을 한 장에 둔 첫 화면이다(`PhoneOverviewView`).
 //
 //  탭마다 맨 앞은 맥 사이드바 같은 기능 목록이다(줄마다 한마디와 뱃지). 기능을 누르면 그
@@ -53,7 +53,13 @@ struct PhoneRootView: View {
 
     /// 탭 뱃지 = 그 무리 기능들의 "손볼 것" 합. 숫자가 없으면 뱃지도 없다(0은 안 뜬다).
     private func badgeCount(_ tab: FeedbackStore.PhoneTab, metrics: SectionMetrics) -> Int {
-        tab.sections.reduce(0) { $0 + (metrics.badge($1, project: nil)?.count ?? 0) }
+        switch tab {
+        // 현황은 모든 것을 다시 보여 주는 첫 화면 — 뱃지까지 달면 같은 수가 두 번 선다.
+        case .overview: return 0
+        // 할 일 = 안 읽은 피드백 + 답할 리뷰. 피드백 · 리뷰 칸 뱃지를 더하면 같은 글을 두 번 센다.
+        case .today: return metrics.badge(.inbox, project: nil)?.count ?? 0
+        default: return tab.sections.reduce(0) { $0 + (metrics.badge($1, project: nil)?.count ?? 0) }
+        }
     }
 }
 
@@ -112,13 +118,32 @@ private struct PhoneTab: View {
     private var root: some View {
         if tab == .overview {
             PhoneOverviewView()
+        } else if tab == .purchases {
+            // 결제 · 환불만, 날짜 순으로. 줄을 누르면 그 앱의 결제 칸.
+            ScrollView {
+                PurchaseHistoryBoard()
+                    .padding(16)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("결제")
+            .refreshable { await purchases.loadReceipts() }
         } else if tab == .today {
-            // 할 일 탭은 곧바로 할 일(손볼 것 + 알아 둘 것). 소식은 오른쪽 위에서.
+            // 할 일 탭은 곧바로 할 일(손볼 것 + 알아 둘 것). 피드백 · 리뷰 전체와 소식은 오른쪽 위 메뉴에서.
             ProjectSectionView(project: nil, section: .inbox)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        NavigationLink(value: FeedbackStore.ProjectRoute(project: nil, section: .news)) {
-                            Label("소식", systemImage: "newspaper")
+                        Menu {
+                            Button {
+                                store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.SectionRoute(section: .feedback))
+                            } label: { Label("피드백 전체", systemImage: FeedbackStore.ProjectSection.feedback.systemImage) }
+                            Button {
+                                store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.SectionRoute(section: .reviews))
+                            } label: { Label("리뷰 전체", systemImage: FeedbackStore.ProjectSection.reviews.systemImage) }
+                            Button {
+                                store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.ProjectRoute(project: nil, section: .news))
+                            } label: { Label("소식", systemImage: "newspaper") }
+                        } label: {
+                            Label("더 보기", systemImage: "list.bullet")
                         }
                     }
                 }

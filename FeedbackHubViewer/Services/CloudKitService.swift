@@ -112,12 +112,15 @@ final class CloudKitService {
         var adoptedCount: Int?
     }
 
-    /// 채택 — 답장에 "이번이 몇 개째 · 다음 목표 · 다음 등급" 을 싣는다(`FeedbackRewards`).
-    /// 사용자 앱(LeeoKit `LeeoFeedbackAdoption`)이 "채택된 의견 3 / 10 · Plus 구독권까지 7개" 로 보여 준다.
+    /// 채택 — 답장에 "이 사람의 이 앱 누적 채택 수" 를 싣고, 그 사람의 지갑(`FeedbackRewards`)에도 적는다.
+    /// 사용자 앱(LeeoKit)은 의견에 "채택됨" 을 달고, 지갑의 남은 개수로 Plus · Pro 를 바꿔 간다.
     struct ReplyAdoption {
         let count: Int
-        let goal: Int
-        let nextTier: String
+        /// 보낸 사람(iCloud 사용자 레코드 이름). 모르면 지갑을 쓰지 않는다.
+        let user: String?
+        let bundleID: String
+        let shop: [FeedbackRewards.ShopItem]
+        let appStoreID: String?
     }
 
     /// 채택 선물 — 답장에 **표시만** 싣는다. 앱(LeeoKit `LeeoFeedbackGift`)이 `pool` 묶음에서 코드를 꺼낸다.
@@ -191,10 +194,55 @@ final class CloudKitService {
         }
         if let adoption {
             record["adoptedCount"] = adoption.count as NSNumber
-            record["adoptGoal"] = adoption.goal as NSNumber
-            record["adoptNextTier"] = adoption.nextTier
         }
         _ = try await database.save(record)
+        if let adoption, let user = adoption.user {
+            try await saveWallet(bundleID: adoption.bundleID, user: user, earned: adoption.count,
+                                 shop: adoption.shop, appStoreID: adoption.appStoreID)
+        }
+    }
+
+    // MARK: - 채택 지갑 (`FeedbackRewards`)
+
+    /// 그 사람의 지갑에 번 것 · 살 수 있는 것을 적는다. 번 것은 줄이지 않는다 — 다른 기기의 허브가 덜 센
+    /// 채로 채택해도 이미 번 것을 잃지 않게.
+    func saveWallet(bundleID: String, user: String, earned: Int, shop: [FeedbackRewards.ShopItem],
+                    appStoreID: String?) async throws {
+        let recordID = CKRecord.ID(recordName: FeedbackRewards.walletRecordName(bundleID: bundleID, user: user))
+        let record = (try? await database.record(for: recordID))
+            ?? CKRecord(recordType: FeedbackRewards.walletRecordType, recordID: recordID)
+        let before = (record["earned"] as? NSNumber)?.intValue ?? 0
+        record["earned"] = max(before, earned) as NSNumber
+        record["items"] = shop.map(\.line) as NSArray
+        if let appStoreID { record["appStoreID"] = appStoreID }
+        _ = try await database.save(record)
+    }
+
+    /// 그 사람의 지갑 — 번 것과 쓴 기록. 지갑이 없으면 nil.
+    /// 쓴 기록은 1번부터 이름으로 집어 읽는다(쿼리 인덱스가 필요 없다). 그 사람이 만든 것만 센다.
+    func wallet(bundleID: String, user: String) async -> FeedbackRewards.Wallet? {
+        let walletID = CKRecord.ID(recordName: FeedbackRewards.walletRecordName(bundleID: bundleID, user: user))
+        guard let walletRecord = try? await database.record(for: walletID) else { return nil }
+        var wallet = FeedbackRewards.Wallet(earned: (walletRecord["earned"] as? NSNumber)?.intValue ?? 0, spends: [])
+        var start = 1
+        while start < 500 {
+            let ids = (start..<start + 20).map {
+                CKRecord.ID(recordName: FeedbackRewards.spendRecordName(bundleID: bundleID, user: user, index: $0))
+            }
+            guard let results = try? await database.records(for: ids) else { break }
+            var foundAny = false
+            for (offset, id) in ids.enumerated() {
+                guard case .success(let record)? = results[id] else { continue }
+                foundAny = true
+                guard record.creatorUserRecordID?.recordName == user,
+                      let cost = (record["cost"] as? NSNumber)?.intValue else { continue }
+                wallet.spends.append(.init(index: start + offset, tier: record["tier"] as? String ?? "",
+                                           cost: cost, date: record.creationDate))
+            }
+            if !foundAny { break }
+            start += 20
+        }
+        return wallet
     }
 
     /// Usage statistics record types, written by LeeoKit's `LeeoUsageReporter`

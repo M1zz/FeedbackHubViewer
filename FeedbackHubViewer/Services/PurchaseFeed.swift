@@ -20,6 +20,11 @@ struct PurchaseReceipt: Identifiable, Hashable {
     let isSandbox: Bool
     /// 고객이 낸 금액 × 1000(Apple 의 단위). 0 이면 코드로 받은 것 — 결제가 아니다.
     let priceMilli: Int64
+    /// 손님이 낸 통화(ISO 코드 "KRW" · "USD" · "JPY" …). 옛 레코드에는 없어 빈 글.
+    var currency: String = ""
+
+    /// 손님이 낸 금액(그 통화). 환불은 음수 — 합계에서 뺀다.
+    var signedAmount: Double { Double(priceMilli) / 1000 * (isRefund ? -1 : 1) }
 
     var isRefund: Bool { kind == "REFUND" }
     /// 돈이 실제로 들어온 결제.
@@ -75,7 +80,8 @@ enum PurchaseFeed {
                     productID: record["productID"] as? String ?? "",
                     occurredAt: Date(timeIntervalSince1970: Double(record["occurredAt"] as? Int64 ?? 0) / 1000),
                     isSandbox: (record["sandbox"] as? Int64 ?? 0) == 1,
-                    priceMilli: record["priceMilli"] as? Int64 ?? 0)
+                    priceMilli: record["priceMilli"] as? Int64 ?? 0,
+                    currency: record["currency"] as? String ?? "")
                 if receipt.isPaid || receipt.isRefund, !receipt.isSandbox, receipt.occurredAt >= since {
                     receipts.append(receipt)
                 }

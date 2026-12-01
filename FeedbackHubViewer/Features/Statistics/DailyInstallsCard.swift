@@ -46,12 +46,12 @@ struct DailyInstallsCard: View {
 
     /// 몇 날을 보여 줄지. `전체` 는 첫 설치일부터.
     enum Range: Int, CaseIterable, Identifiable {
-        case twoWeeks = 14, month = 30, quarter = 90, year = 365, all = 0
+        case week = 7, month = 30, quarter = 90, year = 365, all = 0
         var id: Int { rawValue }
 
         var label: String {
             switch self {
-            case .twoWeeks: return "2주"
+            case .week: return "7일"
             case .month: return "30일"
             case .quarter: return "90일"
             case .year: return "1년"
@@ -156,7 +156,7 @@ struct DailyInstallsCard: View {
                 RuleMark(x: .value("날짜", point.date, unit: .day))
                     .foregroundStyle(Color.secondary.opacity(0.35))
                     .annotation(position: .top, spacing: 4,
-                                overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                         ChartReadout(title: AppFormat.chartDay(point.date),
                                      items: readout(point, average: average, bands: bands))
                     }

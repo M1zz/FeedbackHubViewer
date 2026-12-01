@@ -31,7 +31,9 @@ struct StatisticsDashboard: View {
     /// The scope this section was opened with (nil == 전체 프로젝트).
     let project: String?
 
-    @State private var trendUnit: FeedbackStore.TrendUnit = .day
+    /// 기간별 추이를 어디까지 볼까. 처음은 30일 — 전체는 몇 해치라 요즘이 안 보인다.
+    @State private var trendRange: TrendRange = .month
+    private var trendUnit: FeedbackStore.TrendUnit { trendRange.unit }
     /// 누구를 보고 있는가 — 전체 · 유료 · 무료. 유료 여부를 보내는 앱에서만
     /// 고르개가 뜬다.
     @State private var audience: FeedbackStore.Audience = .all
@@ -804,7 +806,7 @@ struct StatisticsDashboard: View {
                 RuleMark(x: .value("날짜", point.date, unit: .day))
                     .foregroundStyle(Color.secondary.opacity(0.35))
                     .annotation(position: .top, spacing: 4,
-                                overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                         ChartReadout(title: AppFormat.chartDay(point.date),
                                      items: activeUsersReadout(point))
                     }
@@ -1275,11 +1277,11 @@ struct StatisticsDashboard: View {
     // MARK: - 기간별 추이
 
     private var trendCard: some View {
-        let points = store.trend(for: scope, unit: trendUnit, audience: audience)
+        let points = trendRange.clip(store.trend(for: scope, unit: trendUnit, audience: audience))
         return Card(title: "기간별 추이", systemImage: "chart.xyaxis.line") {
-            Picker("단위", selection: $trendUnit) {
-                ForEach(FeedbackStore.TrendUnit.allCases) { unit in
-                    Text(unit.label).tag(unit)
+            Picker("기간", selection: $trendRange) {
+                ForEach(TrendRange.allCases) { range in
+                    Text(range.label).tag(range)
                 }
             }
             .pickerStyle(.segmented)
@@ -1320,7 +1322,7 @@ struct StatisticsDashboard: View {
                         RuleMark(x: .value("기간", point.date, unit: trendUnit.component))
                             .foregroundStyle(Color.secondary.opacity(0.35))
                             .annotation(position: .top, spacing: 4,
-                                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                                 ChartReadout(title: trendTitle(point.date),
                                              items: trendReadout(point))
                             }
@@ -1892,3 +1894,37 @@ extension SpecBar where Trailing == Text {
     }
 }
 
+
+/// 기간별 추이의 기간. 길수록 칸을 크게 묶어 막대가 실처럼 가늘어지지 않게 한다 —
+/// 90일까지는 하루, 1년은 한 주, 전체는 한 달이 한 칸.
+enum TrendRange: Int, CaseIterable, Identifiable {
+    case week = 7, month = 30, quarter = 90, year = 365, all = 0
+    var id: Int { rawValue }
+
+    var label: String {
+        switch self {
+        case .week: return "7일"
+        case .month: return "30일"
+        case .quarter: return "90일"
+        case .year: return "1년"
+        case .all: return "전체"
+        }
+    }
+
+    var unit: FeedbackStore.TrendUnit {
+        switch self {
+        case .week, .month, .quarter: return .day
+        case .year: return .week
+        case .all: return .month
+        }
+    }
+
+    /// 오늘까지 이 기간에 드는 칸만. 맨 끝(오늘)이 포함되는 칸이다.
+    func clip(_ points: [FeedbackStore.TrendPoint], now: Date = Date(),
+              calendar: Calendar = .current) -> [FeedbackStore.TrendPoint] {
+        guard self != .all,
+              let start = calendar.date(byAdding: .day, value: -(rawValue - 1), to: calendar.startOfDay(for: now)),
+              let bucket = calendar.dateInterval(of: unit.component, for: start)?.start else { return points }
+        return points.filter { $0.date >= bucket }
+    }
+}
