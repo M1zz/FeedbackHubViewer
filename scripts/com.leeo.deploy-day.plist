@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  배포 날 — 매일 밤 10시. 허브 · DeployBar 가 "밤 10시" 로 보여 주는 시각이 이것이다.
+  /bin/zsh 를 바로 부르면 macOS 가 ~/Documents 를 막아 스크립트를 열지도 못한다.
+  문서 폴더 권한이 있는 DeployBar 가 deploy-day.sh 를 대신 띄운다(DeployBar --deploy-day).
+  설치: cp scripts/com.leeo.deploy-day.plist ~/Library/LaunchAgents/ &&
+        launchctl bootout gui/$(id -u)/com.leeo.deploy-day; launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.leeo.deploy-day.plist
+-->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.leeo.deploy-day</string>
+<key>ProgramArguments</key><array><string>/Applications/DeployBar.app/Contents/MacOS/DeployBar</string><string>--deploy-day</string></array>
+<key>StartCalendarInterval</key><dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>0</integer></dict>
+<key>StandardOutPath</key><string>/Users/hyunholee/Library/Logs/deploy-day/launchd.log</string>
+<key>StandardErrorPath</key><string>/Users/hyunholee/Library/Logs/deploy-day/launchd.log</string>
+</dict></plist>

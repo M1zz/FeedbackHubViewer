@@ -3,7 +3,9 @@
 # Claude 가 ~/CLAUDE.md '배포 실행' 규칙대로 확인하고 DeployBar 로 심사 제출까지 하나씩 낸다.
 # 모든 앱이 2주에 한 번 나가도록 하루에 여러 앱이 자리를 갖는다(사용자, 2026-11-30). 배포는 하나씩 차례로.
 #
-# launchd(com.leeo.deploy-day) 가 매일 밤 10시에 부른다. 하루에 한 번만 돈다(잠자다 깨어나도 다시 안 돈다).
+# launchd(com.leeo.deploy-day, scripts/com.leeo.deploy-day.plist)가 매일 밤 10시에 `DeployBar --deploy-day` 로 부른다.
+# zsh 를 바로 부르면 macOS 가 ~/Documents 를 막으므로 문서 폴더 권한이 있는 DeployBar 를 거친다.
+# 하루에 한 번만 돈다(잠자다 깨어나도 다시 안 돈다).
 #   scripts/deploy-day.sh          오늘 앱 배포
 #   scripts/deploy-day.sh --dry    오늘 앱이 무엇인지만
 #
