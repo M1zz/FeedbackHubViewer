@@ -1,0 +1,481 @@
+<!doctype html><html><head><meta charset=utf-8><title>음력 계산기: 음력 생일 디데이 설계 캔버스</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
+<style>
+/* 배치: 큰 판 하나에 설계 과정을 왼쪽에서 오른쪽으로. 판 크기와 단계 자리는 그린 뒤 JS 가 재서 정한다. */
+:root{
+  --paper:#f6f7f4; --dot:#d4d8d0; --ink:#1d2622; --ink-soft:#56615b; --line:#b9c1ba;
+  --card:#ffffff; --card-edge:#dde2dc;
+  --accent:#1f8a5b; --accent-ink:#ffffff;
+  --p1:#d0453a; --p2:#2f6fcf; --p3:#7a4fc4; --p4:#c98a12; --p5:#1f8a5b;
+  --note-y:#fff2a8; --note-g:#d6f2dd; --note-b:#d8e6fb; --note-p:#eadffb; --note-r:#fbdcd6;
+  --note-ink:#26231a;
+  --chrome:rgba(255,255,255,.88);
+  --f-display:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-hand:"Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#161b19; --dot:#2c3531; --ink:#e7ece8; --ink-soft:#a3aea7; --line:#46514b;
+  --card:#1f2623; --card-edge:#323c37;
+  --accent:#4cc38a; --accent-ink:#0d1a13;
+  --p1:#f07a6f; --p2:#6ea2ef; --p3:#ad8bef; --p4:#e7b24a; --p5:#4cc38a;
+  --note-y:#4a4322; --note-g:#1f3f2e; --note-b:#1f3350; --note-p:#352a4d; --note-r:#4d2a26;
+  --note-ink:#f1ecd9; --chrome:rgba(31,38,35,.9); color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden;font-size:14px}
+*{box-sizing:border-box}
+
+/* ---------- chrome ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--chrome);border-bottom:1px solid var(--card-edge);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.brand span{font:400 12px var(--f-mono);color:var(--ink-soft);white-space:nowrap}
+.stages{display:flex;gap:6px;overflow-x:auto;flex:1 1 320px;min-width:0;scrollbar-width:none;padding:2px}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font:500 13px var(--f-body);cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--paper);font:500 11px/18px var(--f-mono);text-align:center;font-style:normal}
+.chip[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.tools{display:flex;gap:6px}
+.btn{border:1px solid var(--card-edge);background:var(--card);color:var(--ink);border-radius:8px;height:32px;min-width:32px;padding:0 10px;font:500 13px var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewport{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:400 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);pointer-events:none}
+.zoomlabel{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:500 12px var(--f-mono);color:var(--ink-soft);background:var(--chrome);padding:6px 10px;border-radius:6px;border:1px solid var(--card-edge);font-variant-numeric:tabular-nums}
+
+/* ---------- board ---------- */
+.board{position:absolute;left:0;top:0;width:6400px;height:1600px;transform-origin:0 0;will-change:transform}
+.board.fly{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.links{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:var(--ink-soft);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.links .head{fill:var(--ink-soft);stroke:none}
+.links text{font:28px var(--f-hand);fill:var(--ink-soft)}
+
+.sec{position:absolute;top:60px;display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.eyebrow{display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.eyebrow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:var(--paper);font:500 16px var(--f-mono);letter-spacing:0}
+.sec-head h2{margin:0;font:700 44px/1.15 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.sec-head p{margin:0;font:400 19px/1.55 var(--f-body);color:var(--ink-soft);max-width:60ch}
+
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 22px/1.3 var(--f-display)}
+.card p,.card li{margin:0;font:400 17px/1.6 var(--f-body)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.label{font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font:30px/1.2 var(--f-hand);color:var(--ink-soft)}
+
+.notes{display:grid;gap:14px}
+.note{background:var(--bg,var(--note-y));color:var(--note-ink);padding:16px 18px 18px;border-radius:3px;font:400 17px/1.5 var(--f-body);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 14px -10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.note small{display:block;font:500 12px var(--f-mono);letter-spacing:.06em;opacity:.7;margin-bottom:6px;text-transform:uppercase}
+.note.big{font:500 20px/1.45 var(--f-body)}
+
+/* problem */
+.hmw{border:2.5px solid var(--ink);border-radius:14px;padding:26px 28px;background:var(--card)}
+.hmw .label{color:var(--p1)}
+.hmw p{margin:8px 0 0;font:700 30px/1.35 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hmw mark{background:linear-gradient(transparent 58%, var(--note-r) 58%);color:inherit}
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat strong{font:500 46px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p1)}
+.stat span{font:400 16px/1.4 var(--f-body);color:var(--ink-soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 15px var(--f-mono)}
+.flow span{border:1px solid var(--card-edge);border-radius:6px;padding:6px 10px;background:var(--paper)}
+.flow em{font-style:normal;color:var(--p1)}
+
+/* research */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.cmp{width:100%;border-collapse:collapse;font:400 16px/1.4 var(--f-body)}
+.cmp th,.cmp td{border-bottom:1px solid var(--card-edge);padding:9px 8px;text-align:left;vertical-align:top}
+.cmp th{font:500 13px var(--f-mono);letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase}
+.cmp td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:center}
+.cmp tr.me td{background:var(--note-g);font-weight:500}
+.lim{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.lim code{font:500 14px var(--f-mono);background:var(--paper);border:1px solid var(--card-edge);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.lim p{font-size:16px !important}
+.insight{display:flex;gap:14px;align-items:flex-start}
+.insight b{font:500 15px var(--f-mono);color:var(--p2);padding-top:3px}
+
+/* persona */
+.persona{display:grid;grid-template-columns:120px 1fr;gap:20px}
+.avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 44px var(--f-display);color:var(--note-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font:500 13px var(--f-mono);border:1px solid var(--card-edge);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+.quote{font:34px/1.2 var(--f-hand);color:var(--ink);margin:4px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split h4{margin:0 0 6px;font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font:400 15px var(--f-body)}
+.bars div{height:8px;border-radius:4px;background:var(--card-edge);position:relative}
+.bars div::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--p3);border-radius:4px}
+
+/* journey */
+.jm{display:grid;grid-template-columns:130px repeat(5,1fr);border:1px solid var(--card-edge);border-radius:10px;background:var(--card);overflow:hidden}
+.jm > div{padding:14px 14px;border-top:1px solid var(--card-edge);border-left:1px solid var(--card-edge);font:400 16px/1.5 var(--f-body)}
+.jm .rh{border-left:0;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--paper)}
+.jm .stage{border-top:0;font:700 18px var(--f-display);background:var(--paper)}
+.jm .stage small{display:block;font:500 12px var(--f-mono);color:var(--p4);margin-bottom:2px}
+.jm .corner{border-top:0}
+.jm .emo{grid-column:2 / span 5;padding:0;height:170px;position:relative}
+.jm .emo svg{width:100%;height:100%;display:block}
+.jm .pain{background:var(--note-r);color:var(--note-ink)}
+.jm .opp{background:var(--note-g);color:var(--note-ink)}
+.emo-line{fill:none;stroke:var(--p4);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.emo-dot{fill:var(--card);stroke:var(--p4);stroke-width:3}
+.emo-base{stroke:var(--card-edge);stroke-width:1.5;stroke-dasharray:4 6}
+.emo-lbl{font:26px var(--f-hand);fill:var(--ink-soft)}
+.moment{font:500 14px var(--f-mono);color:var(--p1)}
+
+/* solution */
+.map3{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0}
+.map3 .arrow{display:grid;place-items:center;color:var(--ink-soft);font:22px var(--f-mono)}
+.map3 .col{display:flex;flex-direction:column;gap:10px}
+.map3 .col .label{margin-bottom:2px}
+.pill{border:1px solid var(--card-edge);background:var(--card);border-radius:8px;padding:10px 12px;font:400 15px/1.45 var(--f-body);min-height:66px;display:flex;align-items:center}
+.pill.hmw2{background:var(--note-b);color:var(--note-ink);border-color:transparent}
+.pill.feat{border:2px solid var(--p5);font-weight:500}
+.dropped{display:flex;flex-direction:column;gap:8px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font:400 16px/1.45 var(--f-body)}
+.dropped s{color:var(--ink-soft);text-decoration-thickness:2px;text-decoration-color:var(--p1);white-space:nowrap}
+.dropped span{color:var(--ink-soft);font-size:15px}
+.matrix{position:relative;height:360px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:6px 0 30px 34px}
+.matrix::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:50%;background:var(--note-g);opacity:.7}
+.matrix .ax{position:absolute;font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.matrix .ax.x{bottom:-26px;right:0}
+.matrix .ax.y{left:-30px;top:0;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .ax.q{left:10px;top:8px;color:var(--p5)}
+.dot{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:6px;font:500 14px var(--f-body);white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--p5));border:2px solid var(--card);flex:none}
+.dot.v2{--c:var(--ink-soft)}
+.result{border:2.5px solid var(--p5);border-radius:14px;padding:24px 26px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.result .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.result .num{font:500 54px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--p5)}
+.result .num small{font:400 16px var(--f-body);color:var(--ink-soft);display:block;margin-top:6px}
+.result .from{font:500 30px/1 var(--f-mono);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.draftnote{font:400 14px/1.5 var(--f-body);color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+
+/* status: solved / new / unsolved */
+.st{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-mono);letter-spacing:.04em;padding:3px 9px 3px 7px;border-radius:999px;border:1.5px solid var(--sc);color:var(--sc);background:var(--card);white-space:nowrap}
+.st::before{content:attr(data-g);font:700 12px var(--f-mono)}
+.st.ok{--sc:var(--p5)} .st.part{--sc:var(--p4)} .st.new{--sc:var(--p4)} .st.no{--sc:var(--p1)}
+.jm .pain .st{margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--sc);padding-bottom:10px}
+.lhead h3{margin:0;font:700 26px/1.2 var(--f-display);color:var(--sc)}
+.lhead span{font:500 30px/1 var(--f-mono);color:var(--sc);font-variant-numeric:tabular-nums}
+.lhead + p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item{background:var(--card);border:1px solid var(--card-edge);border-left:4px solid var(--sc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.item h4{margin:0;font:700 17px/1.4 var(--f-body)}
+.item p{margin:0;font:400 15px/1.5 var(--f-body);color:var(--ink-soft)}
+.item .src{display:flex;gap:6px;flex-wrap:wrap}
+.item .src span{font:500 12px var(--f-mono);color:var(--ink-soft);border:1px solid var(--card-edge);border-radius:4px;padding:1px 6px}
+.item .src span.real{border-color:var(--ink-soft);color:var(--ink)}
+.tally{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font:400 16px/1.5 var(--f-body)}
+
+@media (max-width:560px){
+  .brand span{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .board.fly{transition:none} }
+
+/* 생성기가 더한 것: 글 길이가 앱마다 달라도 겹치지 않게 */
+.map3{row-gap:10px}
+.map3 .pill{min-height:66px}
+.dot.left{flex-direction:row-reverse;transform:translate(calc(-100% + 7px),50%)}
+.insight b{white-space:nowrap}
+.cmp{word-break:keep-all} .cmp td:not(.n){overflow-wrap:anywhere}
+.dropped s{white-space:normal;max-width:55%}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><h1>음력 계산기: 음력 생일 디데이 설계 캔버스</h1><span>DDayCounter · problem → solution</span></div>
+    <nav class="stages" id="stages" aria-label="단계로 이동"></nav>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="btn" id="fit">전체</button>
+      <button class="btn primary" id="play">▶ 과정 따라가기</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="vp" tabindex="0" aria-label="설계 과정 캔버스. 드래그로 이동, 핀치나 Ctrl+스크롤로 확대">
+    <div class="board" id="board">
+
+      <!-- 단계 사이 연결선: 자리는 layout() 이 단계 너비를 잰 뒤 그린다 -->
+      <svg class="links" id="links" viewBox="0 0 6400 1600" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      </svg>
+
+<section class="sec" id="s1" data-w="700" style="left:0;width:700px;--c:var(--p1)">
+<div class="sec-head"><div class="eyebrow"><b>1</b>문제 정의</div><h2>음력으로 챙기는 날은 해마다 양력 날짜가 바뀌어 매년 다시 찾아야 한다</h2><p>부모님 생신 · 제삿날처럼 음력으로 챙기는 날은 해마다 양력 날짜가 달라진다. 달력 앱과 디데이 앱은 양력으로 세니, 매년 누군가 날짜를 다시 찾아 알려 줘야 한다.</p></div>
+<div class="notes" style="grid-template-columns:1fr 1fr"><div class="note" style="--r:-1.5deg"><small>관찰</small>11월이 되면 가족 단톡방에 “올해 엄마 생신 양력으로 며칠이야?”가 올라오고, 누군가 검색해서 답할 때까지 아무도 모른다</div><div class="note" style="--r:1.2deg;--bg:var(--note-r)"><small>관찰</small>디데이 앱에 작년 엄마 생신 양력 날짜를 넣어 뒀더니, 날이 지난 뒤 D+40, D+41로 쌓이기만 한다</div><div class="note" style="--r:.8deg;--bg:var(--note-b)"><small>관찰</small>달력 앱에 할아버지 제사를 양력 &#x27;매년 반복&#x27;으로 넣었다가, 이듬해 날짜가 열흘 넘게 어긋난 걸 당일에야 안다</div><div class="note" style="--r:-1deg"><small>관찰</small>올해 칠순인지 팔순인지 확인하려고 엄마 출생 연도를 다시 묻는다</div></div>
+<div class="card"><span class="label">올해 음력 생신이 언제인지 알아내는 데 드는 동작</span><div class="flow"><span>음력 날짜 떠올리기</span><em>→</em><span>음양력 변환 검색</span><em>→</em><span>올해 양력 날짜 확인</span><em>→</em><span>달력 앱에 입력</span><em>→</em><span>가족에게 알리기</span><em>→</em><span>내년에 또</span></div><div class="stat"><strong>해마다</strong><span>날짜를 한 번 찾아도 1년짜리다. 음력 날짜는 사람 머릿속에만 있고, 어떤 앱도 대신 기억하지 않는다.</span></div></div>
+<div class="hmw"><span class="label">How might we</span><p>음력 월 · 일만 <mark>한 번 적어 두면</mark> 해마다 바뀌는 양력 날짜를 앱이 대신 찾아, 다음 그날까지 남은 날을 늘 세게 할 수 있을까?</p></div>
+</section>
+<section class="sec" id="s2" data-w="800" style="left:0;width:800px;--c:var(--p2)">
+<div class="sec-head"><div class="eyebrow"><b>2</b>리서치</div><h2>디데이 앱은 많은데 왜 엄마 생신은 매년 다시 찾을까</h2><p>달력 앱 매년 반복, 일반 디데이 앱, 음양력 변환 사이트, 가족 단톡방을 &#x27;음력 날짜를 기억하고 다음 해로 넘어가는가&#x27; 기준으로 비교했다. 세는 앱은 많다. 음력을 기억하는 앱은 드물다.</p></div>
+<div class="card"><span class="label">대안 비교 · 음력으로 챙기는 날 하나를 해마다 챙길 때</span><table class="cmp"><thead><tr><th>방법</th><th>음력으로 반복</th><th>날이 지나면</th><th>한계</th></tr></thead><tbody><tr><td>달력 앱 양력 매년 반복</td><td>없음</td><td>양력 같은 날로</td><td>이듬해부터 날짜가 어긋남</td></tr><tr><td>일반 디데이 앱</td><td>없음</td><td>D+로 쌓임</td><td>해마다 날짜를 다시 넣어야 함</td></tr><tr><td>음양력 변환 사이트 · 만세력</td><td>그때그때 변환</td><td>해당 없음</td><td>남은 날을 세지 않음, 매년 다시 검색</td></tr><tr><td>가족 단톡방</td><td>아는 사람이 알려 줌</td><td>잊힘</td><td>알려 주는 사람에게 기댐</td></tr><tr class="me"><td>음력 월 · 일 저장 + 자동 계산</td><td>음력 월 · 일 · 윤달</td><td>바로 다음 해로</td><td>알림 없이 위젯 · 앱을 봐야 앎</td></tr></tbody></table></div>
+<div class="card"><span class="label">기술 · 플랫폼 제약</span><div class="lim"><code>음력 변환</code><p>iOS가 주는 중국력 달력으로 양력 ↔ 음력을 바꾼다. 한국 음력과 같다고 보고 쓰지만, 드물게 하루가 다를 수 있는지는 따로 검증하지 않았다</p><code>윤달</code><p>윤달 생일은 그해에 같은 윤달이 없으면 평달로 맞춘다. 집집마다 윤달 생일을 챙기는 방식이 달라 정답이 하나가 아니다</p><code>위젯 갱신</code><p>위젯은 스스로 깨어나지 못해, 자정마다 바뀔 숫자를 미리 만들어 둔 타임라인으로 남은 날을 넘긴다</p><code>기기 저장</code><p>디데이는 앱과 위젯이 함께 쓰는 기기 안 저장소에만 있다. 서버 · 백업이 없어 기기를 바꾸면 따라오지 않는다</p></div></div>
+<div class="card" style="gap:14px"><span class="label">핵심 인사이트</span><div class="insight"><b>I-1</b><p>음력으로 챙기는 날의 원본은 양력 날짜가 아니라 &#x27;음력 몇 월 며칠&#x27;이다. 그것을 저장해야 해마다 다시 찾지 않는다.</p></div><div class="insight"><b>I-2</b><p>매년 돌아오는 날이 지나면 궁금한 건 &#x27;며칠 지났나&#x27;가 아니라 &#x27;다음은 언제인가&#x27;다. D+는 쓸모가 없다.</p></div><div class="insight"><b>I-3</b><p>누구의 날인지가 함께 보여야 한다. &#x27;음력 11월 3일&#x27;보다 &#x27;엄마 생신 · 65번째&#x27;가 손이 간다.</p></div><div class="insight"><b>I-4</b><p>날짜를 확인하려고 앱을 여는 사람은 드물다. 홈 화면과 잠금 화면에서 숫자가 눈에 걸려야 챙긴다.</p></div></div>
+</section>
+<section class="sec" id="s3" data-w="720" style="left:0;width:720px;--c:var(--p3)">
+<div class="sec-head"><div class="eyebrow"><b>3</b>페르소나</div><h2>음력 날을 챙기는 두 사람</h2><p>한 사람은 집안의 음력 날을 도맡아 챙기고, 한 사람은 늘 누군가 알려 줘야 챙긴다. 챙기는 날의 수와 책임이 반대다.</p></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-p)">은</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>김은정 · 양가의 생신과 제사를 챙기는 직장인</h3><div class="meta"><span>46세</span><span>iPhone 주사용</span><span>음력 날 다섯 개</span></div><p class="quote">“시어머니 생신, 친정엄마 생신, 제사 둘. 매년 연초에 달력을 다시 적어요.”</p></div></div><div class="split"><div><h4>챙기는 날</h4><div class="bars"><span>부모님 생신(음력)</span><div style="--v:90%"></div><span>제삿날(음력)</span><div style="--v:85%"></div><span>칠순 · 팔순 같은 해</span><div style="--v:60%"></div><span>결혼기념일(양력)</span><div style="--v:45%"></div></div></div><div><h4>원하는 것</h4><ul><li>음력으로 한 번만 적기</li><li>누구의 날인지 한눈에</li><li>양력 날과 한 목록에</li></ul></div></div></div>
+<div class="card"><div class="persona"><div class="avatar" style="--bg:var(--note-b)">준</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>이준호 · 부모님과 떨어져 사는 사회초년생</h3><div class="meta"><span>27세</span><span>iPhone 주사용</span><span>엄마 생신을 두 번 놓침</span></div><p class="quote">“엄마 생신이 음력이라 해마다 달라요. 누나가 단톡방에 말해 줘야 알아요.”</p></div></div><div class="split"><div><h4>챙기는 날</h4><div class="bars"><span>엄마 생신(음력)</span><div style="--v:90%"></div><span>아빠 생신</span><div style="--v:70%"></div><span>자격증 시험일</span><div style="--v:50%"></div><span>여자친구 기념일</span><div style="--v:55%"></div></div></div><div><h4>원하는 것</h4><ul><li>며칠 남았는지 잠금 화면에서</li><li>지나도 다음 해로 알아서</li><li>설정 없이 바로</li></ul></div></div></div>
+<p class="hand">→ 은정이는 “여러 음력 날을 한곳에”, 준호는 “잊기 전에 눈에 띄게”</p>
+</section>
+<section class="sec" id="s4" data-w="1060" style="left:0;width:1060px;--c:var(--p4)">
+<div class="sec-head"><div class="eyebrow"><b>4</b>유저 저니맵</div><h2>준호가 올해 엄마 생신을 챙기기까지</h2><p>음력 계산기 이전, 음력 생신 하나를 해마다 챙기는 흐름. 감정이 가장 떨어지는 지점이 기회다.</p></div>
+<div class="jm" style="grid-template-columns:130px repeat(5,1fr)"><div class="corner rh"></div>
+<div class="stage"><small>01</small>날짜 모름</div>
+<div class="stage"><small>02</small>물어보기</div>
+<div class="stage"><small>03</small>디데이 입력</div>
+<div class="stage"><small>04</small>지난 뒤</div>
+<div class="stage"><small>05</small>이듬해</div>
+<div class="rh">행동</div>
+<div>가을이 되자 엄마 생신이 다가오는 것 같은데 날짜를 모른다</div>
+<div>단톡방에 물었다가 누나에게 “또 몰라?” 소리를 듣는다</div>
+<div>디데이 앱에 올해 양력 날짜를 넣는다</div>
+<div>생신이 지나고 디데이 앱이 D+로 쌓인다</div>
+<div>다음 해 생신 사흘 전에야 단톡방을 보고 안다</div>
+<div class="rh">생각</div>
+<div>“작년엔 11월 말이었나?”</div>
+<div>“검색하면 나오긴 하는데…”</div>
+<div>“이제 됐다”</div>
+<div>“내년엔 또 바꿔야 하네”</div>
+<div>“선물 고를 시간이 없잖아”</div>
+<div class="rh">감정</div>
+<div class="emo" style="grid-column:2 / span 5"><svg viewBox="0 0 930 170" preserveAspectRatio="none" aria-label="감정 곡선: 날짜 모름 3, 물어보기 2, 디데이 입력 4, 지난 뒤 2, 이듬해 1"><line class="emo-base" x1="0" y1="85" x2="930" y2="85"/><path class="emo-line" d="M93 85 C 124 90, 217 123, 279 118 C 341 112, 403 52, 465 52 C 527 52, 589 101, 651 118 C 713 134, 806 145, 837 150"/><circle class="emo-dot" cx="93" cy="85" r="8"/><circle class="emo-dot" cx="279" cy="118" r="8"/><circle class="emo-dot" cx="465" cy="52" r="8"/><circle class="emo-dot" cx="651" cy="118" r="8"/><circle class="emo-dot" cx="837" cy="150" r="9" style="stroke:var(--p1)"/><text class="emo-lbl" x="800" y="40" text-anchor="middle">최저점: 사흘 전에야 앎</text></svg></div>
+<div class="rh">페인</div>
+<div class="pain">작년 양력 날짜는 올해 날짜가 아니다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">음력 날짜를 아는 사람에게 해마다 기댄다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">넣은 건 올해 날짜 하나뿐이다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain">앱이 다음 해로 넘어가지 않아, 결국 다시 잊는다<br><span class="st ok" data-g="✓">해결</span></div>
+<div class="pain"><span class="moment">KEY MOMENT</span><br>날짜를 알아도 미리 눈에 띄지 않으면 늦게 안다<br><span class="st part" data-g="△">일부 해결</span></div>
+<div class="rh">기회</div>
+<div class="opp">음력 월 · 일만 저장하고 올해 양력 날짜를 앱이 계산</div>
+<div class="opp">목록마다 음력 날짜와 올해 양력 날짜를 나란히, 관계 태그와 함께</div>
+<div class="opp">새 디데이는 매년 반복이 기본, 다음 생일이 몇 번째인지 미리 보기</div>
+<div class="opp">매년 반복은 그날이 지나면 바로 다음 해 날짜로, 당일은 D-DAY</div>
+<div class="opp">홈 화면 · 잠금 화면 위젯에 가장 가까운 날이나 고정한 날을 늘 띄우기</div></div>
+</section>
+<section class="sec" id="s5" data-w="880" style="left:0;width:880px;--c:var(--p5)">
+<div class="sec-head"><div class="eyebrow"><b>5</b>솔루션 도출</div><h2>기회를 기능으로, 기능을 순서로</h2><p>저니맵의 기회를 질문으로 바꾸고, 각 질문에 답하는 가장 작은 기능을 골랐다. 디데이를 더 예쁘게 세는 앱이 아니라 음력을 기억하는 앱이 중심이다.</p></div>
+<div class="card"><div class="map3"><span class="label" style="grid-column:1;grid-row:1">인사이트</span><div class="pill" style="grid-column:1;grid-row:2"><span>I-1 원본은 음력 월 · 일</span></div><div class="pill" style="grid-column:1;grid-row:3"><span>I-2 D+는 쓸모없다</span></div><div class="pill" style="grid-column:1;grid-row:4"><span>I-3 누구의 날인지</span></div><div class="pill" style="grid-column:1;grid-row:5"><span>I-4 눈에 걸려야 챙긴다</span></div><div class="pill" style="grid-column:1;grid-row:6"><span>은정: 양력 날도 함께</span></div><span class="label" style="grid-column:3;grid-row:1">HMW</span><div class="pill hmw2" style="grid-column:3;grid-row:2"><span>해마다 다시 찾지 않게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:3"><span>지나면 다음을 보게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:4"><span>날짜보다 사람이 보이게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:5"><span>앱을 안 열어도 보이게?</span></div><div class="pill hmw2" style="grid-column:3;grid-row:6"><span>한곳에서 모두?</span></div><span class="label" style="grid-column:5;grid-row:1">기능</span><div class="pill feat" style="grid-column:5;grid-row:2"><span>음력으로 저장(윤달 선택), 올해 양력 날짜 자동 계산, 첫 실행 때 기본 달력을 양력 · 음력 중에 고르기</span></div><div class="pill feat" style="grid-column:5;grid-row:3"><span>매년 반복은 오늘 이후 가장 가까운 날만 골라 세기, 당일 D-DAY, 새 디데이는 매년 반복이 기본</span></div><div class="pill feat" style="grid-column:5;grid-row:4"><span>가족 · 지인 관계 태그(직접 입력 가능), 생년월일로 몇 번째 생일인지 표시</span></div><div class="pill feat" style="grid-column:5;grid-row:5"><span>홈 화면(작게 · 중간) · 잠금 화면(원형 · 직사각형 · 한 줄) 위젯, 위젯에 고정할 디데이 고르기, 자정마다 자동 갱신</span></div><div class="pill feat" style="grid-column:5;grid-row:6"><span>양력 디데이와 누적일(며칠째)도 같은 목록, 아이콘 · 색으로 구분</span></div><div class="arrow" style="grid-column:2;grid-row:1 / span 6">→</div><div class="arrow" style="grid-column:4;grid-row:1 / span 6">→</div></div></div>
+<div class="cols2"><div class="card"><span class="label">우선순위 · 효용 × 난이도</span><div class="matrix"><span class="ax q">먼저 할 것</span><span class="ax y">효용 →</span><span class="ax x">구현 난이도 →</span><div class="dot" style="left:45%;bottom:95%">음력 저장 · 양력 계산</div><div class="dot" style="left:30%;bottom:90%">매년 다음 해로 넘기기</div><div class="dot" style="left:45%;bottom:80%">홈 화면 위젯</div><div class="dot" style="left:30%;bottom:70%">잠금 화면 위젯</div><div class="dot" style="left:20%;bottom:60%">관계 태그</div><div class="dot" style="left:15%;bottom:50%">몇 번째 생일</div><div class="dot" style="left:35%;bottom:45%">윤달 처리</div><div class="dot" style="left:10%;bottom:40%">누적일 · 양력 디데이</div></div></div><div class="card"><span class="label">버린 아이디어</span><div class="dropped"><div><s>지난 날을 D+로 계속 세기</s><span>I-2: 매년 반복하는 날에 D+는 &#x27;다시 바꿔야 한다&#x27;는 신호일 뿐, 바로 다음 해로 넘김</span></div><div><s>양력 날짜를 저장하고 해마다 고치기</s><span>I-1: 고칠 사람이 결국 사용자, 음력 월 · 일을 원본으로</span></div><div><s>가입 · 서버 동기화</s><span>날짜 몇 개를 세는 앱에 가입은 문턱, 기기 안에만 저장하고 광고 없이</span></div><div><s>&#x27;엄마생일&#x27;처럼 한 사람의 날로 좁힌 이름</s><span>제삿날 · 다른 가족 생신도 같은 문제, &#x27;음력 계산기&#x27;로 넓힘</span></div></div><span class="label" style="margin-top:8px">남은 리스크</span><p>앱이 계산한 날짜가 한 번이라도 틀리면 제사 · 생신을 놓치게 되고, 그 신뢰는 돌아오지 않는다. 알림이 없어 위젯을 두지 않은 사람에게는 그날이 조용히 지나간다.</p></div></div>
+<p class="draftnote">페르소나와 저니맵의 인물 · 장면은 앱 스펙과 관찰을 바탕으로 재구성한 초안입니다. 실제 인터뷰 기록이 있다면 해당 칸을 교체하세요.</p>
+</section>
+<section class="sec" id="s6" data-w="1200" style="left:0;width:1200px;--c:var(--ink)">
+<div class="sec-head"><div class="eyebrow"><b>6</b>문제 결산</div><h2>풀린 것, 새로 생긴 것, 아직 남은 것</h2><p>솔루션은 문제를 없애기도 하지만 새 문제를 만들기도 한다. &#x27;음력 계산기&#x27;로 이름을 바꿔 낸 1.0 기준으로 다시 정리했다.</p><div class="legend"><span class="st ok" data-g="✓">해결</span><span class="st part" data-g="△">일부 해결</span><span class="st new" data-g="+">새로 생김</span><span class="st no" data-g="✕">미해결</span></div></div>
+<div class="ledger"><div class="lcol" style="--sc:var(--p5)"><div class="lhead"><h3>✓ 해결한 문제</h3><span>4</span></div>
+<p>처음 정의한 문제의 핵심, 해마다 양력 날짜를 다시 찾는 일은 사라졌다.</p>
+<div class="item"><h4>해마다 양력 날짜를 찾는다</h4><p>음력 월 · 일(윤달 포함)로 한 번 저장하면 올해 양력 날짜를 계산해, 목록에 음력과 양력을 나란히 보여 준다.</p><div class="src"><span>저니 01</span><span>I-1</span><span class="real">실제 기록</span></div></div>
+<div class="item"><h4>지나면 D+로 쌓인다</h4><p>매년 반복은 양력 · 음력 모두 오늘 이후 가장 가까운 날만 골라, 지나면 바로 다음 해까지 남은 날을 센다. 배포 전 게이트가 이 약속을 직접 검사한다.</p><div class="src"><span>저니 04</span><span>I-2</span><span class="real">실제 기록</span></div></div>
+<div class="item"><h4>누구의 날인지 안 보인다</h4><p>엄마 · 할머니 · 친구 같은 관계 태그가 목록과 위젯에 붙고, 편집 화면에서 다음 생일이 몇 번째인지 미리 보여 준다.</p><div class="src"><span>저니 02</span><span>I-3</span><span class="real">실제 기록</span></div></div>
+<div class="item"><h4>앱을 열어야 안다</h4><p>가장 가까운 날이나 고정한 날을 홈 화면과 잠금 화면 위젯에 띄우고, 자정이 지나면 숫자가 저절로 바뀐다.</p><div class="src"><span>저니 05</span><span>I-4</span></div></div></div>
+<div class="lcol" style="--sc:var(--p4)"><div class="lhead"><h3>+ 새로 생긴 문제</h3><span>4</span></div>
+<p>음력 계산을 앱 안에서 직접 하며 따라온 비용들.</p>
+<div class="item"><h4>음력을 골라도 저장되지 않았다</h4><p>음력 날짜를 찾는 계산의 범위가 잘못돼 음력 1~28일이 늘 빈 값이 됐다. 음력 선택이 저장되지 않고, 날이 지나도 다음 해로 넘어가지 않았다. 2026-07-23 고쳤지만 실기기 확인은 남았다.</p><div class="src"><span class="real">실제 기록</span><span>확인 필요</span></div></div>
+<div class="item"><h4>누른 디데이가 빈 화면으로 열렸다</h4><p>목록에서 디데이를 누르면 빈 &#x27;추가&#x27; 화면이 열리던 문제를 시트 하나로 합쳐 고쳤다(2026-11-25).</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div>
+<div class="item"><h4>이름이 세 번 바뀌었다</h4><p>음력세기 → 엄마생일 → 음력 계산기. 한 사람의 날로 좁혔다가 제삿날 · 다른 가족까지 넓히며, 스토어 이름과 키워드도 다시 썼다.</p><div class="src"><span class="real">실제 기록</span><span>포지셔닝</span></div></div>
+<div class="item"><h4>심사가 앱의 쓰임을 물었다</h4><p>심사에서 2.1 정보 요청을 받아, 영어 심사 메모와 실기기 사용 영상을 만들었다.</p><div class="src"><span class="real">실제 기록</span><span class="st ok" data-g="✓" style="padding:1px 7px">해결됨</span></div></div></div>
+<div class="lcol" style="--sc:var(--p1)"><div class="lhead"><h3>✕ 해결 못 한 문제</h3><span>4</span></div>
+<p>아직 확인하지 못했거나, 결과를 모르는 것들.</p>
+<div class="item"><h4>음력 반복을 실기기에서</h4><p>음력 반복 생일을 넣고 저장 · 표시되는지, 그날 다음 날 D-3xx로 넘어가는지 실기기 확인이 todo에 남아 있다.</p><div class="src"><span class="real">실제 기록</span><span>확인 필요</span></div></div>
+<div class="item"><h4>미리 알려 주지 않는다</h4><p>앱에 알림이 없다. 위젯을 두지 않은 사람은 그날이 다가와도 앱을 열기 전엔 모른다.</p><div class="src"><span>저니 05</span><span>준호</span></div></div>
+<div class="item"><h4>기기를 바꾸면 사라진다</h4><p>디데이는 기기 안에만 있고 iCloud 백업이 없다. 몇 년 쌓인 가족의 날이 기기 변경 한 번에 없어질 수 있다.</p><div class="src"><span>은정</span><span>추론</span></div></div>
+<div class="item"><h4>중국력과 한국 음력의 차이</h4><p>iOS 중국력으로 계산한다. 두 달력이 드물게 하루 어긋나는 해가 있는지는 아직 대조하지 않았다.</p><div class="src"><span>검증 필요</span></div></div></div></div>
+<div class="card"><span class="label">다음 루프의 문제 정의</span><p style="font:700 22px/1.45 var(--f-display)">앱을 열지 않는 준호에게, 엄마 생신을 선물 고를 시간이 남은 때에 어떻게 알려 줄까?</p><p class="draftnote" style="margin:0">음력 저장 · 리셋 버그와 수정, 빈 추가 화면 수정, 세 번의 이름 변경, 배포 전 디데이 계산 게이트, 심사 2.1 대응, 남은 실기기 확인은 레포(todo.md, 커밋, scripts/)의 실제 기록입니다. 다운로드 수치는 레포에 없어 쓰지 않았고, 나머지는 추론한 초안입니다.</p></div>
+</section>
+
+    </div>
+    <div class="hint" id="hint">드래그로 이동 · Ctrl/⌘+스크롤 또는 핀치로 확대 · ←/→ 단계 이동</div>
+    <div class="zoomlabel" id="zl">100%</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // 판 크기는 고정값이 아니다: layout() 이 단계마다 너비 · 높이를 재서 정한다.
+  let W = 6400, H = 1600;
+  const LEFT = 60, GAP = 160;
+  const LINKS = ['왜 그럴까?', '누구의 문제?', '언제 아픈가?', '그래서 무엇을?', '무엇이 남았나?'];
+  const vp = document.getElementById('vp');
+  const board = document.getElementById('board');
+  const links = document.getElementById('links');
+  const zl = document.getElementById('zl');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [
+    { id: 's1', name: '문제 정의', c: 'var(--p1)' },
+    { id: 's2', name: '리서치', c: 'var(--p2)' },
+    { id: 's3', name: '페르소나', c: 'var(--p3)' },
+    { id: 's4', name: '유저 저니맵', c: 'var(--p4)' },
+    { id: 's5', name: '솔루션', c: 'var(--p5)' },
+    { id: 's6', name: '문제 결산', c: 'var(--ink)' },
+  ];
+  let s = 1, tx = 0, ty = 0, current = -1, playTimer = null;
+
+  // 단계를 왼쪽부터 차례로 놓는다. 넘치는 단계는 넘친 만큼 넓히고, 연결선은 단계 사이 틈에 그린다.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function layout() {
+    [...links.querySelectorAll('path:not(.head), text')].forEach(n => n.remove());
+    let x = LEFT, bottom = 0;
+    stages.forEach((st, i) => {
+      const el = document.getElementById(st.id);
+      const base = +el.dataset.w;
+      el.style.width = base + 'px';
+      // 우선순위 점 이름이 판 밖으로 나가면 점 왼쪽으로 돌린다
+      el.querySelectorAll('.matrix').forEach(m => {
+        const mr = m.getBoundingClientRect().right;
+        m.querySelectorAll('.dot').forEach(d => { d.classList.remove('left'); if (d.getBoundingClientRect().right > mr + 4) d.classList.add('left'); });
+      });
+      const over = el.scrollWidth - el.clientWidth;
+      if (over > 2) el.style.width = (base + over + 12) + 'px';
+      el.style.left = x + 'px';
+      const w = el.offsetWidth;
+      if (i < stages.length - 1) {
+        const a = x + w + 20;
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', `M${a} 260 C ${a + 40} 200, ${a + 70} 200, ${a + 110} 250`);
+        p.setAttribute('marker-end', 'url(#ah)');
+        const t = document.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', a + 55); t.setAttribute('y', 184); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LINKS[i];
+        links.append(p, t);
+      }
+      x += w + GAP;
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    W = x - GAP + 40; H = Math.max(bottom + 70, 900);
+    board.style.width = W + 'px'; board.style.height = H + 'px';
+    links.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  const nav = document.getElementById('stages');
+  stages.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.style.setProperty('--c', st.c);
+    b.innerHTML = `<i>${i + 1}</i>${st.name}`;
+    b.addEventListener('click', () => { stopPlay(); goTo(i); });
+    nav.appendChild(b);
+  });
+
+  function apply(animate) {
+    board.classList.toggle('fly', !!animate && !reduce);
+    board.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    zl.textContent = Math.round(s * 100) + '%';
+  }
+  function markCurrent(i) {
+    current = i;
+    [...nav.children].forEach((c, j) => c.setAttribute('aria-current', j === i ? 'true' : 'false'));
+    if (i >= 0) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function fit(animate = true) {
+    const r = vp.getBoundingClientRect();
+    s = Math.min(r.width / W, r.height / H) * 0.94;
+    tx = (r.width - W * s) / 2; ty = (r.height - H * s) / 2;
+    markCurrent(-1); apply(animate);
+  }
+  function goTo(i) {
+    const el = document.getElementById(stages[i].id);
+    const r = vp.getBoundingClientRect();
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    const pad = r.width < 600 ? 16 : 48;
+    // fit width first; on tall sections allow vertical panning instead of shrinking text to nothing
+    s = Math.min((r.width - pad * 2) / w, 1.1);
+    const hFit = (r.height - pad * 2) / h;
+    if (hFit > s * 0.8) s = Math.min(s, hFit);
+    tx = (r.width - w * s) / 2 - x * s;
+    ty = pad - y * s;
+    if (h * s < r.height - pad * 2) ty = (r.height - h * s) / 2 - y * s;
+    markCurrent(i); apply(true);
+  }
+  function zoomAt(f, cx, cy) {
+    const ns = Math.max(0.08, Math.min(2.5, s * f));
+    tx = cx - (cx - tx) * (ns / s); ty = cy - (cy - ty) * (ns / s); s = ns; apply(false);
+  }
+
+  // pointer pan + pinch
+  const pts = new Map(); let last = null, pinch = null;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    vp.classList.add('dragging'); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return;
+    }
+    tx += e.clientX - last.x; ty += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; apply(false);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) vp.classList.remove('dragging');
+    const p = [...pts.values()][0]; if (p) last = { ...p }; };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+
+  vp.addEventListener('wheel', e => {
+    e.preventDefault(); stopPlay();
+    const r = vp.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; apply(false); }
+  }, { passive: false });
+
+  const center = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  document.getElementById('zoomIn').onclick = () => { stopPlay(); zoomAt(1.25, ...center()); };
+  document.getElementById('zoomOut').onclick = () => { stopPlay(); zoomAt(0.8, ...center()); };
+  document.getElementById('fit').onclick = () => { stopPlay(); fit(); };
+
+  const playBtn = document.getElementById('play');
+  function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; playBtn.textContent = '▶ 과정 따라가기'; } }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    playBtn.textContent = '■ 멈추기';
+    let i = 0;
+    const step = () => {
+      if (i < stages.length) { goTo(i++); playTimer = setTimeout(step, 5200); }
+      else { fit(); stopPlay(); }
+    };
+    step();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); goTo(Math.min(stages.length - 1, current + 1)); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); current <= 0 ? fit() : goTo(current - 1); }
+    else if (e.key === '0' || e.key === 'Escape') { stopPlay(); fit(); }
+  });
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current >= 0 ? goTo(current) : fit(false), 120); });
+  // 글꼴이 늦게 오면 글 너비가 바뀌므로 다시 재고 같은 자리를 다시 본다
+  const start = () => { layout(); current >= 0 ? goTo(current) : fit(false); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); start();
+  const h = location.hash.replace('#', ''); const hi = stages.findIndex(x => x.id === h);
+  if (hi >= 0) setTimeout(() => goTo(hi), 60);
+})();
+</script>
+
+</body></html>
