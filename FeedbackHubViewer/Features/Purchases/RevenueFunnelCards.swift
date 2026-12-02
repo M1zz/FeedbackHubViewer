@@ -130,13 +130,46 @@ struct SubscriptionFunnelCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 note("구독 이벤트 리포트는 키 역할이 Admin · Finance · Sales 중 하나여야 읽힙니다.")
             } else if let window = connect.subscriptionEvents {
+                activeNow
                 content(window.summary(appleID: appleID), window: window)
             } else {
                 ProgressView("구독 이벤트 리포트를 받는 중…")
                     .font(.hubCallout)
             }
         }
-        .task { await connect.loadSubscriptionEvents() }
+        .task {
+            await connect.loadSubscriptionEvents()
+            await connect.loadActiveSubscriptions()
+        }
+    }
+
+    /// 지금 구독 중인 수 — 구독 리포트(SUBSCRIPTION)의 가장 최근 하루. 이벤트는 흐름, 이것은 잔고다.
+    @ViewBuilder
+    private var activeNow: some View {
+        if let day = connect.activeSubscriptions {
+            let count = day.byApp[appleID] ?? ActiveSubscriptionCount()
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Text("지금 구독 중").font(.hubSubheadline.weight(.semibold))
+                    Tag(text: day.day, isCompact: true)
+                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], spacing: 10) {
+                    StatTile(title: "구독 중", value: "\(count.total)", unit: "명",
+                             systemImage: "person.3", tint: .indigo)
+                    StatTile(title: "정가로 내는 중", value: "\(count.paid)", unit: "명",
+                             systemImage: "creditcard", tint: .green)
+                    StatTile(title: "무료 체험 중", value: "\(count.trial)", unit: "명",
+                             systemImage: "gift", tint: .mint)
+                    if count.offer > 0 {
+                        StatTile(title: "할인 · 오퍼 중", value: "\(count.offer)", unit: "명",
+                                 systemImage: "tag", tint: .purple)
+                    }
+                }
+            }
+            Divider()
+        } else if connect.isLoadingActiveSubscriptions {
+            ProgressView("지금 구독 중인 수를 받는 중…").font(.hubCallout)
+        }
     }
 
     @ViewBuilder

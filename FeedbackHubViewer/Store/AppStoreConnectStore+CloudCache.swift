@@ -22,7 +22,7 @@ extension AppStoreConnectStore {
     /// 따로 합집합으로 나눈다(`viewedReviewsCloud`).
     nonisolated static let syncedCacheFiles = [
         "connect-fetched-at", "connect-apps-v2", "store-catalogs-v2", "store-metadata",
-        "sales-days", "subscription-event-days", "exchange-rates",
+        "sales-days", "subscription-event-days", "subscription-active", "exchange-rates",
         "store-reviews", "store-reviews-alerted", "store-review-priority", "store-versions", "store-stability",
         AppStoreConnectStore.platformReleasesName,
         "analytics-results", "analytics-coverage", "analytics-scans", "referral-ledger",

@@ -1,0 +1,86 @@
+//
+//  AppStoreConnect+ActiveSubscriptions.swift
+//  FeedbackHubViewer
+//
+//  구독 리포트(SUBSCRIPTION) — "지금 몇 명이 구독 중인가".
+//
+//  구독 이벤트 리포트는 일어난 일(시작 · 갱신 · 해지)을 센다. 그것만으로는 오늘 돈을 내고 있는
+//  사람 수를 알 수 없다. 이 리포트는 그날 끝 무렵 살아 있는 구독을 상품 · 나라 · 오퍼별로 센다.
+//  하루치 한 파일이면 충분하다 — 가장 최근에 나온 날 하나만 받는다.
+//
+//  칸 이름은 Apple 원문이다. "Active Standard Price Subscriptions" 가 정가,
+//  "Free Trial" 이 들어간 칸이 무료 체험, 나머지 "… Subscriptions" 칸이 할인 · 오퍼다.
+//
+
+import Foundation
+
+/// 한 앱이 그날 가진 살아 있는 구독.
+struct ActiveSubscriptionCount: Hashable, Codable {
+    var paid = 0
+    var trial = 0
+    var offer = 0
+    var total: Int { paid + trial + offer }
+}
+
+/// 가장 최근 하루의 구독 리포트를 앱별로 접은 것.
+struct ActiveSubscriptionsDay: Codable {
+    /// 리포트 날짜(yyyy-MM-dd).
+    let day: String
+    /// 앱 Apple ID → 그날 살아 있는 구독.
+    let byApp: [String: ActiveSubscriptionCount]
+}
+
+extension AppStoreConnect {
+
+    static let subscriptionVersions = ["1_4", "1_3"]
+
+    /// 하루치 구독 리포트. 아직 안 나왔으면 nil(404).
+    func activeSubscriptions(on date: Date, vendorNumber: String) async throws -> [String: ActiveSubscriptionCount]? {
+        var lastFailure: Error?
+        for version in Self.subscriptionVersions {
+            let (data, status) = try await send(url("v1/salesReports", [
+                "filter[frequency]": "DAILY",
+                "filter[reportType]": "SUBSCRIPTION",
+                "filter[reportSubType]": "SUMMARY",
+                "filter[vendorNumber]": vendorNumber,
+                "filter[reportDate]": Self.day.string(from: date),
+                "filter[version]": version
+            ]), accept: "application/a-gzip")
+            if status == 404 { return nil }
+            do {
+                try check(data, status)
+            } catch Failure.http(400, let detail) {
+                lastFailure = Failure.http(400, detail)   // 버전이 틀렸으면 다음 버전으로
+                continue
+            }
+            guard let text = Self.gunzip(data).flatMap({ String(data: $0, encoding: .utf8) }) else { throw Failure.decoding }
+            return Self.parseActiveSubscriptions(text)
+        }
+        throw lastFailure ?? Failure.decoding
+    }
+
+    static func parseActiveSubscriptions(_ text: String) -> [String: ActiveSubscriptionCount] {
+        var rows = text.split(whereSeparator: \.isNewline)
+            .map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
+        guard !rows.isEmpty else { return [:] }
+        let header = rows.removeFirst().map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let app = header.firstIndex(of: "App Apple ID") else { return [:] }
+        // 구독 수를 세는 칸만 — "Subscribers" · "Marketing Opt-Ins" · "Billing Retry" 같은 칸은 뺀다.
+        let counted = header.indices.filter { header[$0].hasSuffix(" Subscriptions") }
+        var byApp: [String: ActiveSubscriptionCount] = [:]
+        for row in rows where row.count == header.count {
+            let id = row[app].trimmingCharacters(in: .whitespaces)
+            guard !id.isEmpty else { continue }
+            var count = byApp[id] ?? ActiveSubscriptionCount()
+            for column in counted {
+                let n = Int(Double(row[column].trimmingCharacters(in: .whitespaces)) ?? 0)
+                let name = header[column]
+                if name == "Active Standard Price Subscriptions" { count.paid += n }
+                else if name.contains("Free Trial") { count.trial += n }
+                else { count.offer += n }
+            }
+            byApp[id] = count
+        }
+        return byApp
+    }
+}

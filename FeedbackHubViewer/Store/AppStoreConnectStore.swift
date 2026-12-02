@@ -103,6 +103,9 @@ final class AppStoreConnectStore: ObservableObject {
     @Published var subscriptionEvents: SubscriptionEventWindow?
     @Published var isLoadingSubscriptionEvents = false
     @Published var subscriptionEventsError: String?
+    /// 가장 최근 하루 지금 구독 중인 수(계정 전체). nil 이면 아직.
+    @Published var activeSubscriptions: ActiveSubscriptionsDay?
+    @Published var isLoadingActiveSubscriptions = false
     /// 날짜 → 그날 구독 이벤트. 지난 날은 바뀌지 않는다.
     var subscriptionReportCache: [String: [SubscriptionEventLine]] = [:]
 
