@@ -8,7 +8,8 @@
   "appName": "인생맛집",
   "eventLabels": {
     "visit_saved": "방문 남기기",
-    "onboarding_completed": "온보딩 마침"
+    "onboarding_completed": "온보딩 마침",
+    "onboarding_skipped": "온보딩 건너뜀"
   },
   "release": {
     "coreAction": {
