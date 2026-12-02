@@ -127,6 +127,8 @@ struct FeedbackHubViewerApp: App {
                     #if DEBUG
                     // 품질 탭을 화면 없이 센다(조사용): -QualityCensus YES — `QualityCensus` 참고.
                     if QualityCensus.isRequested { await QualityCensus.run(store: store, keywords: keywords) }
+                    // 잠재력 탭을 화면 없이 뽑는다: -PotentialCensus YES — `PotentialCensus` 참고.
+                    if PotentialCensus.isRequested { await PotentialCensus.run(store: store, keywords: keywords, connect: purchases) }
                     #endif
                 }
                 // 그리고 그 뒤로도. 위의 목록은 캐시가 그려진 순간의 것이고,

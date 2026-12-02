@@ -64,14 +64,21 @@ struct PotentialBoard: View {
                     .font(.body)
                     .foregroundStyle(.orange)
             }
-            LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
-                ForEach(shown) { app in
-                    Button {
-                        store.open(project: app.input.project, section: section(for: app))
-                    } label: {
-                        card(app)
+            // 등급별로 모은다 — A 집중부터. 비어 있는 등급은 머리줄도 두지 않는다.
+            ForEach(AppPotential.Tier.allCases, id: \.self) { tier in
+                let group = shown.filter { $0.tier == tier }
+                if !group.isEmpty {
+                    tierHeader(tier, count: group.count)
+                    LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
+                        ForEach(group) { app in
+                            Button {
+                                store.open(project: app.input.project, section: section(for: app))
+                            } label: {
+                                card(app)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
             }
             footnote
@@ -266,6 +273,26 @@ struct PotentialBoard: View {
         }
     }
 
+    // MARK: - 등급
+
+    private func tierHeader(_ tier: AppPotential.Tier, count: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(tier.rawValue)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(tier == .a ? Color.green : .primary)
+            Text("앱 \(AppFormat.count(count))개")
+                .font(.body.monospacedDigit())
+                .foregroundStyle(.secondary)
+            Text(tier.meaning)
+                .font(.body)
+                .foregroundStyle(.tertiary)
+                .lineLimit(1)
+        }
+        .padding(.top, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
     // MARK: - 카드
 
     private func card(_ app: AppPotential) -> some View {
@@ -282,7 +309,6 @@ struct PotentialBoard: View {
                     Tag(text: "방치해도 받음", tint: .purple, isCompact: true)
                 }
                 Tag(text: app.kind.rawValue, tint: tint, isCompact: true)
-                Tag(text: app.tier.rawValue, tint: app.tier == .a ? .green : nil, isCompact: true)
             }
 
             Text(app.headline)

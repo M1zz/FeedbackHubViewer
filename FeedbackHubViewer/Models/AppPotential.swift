@@ -131,6 +131,16 @@ struct AppPotential: Identifiable {
     /// 시간을 어떻게 나눌까.
     enum Tier: String, CaseIterable, Comparable {
         case a = "A 집중", b = "B 후보", c = "C 유지", d = "D 정리"
+        /// 등급 머리줄에 붙는 한 줄 — 이 묶음에 시간을 어떻게 쓰나.
+        var meaning: String {
+            switch self {
+            case .a: return "가장 많이 버는 앱 — 지키고 키우기"
+            case .b: return "고치면 오르거나 손 안 대도 받는 앱 — 다음 시간을 쓸 곳"
+            case .c: return "수요가 작거나 숫자가 없는 앱 — 지금대로 두기"
+            case .d: return "받는 사람도 쓰는 사람도 거의 없는 앱 — 내리거나 합치기"
+            }
+        }
+
         /// A 가 가장 앞 — 선언 순서가 곧 차례다.
         static func < (l: Tier, r: Tier) -> Bool {
             allCases.firstIndex(of: l)! < allCases.firstIndex(of: r)!
