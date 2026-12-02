@@ -38,7 +38,7 @@ SPECS=(
   "$WORKSPACE/유산/무지개 공방|docs/usage-spec.json|com.devkoan.scheduledensityapp.usage-spec.json"
   "$WORKSPACE/Auto/밑줄|docs/usage-spec.json|com.leeo.bookmarkshot.usage-spec.json"
   "$WORKSPACE/Auto/벅뚜벅뚜|docs/usage-spec.json|com.leeo.footprintdiary.usage-spec.json"
-  "$WORKSPACE/Auto/보태줘|docs/usage-spec.json|com.leeo.moa.usage-spec.json"
+  "$WORKSPACE/Auto/보내죠|docs/usage-spec.json|com.leeo.moa.usage-spec.json"
   "$WORKSPACE/Auto/불타는내인생|docs/usage-spec.json|com.burningparchment.app.usage-spec.json"
   "$WORKSPACE/Auto/세끼|docs/usage-spec.json|com.ysoup.routinecamera.usage-spec.json"
   "$WORKSPACE/Auto/셔터링크|docs/usage-spec.json|com.devkoan.shutterlink.usage-spec.json"
