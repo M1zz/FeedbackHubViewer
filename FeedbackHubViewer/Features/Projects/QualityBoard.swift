@@ -64,7 +64,7 @@ struct QualityBoard: View {
         case .rating?: return .reviews
         case .support?: return .feedback
         case .onboarding?: return .stats
-        case .launch?, .hang?, .core?, .deviceTest?, .checklist?, .coverage?, nil: return .release
+        case .launch?, .hang?, .core?, .deviceTest?, .checklist?, .philosophy?, .palette?, .coverage?, nil: return .release
         }
     }
 
@@ -365,6 +365,7 @@ struct QualityInputs {
         input.onboarding = store.onboarding(for: project)
         input.hasOnboarding = spec?.hasOnboarding ?? true
         input.coverage = keywords.testCoverage[project.lowercased()]?.on(platform)
+        input.design = keywords.designAudits[project.lowercased()]
 
         // 아이패드는 아이폰과 같은 바이너리 — 따로 돌린 결과가 없으면 iOS 결과로 잰다.
         input.deviceTest = keywords.deviceTests[DeviceTestReport.key(project, platform)]

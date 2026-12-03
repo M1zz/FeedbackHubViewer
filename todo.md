@@ -1,5 +1,12 @@
 # todo
 
+## 품질 탭에 온보딩 여부 · 디자인 철학 · 접근성 색 (2026-12-04)
+- [x] `scripts/design-audit.py` → `Auto/docs/design-audit.json`: 온보딩 화면이 코드에 있는가, 디자인 철학 점검이 찾은 곳 · 남긴 곳, colorset 의 다크 · 고대비 값, 안 읽히는 시스템 색 글자
+- [x] 품질 카드에 "디자인 철학" · "접근성 색" 줄(등급에는 안 넣음), "온보딩" 줄은 화면이 없으면 "온보딩 화면 없음"
+- [x] 색 · 화면 시안 단계는 `Auto/docs/design-review.json` 에 적는다(시안 승인 대기 · 넣는 중 · 새 디자인 넣음)
+- [ ] 허브를 다시 켜서(Xcode ⌘R) 품질 탭에 줄이 보이는지 확인
+- [ ] 점검을 다시 하거나 남긴 것을 더 고치면 `scripts/design-audit.py` 다시 돌리기
+
 ## 지금 탭 읽음이 되살아남 (2026-12-01)
 - [x] 읽음 기록(home-dismissed-signals)을 iCloud 와 통째로 맞바꾸지 않고 줄마다 늦게 가린 쪽으로 합침 — 켤 때 저장소의 옛 묶음이 방금 누른 읽음을 덮던 것 (SyncedDefaults.mergeDismissals)
 - [x] "다시 보기" 는 비운 시각(#reset)을 남겨 다른 기기 묶음과 합쳐도 도로 가려지지 않게

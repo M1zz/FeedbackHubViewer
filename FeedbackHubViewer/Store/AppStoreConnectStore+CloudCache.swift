@@ -29,6 +29,7 @@ extension AppStoreConnectStore {
         // 품질 탭 — 별점 합계와, 맥만 읽을 수 있는 레포의 시험 결과(`KeywordStore+Quality.swift`).
         KeywordStore.storeRatingsFile, KeywordStore.deviceTestsFile, KeywordStore.testCoverageFile,
         KeywordStore.qaChecklistFile, KeywordStore.qaTodoFile, KeywordStore.appPlatformsFile,
+        KeywordStore.designAuditFile,
     ]
 
     /// 받은 지 이만큼 안 됐으면 어느 기기가 받았든 다시 묻지 않는다. 리포트 · 상품 · 문구는

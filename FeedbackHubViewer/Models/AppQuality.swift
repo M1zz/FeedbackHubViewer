@@ -30,6 +30,10 @@
 //             좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나
 //             레포에서 고쳤지만 아직 다시 매기지 않음(고쳤는지 다시 볼 것)
 //             허브 기준
+//    디자인 철학 (25010 사용 품질)  "중복 없이, 가장 심플하게" 점검이 찾은 곳 중 아직 안 고친 곳(`scripts/design-audit.py`)
+//             좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 · 주의 보통이 남음. 사소함은 세기만 한다  허브 기준
+//    접근성 색 (WCAG 2.2 1.4.3 · 1.4.6)  색이 라이트 · 다크 · 고대비 값을 다 가졌고, 안 읽히는 시스템 색을 글자색으로 안 쓰는가
+//             좋음 어긋난 곳 0 · 나쁨 흰 바탕 대비 4.5:1 이 안 되는 시스템 색(주황 · 노랑 · 민트 · 청록) 글자가 있음 · 주의 다크 · 고대비 값이 빠짐
 //    커버리지 (25010 유지보수성)     앱 · 확장 코드의 줄 커버리지(가장 새 xcresult)
 //             좋음 ≥ 75% · 나쁨 < 60%  Google Testing Blog "Code Coverage Best Practices"(2020):
 //                                      60% 받아들일 만 · 75% 칭찬할 만 · 90% 모범
@@ -144,6 +148,8 @@ struct AppQuality: Identifiable {
         var onboarding: Onboarding?
         /// 스펙이 첫 실행 안내가 없다고 적은 앱(`"onboarding": false`).
         var hasOnboarding = true
+        /// `scripts/design-audit.py` 가 레포를 읽어 모은 것 — 온보딩 화면이 있는가, 디자인 철학 · 색 점검. 안 돌렸으면 nil.
+        var design: DesignAudit?
         /// `scripts/test-coverage.py` 가 모은 이 플랫폼의 커버리지(`TestCoverage.on`). 안 돌렸으면 nil.
         var coverage: TestCoverage?
         /// `scripts/qa-checklist.py` 가 모은 QA 체크리스트 결과. 매긴 적이 없으면 nil.
@@ -193,13 +199,16 @@ struct AppQuality: Identifiable {
         case onboarding = "온보딩"
         case deviceTest = "기기 테스트"
         case checklist = "QA 체크"
+        case philosophy = "디자인 철학"
+        case palette = "접근성 색"
         case coverage = "커버리지"
         var id: String { rawValue }
 
         /// 카드의 등급을 정하는 칸인가. 커버리지는 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
         /// 카드마다 "나쁨" 이 서서, 정말 손볼 칸(안정성 · 멈춤 · 테스트 실패)이 그 뒤에 묻혔다(2026-12-04).
         /// 줄과 색은 그대로 보인다.
-        var decidesGrade: Bool { self != .coverage }
+        /// 디자인 철학 · 접근성 색도 같다 — 거의 모든 앱에 남은 곳이 있어, 등급에 넣으면 모든 카드가 주의가 된다.
+        var decidesGrade: Bool { self != .coverage && self != .philosophy && self != .palette }
 
         /// 기준 한 줄 — 화면의 각 줄에 작게.
         var standard: String {
@@ -213,6 +222,8 @@ struct AppQuality: Identifiable {
             case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준)"
             case .deviceTest: return "플랫폼마다 따로 — 좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 테스트 실패 · 주의 그 플랫폼용 빌드 못 함 (허브 기준)"
             case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나 고쳤지만 다시 매기지 않음 (허브 기준)"
+            case .philosophy: return "\"중복 없이, 가장 심플하게\" 점검 — 좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 (허브 기준, 등급에는 안 넣음)"
+            case .palette: return "색마다 라이트 · 다크 · 고대비 값 — 나쁨 흰 바탕 4.5:1 이 안 되는 시스템 색 글자 (WCAG 1.4.3, 등급에는 안 넣음)"
             case .coverage: return "좋음 75% 이상 · 나쁨 60% 아래 (Google Testing Blog 2020)"
             }
         }
@@ -228,6 +239,8 @@ struct AppQuality: Identifiable {
             case .onboarding: return "figure.walk.arrival"
             case .deviceTest: return "iphone.gen3"
             case .checklist: return "list.bullet.clipboard"
+            case .philosophy: return "scissors"
+            case .palette: return "circle.lefthalf.filled"
             case .coverage: return "checklist"
             }
         }
@@ -352,7 +365,11 @@ struct AppQuality: Identifiable {
                 if !input.hasOnboarding {
                     return pending(dimension, value: "온보딩 없음", hint: "첫 실행 안내 없이 바로 쓰는 앱")
                 }
-                return pending(dimension, value: "통과 기록 안 옴",
+                // 레포를 읽어 본 결과 — 화면이 없는 앱에 "이벤트를 보내라" 고 하지 않는다.
+                if let design = input.design, !design.onboarding {
+                    return pending(dimension, value: "온보딩 화면 없음", hint: "레포에 첫 실행 안내 화면이 없습니다")
+                }
+                return pending(dimension, value: input.design == nil ? "통과 기록 안 옴" : "온보딩 있음 · 통과 기록 안 옴",
                                hint: "onboarding_completed · onboarding_skipped 이벤트를 보내면 잽니다")
             }
             guard onboarding.newInstalls >= Standard.minNewInstalls else {
@@ -365,6 +382,10 @@ struct AppQuality: Identifiable {
                          grade: higherIsBetter(share, good: Standard.onboardingGood, bad: Standard.onboardingBad),
                          value: "\(Int((share * 100).rounded()))%",
                          basis: "새 설치 \(onboarding.newInstalls)대 중 \(onboarding.passed)대\(skipped)")
+        case .philosophy:
+            return philosophyScore(input.design)
+        case .palette:
+            return paletteScore(input.design)
         case .coverage:
             guard let coverage = input.coverage else {
                 return pending(dimension, value: "안 잼", hint: "scripts/test-coverage.py 를 돌리면 잽니다")
@@ -491,6 +512,44 @@ struct AppQuality: Identifiable {
             }
         }
         return Onboarding(newInstalls: fresh.count, passed: passed.count, skipped: skipped.count)
+    }
+
+    /// 찾은 곳 가운데 아직 안 고친 곳. 눈에 띔 · 보통만 값으로 세고 사소함은 근거에 적는다.
+    private static func philosophyScore(_ design: DesignAudit?) -> Score {
+        guard let design else {
+            return pending(.philosophy, value: "안 잼", hint: "scripts/design-audit.py 를 돌리면 잽니다")
+        }
+        guard let found = design.found, let left = design.left else {
+            return pending(.philosophy, value: "점검 안 함", hint: "디자인 철학 점검에 아직 안 든 앱")
+        }
+        let date = design.checkedAt.map { $0.formatted(.dateTime.month().day()) + " 점검" }
+        let basis = ["찾은 \(found.total)곳 중 \(found.total - left.total)곳 고침",
+                     left.high > 0 ? "눈에 띔 \(left.high)" : nil,
+                     left.mid > 0 ? "보통 \(left.mid)" : nil,
+                     left.low > 0 ? "사소함 \(left.low)" : nil,
+                     date].compactMap { $0 }.joined(separator: " · ")
+        let open = left.high + left.mid
+        let grade: Grade = left.high > 0 ? .bad : (open > 0 ? .warning : .good)
+        return Score(dimension: .philosophy, grade: grade, value: open == 0 ? "남은 곳 없음" : "남은 곳 \(open)", basis: basis)
+    }
+
+    /// 색 규칙에 어긋난 곳과, 새 색 시안이 어디까지 갔는지.
+    private static func paletteScore(_ design: DesignAudit?) -> Score {
+        guard let design else {
+            return pending(.palette, value: "안 잼", hint: "scripts/design-audit.py 를 돌리면 잽니다")
+        }
+        let stage = [design.stage?.label, design.stageNote].compactMap { $0 }.joined(separator: " — ")
+        let basis = [design.riskyTextColors > 0 ? "안 읽히는 글자색 \(design.riskyTextColors)곳" : nil,
+                     design.colorsets == 0 ? "색 묶음 없음" : nil,
+                     design.colorsetsNoDark > 0 ? "다크 없는 색 \(design.colorsetsNoDark)" : nil,
+                     design.colorsetsNoHighContrast > 0 ? "고대비 없는 색 \(design.colorsetsNoHighContrast)" : nil,
+                     stage.isEmpty ? nil : stage].compactMap { $0 }.joined(separator: " · ")
+        // 색 묶음이 하나도 없으면 앱 색이 코드에 박혀 있다 — 어긋난 곳이 0 이어도 좋음이 아니다.
+        let grade: Grade = design.riskyTextColors > 0 ? .bad
+            : (design.paletteIssues > 0 || design.colorsets == 0 ? .warning : .good)
+        return Score(dimension: .palette, grade: grade,
+                     value: design.paletteIssues == 0 ? (design.colorsets == 0 ? "색 묶음 없음" : "어긋난 곳 없음") : "어긋난 곳 \(design.paletteIssues)",
+                     basis: basis.isEmpty ? nil : basis)
     }
 
     private static func percent(_ value: Double) -> String {

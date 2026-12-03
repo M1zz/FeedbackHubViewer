@@ -71,6 +71,8 @@ final class KeywordStore: ObservableObject {
     @Published var testCoverage: [String: TestCoverage] = [:]
     /// 같은 폴더의 `docs/qa-checklist.json` — 번들 id(소문자) → QA 체크리스트 결과(`QAChecklist.swift`).
     @Published var qaChecklists: [String: QAChecklist] = [:]
+    /// 같은 폴더의 `docs/design-audit.json` — 번들 id(소문자) → 온보딩 여부 · 디자인 철학 · 색 점검(`DesignAudit.swift`).
+    @Published var designAudits: [String: DesignAudit] = [:]
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).

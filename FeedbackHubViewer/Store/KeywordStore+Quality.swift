@@ -8,7 +8,7 @@
 //     읽어 둔 앱 정보는 한국 가게 것이라, 미국 · 중국에서 별점을 받은 앱도 "별점 0개" 였다.
 //     나라마다 한 번씩(앱 전부를 한 요청에) 물어 개수는 더하고 평균은 개수로 가중한다. 하루 한 번,
 //     받은 것은 기기 사이에서 나눈다(`AppStoreConnectStore.syncedCacheFiles`) — 한 기기만 묻는다.
-//  2. 기기 테스트 · 커버리지 · QA 체크 — 맥이 레포 폴더의 `docs/*.json` 을 캐시로 옮기면 같은 길로 아이폰에 간다.
+//  2. 기기 테스트 · 커버리지 · QA 체크 · 디자인 점검 — 맥이 레포 폴더의 `docs/*.json` 을 캐시로 옮기면 같은 길로 아이폰에 간다.
 //     아이폰은 레포를 못 읽는다.
 //
 
@@ -42,6 +42,7 @@ extension KeywordStore {
     nonisolated static let testCoverageFile = "test-coverage"
     nonisolated static let qaChecklistFile = "qa-checklist"
     nonisolated static let qaTodoFile = "qa-todo"
+    nonisolated static let designAuditFile = "design-audit"
     nonisolated static let appPlatformsFile = "app-platforms"
 
     /// 별점은 하루에 크게 움직이지 않는다.
@@ -63,6 +64,8 @@ extension KeywordStore {
         if qaChecklists != checklists { qaChecklists = checklists }
         let todos = QATodoReport.load(CacheFile.url(Self.qaTodoFile).flatMap { try? Data(contentsOf: $0) })
         if qaTodos != todos { qaTodos = todos }
+        let designs = DesignAuditReport.load(CacheFile.url(Self.designAuditFile).flatMap { try? Data(contentsOf: $0) })
+        if designAudits != designs { designAudits = designs }
         let platforms = AppPlatforms.load(CacheFile.url(Self.appPlatformsFile).flatMap { try? Data(contentsOf: $0) })
         if appPlatforms != platforms { appPlatforms = platforms }
     }
