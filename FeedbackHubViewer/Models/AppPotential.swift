@@ -48,6 +48,8 @@ struct AppPotential: Identifiable {
         static let minDownloads = 100
         /// 손을 안 댄 지 이만큼 지났으면 방치로 본다(일).
         static let neglectDays = 90
+        /// 스토어 문구를 고친 뒤 이만큼은 기다린다(일) — 30일 평균에 고친 뒤의 숫자가 잡히기 전이다.
+        static let settleDays = 14
     }
 
     // MARK: - 재료
@@ -71,6 +73,8 @@ struct AppPotential: Identifiable {
         var proceedsKRW: Double?
         /// 마지막 업데이트 뒤 지난 날.
         var daysSinceUpdate: Int?
+        /// 스토어 문구(키워드 칸)를 마지막으로 고친 뒤 지난 날. 고친 기록이 없으면 nil.
+        var daysSinceListingChange: Int?
         /// 허브가 본 7일 활성.
         var active7 = 0
     }
@@ -115,6 +119,8 @@ struct AppPotential: Identifiable {
     enum Kind: String, CaseIterable, Identifiable {
         /// 노출 · 다운로드가 있는데 깔때기가 샌다 — 고치면 오른다.
         case fixable = "고치면 오름"
+        /// 새는 곳을 이미 고쳤고, 숫자가 따라오기를 기다린다 — 지금 할 일은 없다.
+        case watching = "고치고 지켜보는 중"
         /// 손을 안 댄 지 오래인데 받는다.
         case sleeper = "방치해도 받음"
         /// 깔때기가 기준 이상이고 돈이 들어온다.
@@ -136,7 +142,7 @@ struct AppPotential: Identifiable {
             switch self {
             case .a: return "가장 많이 버는 앱 — 지키고 키우기"
             case .b: return "고치면 오르거나 손 안 대도 받는 앱 — 다음 시간을 쓸 곳"
-            case .c: return "수요가 작거나 숫자가 없는 앱 — 지금대로 두기"
+            case .c: return "고치고 지켜보는 앱 · 수요가 작은 앱 — 지금대로 두기"
             case .d: return "받는 사람도 쓰는 사람도 거의 없는 앱 — 내리거나 합치기"
             }
         }
@@ -208,6 +214,11 @@ struct AppPotential: Identifiable {
         if let paidRate, paidRate < Benchmark.freemiumPaid { leaks.append(.paywall) }
 
         // 기준만큼만 올렸을 때의 다운로드와 유료 — 지금보다 나은 쪽만 센다.
+        // 스토어 문구를 고친 지 두 주가 안 됐으면 목록 · 페이지 숫자는 아직 고치기 전의 것이다.
+        // 그동안은 다시 고칠 곳이 아니라 기다릴 곳이다. 페이월은 문구와 상관없으니 그대로 남는다.
+        let settling = input.daysSinceListingChange.map { $0 < Benchmark.settleDays } ?? false
+        let open = leaks.filter { !settling || $0 == .paywall }
+
         let benchDownloads = Double(input.impressions) * Benchmark.tapThrough * Benchmark.pageConversion
         let reachable = max(Double(input.downloads), input.impressions >= Benchmark.minImpressions ? benchDownloads : 0)
         let upside = max(0, reachable * Benchmark.freemiumPaid - Double(input.paid ?? 0))
@@ -220,8 +231,10 @@ struct AppPotential: Identifiable {
             kind = .unknown
         } else if input.downloads < 10 && !earns && input.active7 < 5 {
             kind = .retire
-        } else if !leaks.isEmpty {
+        } else if !open.isEmpty {
             kind = .fixable
+        } else if !leaks.isEmpty {
+            kind = .watching
         } else if isSleeper {
             kind = .sleeper
         } else if input.hasFunnel && input.impressions < Benchmark.minImpressions {
@@ -242,9 +255,13 @@ struct AppPotential: Identifiable {
             headline = "30일 동안 받은 사람이 \(input.downloads)명, 쓰는 사람이 \(input.active7)명입니다."
             action = "내리거나 다른 앱에 합칠지 정하기 — 새 OS 마다 드는 유지 비용이 남습니다"
         case .fixable:
-            let leak = leaks[0]
+            let leak = open[0]
             headline = Self.sentence(for: leak, input: input, tap: tap, page: page, paidRate: paidRate)
             action = leak.fix
+        case .watching:
+            let days = input.daysSinceListingChange ?? 0
+            headline = "스토어 문구를 \(days)일 전에 고쳤습니다. 지금 숫자는 고치기 전 것이 섞인 30일 평균이라, \(Benchmark.settleDays - days)일 뒤에 다시 판정합니다."
+            action = nil
         case .sleeper:
             headline = "업데이트한 지 \(input.daysSinceUpdate ?? 0)일이 지났는데 한 달에 \(Self.count(input.downloads))명이 받습니다. 손을 안 댄 채 나오는 숫자라 수요에 가장 가깝습니다."
             action = "같은 조건의 작은 실험 하나 — 키워드 · 스크린샷 개편으로 반응 보기"
@@ -263,10 +280,11 @@ struct AppPotential: Identifiable {
         case .retire: tier = .d
         case .fixable, .sleeper: tier = .b
         case .working: tier = .b
-        case .smallDemand, .unknown: tier = .c
+        case .smallDemand, .unknown, .watching: tier = .c
         }
 
-        return AppPotential(input: input, kind: kind, tier: tier, leaks: leaks, steps: steps,
+        // 고칠 앱의 카드는 지금 손댈 곳만 가리킨다(기다리는 곳은 단계 줄에 빨갛게 남는다).
+        return AppPotential(input: input, kind: kind, tier: tier, leaks: kind == .fixable ? open : leaks, steps: steps,
                             headline: headline, action: action, isSleeper: isSleeper, upsidePayers: upside)
     }
 

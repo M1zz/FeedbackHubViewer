@@ -10,6 +10,9 @@
 //  따로**다 — 테스트를 플랫폼마다 따로 하게. 기기 테스트 · 커버리지는 그 플랫폼의 결과, 나머지는 앱 전체.
 //  플랫폼은 사용 기록(설치마다 보낸 OS)과 테스트 결과(`scripts/device-qa.py` 가 플랫폼마다 쓴 줄)를 합쳐 안다.
 //
+//  카드는 **손볼 항목(나쁨 · 주의)만** 줄로 적고 나머지는 "좋음 3 · 판정 전 4" 한 줄로 접는다 — 열 줄을
+//  다 적으면 카드 백 장에서 무엇이 급한지 읽히지 않는다. 전부 보려면 "모든 항목" 을 켠다.
+//
 //  판정은 `AppQuality` 가 한다(순수 함수). 여기는 재료를 모으고 그린다.
 //  재료: 릴리즈 건강(`ReleaseHealth` — 크래시 없는 설치 · MetricKit 성능 한 줄) · 스토어 별점 ·
 //  피드백 처리 여부 · 일 버킷의 온보딩 이벤트 · 레포 폴더의 테스트 · QA 체크 결과(`docs/*.json`).
@@ -25,6 +28,8 @@ struct QualityBoard: View {
     @State private var filter: AppQuality.Grade?
     /// nil 이면 모든 플랫폼.
     @State private var platformFilter: String?
+    /// 켜면 카드마다 열 항목을 다 적는다. 끄면 손볼 항목만.
+    @AppStorage("quality-show-all") private var showsAll = false
 
     private var apps: [String] { SectionMetrics.keywordProjects(store) }
 
@@ -79,6 +84,11 @@ struct QualityBoard: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
+            } else if counts[.good] != nil || counts[.warning] != nil {
+                Label("나쁨인 앱이 없습니다. 잘하고 있습니다.", systemImage: "checkmark.circle.fill")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.green)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(14)
@@ -128,15 +138,21 @@ struct QualityBoard: View {
     }
 
     private func filterBar(_ ranked: [AppQuality]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(nil, count: ranked.count)
-                ForEach(AppQuality.Grade.allCases) { grade in
-                    let count = ranked.filter { $0.grade == grade }.count
-                    if count > 0 { chip(grade, count: count) }
+        HStack(spacing: 12) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    chip(nil, count: ranked.count)
+                    ForEach(AppQuality.Grade.allCases) { grade in
+                        let count = ranked.filter { $0.grade == grade }.count
+                        if count > 0 { chip(grade, count: count) }
+                    }
                 }
+                .padding(.vertical, 1)
             }
-            .padding(.vertical, 1)
+            Toggle("모든 항목", isOn: $showsAll)
+                .toggleStyle(.switch)
+                .fixedSize()
+                .help("끄면 카드마다 손볼 항목(나쁨 · 주의)만 보입니다")
         }
     }
 
@@ -190,11 +206,20 @@ struct QualityBoard: View {
                 Spacer(minLength: 4)
                 Tag(text: app.grade.label, tint: app.grade == .unknown ? nil : Self.tint(app.grade), isCompact: true)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(app.scores) { score in row(score) }
+            let rows = showsAll ? app.scores : app.scores.filter { $0.grade == .bad || $0.grade == .warning }
+            if !rows.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(rows) { score in row(score) }
+                }
             }
-            if app.input.platformCount > 1 {
-                Text("기기 테스트 · 커버리지는 \(app.input.platform) 결과, 나머지는 앱 전체")
+            if showsAll {
+                if app.input.platformCount > 1 {
+                    Text("기기 테스트 · 커버리지는 \(app.input.platform) 결과, 나머지는 앱 전체")
+                        .font(.body)
+                        .foregroundStyle(.tertiary)
+                }
+            } else if let rest = Self.restLine(app, shown: rows.count) {
+                Text(rest)
                     .font(.body)
                     .foregroundStyle(.tertiary)
             }
@@ -205,6 +230,15 @@ struct QualityBoard: View {
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// 줄로 적지 않은 항목을 한 줄로 — "나머지 좋음 3 · 판정 전 4". 손볼 것이 없는 카드는 "나머지" 없이.
+    private static func restLine(_ app: AppQuality, shown: Int) -> String? {
+        let good = app.scores.filter { $0.grade == .good }.count
+        let unknown = app.scores.filter { $0.grade == .unknown }.count
+        let parts = [good > 0 ? "좋음 \(good)" : nil, unknown > 0 ? "판정 전 \(unknown)" : nil].compactMap { $0 }
+        guard !parts.isEmpty else { return nil }
+        return (shown > 0 ? "나머지 " : "") + parts.joined(separator: " · ")
     }
 
     private func row(_ score: AppQuality.Score) -> some View {
@@ -233,12 +267,19 @@ struct QualityBoard: View {
     }
 
     private var footnote: some View {
+        DetailFold(storageKey: "quality-standards", title: "판정 기준 보기",
+                   summary: "항목마다 좋음 · 나쁨을 가르는 문턱과 숫자의 출처") {
+            standards
+        }
+    }
+
+    private var standards: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 종합은 가장 나쁜 항목을 따릅니다.")
             ForEach(AppQuality.Dimension.allCases) { dimension in
                 Text("\(dimension.rawValue): \(dimension.standard)")
             }
-            Text("기기 테스트 · 커버리지는 scripts/device-qa.py · scripts/test-coverage.py 가 workspace/Auto/docs 에 쓴 결과입니다(맥이 그 폴더에서 읽어 아이폰에도 나눕니다). 플랫폼마다 따로 돌립니다 — iOS 는 연결한 아이폰, macOS 는 맥, watchOS · visionOS · tvOS 는 시뮬레이터.")
+            Text("기기 테스트 · 커버리지는 scripts/device-qa.py · scripts/test-coverage.py 가 workspace/Auto/docs 에 쓴 결과입니다(맥이 그 폴더에서 읽어 아이폰에도 나눕니다). 플랫폼마다 따로 돌립니다 — iOS 는 연결한 아이폰, macOS 는 맥, watchOS · visionOS · tvOS 는 시뮬레이터. 커버리지는 참고로만 봅니다 — 카드의 등급에는 들어가지 않습니다.")
             Text("QA 체크는 QARotation 레포의 체크리스트 결과지(번들마다 가장 새 것)를 scripts/qa-checklist.py 가 workspace/Auto/docs 에 모은 것입니다. 스토어 버전보다 앞 버전의 실패는 이미 고쳤을 수 있어 주의로 둡니다.")
             Text("핵심 기능은 릴리즈 건강의 핵심 행동(스펙 coreAction, 없으면 통계에서 고른 가치 행동), 온보딩은 지난 30일 새 설치가 onboarding_completed · _skipped 같은 이벤트를 보냈는지입니다.")
             Text("안정성은 설치가 판정할 만큼 모인 가장 새 버전(그 버전의 전 기간 설치), 성능은 다섯 대가 모인 가장 새 버전이고 없으면 최근 30일 모든 버전, 만족도는 모든 나라 가게의 별점을 합친 것, 지원 응답은 최근 90일 중 받은 지 3일 지난 피드백입니다.")

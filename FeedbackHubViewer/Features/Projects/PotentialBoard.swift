@@ -136,6 +136,10 @@ struct PotentialBoard: View {
         if let released = keywords.storeApp(for: project)?.releasedAt {
             input.daysSinceUpdate = max(0, Calendar.current.dateComponents([.day], from: released, to: Date()).day ?? 0)
         }
+        // 스토어 문구를 마지막으로 고친 날 — 키워드 칸 기록에서(`KeywordRefreshState.changedAt`).
+        if let changed = keywords.refreshStates(for: project, withRanks: false).compactMap(\.changedAt).max() {
+            input.daysSinceListingChange = max(0, Calendar.current.dateComponents([.day], from: changed, to: Date()).day ?? 0)
+        }
         return input
     }
 
@@ -150,15 +154,22 @@ struct PotentialBoard: View {
         let fixable = ranked.filter { $0.kind == .fixable }
         let sleepers = ranked.filter(\.isSleeper)
         let retire = ranked.filter { $0.kind == .retire }
+        let watching = ranked.filter { $0.kind == .watching }
         let hit = ranked.first { $0.tier == .a }
         return VStack(alignment: .leading, spacing: 8) {
-            Text(summary(fixable: fixable.count, sleepers: sleepers.count, retire: retire.count))
+            Text(summary(fixable: fixable.count, watching: watching.count, sleepers: sleepers.count, retire: retire.count))
                 .font(.title3.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
             if let hit {
                 Text("지금 가장 많이 버는 앱은 \(hit.input.name)입니다. 많이 버는 앱은 대개 시간을 많이 들인 앱이라, 아래 차례는 매출이 아니라 **기준만큼만 고쳤을 때 더 붙을 유료 사용자**로 세웠습니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if fixable.isEmpty && !watching.isEmpty {
+                Label("지금 고칠 곳은 없습니다. 고쳐 둔 것의 결과를 기다리면 됩니다.", systemImage: "checkmark.circle.fill")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.green)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let best = fixable.first, best.upsidePayers >= 1 {
@@ -174,9 +185,10 @@ struct PotentialBoard: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
     }
 
-    private func summary(fixable: Int, sleepers: Int, retire: Int) -> String {
+    private func summary(fixable: Int, watching: Int, sleepers: Int, retire: Int) -> String {
         var parts: [String] = []
         if fixable > 0 { parts.append("고치면 오를 앱 \(fixable)개") }
+        if watching > 0 { parts.append("고치고 지켜보는 앱 \(watching)개") }
         if sleepers > 0 { parts.append("손 안 대도 받는 앱 \(sleepers)개") }
         if retire > 0 { parts.append("정리 후보 \(retire)개") }
         return parts.isEmpty ? "아직 가를 만한 숫자가 모이지 않았습니다." : parts.joined(separator: " · ")
@@ -268,6 +280,7 @@ struct PotentialBoard: View {
         case .fixable: return .orange
         case .sleeper: return .purple
         case .working: return .green
+        case .watching: return .teal
         case .smallDemand: return .blue
         case .retire, .unknown: return .gray
         }

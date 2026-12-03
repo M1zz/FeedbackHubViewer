@@ -196,6 +196,11 @@ struct AppQuality: Identifiable {
         case coverage = "커버리지"
         var id: String { rawValue }
 
+        /// 카드의 등급을 정하는 칸인가. 커버리지는 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
+        /// 카드마다 "나쁨" 이 서서, 정말 손볼 칸(안정성 · 멈춤 · 테스트 실패)이 그 뒤에 묻혔다(2026-12-04).
+        /// 줄과 색은 그대로 보인다.
+        var decidesGrade: Bool { self != .coverage }
+
         /// 기준 한 줄 — 화면의 각 줄에 작게.
         var standard: String {
             switch self {
@@ -243,9 +248,10 @@ struct AppQuality: Identifiable {
     var id: String { "\(input.project)|\(input.platform)" }
 
     /// 가장 나쁜 항목. 판정한 항목이 하나도 없으면 판정 전.
-    var grade: Grade { scores.map(\.grade).min() ?? .unknown }
-    var worst: Score? { scores.filter { $0.grade != .unknown }.min { $0.grade < $1.grade } }
-    var badCount: Int { scores.filter { $0.grade == .bad }.count }
+    var grade: Grade { deciding.map(\.grade).min() ?? .unknown }
+    var worst: Score? { deciding.filter { $0.grade != .unknown }.min { $0.grade < $1.grade } }
+    var badCount: Int { deciding.filter { $0.grade == .bad }.count }
+    private var deciding: [Score] { scores.filter(\.dimension.decidesGrade) }
 
     init(_ input: Input) {
         self.input = input
@@ -458,21 +464,23 @@ struct AppQuality: Identifiable {
     /// 새 설치는 그 앱의 일 버킷에 처음 나온 날이 창 안인 설치다(기록 첫날은 빼고 — 그날은 모두가 처음이다).
     /// 오늘 처음 온 설치는 아직 온보딩 중일 수 있어 뺀다. 이벤트별 설치 기록이 생긴 뒤의 날만 본다.
     /// 앱이 통과 이벤트를 한 번도 안 보냈으면 nil — 0% 가 아니라 모르는 것이다.
+    /// 통과 이벤트가 처음 온 날부터 센다 — 그 전의 새 설치는 이벤트를 싣기 전 버전이라 통과를 알릴 길이 없었다.
+    /// (이벤트를 실은 지 며칠 안 된 앱이 "새 설치 3,231대 중 92대" 로 나쁨이 됐다.)
     static func onboarding(_ buckets: [String: UsageDayBucket], today: String, windowStart: String) -> Onboarding? {
         let passNames: Set<String> = ["onboarding_complete", "onboarding_completed", "onboarding_done",
                                       "onboarding_finished", "onboarding_skipped", "onboarding_skip"]
         let skipNames: Set<String> = ["onboarding_skipped", "onboarding_skip"]
         let keys = buckets.keys.sorted()
         let tracked = keys.filter { buckets[$0]?.eventInstalls != nil }
-        guard let firstDay = keys.first, let firstTracked = tracked.first,
-              tracked.contains(where: { key in buckets[key]?.eventInstalls?.keys.contains(where: passNames.contains) == true })
+        guard let firstDay = keys.first,
+              let firstPassed = tracked.first(where: { key in buckets[key]?.eventInstalls?.keys.contains(where: passNames.contains) == true })
         else { return nil }
 
         var firstSeen: [String: String] = [:]
         for key in keys {
             for install in buckets[key]?.installs ?? [] where firstSeen[install] == nil { firstSeen[install] = key }
         }
-        let start = max(windowStart, firstTracked)
+        let start = max(windowStart, firstPassed)
         let fresh = Set(firstSeen.filter { $0.value > firstDay && $0.value >= start && $0.value < today }.keys)
 
         var passed = Set<String>(), skipped = Set<String>()
