@@ -32,10 +32,6 @@ struct AppChartsBoard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("앱마다 아이콘 하나. 그래프마다 세로줄 · 가로줄이 **기준**이라, 어느 칸에 있느냐가 곧 그 앱의 상태입니다. 그래프 아래에 칸마다 어떤 앱이 있고 무엇을 하면 되는지 적었습니다. 아이콘을 누르면 그 앱의 칸이 열립니다.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
                 revenueChart
                 growthChart
@@ -398,11 +394,17 @@ private struct IconScatter: View {
     }
 
     /// 칸마다 — 이름 · 앱 수 · 앱 아이콘 · 할 일. 빈 칸은 뺀다.
+    /// 손댈 것이 없는 칸(회색)은 이름과 수만 한 줄로 — 그 앱들은 그래프에 그대로 있다.
     private var verdicts: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(quadrants.enumerated()), id: \.offset) { _, q in
                 let members = points.filter { corner(of: $0) == q.corner }.sorted { $0.x > $1.x }
-                if !members.isEmpty {
+                if !members.isEmpty, q.tint == .gray {
+                    Text("그 밖 \(q.name) \(members.count)개")
+                        .font(.body)
+                        .foregroundStyle(.tertiary)
+                        .help(q.advice)
+                } else if !members.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
                             RoundedRectangle(cornerRadius: 3).fill(q.tint).frame(width: 12, height: 12)

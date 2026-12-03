@@ -27,6 +27,8 @@ struct PotentialBoard: View {
     @AppStorage("potential-target-man") private var targetMan = 100
     @AppStorage("potential-price") private var price = 5_000
     @State private var filter: AppPotential.Kind?
+    /// 켜면 카드마다 목표 풀이와 재료 숫자까지 적는다. 끄면 판정 · 할 일 · 깔때기 · 오를 몫만.
+    @AppStorage("potential-show-all") private var showsAll = false
     /// 앱마다 리포트를 받는 동안만 참. 키가 없거나 받을 것이 없는 앱 때문에 "읽는 중" 이 영원히 서지 않게.
     @State private var isFetching = false
 
@@ -160,7 +162,7 @@ struct PotentialBoard: View {
             Text(summary(fixable: fixable.count, watching: watching.count, sleepers: sleepers.count, retire: retire.count))
                 .font(.title3.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
-            if let hit {
+            if showsAll, let hit {
                 Text("지금 가장 많이 버는 앱은 \(hit.input.name)입니다. 많이 버는 앱은 대개 시간을 많이 들인 앱이라, 아래 차례는 매출이 아니라 **기준만큼만 고쳤을 때 더 붙을 유료 사용자**로 세웠습니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -210,10 +212,16 @@ struct PotentialBoard: View {
             }
             Text("유료 사용자 **\(AppFormat.count(Int(goal.payersNeeded.rounded(.up))))명**이 필요합니다(수수료 15%를 뗀 1인당 \(MoneyFormat.krw(goal.price * AppPotential.Benchmark.payout))).")
                 .font(.body)
-            Text("받은 사람의 2.1%가 사면(무료로 쓰다 사는 앱의 평균) 다운로드 \(AppFormat.count(Int(soft.rounded(.up))))건, 10.7%가 사면(처음부터 막는 앱) \(AppFormat.count(Int(hard.rounded(.up))))건입니다. 구독이면 달마다 쌓여 이보다 빨리 닿습니다.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if showsAll {
+                Text("받은 사람의 2.1%가 사면(무료로 쓰다 사는 앱의 평균) 다운로드 \(AppFormat.count(Int(soft.rounded(.up))))건, 10.7%가 사면(처음부터 막는 앱) \(AppFormat.count(Int(hard.rounded(.up))))건입니다. 구독이면 달마다 쌓여 이보다 빨리 닿습니다.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("다운로드로는 \(AppFormat.count(Int(soft.rounded(.up))))건쯤입니다.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -239,15 +247,21 @@ struct PotentialBoard: View {
     // MARK: - 거르기
 
     private func filterBar(_ ranked: [AppPotential]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(nil, title: "전체", count: ranked.count)
-                ForEach(AppPotential.Kind.allCases) { kind in
-                    let count = ranked.filter { $0.kind == kind }.count
-                    if count > 0 { chip(kind, title: kind.rawValue, count: count) }
+        HStack(spacing: 12) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    chip(nil, title: "전체", count: ranked.count)
+                    ForEach(AppPotential.Kind.allCases) { kind in
+                        let count = ranked.filter { $0.kind == kind }.count
+                        if count > 0 { chip(kind, title: kind.rawValue, count: count) }
+                    }
                 }
+                .padding(.vertical, 1)
             }
-            .padding(.vertical, 1)
+            Toggle("모든 항목", isOn: $showsAll)
+                .toggleStyle(.switch)
+                .fixedSize()
+                .help("끄면 카드마다 판정 · 할 일 · 깔때기 · 오를 몫만 보입니다")
         }
     }
 
@@ -355,17 +369,19 @@ struct PotentialBoard: View {
                     .foregroundStyle(voice.mustHaveShare.map { $0 >= VoiceDigest.mustHaveBar ? Color.green : .orange } ?? .secondary)
             }
 
-            if input.downloads > 0 {
-                Text(goal.reading(downloads: input.downloads))
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if showsAll {
+                if input.downloads > 0 {
+                    Text(goal.reading(downloads: input.downloads))
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
-            Text(facts(input))
-                .font(.body.monospacedDigit())
-                .foregroundStyle(.tertiary)
-                .lineLimit(2)
+                Text(facts(input))
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(2)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -419,6 +435,13 @@ struct PotentialBoard: View {
     }
 
     private var footnote: some View {
+        DetailFold(storageKey: "potential-standards", title: "판정 기준 보기",
+                   summary: "깔때기를 견주는 업계 평균과 \"고치면 더 붙을 유료\" 를 어림하는 법") {
+            standards
+        }
+    }
+
+    private var standards: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("기준은 업계 평균입니다(노출 → 조회 6~12%, 조회 → 받기 25% 안팎, 받기 → 유료 2.1% · 10.7%. Adapty · RevenueCat 공개 자료). 카테고리마다 크게 달라, 빨간 막대는 판결이 아니라 먼저 볼 곳입니다. 막대의 세로 금이 평균입니다.")
             Text("\"고치면 더 붙을 유료\" 는 노출을 그대로 두고 깔때기만 평균으로 올렸을 때의 어림입니다. 방치 여부는 스토어의 마지막 업데이트 날짜로 봅니다 — 들인 시간 자체는 허브가 모릅니다.")

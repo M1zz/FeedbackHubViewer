@@ -47,6 +47,8 @@ struct AppGridHome: View {
     /// "지금 급한 것" 을 끝까지 펼쳤나.
     @State private var showsAllUrgent = false
     @State private var showsAllVoices = false
+    /// 볼 것이 없는 앱의 카드도 펼쳤나. 기본은 접어 둔다 — 카드 서른 장 중 볼 것이 있는 앱만 먼저.
+    @AppStorage("home-shows-quiet") private var showsQuiet = false
     /// 누른 요약 카드 — 그 숫자를 앱마다 나눈 시트(`HomeSummaryDetail`).
     @State private var summaryDetail: HomeSummaryDetail.Kind?
     /// 첫 화면에서 연 리뷰 · 피드백 — 한 번 본 것은 다시 펴지 않는다. 줄마다 하나, 최근 500개만 둔다.
@@ -274,6 +276,10 @@ struct AppGridHome: View {
         // 치우는 것이지 일어난 일이 없어지는 것이 아니다. 구매를 읽었다고 "좋은 소식 없음" 이 되면 틀린 말이다.
         let unread = unread(all, freshOnly: false)
         let shown = sorted(filtered(unread))
+        // 거르거나 찾는 중이면 가르지 않는다 — 고른 것은 다 보여야 한다.
+        let splits = filter == .all && query.trimmingCharacters(in: .whitespaces).isEmpty
+        let busy = splits ? shown.filter(Self.needsLook) : shown
+        let quiet = splits ? shown.filter { !Self.needsLook($0) } : []
 
         GeometryReader { viewport in
         ScrollView {
@@ -309,30 +315,17 @@ struct AppGridHome: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 120)
                 } else {
-                    LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
-                        ForEach(shown) { row in
-                            tile(row)
-                                .modifier(HoverLift(isOff: reduceMotion))
-                                // 단추가 아니라 누른 자리를 받는 손짓 — 그 자리로 화면이 커지며 넘어간다.
-                                .onTapGesture(coordinateSpace: .named(Self.space)) { location in
-                                    open(row.project, at: location, in: viewport.size)
-                                }
-                                .accessibilityAction { store.open(project: row.project, section: nil) }
-                            .contextMenu {
-                                ForEach(row.signals) { signal in
-                                    Button("\(signal.kind.label) \(AppFormat.count(signal.count)) 보기") {
-                                        store.open(project: row.project, section: signal.kind.section)
-                                    }
-                                }
-                                if !row.signals.isEmpty { Divider() }
-                                Button("통계 열기") { store.open(project: row.project, section: .stats) }
-                                Button("피드백 열기") { store.open(project: row.project, section: .feedback) }
-                                Button("리뷰 열기") { store.open(project: row.project, section: .reviews) }
-                            }
-                        }
+                    if busy.isEmpty {
+                        Text("지금 볼 앱이 없습니다.")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        grid(busy, in: viewport.size)
                     }
-                    // 거르기 · 차례를 바꾸면 카드가 제자리를 찾아 미끄러진다.
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown.map(\.id))
+                    if !quiet.isEmpty {
+                        quietHeader(quiet.count)
+                        if showsQuiet { grid(quiet, in: viewport.size) }
+                    }
                 }
                 }
             }
@@ -356,6 +349,66 @@ struct AppGridHome: View {
         // 다운로드 선의 재료. 연결이 없으면 아무 일도 하지 않고, 받아 둔 날은 다시 받지 않는다.
         .task { await purchases.loadSales() }
         .task { await purchases.loadReceipts() }
+    }
+
+    /// 카드로 세울 앱인가 — 볼 표시가 있거나, 배포가 막혔거나 때가 됐다. 아니면 "조용한 앱" 으로 접는다.
+    static func needsLook(_ row: Row) -> Bool {
+        if !row.signals.isEmpty { return true }
+        switch row.cadence?.status {
+        case .blocked?, .overdue?, .soon?: return true
+        case .inFlight?, .fresh?, .unknown?, nil: return false
+        }
+    }
+
+    private func grid(_ rows: [Row], in size: CGSize) -> some View {
+        LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
+            ForEach(rows) { row in
+                tile(row)
+                    .modifier(HoverLift(isOff: reduceMotion))
+                    // 단추가 아니라 누른 자리를 받는 손짓 — 그 자리로 화면이 커지며 넘어간다.
+                    .onTapGesture(coordinateSpace: .named(Self.space)) { location in
+                        open(row.project, at: location, in: size)
+                    }
+                    .accessibilityAction { store.open(project: row.project, section: nil) }
+                    .contextMenu {
+                        ForEach(row.signals) { signal in
+                            Button("\(signal.kind.label) \(AppFormat.count(signal.count)) 보기") {
+                                store.open(project: row.project, section: signal.kind.section)
+                            }
+                        }
+                        if !row.signals.isEmpty { Divider() }
+                        Button("통계 열기") { store.open(project: row.project, section: .stats) }
+                        Button("피드백 열기") { store.open(project: row.project, section: .feedback) }
+                        Button("리뷰 열기") { store.open(project: row.project, section: .reviews) }
+                    }
+            }
+        }
+        // 거르기 · 차례를 바꾸면 카드가 제자리를 찾아 미끄러진다.
+        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
+    }
+
+    /// 접어 둔 "조용한 앱" 의 머리줄 — 누르면 그 앱들의 카드가 펴진다.
+    private func quietHeader(_ count: Int) -> some View {
+        Button {
+            withAnimation(listAnimation) { showsQuiet.toggle() }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "chevron.right")
+                    .rotationEffect(.degrees(showsQuiet ? 90 : 0))
+                    .foregroundStyle(.secondary)
+                Text("조용한 앱 \(AppFormat.count(count))개")
+                    .font(.headline)
+                Text("볼 것이 없고 배포할 때도 아닙니다")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityValue(showsQuiet ? "펼침" : "접힘")
     }
 
     /// 누른 자리를 적고 연다 — 앱 화면이 그 자리에서 다가온다(`SplitRootView`).
