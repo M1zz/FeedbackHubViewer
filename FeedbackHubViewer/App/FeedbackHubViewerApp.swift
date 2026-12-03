@@ -129,6 +129,11 @@ struct FeedbackHubViewerApp: App {
                     if QualityCensus.isRequested { await QualityCensus.run(store: store, keywords: keywords) }
                     // 잠재력 탭을 화면 없이 뽑는다: -PotentialCensus YES — `PotentialCensus` 참고.
                     if PotentialCensus.isRequested { await PotentialCensus.run(store: store, keywords: keywords, connect: purchases) }
+                    // 홈 카드의 표시를 화면 없이 뽑는다: -HomeCensus YES — `HomeCensus` 참고.
+                    if HomeCensus.isRequested {
+                        await HomeCensus.run(store: store, keywords: keywords, purchases: purchases,
+                                             design: designDocs, charts: charts, news: news)
+                    }
                     #endif
                 }
                 // 그리고 그 뒤로도. 위의 목록은 캐시가 그려진 순간의 것이고,
