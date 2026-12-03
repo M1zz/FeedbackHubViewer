@@ -381,10 +381,10 @@ struct QualityInputs {
             input.ratingCount = app.ratingCount
         }
 
-        // 최근 90일, 받은 지 3일이 지난 피드백 — 막 온 것은 아직 답할 차례가 아니다. 설문 응답은 뺀다.
+        // 최근 90일, 받은 지 3일이 지난 피드백 — 막 온 것은 아직 답할 차례가 아니다. 설문 응답 · 응원 한 마디는 뺀다.
         let now = Date()
         let support = store.feedback(for: project).filter { item in
-            guard !item.isVoice, let created = item.createdAt else { return false }
+            guard !item.isVoice, !item.isTipNote, let created = item.createdAt else { return false }
             return created >= now.addingTimeInterval(-90 * 86_400) && created <= now.addingTimeInterval(-3 * 86_400)
         }
         input.supportTotal = support.count

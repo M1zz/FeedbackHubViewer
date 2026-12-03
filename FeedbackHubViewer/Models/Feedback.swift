@@ -49,6 +49,8 @@ struct Feedback: HubRecord, Codable {
         case "voice.useful": return "한 문장 · 쓸모"
         case "voice.unmet": return "한 문장 · 아쉬움"
         case "voice.wish": return "한 문장 · 바람"
+        // LeeoKit 3.63 — 팁을 낸 뒤 감사 카드에서 남긴 한 마디.
+        case "tip": return "응원 한 마디"
         default: return type
         }
     }
@@ -57,6 +59,8 @@ struct Feedback: HubRecord, Codable {
 
     /// 앱이 먼저 물어 받은 한 문장. 사용자가 스스로 쓴 피드백과 다르게 보인다.
     var isVoice: Bool { feedbackType?.lowercased().hasPrefix("voice.") == true }
+    /// 팁을 낸 뒤 남긴 한 마디(LeeoKit 3.63). 고맙다는 인사라 답을 기다리는 문의로 세지 않는다.
+    var isTipNote: Bool { feedbackType?.trimmingCharacters(in: .whitespaces).lowercased() == "tip" }
 
     /// 그 사람이 받은 질문 — 답을 질문과 함께 읽어야 뜻이 선다. LeeoKit `LeeoVoiceQuestion` 과 같은 문장.
     var voiceQuestion: String? {
