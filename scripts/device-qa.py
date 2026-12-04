@@ -129,6 +129,13 @@ def simulator(platform):
             _simulators = {}
     key = SIM_RUNTIME.get(platform)
     runtimes = sorted((r for r in _simulators if key and f".SimRuntime.{key}-" in r), reverse=True)
+    if platform == "iOS":
+        # 파는 아이폰(iPhone 18 Pro 같은 이름) 중 가장 새 것을 먼저 — 시험판 런타임에만 있는 기기(iPhone Duo)는
+        # 시험 결제 세션이 첫 해 할인을 못 읽는 등 앱과 무관하게 테스트가 깨진다.
+        named = [(int(m.group(1)), runtime, d["udid"]) for runtime in runtimes for d in _simulators[runtime]
+                 if (m := re.fullmatch(r"iPhone (\d+) Pro", d.get("name", "")))]
+        if named:
+            return max(named)[2]
     for runtime in runtimes:
         devices = _simulators[runtime]
         if platform == "iOS":
@@ -357,7 +364,10 @@ def test_app(folder, device, packages, platform="iOS", scheme=None, project=None
         stem = re.sub(r"\W", "_", folder) + ("" if platform == "iOS" else "-" + platform)
         xcresult = os.path.join(WORK, "results", stem + ".xcresult")
         shutil.rmtree(xcresult, ignore_errors=True)
+        # 시뮬레이터를 복제해 나란히 돌리면 시험 결제 세션(SKTestSession) 같은 한 기기의 상태를 테스트끼리 밟는다
+        # (이어생각 연 구독 첫 해 반값이 복제본에서만 nil) — 한 기기에서 차례로. 이 맥도 덜 힘들다.
         code, out = run(common + ["test-without-building", "-enableCodeCoverage", "YES", "-resultBundlePath", xcresult,
+                                  "-parallel-testing-enabled", "NO",
                                   "-test-timeouts-enabled", "YES", "-maximum-test-execution-time-allowance", "300"], 2700)
         if os.path.exists(xcresult):
             unit, ui, failures = count_tests(xcresult)
