@@ -1,0 +1,914 @@
+diff --git a/FindMe/Assets.xcassets/AccentColor.colorset/Contents.json b/FindMe/Assets.xcassets/AccentColor.colorset/Contents.json
+index e0feb87..77d6f02 100644
+--- a/FindMe/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/FindMe/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.992",
+-          "green" : "0.463",
+-          "red" : "0.000"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA8",
++          "green": "0x45",
++          "blue": "0x00"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x74",
++          "green": "0x30",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9A",
++          "blue": "0x3D"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xBB",
++          "blue": "0x7A"
++        }
++      },
++      "idiom": "universal"
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/FindMe/Assets.xcassets/Bell.colorset/Contents.json b/FindMe/Assets.xcassets/Bell.colorset/Contents.json
+new file mode 100644
+index 0000000..77d6f02
+--- /dev/null
++++ b/FindMe/Assets.xcassets/Bell.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA8",
++          "green": "0x45",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x74",
++          "green": "0x30",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9A",
++          "blue": "0x3D"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xBB",
++          "blue": "0x7A"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FindMe/Assets.xcassets/Brass.colorset/Contents.json b/FindMe/Assets.xcassets/Brass.colorset/Contents.json
+new file mode 100644
+index 0000000..906bd4f
+--- /dev/null
++++ b/FindMe/Assets.xcassets/Brass.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0x5A",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6B",
++          "green": "0x46",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0x5A",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6B",
++          "green": "0x46",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FindMe/Assets.xcassets/OnBell.colorset/Contents.json b/FindMe/Assets.xcassets/OnBell.colorset/Contents.json
+new file mode 100644
+index 0000000..3821618
+--- /dev/null
++++ b/FindMe/Assets.xcassets/OnBell.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1F",
++          "green": "0x0D",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1F",
++          "green": "0x0D",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FindMe/Assets.xcassets/Ready.colorset/Contents.json b/FindMe/Assets.xcassets/Ready.colorset/Contents.json
+new file mode 100644
+index 0000000..a110659
+--- /dev/null
++++ b/FindMe/Assets.xcassets/Ready.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1B",
++          "green": "0x70",
++          "blue": "0x30"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x13",
++          "green": "0x52",
++          "blue": "0x24"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4F",
++          "green": "0xD2",
++          "blue": "0x71"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8B",
++          "green": "0xE5",
++          "blue": "0xA2"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FindMe/Assets.xcassets/Star.colorset/Contents.json b/FindMe/Assets.xcassets/Star.colorset/Contents.json
+new file mode 100644
+index 0000000..526bdff
+--- /dev/null
++++ b/FindMe/Assets.xcassets/Star.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB0",
++          "green": "0x74",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0x5A",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC2",
++          "blue": "0x3D"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD4",
++          "blue": "0x7A"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FindMe/Assets.xcassets/Warn.colorset/Contents.json b/FindMe/Assets.xcassets/Warn.colorset/Contents.json
+new file mode 100644
+index 0000000..ee8f567
+--- /dev/null
++++ b/FindMe/Assets.xcassets/Warn.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB8",
++          "green": "0x26",
++          "blue": "0x1C"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0x1C",
++          "blue": "0x14"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x82",
++          "blue": "0x78"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xB3",
++          "blue": "0xAD"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FindMe/HomeView.swift b/FindMe/HomeView.swift
+index 22b8382..91e67e4 100644
+--- a/FindMe/HomeView.swift
++++ b/FindMe/HomeView.swift
+@@ -154,7 +154,8 @@ struct DoorbellStatusCard: View {
+                     .font(.body.weight(.semibold))
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 12)
+-                    .background(Color.orange.opacity(0.15))
++                    .foregroundStyle(Color.warn)
++                    .background(Color.warn.opacity(0.12))
+                     .clipShape(RoundedRectangle(cornerRadius: 12))
+             }
+         case .failed:
+@@ -165,7 +166,8 @@ struct DoorbellStatusCard: View {
+                     .font(.body.weight(.semibold))
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 12)
+-                    .background(Color.red.opacity(0.1))
++                    .foregroundStyle(Color.warn)
++                    .background(Color.warn.opacity(0.12))
+                     .clipShape(RoundedRectangle(cornerRadius: 12))
+             }
+         }
+@@ -184,9 +186,8 @@ struct DoorbellStatusCard: View {
+     private var color: Color {
+         switch notificationManager.doorbellStatus {
+         case .checking: return .secondary
+-        case .ready: return .green
+-        case .notificationsOff, .noICloud: return .orange
+-        case .failed: return .red
++        case .ready: return .ready
++        case .notificationsOff, .noICloud, .failed: return .warn
+         }
+     }
+ 
+diff --git a/FindMe/NotificationsView.swift b/FindMe/NotificationsView.swift
+index ee34eb4..c72647d 100644
+--- a/FindMe/NotificationsView.swift
++++ b/FindMe/NotificationsView.swift
+@@ -32,7 +32,7 @@ struct NotificationsView: View {
+                         Button("지우기") {
+                             showingClearAlert = true
+                         }
+-                        .foregroundStyle(.red)
++                        .foregroundStyle(Color.warn)
+                     }
+                 }
+             }
+@@ -80,8 +80,8 @@ struct NotificationsView: View {
+                             .font(.headline)
+                             .frame(maxWidth: .infinity)
+                             .padding()
+-                            .background(Color.blue)
+-                            .foregroundStyle(.white)
++                            .background(Color.bell)
++                            .foregroundStyle(Color.onBell)
+                             .clipShape(RoundedRectangle(cornerRadius: 14))
+                     }
+                 } else {
+diff --git a/FindMe/QRDetailView.swift b/FindMe/QRDetailView.swift
+index 3331a8f..5d4f547 100644
+--- a/FindMe/QRDetailView.swift
++++ b/FindMe/QRDetailView.swift
+@@ -67,7 +67,7 @@ struct QRDetailView: View {
+                         copyURL()
+                     } label: {
+                         Image(systemName: copiedURL ? "checkmark" : "doc.on.doc")
+-                            .foregroundStyle(copiedURL ? .green : .blue)
++                            .foregroundStyle(copiedURL ? Color.ready : Color.bell)
+                     }
+                 }
+                 .padding(.horizontal, 16)
+@@ -87,7 +87,7 @@ struct QRDetailView: View {
+             if !locationData.name.isEmpty {
+                 HStack {
+                     Image(systemName: "text.bubble.fill")
+-                        .foregroundStyle(.blue)
++                        .foregroundStyle(Color.bell)
+                     Text(locationData.name)
+                         .font(.headline)
+                 }
+@@ -96,7 +96,7 @@ struct QRDetailView: View {
+             if !locationData.memo.isEmpty {
+                 HStack(alignment: .top) {
+                     Image(systemName: "note.text")
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(Color.bell)
+                     Text(locationData.memo)
+                         .font(.subheadline)
+                 }
+@@ -120,7 +120,7 @@ struct QRDetailView: View {
+                 ShareOptionButton(
+                     icon: "square.and.arrow.down",
+                     title: "이미지 저장",
+-                    color: .blue
++                    color: .bell
+                 ) {
+                     saveQRImage()
+                 }
+@@ -129,7 +129,7 @@ struct QRDetailView: View {
+                 ShareOptionButton(
+                     icon: "square.and.arrow.up",
+                     title: "공유",
+-                    color: .green
++                    color: .ready
+                 ) {
+                     shareQR()
+                 }
+@@ -138,7 +138,7 @@ struct QRDetailView: View {
+                 ShareOptionButton(
+                     icon: "door.left.hand.closed",
+                     title: "문패 저장",
+-                    color: .orange
++                    color: .brass
+                 ) {
+                     saveDoorSign()
+                 }
+@@ -156,7 +156,7 @@ struct QRDetailView: View {
+             if savedToPhotos {
+                 Text("사진에 저장되었습니다")
+                     .font(.body)
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(Color.ready)
+             }
+         }
+         .padding()
+@@ -296,7 +296,7 @@ struct DoorSignView: View {
+         VStack(spacing: 20) {
+             Image(systemName: "bell.fill")
+                 .font(.system(size: 44))
+-                .foregroundStyle(.blue)
++                .foregroundStyle(Color.bell)
+ 
+             Text("띵똥")
+                 .font(.system(size: 52, weight: .heavy))
+@@ -369,9 +369,9 @@ struct GuideRow: View {
+             Text("\(number)")
+                 .font(.caption)
+                 .fontWeight(.bold)
+-                .foregroundStyle(.white)
++                .foregroundStyle(Color.onBell)
+                 .frame(width: 20, height: 20)
+-                .background(Color.blue)
++                .background(Color.bell)
+                 .clipShape(Circle())
+ 
+             Text(text)
+diff --git a/FindMe/SavedLocationsView.swift b/FindMe/SavedLocationsView.swift
+index e775bd0..bd08105 100644
+--- a/FindMe/SavedLocationsView.swift
++++ b/FindMe/SavedLocationsView.swift
+@@ -72,8 +72,8 @@ struct SavedLocationsView: View {
+                     .font(.headline)
+                     .frame(maxWidth: .infinity)
+                     .padding()
+-                    .background(Color.blue)
+-                    .foregroundStyle(.white)
++                    .background(Color.bell)
++                    .foregroundStyle(Color.onBell)
+                     .clipShape(RoundedRectangle(cornerRadius: 14))
+             }
+         }
+@@ -98,7 +98,7 @@ struct SavedLocationsView: View {
+                             } label: {
+                                 Image(systemName: "star.slash")
+                             }
+-                            .tint(.yellow)
++                            .tint(Color.brass)
+                         }
+                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                             Button(role: .destructive) {
+@@ -124,7 +124,7 @@ struct SavedLocationsView: View {
+                             } label: {
+                                 Image(systemName: "star.fill")
+                             }
+-                            .tint(.yellow)
++                            .tint(Color.brass)
+                         }
+                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                             Button(role: .destructive) {
+@@ -152,12 +152,12 @@ struct LocationRow: View {
+                 // 아이콘
+                 ZStack {
+                     Circle()
+-                        .fill(Color.blue.opacity(0.1))
++                        .fill(Color.bell.opacity(0.12))
+                         .frame(width: 44, height: 44)
+ 
+                     Image(systemName: "bell.fill")
+                         .font(.title3)
+-                        .foregroundStyle(.blue)
++                        .foregroundStyle(Color.bell)
+                 }
+ 
+                 // 정보
+@@ -171,7 +171,7 @@ struct LocationRow: View {
+                         if location.isFavorite {
+                             Image(systemName: "star.fill")
+                                 .font(.caption)
+-                                .foregroundStyle(.yellow)
++                                .foregroundStyle(Color.star)
+                         }
+                     }
+ 
+@@ -190,10 +190,11 @@ struct LocationRow: View {
+                 Spacer()
+ 
+                 Image(systemName: "qrcode")
+-                    .foregroundStyle(.blue)
++                    .foregroundStyle(Color.bell)
+             }
+             .padding(.vertical, 4)
+         }
++        .tint(.primary) // 줄 글자는 앱 색이 아닌 기본 글자색으로
+     }
+ }
+ 
+diff --git a/FindMe/SettingsView.swift b/FindMe/SettingsView.swift
+index 7f8b611..0db01c8 100644
+--- a/FindMe/SettingsView.swift
++++ b/FindMe/SettingsView.swift
+@@ -64,7 +64,7 @@ struct SettingsView: View {
+                         HStack {
+                             Image(systemName: "appclip")
+                                 .font(.title)
+-                                .foregroundStyle(.blue)
++                                .foregroundStyle(Color.bell)
+ 
+                             VStack(alignment: .leading, spacing: 4) {
+                                 Text("App Clip 지원")
+@@ -213,19 +213,19 @@ struct HowToUseView: View {
+                     VStack(alignment: .leading, spacing: 12) {
+                         HStack(alignment: .top, spacing: 12) {
+                             Image(systemName: "1.circle.fill")
+-                                .foregroundStyle(.blue)
++                                .foregroundStyle(Color.bell)
+                             Text("카메라로 QR 스캔")
+                         }
+ 
+                         HStack(alignment: .top, spacing: 12) {
+                             Image(systemName: "2.circle.fill")
+-                                .foregroundStyle(.blue)
++                                .foregroundStyle(Color.bell)
+                             Text("App Clip 카드가 나타남")
+                         }
+ 
+                         HStack(alignment: .top, spacing: 12) {
+                             Image(systemName: "3.circle.fill")
+-                                .foregroundStyle(.blue)
++                                .foregroundStyle(Color.bell)
+                             Text("탭하면 바로 메모를 확인!")
+                         }
+                     }
+@@ -233,7 +233,7 @@ struct HowToUseView: View {
+ 
+                     Text("앱 설치 없이 바로 사용 가능")
+                         .font(.caption)
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(Color.ready)
+                         .padding(.top, 8)
+                 }
+             }
+@@ -254,9 +254,9 @@ struct StepView: View {
+         HStack(alignment: .top, spacing: 16) {
+             Text("\(number)")
+                 .font(.headline)
+-                .foregroundStyle(.white)
++                .foregroundStyle(Color.onBell)
+                 .frame(width: 28, height: 28)
+-                .background(Color.blue)
++                .background(Color.bell)
+                 .clipShape(Circle())
+ 
+             VStack(alignment: .leading, spacing: 4) {
+@@ -282,7 +282,7 @@ struct TipView: View {
+         HStack(alignment: .top, spacing: 12) {
+             Image(systemName: icon)
+                 .font(.title3)
+-                .foregroundStyle(.orange)
++                .foregroundStyle(Color.bell)
+                 .frame(width: 28)
+ 
+             VStack(alignment: .leading, spacing: 4) {
+@@ -314,19 +314,19 @@ struct AppClipSetupGuideView: View {
+ 
+                     HStack {
+                         Image(systemName: "checkmark.circle.fill")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(Color.ready)
+                         Text("10MB 미만의 작은 크기")
+                     }
+ 
+                     HStack {
+                         Image(systemName: "checkmark.circle.fill")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(Color.ready)
+                         Text("QR, NFC, 링크로 실행")
+                     }
+ 
+                     HStack {
+                         Image(systemName: "checkmark.circle.fill")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(Color.ready)
+                         Text("설치 없이 즉시 사용")
+                     }
+                 }

@@ -1,0 +1,1013 @@
+diff --git a/ThinkFlow/Assets.xcassets/AccentColor.colorset/Contents.json b/ThinkFlow/Assets.xcassets/AccentColor.colorset/Contents.json
+index 60d8ab4..2ecd748 100644
+--- a/ThinkFlow/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/ThinkFlow/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.200",
+-          "green" : "0.584",
+-          "red" : "1.000"
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9D",
++          "green": "0x4B",
++          "blue": "0x00",
++          "alpha": "1.000"
+         }
+-      },
+-      "idiom" : "universal"
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6D",
++          "green": "0x33",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x45",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xCD",
++          "blue": "0xA8",
++          "alpha": "1.000"
++        }
++      }
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Assets.xcassets/Bookmark.colorset/Contents.json b/ThinkFlow/Assets.xcassets/Bookmark.colorset/Contents.json
+new file mode 100644
+index 0000000..2ecd748
+--- /dev/null
++++ b/ThinkFlow/Assets.xcassets/Bookmark.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9D",
++          "green": "0x4B",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6D",
++          "green": "0x33",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x45",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xCD",
++          "blue": "0xA8",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Assets.xcassets/Clipping.colorset/Contents.json b/ThinkFlow/Assets.xcassets/Clipping.colorset/Contents.json
+new file mode 100644
+index 0000000..38a8df2
+--- /dev/null
++++ b/ThinkFlow/Assets.xcassets/Clipping.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0A",
++          "green": "0x65",
++          "blue": "0x70",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x07",
++          "green": "0x48",
++          "blue": "0x50",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4F",
++          "green": "0xD1",
++          "blue": "0xDC",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA3",
++          "green": "0xEB",
++          "blue": "0xF0",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Assets.xcassets/Highlighter.colorset/Contents.json b/ThinkFlow/Assets.xcassets/Highlighter.colorset/Contents.json
+new file mode 100644
+index 0000000..35a4415
+--- /dev/null
++++ b/ThinkFlow/Assets.xcassets/Highlighter.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7A",
++          "green": "0x3F",
++          "blue": "0xC4",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4F",
++          "green": "0x22",
++          "blue": "0x87",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC4",
++          "green": "0x9B",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xE3",
++          "green": "0xCF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Assets.xcassets/InkBlue.colorset/Contents.json b/ThinkFlow/Assets.xcassets/InkBlue.colorset/Contents.json
+new file mode 100644
+index 0000000..ae8a09f
+--- /dev/null
++++ b/ThinkFlow/Assets.xcassets/InkBlue.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x5B",
++          "blue": "0xC7",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x13",
++          "green": "0x3A",
++          "blue": "0x85",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6E",
++          "green": "0xA8",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xBF",
++          "green": "0xD9",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Assets.xcassets/NotepadPaper.colorset/Contents.json b/ThinkFlow/Assets.xcassets/NotepadPaper.colorset/Contents.json
+new file mode 100644
+index 0000000..93a467b
+--- /dev/null
++++ b/ThinkFlow/Assets.xcassets/NotepadPaper.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xF7",
++          "blue": "0xEE",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xF3",
++          "blue": "0xE3",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x20",
++          "blue": "0x18",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2E",
++          "green": "0x22",
++          "blue": "0x18",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Assets.xcassets/OnBookmark.colorset/Contents.json b/ThinkFlow/Assets.xcassets/OnBookmark.colorset/Contents.json
+new file mode 100644
+index 0000000..ca60f11
+--- /dev/null
++++ b/ThinkFlow/Assets.xcassets/OnBookmark.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x24",
++          "green": "0x11",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x24",
++          "green": "0x11",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Assets.xcassets/Stamp.colorset/Contents.json b/ThinkFlow/Assets.xcassets/Stamp.colorset/Contents.json
+new file mode 100644
+index 0000000..8fed999
+--- /dev/null
++++ b/ThinkFlow/Assets.xcassets/Stamp.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x25",
++          "green": "0x7D",
++          "blue": "0x35",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1C",
++          "green": "0x5D",
++          "blue": "0x28",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x51",
++          "green": "0xCF",
++          "blue": "0x66",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7E",
++          "green": "0xE0",
++          "blue": "0x8F",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ThinkFlow/Views/BridgeEditorView.swift b/ThinkFlow/Views/BridgeEditorView.swift
+index b60c14e..33e830c 100644
+--- a/ThinkFlow/Views/BridgeEditorView.swift
++++ b/ThinkFlow/Views/BridgeEditorView.swift
+@@ -34,11 +34,11 @@ struct BridgeEditorView: View {
+                         }
+                     }
+                     .padding(16)
+-                    .background(Color.orange.opacity(0.04))
++                    .background(ThinkPalette.notepadPaper)
+                     .clipShape(RoundedRectangle(cornerRadius: 14))
+                     .overlay(
+                         RoundedRectangle(cornerRadius: 14)
+-                            .stroke(Color.orange.opacity(hasContent ? 0.3 : 0.1), lineWidth: 1.5)
++                            .stroke(ThinkPalette.bookmark.opacity(hasContent ? 0.3 : 0.1), lineWidth: 1.5)
+                     )
+ 
+                     Spacer(minLength: 80)
+diff --git a/ThinkFlow/Views/ContinueThinkingSheet.swift b/ThinkFlow/Views/ContinueThinkingSheet.swift
+index 080f1ec..87f20f1 100644
+--- a/ThinkFlow/Views/ContinueThinkingSheet.swift
++++ b/ThinkFlow/Views/ContinueThinkingSheet.swift
+@@ -174,7 +174,7 @@ struct ContinueThinkingSheet: View {
+                         if !prefill.isEmpty && newThoughts.isEmpty {
+                             Text("여기서 끊어뒀어요")
+                                 .font(.caption.weight(.semibold))
+-                                .foregroundStyle(.orange)
++                                .foregroundStyle(ThinkPalette.bookmark)
+                                 .padding(.top, 2)
+                         }
+                         PostEditor(text: $draft,
+@@ -295,7 +295,7 @@ struct ContinueThinkingSheet: View {
+                                     .font(.subheadline)
+                                     .fontWeight(.semibold)
+                             }
+-                            .tint(.teal)
++                            .tint(ThinkPalette.clipping)
+                             .disabled(refDraftIsEmpty)
+                             .accessibilityHint("입력한 자료를 이 생각 흐름에 붙입니다")
+                         }
+@@ -312,7 +312,7 @@ struct ContinueThinkingSheet: View {
+                         VStack(alignment: .leading, spacing: 2) {
+                             Text("조사 결과·자료 붙이기")
+                                 .font(.subheadline.weight(.medium))
+-                                .foregroundStyle(.teal)
++                                .foregroundStyle(ThinkPalette.clipping)
+                             Text("예: 클로드에게 물어본 결과 정리")
+                                 .font(.caption)
+                                 .foregroundStyle(.secondary)
+@@ -428,11 +428,11 @@ struct ContinueThinkingSheet: View {
+                 }
+             }
+             .padding(16)
+-            .background(.orange.opacity(0.04))
++            .background(ThinkPalette.notepadPaper)
+             .clipShape(RoundedRectangle(cornerRadius: 14))
+             .overlay(
+                 RoundedRectangle(cornerRadius: 14)
+-                    .stroke(Color.orange.opacity(hasNextPoint ? 0.3 : 0.1), lineWidth: 1.5)
++                    .stroke(ThinkPalette.bookmark.opacity(hasNextPoint ? 0.3 : 0.1), lineWidth: 1.5)
+             )
+         }
+         .onAppear { isNextFocused = true }
+@@ -444,7 +444,7 @@ struct ContinueThinkingSheet: View {
+         VStack(spacing: 4) {
+             HStack {
+                 Image(systemName: "brain.head.profile")
+-                    .foregroundStyle(.purple.opacity(0.5))
++                    .foregroundStyle(ThinkPalette.highlighter.opacity(0.5))
+                 Text(sessionStart, style: .timer)
+                     .font(.caption)
+                     .monospacedDigit()
+@@ -465,7 +465,7 @@ struct ContinueThinkingSheet: View {
+                         .font(.body)
+                         .frame(minHeight: 44)
+                 }
+-                .tint(.purple)
++                .tint(ThinkPalette.highlighter)
+                 .accessibilityHint("이어생각 Pro를 소개하는 화면을 엽니다")
+             }
+         }
+diff --git a/ThinkFlow/Views/EntryRowView.swift b/ThinkFlow/Views/EntryRowView.swift
+index bbfdc1b..89fa406 100644
+--- a/ThinkFlow/Views/EntryRowView.swift
++++ b/ThinkFlow/Views/EntryRowView.swift
+@@ -26,16 +26,16 @@ struct EntryRowView: View {
+ 
+     private func accent(for layer: Int) -> Color {
+         switch layer {
+-        case 1: return .blue
+-        case 2: return .purple
+-        case 3: return .orange
++        case 1: return ThinkPalette.inkBlue
++        case 2: return ThinkPalette.highlighter
++        case 3: return ThinkPalette.bookmark
+         default: return .gray.opacity(0.5)
+         }
+     }
+ 
+     // 자료(조사 결과)는 생각과 시각적으로 구분되는 청록색을 쓴다.
+     private var rowAccent: Color {
+-        entry.isReference ? .teal : accent(for: entry.layer)
++        entry.isReference ? ThinkPalette.clipping : accent(for: entry.layer)
+     }
+ 
+     /// 내 생각은 '나', 붙여 둔 자료는 그 출처가 글쓴이다 — 내 스레드에 달린 남의 답글처럼 읽힌다.
+@@ -126,7 +126,7 @@ struct EntryRowView: View {
+                         }
+                     } label: {
+                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
+-                            .foregroundStyle(copied ? Color.green : Color.secondary)
++                            .foregroundStyle(copied ? ThinkPalette.stamp : Color.secondary)
+                             .contentTransition(.symbolEffect(.replace))
+                             .frame(minWidth: 28, minHeight: 28, alignment: .leading)
+                             .contentShape(Rectangle())
+diff --git a/ThinkFlow/Views/LayerBadge.swift b/ThinkFlow/Views/LayerBadge.swift
+index 00525e3..a8c12eb 100644
+--- a/ThinkFlow/Views/LayerBadge.swift
++++ b/ThinkFlow/Views/LayerBadge.swift
+@@ -1,14 +1,35 @@
+ import SwiftUI
+ 
++// MARK: - 필기구 색 (앱 공통)
++
++/// 이어생각의 색 — 종이 위 필기구에서 따왔다. 값은 Assets 의 colorset (라이트 · 다크 · 고대비 넷).
++/// 글자로 쓰는 색은 모두 바탕 대비 4.5:1 이상, 고대비에서 7:1 이상.
++enum ThinkPalette {
++    /// 책갈피 — 끊어둔 문장 · 요약 단계 · 구매 단추 (앱 아이콘의 주황)
++    static let bookmark = Color("Bookmark")
++    /// 책갈피 색 바탕 위 글자
++    static let onBookmark = Color("OnBookmark")
++    /// 파란 잉크 — 정리 단계
++    static let inkBlue = Color("InkBlue")
++    /// 형광펜 — 핵심 단계
++    static let highlighter = Color("Highlighter")
++    /// 스크랩 — 붙여 둔 자료
++    static let clipping = Color("Clipping")
++    /// 도장 — 복사됨
++    static let stamp = Color("Stamp")
++    /// 메모지 — 끊어둘 문장을 적는 칸
++    static let notepadPaper = Color("NotepadPaper")
++}
++
+ // MARK: - Progressive Summarization 레이어 시각 규칙 (앱 공통)
+ 
+ extension ThoughtEntry {
+     /// 레이어별 강조색 — 메모=회색, 정리=파랑, 핵심=보라, 요약=주황
+     var layerAccent: Color {
+         switch layer {
+-        case 1: return .blue
+-        case 2: return .purple
+-        case 3: return .orange
++        case 1: return ThinkPalette.inkBlue
++        case 2: return ThinkPalette.highlighter
++        case 3: return ThinkPalette.bookmark
+         default: return Color.gray.opacity(0.5)
+         }
+     }
+diff --git a/ThinkFlow/Views/ProPaywallView.swift b/ThinkFlow/Views/ProPaywallView.swift
+index 18ad7a3..865f875 100644
+--- a/ThinkFlow/Views/ProPaywallView.swift
++++ b/ThinkFlow/Views/ProPaywallView.swift
+@@ -75,7 +75,7 @@ struct ProPaywallView: View {
+                 }
+             }
+         }
+-        .tint(.orange)
++        .tint(ThinkPalette.bookmark)
+         #if os(macOS)
+         .frame(minWidth: 520, idealWidth: 600, minHeight: 640, idealHeight: 820)
+         #endif
+@@ -96,7 +96,7 @@ struct ProPaywallView: View {
+         VStack(spacing: 10) {
+             Image(systemName: "brain.head.profile")
+                 .font(.system(size: 48))
+-                .foregroundStyle(.orange.gradient)
++                .foregroundStyle(ThinkPalette.bookmark.gradient)
+                 .symbolRenderingMode(.hierarchical)
+                 .accessibilityHidden(true)
+             Text("이어생각 Pro")
+@@ -208,7 +208,7 @@ struct ProPaywallView: View {
+             HStack(alignment: .top, spacing: 12) {
+                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                     .font(.title3)
+-                    .foregroundStyle(selected ? Color.orange : Color.secondary)
++                    .foregroundStyle(selected ? ThinkPalette.bookmark : Color.secondary)
+                     .accessibilityHidden(true)
+                 VStack(alignment: .leading, spacing: 4) {
+                     layout {
+@@ -233,7 +233,7 @@ struct ProPaywallView: View {
+             .background(Color.groupedRaised, in: RoundedRectangle(cornerRadius: 14))
+             .overlay(
+                 RoundedRectangle(cornerRadius: 14)
+-                    .strokeBorder(selected ? Color.orange : .clear, lineWidth: 2)
++                    .strokeBorder(selected ? ThinkPalette.bookmark : .clear, lineWidth: 2)
+             )
+             .contentShape(RoundedRectangle(cornerRadius: 14))
+         }
+@@ -258,14 +258,14 @@ struct ProPaywallView: View {
+         } label: {
+             ZStack {
+                 if pro.isWorking {
+-                    ProgressView().tint(.white)
++                    ProgressView().tint(ThinkPalette.onBookmark)
+                 } else {
+                     Text(title).font(.headline)
+                 }
+             }
+             .frame(maxWidth: .infinity, minHeight: 52)
+-            .foregroundStyle(.white)
+-            .background(.orange.gradient, in: RoundedRectangle(cornerRadius: 14))
++            .foregroundStyle(ThinkPalette.onBookmark)
++            .background(ThinkPalette.bookmark, in: RoundedRectangle(cornerRadius: 14))
+         }
+         .buttonStyle(.plain)
+         .disabled(product == nil || pro.isWorking)
+@@ -290,7 +290,7 @@ struct ProPaywallView: View {
+         VStack(spacing: 8) {
+             Label("이어생각 Pro를 쓰고 있어요", systemImage: "checkmark.seal.fill")
+                 .font(.headline)
+-                .foregroundStyle(.orange)
++                .foregroundStyle(ThinkPalette.bookmark)
+             if pro.isLegacy {
+                 Text("유료 기능이 생기기 전부터 써 주셔서, Pro를 평생 그대로 드려요.")
+                     .font(.body)
+@@ -397,7 +397,7 @@ struct ProComparisonTable: View {
+                     .gridColumnAlignment(.center)
+                 Text(verbatim: "Pro")
+                     .font(.headline)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(ThinkPalette.bookmark)
+                     .gridColumnAlignment(.center)
+             }
+             .accessibilityHidden(true)
+@@ -426,7 +426,7 @@ struct ProComparisonTable: View {
+         case .included:
+             Image(systemName: "checkmark")
+                 .font(.body.weight(.semibold))
+-                .foregroundStyle(.orange)
++                .foregroundStyle(ThinkPalette.bookmark)
+         case .excluded:
+             Image(systemName: "minus")
+                 .font(.body)
+@@ -463,7 +463,7 @@ struct ProSettingsSection: View {
+         Section {
+             if pro.hasPro {
+                 Label("이어생각 Pro를 쓰고 있어요", systemImage: "checkmark.seal.fill")
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(ThinkPalette.bookmark)
+                 if pro.isLegacy {
+                     Text("유료 기능이 생기기 전부터 써 주셔서, Pro를 평생 그대로 드려요.")
+                         .foregroundStyle(.secondary)
+@@ -556,6 +556,6 @@ struct ProGraduationSheet: View {
+         LeeoGraduationOfferView(graduate: pro.product(ThinkFlowPro.graduateID)) {
+             await pro.didPurchaseElsewhere()
+         }
+-        .tint(.orange)
++        .tint(ThinkPalette.bookmark)
+     }
+ }
+diff --git a/ThinkFlow/Views/ThreadCardView.swift b/ThinkFlow/Views/ThreadCardView.swift
+index c10f16f..f4c72db 100644
+--- a/ThinkFlow/Views/ThreadCardView.swift
++++ b/ThinkFlow/Views/ThreadCardView.swift
+@@ -28,7 +28,7 @@ struct PostAvatar: View {
+         ZStack {
+             if case .bridge = kind {
+                 // 아직 올리지 않은 글 — 채우지 않고 점선으로
+-                Circle().strokeBorder(Color.orange.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [3, 2.5]))
++                Circle().strokeBorder(ThinkPalette.bookmark.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [3, 2.5]))
+             } else {
+                 Circle().fill(fill)
+             }
+@@ -38,11 +38,11 @@ struct PostAvatar: View {
+             case .reference:
+                 Image(systemName: "paperclip")
+                     .font(.system(size: size * 0.42, weight: .semibold))
+-                    .foregroundStyle(.teal)
++                    .foregroundStyle(ThinkPalette.clipping)
+             case .bridge:
+                 Image(systemName: "arrow.turn.down.right")
+                     .font(.system(size: size * 0.46, weight: .bold))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(ThinkPalette.bookmark)
+             }
+         }
+         .frame(width: size, height: size)
+@@ -52,8 +52,8 @@ struct PostAvatar: View {
+     private var fill: Color {
+         switch kind {
+         case .thought: return Color.raisedBackground
+-        case .reference: return Color.teal.opacity(0.14)
+-        case .bridge: return Color.orange.opacity(0.16)
++        case .reference: return ThinkPalette.clipping.opacity(0.14)
++        case .bridge: return ThinkPalette.bookmark.opacity(0.16)
+         }
+     }
+ }
+@@ -170,7 +170,7 @@ struct BridgePost: View {
+             VStack(alignment: .leading, spacing: 3) {
+                 Text(title)
+                     .font(.caption.weight(.semibold))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(ThinkPalette.bookmark)
+                 Text(text)
+                     .font(prominent ? .title3 : .body)
+                     .fontWeight(.semibold)
+diff --git a/ThinkFlow/Views/ThreadDetailView.swift b/ThinkFlow/Views/ThreadDetailView.swift
+index 8966a62..5b3d715 100644
+--- a/ThinkFlow/Views/ThreadDetailView.swift
++++ b/ThinkFlow/Views/ThreadDetailView.swift
+@@ -239,7 +239,7 @@ struct ThreadDetailView: View {
+                     VStack(alignment: .leading, spacing: 3) {
+                         Text("끊어둔 문장")
+                             .font(.caption.weight(.semibold))
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(ThinkPalette.bookmark)
+                         Text("기세가 있을 때 문장을 끊어두세요.\n다음에 열면 뇌가 자동으로 이어받습니다.")
+                             .font(.subheadline)
+                             .foregroundStyle(.secondary)

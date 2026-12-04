@@ -1,0 +1,1657 @@
+diff --git a/DontGoMart/Assets.xcassets/HalfAmber.colorset/Contents.json b/DontGoMart/Assets.xcassets/HalfAmber.colorset/Contents.json
+new file mode 100644
+index 0000000..4fd3b45
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/HalfAmber.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xAD",
++          "green": "0x4A",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x7A",
++          "green": "0x33",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA3",
++          "blue": "0x47"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC6",
++          "blue": "0x8C"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/MartCyan.colorset/Contents.json b/DontGoMart/Assets.xcassets/MartCyan.colorset/Contents.json
+new file mode 100644
+index 0000000..48dc55f
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/MartCyan.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0A",
++          "green": "0x7F",
++          "blue": "0xA8"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x06",
++          "green": "0x5F",
++          "blue": "0x80"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x64",
++          "green": "0xD2",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x9B",
++          "green": "0xE3",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/MartGreen.colorset/Contents.json b/DontGoMart/Assets.xcassets/MartGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..4a89cb6
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/MartGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x24",
++          "green": "0x87",
++          "blue": "0x3E"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x16",
++          "green": "0x62",
++          "blue": "0x2B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4C",
++          "green": "0xD4",
++          "blue": "0x71"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8E",
++          "green": "0xEB",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/MartMint.colorset/Contents.json b/DontGoMart/Assets.xcassets/MartMint.colorset/Contents.json
+new file mode 100644
+index 0000000..c4aba1f
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/MartMint.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0E",
++          "green": "0x8A",
++          "blue": "0x6A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x08",
++          "green": "0x63",
++          "blue": "0x4C"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x63",
++          "green": "0xE6",
++          "blue": "0xC4"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x9A",
++          "green": "0xF0",
++          "blue": "0xD9"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/MartOrange.colorset/Contents.json b/DontGoMart/Assets.xcassets/MartOrange.colorset/Contents.json
+new file mode 100644
+index 0000000..3c0ba8d
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/MartOrange.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC2",
++          "green": "0x5A",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0x3F",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9F",
++          "blue": "0x45"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC3",
++          "blue": "0x85"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/MartTeal.colorset/Contents.json b/DontGoMart/Assets.xcassets/MartTeal.colorset/Contents.json
+new file mode 100644
+index 0000000..0071281
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/MartTeal.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x80",
++          "blue": "0x77"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0F",
++          "green": "0x5F",
++          "blue": "0x58"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x5A",
++          "green": "0xD8",
++          "blue": "0xCC"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x93",
++          "green": "0xE8",
++          "blue": "0xDF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/OnPink.colorset/Contents.json b/DontGoMart/Assets.xcassets/OnPink.colorset/Contents.json
+index fe8cac1..4ab25ad 100644
+--- a/DontGoMart/Assets.xcassets/OnPink.colorset/Contents.json
++++ b/DontGoMart/Assets.xcassets/OnPink.colorset/Contents.json
+@@ -1,60 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "red" : "1.000",
+-          "green" : "1.000",
+-          "blue" : "1.000"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x3D",
++          "green": "0x0F",
++          "blue": "0x0E"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     },
+     {
+-      "appearances" : [
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
+         {
+-          "appearance" : "luminosity",
+-          "value" : "dark"
++          "appearance": "contrast",
++          "value": "high"
+         }
+-      ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "red" : "1.000",
+-          "green" : "1.000",
+-          "blue" : "1.000"
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2A",
++          "green": "0x06",
++          "blue": "0x05"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
+     },
+     {
+-      "appearances" : [
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x00",
++          "green": "0x00",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
+         {
+-          "appearance" : "luminosity",
+-          "value" : "dark"
++          "appearance": "luminosity",
++          "value": "dark"
+         },
+         {
+-          "appearance" : "contrast",
+-          "value" : "high"
++          "appearance": "contrast",
++          "value": "high"
+         }
+-      ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "red" : "0.000",
+-          "green" : "0.000",
+-          "blue" : "0.000"
+-        }
+-      },
+-      "idiom" : "universal"
++      ]
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+ }
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/OpenGreen.colorset/Contents.json b/DontGoMart/Assets.xcassets/OpenGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..8f8680c
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/OpenGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1E",
++          "green": "0x7A",
++          "blue": "0x35"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0E",
++          "green": "0x52",
++          "blue": "0x21"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4C",
++          "green": "0xD4",
++          "blue": "0x71"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8E",
++          "green": "0xEB",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/Pink.colorset/Contents.json b/DontGoMart/Assets.xcassets/Pink.colorset/Contents.json
+index 6465558..8fe3fe2 100644
+--- a/DontGoMart/Assets.xcassets/Pink.colorset/Contents.json
++++ b/DontGoMart/Assets.xcassets/Pink.colorset/Contents.json
+@@ -1,78 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "display-p3",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.529",
+-          "green" : "0.537",
+-          "red" : "0.929"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xED",
++          "green": "0x89",
++          "blue": "0x87"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     },
+     {
+-      "appearances" : [
+-        {
+-          "appearance" : "contrast",
+-          "value" : "high"
+-        }
+-      ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "red" : "0.690",
+-          "green" : "0.247",
+-          "blue" : "0.239"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8F",
++          "green": "0x2B",
++          "blue": "0x29"
+         }
+       },
+-      "idiom" : "universal"
+-    },
+-    {
+-      "appearances" : [
++      "idiom": "universal",
++      "appearances": [
+         {
+-          "appearance" : "luminosity",
+-          "value" : "dark"
++          "appearance": "contrast",
++          "value": "high"
+         }
+-      ],
+-      "color" : {
+-        "color-space" : "display-p3",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.529",
+-          "green" : "0.537",
+-          "red" : "0.929"
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xED",
++          "green": "0x89",
++          "blue": "0x87"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
+     },
+     {
+-      "appearances" : [
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA8",
++          "blue": "0xA5"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
+         {
+-          "appearance" : "luminosity",
+-          "value" : "dark"
++          "appearance": "luminosity",
++          "value": "dark"
+         },
+         {
+-          "appearance" : "contrast",
+-          "value" : "high"
+-        }
+-      ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "red" : "1.000",
+-          "green" : "0.659",
+-          "blue" : "0.647"
++          "appearance": "contrast",
++          "value": "high"
+         }
+-      },
+-      "idiom" : "universal"
++      ]
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+ }
+\ No newline at end of file
+diff --git a/DontGoMart/Assets.xcassets/PriceRed.colorset/Contents.json b/DontGoMart/Assets.xcassets/PriceRed.colorset/Contents.json
+new file mode 100644
+index 0000000..d9b45ef
+--- /dev/null
++++ b/DontGoMart/Assets.xcassets/PriceRed.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC8",
++          "green": "0x20",
++          "blue": "0x1E"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8E",
++          "green": "0x15",
++          "blue": "0x15"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x6F",
++          "blue": "0x6B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA9",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMart/Model/MartModel.swift b/DontGoMart/Model/MartModel.swift
+index 5002f2a..60358dc 100644
+--- a/DontGoMart/Model/MartModel.swift
++++ b/DontGoMart/Model/MartModel.swift
+@@ -323,15 +323,15 @@ extension MartType {
+         case .normal(let branch):
+             switch branch {
+             case .sunday:    return .blue
+-            case .wednesday: return .cyan
+-            case .mixed:     return .teal
+-            case .jeju:      return .mint
++            case .wednesday: return Color("MartCyan")
++            case .mixed:     return Color("MartTeal")
++            case .jeju:      return Color("MartMint")
+             }
+         case .costco(let branch):
+             switch branch {
+             case .normal: return .red
+-            case .daegu:  return .orange
+-            case .ilsan:  return .green
++            case .daegu:  return Color("MartOrange")
++            case .ilsan:  return Color("MartGreen")
+             case .ulsan:  return .purple
+             }
+         case .custom(let id):
+diff --git a/DontGoMart/Screen/AnnouncementBanner.swift b/DontGoMart/Screen/AnnouncementBanner.swift
+index 86657f1..ef8f6f7 100644
+--- a/DontGoMart/Screen/AnnouncementBanner.swift
++++ b/DontGoMart/Screen/AnnouncementBanner.swift
+@@ -20,7 +20,7 @@ struct AnnouncementBanner: View {
+     @Environment(\.openURL) private var openURL
+ 
+     private var tint: Color {
+-        announcement.style == .warning ? .orange : Color("Pink")
++        announcement.style == .warning ? Color("HalfAmber") : Color("Pink")
+     }
+ 
+     private var symbolName: String {
+diff --git a/DontGoMart/Screen/ClosedDayCalendarView.swift b/DontGoMart/Screen/ClosedDayCalendarView.swift
+index 962b1da..40f92bb 100644
+--- a/DontGoMart/Screen/ClosedDayCalendarView.swift
++++ b/DontGoMart/Screen/ClosedDayCalendarView.swift
+@@ -77,7 +77,7 @@ struct ClosedDayCalendarView: View {
+                     // 아랍어 요일(الأربعاء)은 짧은 이름도 길다 — 한 줄에 맞춰 줄인다
+                     .lineLimit(1)
+                     .minimumScaleFactor(0.5)
+-                    .foregroundColor(index == 0 ? .red : .secondary)
++                    .foregroundColor(index == 0 ? Color("PriceRed") : .secondary)
+                     .frame(maxWidth: .infinity)
+             }
+         }
+@@ -138,14 +138,14 @@ struct ClosedDayCalendarView: View {
+             )
+             .overlay(
+                 RoundedRectangle(cornerRadius: 12)
+-                    .stroke(isToday(value.date) && !isSelected ? Color("Pink") : Color.clear, lineWidth: 1.5)
++                    .stroke(isToday(value.date) && !isSelected ? Color("PriceRed") : Color.clear, lineWidth: 1.5)
+             )
+         }
+     }
+ 
+     private func dayTextColor(isSelected: Bool, isClosed: Bool, date: Date) -> Color {
+         if isSelected { return Color("OnPink") }
+-        if isWeekend(date) { return .red }
++        if isWeekend(date) { return Color("PriceRed") }
+         return .primary
+     }
+ 
+diff --git a/DontGoMart/Screen/ClosedDaysView.swift b/DontGoMart/Screen/ClosedDaysView.swift
+index 9394b41..44763fb 100644
+--- a/DontGoMart/Screen/ClosedDaysView.swift
++++ b/DontGoMart/Screen/ClosedDaysView.swift
+@@ -302,7 +302,7 @@ struct ClosedDaysView: View {
+             isShowingSettings.toggle()
+         }) {
+             Image(systemName: "gearshape")
+-                .foregroundStyle(Color("Pink"))
++                .foregroundStyle(Color("PriceRed"))
+         }
+         .accessibilityLabel(Text("설정"))
+         .accessibilityHint(Text("매장 선택 및 알림 설정 화면을 엽니다"))
+@@ -380,9 +380,9 @@ struct ClosedDaysView: View {
+ 
+     private func todayStatusColor(hasNoSelection: Bool, allClosed: Bool, hasClosedMart: Bool) -> Color {
+         if hasNoSelection { return .gray }
+-        if allClosed { return .red }
+-        if hasClosedMart { return .orange }
+-        return .green
++        if allClosed { return Color("PriceRed") }
++        if hasClosedMart { return Color("HalfAmber") }
++        return Color("OpenGreen")
+     }
+ 
+     private func todayStatusText(hasNoSelection: Bool, allClosed: Bool, hasClosedMart: Bool, todayClosedMarts: [MetaMartsClosedDays]) -> some View {
+@@ -397,18 +397,18 @@ struct ClosedDaysView: View {
+             } else if allClosed {
+                 Text("오늘 휴무예요")
+                     .font(.title.bold())
+-                    .foregroundColor(.red)
++                    .foregroundColor(Color("PriceRed"))
+             } else if hasClosedMart {
+                 Text("일부만 휴무예요")
+                     .font(.title2.bold())
+-                    .foregroundColor(.orange)
++                    .foregroundColor(Color("HalfAmber"))
+                 Text(todayClosedMarts.map { $0.type.displayName }.joined(separator: ", "))
+                     .font(.subheadline)
+                     .foregroundColor(.secondary)
+             } else {
+                 Text("오늘 영업해요")
+                     .font(.title.bold())
+-                    .foregroundColor(.green)
++                    .foregroundColor(Color("OpenGreen"))
+             }
+         }
+     }
+@@ -533,10 +533,10 @@ struct ClosedDaysView: View {
+                     .foregroundColor(.secondary)
+                 Text("\(dayNumber)")
+                     .font(.title.bold())
+-                    .foregroundColor(isSunday ? .red : .primary)
++                    .foregroundColor(isSunday ? Color("PriceRed") : .primary)
+                 Text(weekdaySymbol)
+                     .font(.caption2.bold())
+-                    .foregroundColor(isSunday ? .red : .secondary)
++                    .foregroundColor(isSunday ? Color("PriceRed") : .secondary)
+             }
+             .frame(minWidth: dateBlockWidth, minHeight: dateBlockHeight)
+             .background(
+@@ -548,7 +548,7 @@ struct ClosedDaysView: View {
+             VStack(alignment: .leading, spacing: 6) {
+                 Text(relativeDayPhrase(date: date, days: days))
+                     .font(isNext ? .title3.bold() : .subheadline.bold())
+-                    .foregroundColor(isSoon ? Color("Pink") : .primary)
++                    .foregroundColor(isSoon ? Color("PriceRed") : .primary)
+ 
+                 ForEach(marts) { mart in
+                     HStack(spacing: 8) {
+diff --git a/DontGoMart/Screen/CustomMartEditView.swift b/DontGoMart/Screen/CustomMartEditView.swift
+index c548814..1eb713b 100644
+--- a/DontGoMart/Screen/CustomMartEditView.swift
++++ b/DontGoMart/Screen/CustomMartEditView.swift
+@@ -277,8 +277,8 @@ struct PatternEditorView: View {
+                         .fontWeight(.semibold)
+                         .frame(maxWidth: .infinity)
+                         .frame(height: 44)
+-                        .background(selected ? Color.pink : Color(.systemGray5))
+-                        .foregroundColor(selected ? .white : weekdayColor(weekday))
++                        .background(selected ? Color("Pink") : Color(.systemGray5))
++                        .foregroundColor(selected ? Color("OnPink") : weekdayColor(weekday))
+                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                 }
+                 .buttonStyle(.plain)
+@@ -304,7 +304,7 @@ struct PatternEditorView: View {
+ 
+     private func weekdayColor(_ weekday: Weekday) -> Color {
+         switch weekday {
+-        case .sunday: return .red
++        case .sunday: return Color("PriceRed")
+         case .saturday: return .blue
+         default: return .primary
+         }
+@@ -472,7 +472,7 @@ struct PatternGridView: View {
+ 
+     private func weekdayColor(_ weekday: Weekday) -> Color {
+         switch weekday {
+-        case .sunday: return .red
++        case .sunday: return Color("PriceRed")
+         case .saturday: return .blue
+         default: return .primary
+         }
+@@ -491,7 +491,7 @@ struct GridCellButton: View {
+         Button(action: onTap) {
+             ZStack {
+                 RoundedRectangle(cornerRadius: 8)
+-                    .fill(isSelected ? Color.pink : Color(.systemGray5))
++                    .fill(isSelected ? Color("Pink") : Color(.systemGray5))
+                     .frame(maxWidth: .infinity)
+                     .aspectRatio(1, contentMode: .fit)
+ 
+@@ -499,7 +499,7 @@ struct GridCellButton: View {
+                     Image(systemName: "checkmark")
+                         .font(.caption)
+                         .fontWeight(.bold)
+-                        .foregroundColor(.white)
++                        .foregroundColor(Color("OnPink"))
+                 }
+             }
+         }
+diff --git a/DontGoMart/Screen/PaywallView.swift b/DontGoMart/Screen/PaywallView.swift
+index 65a8975..c65667e 100644
+--- a/DontGoMart/Screen/PaywallView.swift
++++ b/DontGoMart/Screen/PaywallView.swift
+@@ -43,7 +43,7 @@ struct PaywallView: View {
+                     if let message = plans.failureMessage, !plans.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Color("HalfAmber"))
+                     }
+                     legal
+                 }
+@@ -149,7 +149,7 @@ struct PaywallView: View {
+                     ForEach(columns, id: \.self) { tier in
+                         Text(verbatim: shortName(tier))
+                             .font(.body.weight(.semibold))
+-                            .foregroundStyle(tier == plans.tier ? Color("Pink") : .primary)
++                            .foregroundStyle(tier == plans.tier ? Color("PriceRed") : .primary)
+                             .frame(width: cellWidth)
+                     }
+                 }
+@@ -225,7 +225,7 @@ struct PaywallView: View {
+                 if plans.tier == tier {
+                     Text("지금 쓰는 칸")
+                         .font(.body.weight(.semibold))
+-                        .foregroundStyle(Color("Pink"))
++                        .foregroundStyle(Color("PriceRed"))
+                 }
+                 Spacer(minLength: 0)
+             }
+diff --git a/DontGoMart/Screen/RestaurantViews.swift b/DontGoMart/Screen/RestaurantViews.swift
+index 2cb3636..b8e6d1e 100644
+--- a/DontGoMart/Screen/RestaurantViews.swift
++++ b/DontGoMart/Screen/RestaurantViews.swift
+@@ -115,7 +115,7 @@ struct RestaurantDayCell: View {
+         VStack(spacing: 6) {
+             Text(Weekday.symbol(calendarWeekday: weekdayIndex))
+                 .font(.body.weight(.semibold))
+-                .foregroundColor(weekdayIndex == 1 ? .red : (weekdayIndex == 7 ? .blue : .primary))
++                .foregroundColor(weekdayIndex == 1 ? Color("PriceRed") : (weekdayIndex == 7 ? .blue : .primary))
+                 .lineLimit(1)
+                 .minimumScaleFactor(0.6)
+             Text("\(Calendar.app.component(.day, from: day.date))")
+@@ -426,7 +426,7 @@ struct RestaurantEditView: View {
+         } else if let importMessage {
+             Label(importMessage, systemImage: importSucceeded ? "checkmark.circle.fill" : "exclamationmark.circle")
+                 .font(.body)
+-                .foregroundColor(importSucceeded ? .green : .orange)
++                .foregroundColor(importSucceeded ? Color("OpenGreen") : Color("HalfAmber"))
+         }
+     }
+ 
+diff --git a/DontGoMart/Screen/SettingsView.swift b/DontGoMart/Screen/SettingsView.swift
+index da06208..ab22b91 100644
+--- a/DontGoMart/Screen/SettingsView.swift
++++ b/DontGoMart/Screen/SettingsView.swift
+@@ -160,21 +160,21 @@ struct SettingsView: View {
+             martToggle(
+                 martType: .normal(type: .wednesday),
+                 icon: "cart.fill",
+-                color: .cyan,
++                color: Color("MartCyan"),
+                 label: String(localized: "대형마트 (수요일 휴무)_label", defaultValue: "Supermarket (Wednesday closed)")
+             )
+ 
+             martToggle(
+                 martType: .normal(type: .mixed),
+                 icon: "cart.fill",
+-                color: .teal,
++                color: Color("MartTeal"),
+                 label: String(localized: "대형마트 (울산 혼합)_label", defaultValue: "Supermarket (Ulsan mixed)")
+             )
+ 
+             martToggle(
+                 martType: .normal(type: .jeju),
+                 icon: "cart.fill",
+-                color: .mint,
++                color: Color("MartMint"),
+                 label: String(localized: "대형마트 (제주)_label", defaultValue: "Supermarket (Jeju)")
+             )
+ 
+@@ -189,14 +189,14 @@ struct SettingsView: View {
+             martToggle(
+                 martType: .costco(type: .daegu),
+                 icon: "building.2.fill",
+-                color: .orange,
++                color: Color("MartOrange"),
+                 label: String(localized: "코스트코 대구점_label", defaultValue: "Costco Daegu")
+             )
+ 
+             martToggle(
+                 martType: .costco(type: .ilsan),
+                 icon: "building.2.fill",
+-                color: .green,
++                color: Color("MartGreen"),
+                 label: String(localized: "코스트코 일산점_label", defaultValue: "Costco Ilsan")
+             )
+ 
+diff --git a/DontGoMartWidget/Assets.xcassets/MartCyan.colorset/Contents.json b/DontGoMartWidget/Assets.xcassets/MartCyan.colorset/Contents.json
+new file mode 100644
+index 0000000..48dc55f
+--- /dev/null
++++ b/DontGoMartWidget/Assets.xcassets/MartCyan.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0A",
++          "green": "0x7F",
++          "blue": "0xA8"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x06",
++          "green": "0x5F",
++          "blue": "0x80"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x64",
++          "green": "0xD2",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x9B",
++          "green": "0xE3",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMartWidget/Assets.xcassets/MartGreen.colorset/Contents.json b/DontGoMartWidget/Assets.xcassets/MartGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..4a89cb6
+--- /dev/null
++++ b/DontGoMartWidget/Assets.xcassets/MartGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x24",
++          "green": "0x87",
++          "blue": "0x3E"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x16",
++          "green": "0x62",
++          "blue": "0x2B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4C",
++          "green": "0xD4",
++          "blue": "0x71"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8E",
++          "green": "0xEB",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMartWidget/Assets.xcassets/MartMint.colorset/Contents.json b/DontGoMartWidget/Assets.xcassets/MartMint.colorset/Contents.json
+new file mode 100644
+index 0000000..c4aba1f
+--- /dev/null
++++ b/DontGoMartWidget/Assets.xcassets/MartMint.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0E",
++          "green": "0x8A",
++          "blue": "0x6A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x08",
++          "green": "0x63",
++          "blue": "0x4C"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x63",
++          "green": "0xE6",
++          "blue": "0xC4"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x9A",
++          "green": "0xF0",
++          "blue": "0xD9"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMartWidget/Assets.xcassets/MartOrange.colorset/Contents.json b/DontGoMartWidget/Assets.xcassets/MartOrange.colorset/Contents.json
+new file mode 100644
+index 0000000..3c0ba8d
+--- /dev/null
++++ b/DontGoMartWidget/Assets.xcassets/MartOrange.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC2",
++          "green": "0x5A",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0x3F",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9F",
++          "blue": "0x45"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC3",
++          "blue": "0x85"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DontGoMartWidget/Assets.xcassets/MartTeal.colorset/Contents.json b/DontGoMartWidget/Assets.xcassets/MartTeal.colorset/Contents.json
+new file mode 100644
+index 0000000..0071281
+--- /dev/null
++++ b/DontGoMartWidget/Assets.xcassets/MartTeal.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x80",
++          "blue": "0x77"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0F",
++          "green": "0x5F",
++          "blue": "0x58"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x5A",
++          "green": "0xD8",
++          "blue": "0xCC"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x93",
++          "green": "0xE8",
++          "blue": "0xDF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file

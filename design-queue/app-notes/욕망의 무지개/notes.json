@@ -1,0 +1,83 @@
+{
+ "app": "욕망의 무지개",
+ "screens": [
+  "rainbow",
+  "day"
+ ],
+ "palette": [
+  {
+   "role": "프리즘 파랑 (AccentColor)",
+   "use": "앱 색 — 고른 탭 · 오늘 날짜 · 남는 시간 알약 · 끝낸 단계 · 링크와 아이콘 (시스템 파랑이던 앱 색 전부, 고대비 값이 새로 생김)",
+   "light": "#0060C7",
+   "lightHC": "#00438F",
+   "dark": "#5AA9FF",
+   "darkHC": "#8CC4FF",
+   "contrast": {
+    "light": 5.01,
+    "lightHC": 7.73,
+    "dark": 5.68,
+    "darkHC": 7.27
+   }
+  },
+  {
+   "role": "프리즘 바탕 (PrismFill)",
+   "use": "흰 글자가 올라가는 꽉 찬 단추 13개 (다크에서도 흰 글자가 읽히게 앱 색보다 진하게)",
+   "light": "#0060C7",
+   "lightHC": "#00438F",
+   "dark": "#0A6BD6",
+   "darkHC": "#0052AD",
+   "contrast": {
+    "light": 6.0,
+    "lightHC": 9.55,
+    "dark": 5.14,
+    "darkHC": 7.47
+   }
+  },
+  {
+   "role": "노을 주황 (SunsetOrange)",
+   "use": "마감이 가까운 D-날 · 경고 · 복구 안 됨 · 빈 시간에 집을 조각 · 지금 차례 단계",
+   "light": "#AA4407",
+   "lightHC": "#7C2F04",
+   "dark": "#FFA552",
+   "darkHC": "#FFC48A",
+   "contrast": {
+    "light": 4.98,
+    "lightHC": 7.54,
+    "dark": 6.95,
+    "darkHC": 8.34
+   }
+  },
+  {
+   "role": "풀밭 초록 (MeadowGreen)",
+   "use": "끝낸 일 체크 · 되살림 · Pro 표시 · 여유 있는 날",
+   "light": "#1C7431",
+   "lightHC": "#12521F",
+   "dark": "#4FD072",
+   "darkHC": "#8BE3A3",
+   "contrast": {
+    "light": 4.92,
+    "lightHC": 7.62,
+    "dark": 6.82,
+    "darkHC": 8.38
+   }
+  }
+ ],
+ "changes": [
+  "앱 색을 시스템 파랑에서 AccentColor colorset(프리즘 파랑, 4 모양)으로 — 아이폰 에셋에 AccentColor 가 없어 시스템 파랑이 쓰이던 자리",
+  "주황 글자 · 틴트 41곳 → 노을 주황 (하루 화면 '조각 N개' · '빈 시간에 집을 조각' · D-날 알약 · 남는 시간 1시간 미만 · VaultViews 경고 포함)",
+  "초록 글자 · 틴트 34곳 → 풀밭 초록 (체크 · 되살림 · Pro · 여유 단계)",
+  "설정의 노랑 별 1곳 → 노을 주황",
+  "꽉 찬 단추(.borderedProminent) 13곳에 .tint(.prismFill) — 다크에서 흰 글자 5.1:1",
+  "맥(무지개 공방)도 공유 파일(VaultViews)을 쓰므로 맥 에셋에 SunsetOrange · MeadowGreen colorset 을 같이 넣음 — 맥 스킴 빌드 통과. 맥 전용 화면의 주황 · 초록은 손대지 않음",
+  "대비는 흰 · 그룹 바탕(#F2F2F7) · 다크 #1C1C1E/#2C2C2E/#000 · 12% 색 칩 바탕 중 가장 나쁜 쪽으로 잼 (Fill 은 흰 글자 기준)",
+  "찍기용 DEBUG 인자 셋(색과 무관): -iPadDemoTab day 로 하루 탭 열기, -dayScrollEnd YES 로 하루 화면 아래로 내리기, 예시 할 일의 두 단계를 '조각'으로 표시"
+ ],
+ "concerns": [
+  "무지개 주간 첫 화면은 일정 칸(무지개 색 채움)이 대부분이라 바뀐 색은 고른 탭 · 오늘 날짜 파랑뿐 — 변화는 하루 화면에서 보임",
+  "무지개 일정 색(Rainbow hex)과 하루 화면의 블록 · 조각 동그라미 채움(카테고리 없을 때 시스템 주황)은 사용자 구분 색이라 그대로 둠. 다크에서 조각 동그라미의 흰 번개 아이콘 대비는 약함(전과 같음)",
+  "일정 가져오기의 '선택한 일정 추가' 단추가 시스템 초록 바탕 + 흰 글자(약 2.2:1) — 그대로 둠. PrismFill 처럼 진한 초록 바탕을 하나 더 두면 해결",
+  "첫 실행 체크 동그라미(FirstRunStart)는 풀밭 초록 채움 위 흰 체크라 다크에서 대비가 약함",
+  "밀도 색 스케일(WeekDensityView · DensityChartView · 위젯)과 위젯의 주황 글자는 그대로 — 위젯 타깃에 에셋 카탈로그가 없음",
+  "맥 앱 전용 화면(무지개 공방)의 주황 · 초록 글자 수십 곳은 이번 시안 범위 밖"
+ ]
+}

@@ -1,0 +1,729 @@
+diff --git a/BartenderPractice/Assets.xcassets/AccentColor.colorset/Contents.json b/BartenderPractice/Assets.xcassets/AccentColor.colorset/Contents.json
+index c64fb58..ba47879 100644
+--- a/BartenderPractice/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/BartenderPractice/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.302",
+-          "green" : "0.424",
+-          "red" : "0.804"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA8",
++          "green": "0x4A",
++          "blue": "0x2C"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x7E",
++          "green": "0x37",
++          "blue": "0x20"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xE0",
++          "green": "0x8A",
++          "blue": "0x6C"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF0",
++          "green": "0xB2",
++          "blue": "0x9C"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/BartenderPractice/Assets.xcassets/BarAmber.colorset/Contents.json b/BartenderPractice/Assets.xcassets/BarAmber.colorset/Contents.json
+new file mode 100644
+index 0000000..ec878e5
+--- /dev/null
++++ b/BartenderPractice/Assets.xcassets/BarAmber.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x9A",
++          "green": "0x58",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6E",
++          "green": "0x3F",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF2",
++          "green": "0xA9",
++          "blue": "0x3B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xCB",
++          "blue": "0x7A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BartenderPractice/Assets.xcassets/BarCherry.colorset/Contents.json b/BartenderPractice/Assets.xcassets/BarCherry.colorset/Contents.json
+new file mode 100644
+index 0000000..ad6cf52
+--- /dev/null
++++ b/BartenderPractice/Assets.xcassets/BarCherry.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC0",
++          "green": "0x28",
++          "blue": "0x3C"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8E",
++          "green": "0x1C",
++          "blue": "0x2B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x7A",
++          "blue": "0x88"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xAB",
++          "blue": "0xB4"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BartenderPractice/Assets.xcassets/BarLime.colorset/Contents.json b/BartenderPractice/Assets.xcassets/BarLime.colorset/Contents.json
+new file mode 100644
+index 0000000..c1d1fa1
+--- /dev/null
++++ b/BartenderPractice/Assets.xcassets/BarLime.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2B",
++          "green": "0x7A",
++          "blue": "0x2E"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1D",
++          "green": "0x5A",
++          "blue": "0x20"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x7F",
++          "green": "0xD4",
++          "blue": "0x6A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xAC",
++          "green": "0xE8",
++          "blue": "0x9C"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BartenderPractice/Assets.xcassets/BarOnFill.colorset/Contents.json b/BartenderPractice/Assets.xcassets/BarOnFill.colorset/Contents.json
+new file mode 100644
+index 0000000..b415896
+--- /dev/null
++++ b/BartenderPractice/Assets.xcassets/BarOnFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x0E",
++          "blue": "0x14"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x0E",
++          "blue": "0x14"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BartenderPractice/Assets.xcassets/BarPlum.colorset/Contents.json b/BartenderPractice/Assets.xcassets/BarPlum.colorset/Contents.json
+new file mode 100644
+index 0000000..70c3ae0
+--- /dev/null
++++ b/BartenderPractice/Assets.xcassets/BarPlum.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6E",
++          "green": "0x3A",
++          "blue": "0x6E"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4F",
++          "green": "0x27",
++          "blue": "0x50"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB9",
++          "green": "0x8A",
++          "blue": "0xB9"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD5",
++          "green": "0xB6",
++          "blue": "0xD5"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BartenderPractice/HomeView.swift b/BartenderPractice/HomeView.swift
+index 4cfb400..e22c767 100644
+--- a/BartenderPractice/HomeView.swift
++++ b/BartenderPractice/HomeView.swift
+@@ -14,19 +14,19 @@ struct HomeView: View {
+                             path.append(.practice(cocktail))
+                         }
+                     } label: {
+-                        ModeRow(icon: "shuffle", color: .orange,
++                        ModeRow(icon: "shuffle", color: BarPalette.copper,
+                                 title: "랜덤 실습",
+                                 subtitle: "40종 중 한 잔을 무작위로 주문받습니다")
+                     }
+ 
+                     NavigationLink(value: Route.recipeList) {
+-                        ModeRow(icon: "list.bullet.rectangle", color: .blue,
++                        ModeRow(icon: "list.bullet.rectangle", color: BarPalette.plum,
+                                 title: "칵테일 골라서 실습",
+                                 subtitle: "레시피를 보고 원하는 칵테일로 연습")
+                     }
+ 
+                     NavigationLink(value: Route.mockExam) {
+-                        ModeRow(icon: "timer", color: .red,
++                        ModeRow(icon: "timer", color: BarPalette.cherry,
+                                 title: "모의고사",
+                                 subtitle: "실제 시험처럼 3잔 · 7분")
+                     }
+@@ -57,7 +57,7 @@ struct HomeView: View {
+                                         Spacer()
+                                         Text("평균 \(item.average)점")
+                                             .font(.body)
+-                                            .foregroundStyle(item.average >= ScoreBreakdown.passLine ? Color.green : Color.red)
++                                            .foregroundStyle(item.average >= ScoreBreakdown.passLine ? BarPalette.lime : BarPalette.cherry)
+                                     }
+                                 }
+                             }
+@@ -79,11 +79,11 @@ struct HomeView: View {
+                                         Text("모의고사")
+                                             .font(.body)
+                                             .padding(.horizontal, 6).padding(.vertical, 2)
+-                                            .background(Capsule().fill(Color.red.opacity(0.15)))
++                                            .background(Capsule().fill(BarPalette.cherry.opacity(0.15)))
+                                     }
+                                     Text("\(record.score.total)점")
+                                         .fontWeight(.semibold)
+-                                        .foregroundStyle(record.score.isPassed ? Color.green : Color.red)
++                                        .foregroundStyle(record.score.isPassed ? BarPalette.lime : BarPalette.cherry)
+                                 }
+                             }
+                         }
+@@ -143,12 +143,12 @@ struct ModeRow: View {
+         HStack(spacing: 14) {
+             Image(systemName: icon)
+                 .font(.title3)
+-                .foregroundStyle(.white)
++                .foregroundStyle(BarPalette.onFill)
+                 .frame(width: 40, height: 40)
+                 .background(RoundedRectangle(cornerRadius: 10).fill(color))
+             VStack(alignment: .leading, spacing: 2) {
+-                Text(title).font(.headline).foregroundStyle(.primary)
+-                Text(subtitle).font(.body).foregroundStyle(.secondary)
++                Text(title).font(.headline).foregroundStyle(Color.primary)
++                Text(subtitle).font(.body).foregroundStyle(Color.secondary)
+             }
+             Spacer()
+         }
+@@ -179,3 +179,19 @@ struct StatTile: View {
+     HomeView()
+         .environmentObject(HistoryStore())
+ }
++
++/// 바 색 — 라이트 · 다크 · 고대비 4모양 colorset. 글자는 바탕 대비 4.5:1(고대비 7:1) 이상.
++enum BarPalette {
++    /// 구리 바 도구 — 앱 색(AccentColor)
++    static let copper = Color.accentColor
++    /// 위스키 호박색 — 양이 틀린 재료
++    static let amber = Color("BarAmber")
++    /// 라임 — 합격 · 정답
++    static let lime = Color("BarLime")
++    /// 체리 — 불합격 · 오답 · 시간 임박
++    static let cherry = Color("BarCherry")
++    /// 자두색(아이콘 색) — 골라서 실습
++    static let plum = Color("BarPlum")
++    /// 색 바탕 위 글자 · 아이콘 (라이트 흰색, 다크 짙은 색)
++    static let onFill = Color("BarOnFill")
++}
+diff --git a/BartenderPractice/MockExamView.swift b/BartenderPractice/MockExamView.swift
+index 0580b64..91c9474 100644
+--- a/BartenderPractice/MockExamView.swift
++++ b/BartenderPractice/MockExamView.swift
+@@ -58,7 +58,7 @@ struct MockExamView: View {
+                 Spacer()
+                 Label(timeString, systemImage: "timer")
+                     .font(.body.monospacedDigit().weight(.semibold))
+-                    .foregroundStyle(remaining <= 60 ? Color.red : Color.primary)
++                    .foregroundStyle(remaining <= 60 ? BarPalette.cherry : Color.primary)
+             }
+             ScrollView(.horizontal, showsIndicators: false) {
+                 HStack(spacing: 6) {
+@@ -69,7 +69,7 @@ struct MockExamView: View {
+                             .padding(.vertical, 4)
+                             .background(
+                                 Capsule().fill(index == currentIndex ? Color.accentColor.opacity(0.2)
+-                                               : entry.result != nil ? Color.green.opacity(0.15)
++                                               : entry.result != nil ? BarPalette.lime.opacity(0.15)
+                                                : Color.secondary.opacity(0.12))
+                             )
+                     }
+@@ -116,7 +116,7 @@ struct MockExamView: View {
+                     if timedOut {
+                         Label("제한시간 7분 초과 — 미완성 칵테일은 0점 처리", systemImage: "clock.badge.exclamationmark")
+                             .font(.body)
+-                            .foregroundStyle(.red)
++                            .foregroundStyle(BarPalette.cherry)
+                     } else {
+                         Text("소요시간 \(String(format: "%d:%02d", (7 * 60 - remaining) / 60, (7 * 60 - remaining) % 60))")
+                             .font(.body)
+@@ -141,7 +141,7 @@ struct MockExamView: View {
+                                 Text(entry.cocktail.englishName)
+                                 Spacer()
+                                 Text("\(result.breakdown.total)점")
+-                                    .foregroundStyle(result.breakdown.isPassed ? Color.green : Color.red)
++                                    .foregroundStyle(result.breakdown.isPassed ? BarPalette.lime : BarPalette.cherry)
+                                     .fontWeight(.semibold)
+                             }
+                         }
+@@ -150,7 +150,7 @@ struct MockExamView: View {
+                         }
+                     } else {
+                         Label("미완성 — 0점", systemImage: "xmark.circle")
+-                            .foregroundStyle(.red)
++                            .foregroundStyle(BarPalette.cherry)
+                     }
+                 }
+             }
+diff --git a/BartenderPractice/RecipeViews.swift b/BartenderPractice/RecipeViews.swift
+index c391df7..edfefea 100644
+--- a/BartenderPractice/RecipeViews.swift
++++ b/BartenderPractice/RecipeViews.swift
+@@ -52,7 +52,7 @@ struct RecipeListView: View {
+                 .padding(.horizontal, 12)
+                 .padding(.vertical, 6)
+                 .background(Capsule().fill(isSelected ? Color.accentColor : Color.secondary.opacity(0.15)))
+-                .foregroundStyle(isSelected ? Color.white : Color.primary)
++                .foregroundStyle(isSelected ? BarPalette.onFill : Color.primary)
+         }
+         .buttonStyle(.plain)
+     }
+diff --git a/BartenderPractice/ResultView.swift b/BartenderPractice/ResultView.swift
+index 1fe389e..c8951a3 100644
+--- a/BartenderPractice/ResultView.swift
++++ b/BartenderPractice/ResultView.swift
+@@ -80,7 +80,7 @@ struct ScoreHeader: View {
+                     .stroke(Color.secondary.opacity(0.2), lineWidth: 12)
+                 Circle()
+                     .trim(from: 0, to: CGFloat(breakdown.total) / 100)
+-                    .stroke(breakdown.isPassed ? Color.green : Color.red,
++                    .stroke(breakdown.isPassed ? BarPalette.lime : BarPalette.cherry,
+                             style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                     .rotationEffect(.degrees(-90))
+                 VStack {
+@@ -95,7 +95,7 @@ struct ScoreHeader: View {
+ 
+             Text(breakdown.isPassed ? "합격" : "불합격")
+                 .font(.title3.bold())
+-                .foregroundStyle(breakdown.isPassed ? Color.green : Color.red)
++                .foregroundStyle(breakdown.isPassed ? BarPalette.lime : BarPalette.cherry)
+             Text("합격선 \(ScoreBreakdown.passLine)점")
+                 .font(.body)
+                 .foregroundStyle(.secondary)
+@@ -118,7 +118,7 @@ struct CompareRow: View {
+         VStack(alignment: .leading, spacing: 6) {
+             HStack {
+                 Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+-                    .foregroundStyle(isCorrect ? Color.green : Color.red)
++                    .foregroundStyle(isCorrect ? BarPalette.lime : BarPalette.cherry)
+                 Text(title).font(.headline)
+                 Spacer()
+                 Text("\(points) / \(max)점")
+@@ -130,10 +130,10 @@ struct CompareRow: View {
+             } else {
+                 Text("선택: \(chosen)")
+                     .font(.body)
+-                    .foregroundStyle(.red)
++                    .foregroundStyle(BarPalette.cherry)
+                 Text("정답: \(expected)")
+                     .font(.body)
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(BarPalette.lime)
+             }
+         }
+         .padding(.vertical, 4)
+@@ -145,10 +145,10 @@ struct IngredientCheckRow: View {
+ 
+     private var icon: (name: String, color: Color) {
+         switch check.status {
+-        case .correct: return ("checkmark.circle.fill", .green)
+-        case .wrongAmount: return ("exclamationmark.triangle.fill", .orange)
+-        case .missing: return ("minus.circle.fill", .red)
+-        case .extra: return ("xmark.circle.fill", .red)
++        case .correct: return ("checkmark.circle.fill", BarPalette.lime)
++        case .wrongAmount: return ("exclamationmark.triangle.fill", BarPalette.amber)
++        case .missing: return ("minus.circle.fill", BarPalette.cherry)
++        case .extra: return ("xmark.circle.fill", BarPalette.cherry)
+         }
+     }
+ 

@@ -1,0 +1,2488 @@
+diff --git a/IndonesianSmallTalk/App/ContentView.swift b/IndonesianSmallTalk/App/ContentView.swift
+index 05743f2..05072a3 100644
+--- a/IndonesianSmallTalk/App/ContentView.swift
++++ b/IndonesianSmallTalk/App/ContentView.swift
+@@ -180,7 +180,7 @@ struct ContentView: View {
+                     icon: "square.and.pencil",
+                     title: "직접 만들기",
+                     subtitle: "대화 노드를 직접 입력해요",
+-                    color: .blue
++                    color: Brand.blue
+                 ) {
+                     withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) { showAddMenu = false }
+                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { showAddScenario = true }
+diff --git a/IndonesianSmallTalk/Assets.xcassets/AccentColor.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/AccentColor.colorset/Contents.json
+index 4f560d8..fda5e55 100644
+--- a/IndonesianSmallTalk/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/IndonesianSmallTalk/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : { "alpha" : "1.000", "blue" : "0.792", "green" : "0.298", "red" : "0.231" }
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x3B",
++          "green": "0x4C",
++          "blue": "0xCA"
++        }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     },
+     {
+-      "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : { "alpha" : "1.000", "blue" : "1.000", "green" : "0.580", "red" : "0.490" }
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x3A",
++          "blue": "0xA6"
++        }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8C",
++          "green": "0x9E",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB3",
++          "green": "0xBF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
+     }
+   ],
+-  "info" : { "author" : "xcode", "version" : 1 }
+-}
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/Cabai.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/Cabai.colorset/Contents.json
+new file mode 100644
+index 0000000..59a8f9c
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/Cabai.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xBF",
++          "green": "0x24",
++          "blue": "0x1D"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x90",
++          "green": "0x1A",
++          "blue": "0x15"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x80",
++          "blue": "0x77"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xAA",
++          "blue": "0xA4"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/CabaiFill.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/CabaiFill.colorset/Contents.json
+new file mode 100644
+index 0000000..0189cc1
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/CabaiFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xBF",
++          "green": "0x24",
++          "blue": "0x1D"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x90",
++          "green": "0x1A",
++          "blue": "0x15"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xBF",
++          "green": "0x24",
++          "blue": "0x1D"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x90",
++          "green": "0x1A",
++          "blue": "0x15"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/Daun.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/Daun.colorset/Contents.json
+new file mode 100644
+index 0000000..bfcf77f
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/Daun.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1C",
++          "green": "0x74",
++          "blue": "0x31"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x14",
++          "green": "0x57",
++          "blue": "0x24"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x5B",
++          "green": "0xD2",
++          "blue": "0x7A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x93",
++          "green": "0xE5",
++          "blue": "0xA8"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/DaunFill.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/DaunFill.colorset/Contents.json
+new file mode 100644
+index 0000000..5e52d4c
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/DaunFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1C",
++          "green": "0x74",
++          "blue": "0x31"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x14",
++          "green": "0x57",
++          "blue": "0x24"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1C",
++          "green": "0x74",
++          "blue": "0x31"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x14",
++          "green": "0x57",
++          "blue": "0x24"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/Kunyit.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/Kunyit.colorset/Contents.json
+new file mode 100644
+index 0000000..d6daf97
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/Kunyit.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x83",
++          "green": "0x5C",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x60",
++          "green": "0x43",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF5",
++          "green": "0xC0",
++          "blue": "0x4A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD9",
++          "blue": "0x8A"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/Nila.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/Nila.colorset/Contents.json
+new file mode 100644
+index 0000000..fda5e55
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/Nila.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x3B",
++          "green": "0x4C",
++          "blue": "0xCA"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x3A",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8C",
++          "green": "0x9E",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB3",
++          "green": "0xBF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/NilaFill.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/NilaFill.colorset/Contents.json
+new file mode 100644
+index 0000000..7fc81ac
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/NilaFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x3B",
++          "green": "0x4C",
++          "blue": "0xCA"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x3A",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x42",
++          "green": "0x55",
++          "blue": "0xD6"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x33",
++          "green": "0x43",
++          "blue": "0xBB"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Assets.xcassets/Sogan.colorset/Contents.json b/IndonesianSmallTalk/Assets.xcassets/Sogan.colorset/Contents.json
+new file mode 100644
+index 0000000..218378d
+--- /dev/null
++++ b/IndonesianSmallTalk/Assets.xcassets/Sogan.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xAC",
++          "green": "0x46",
++          "blue": "0x0E"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x83",
++          "green": "0x34",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA2",
++          "blue": "0x5C"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0x96"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/IndonesianSmallTalk/Views/AIScenarioDetailView.swift b/IndonesianSmallTalk/Views/AIScenarioDetailView.swift
+index 078aa95..67c6ed1 100644
+--- a/IndonesianSmallTalk/Views/AIScenarioDetailView.swift
++++ b/IndonesianSmallTalk/Views/AIScenarioDetailView.swift
+@@ -61,7 +61,7 @@ struct AIScenarioDetailView: View {
+                     .font(.system(size: 18, weight: .semibold))
+                     .foregroundColor(.white)
+                     .frame(width: 50, height: 50)
+-                    .background(Color.blue.opacity(0.8))
++                    .background(Brand.solidBlue.opacity(0.9))
+                     .clipShape(Circle())
+             }
+             .buttonStyle(.plain)
+@@ -72,7 +72,7 @@ struct AIScenarioDetailView: View {
+                     .scaledFont(size: 15, weight: .semibold)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 14)
+-                    .background(Color.blue)
++                    .background(Brand.solidBlue)
+                     .foregroundColor(.white)
+                     .clipShape(RoundedRectangle(cornerRadius: 14))
+             }
+@@ -136,11 +136,11 @@ struct VocabularyStudyView: View {
+                 .scaledFont(size: 13, weight: active ? .semibold : .regular)
+                 .padding(.horizontal, 14)
+                 .padding(.vertical, 7)
+-                .background(active ? Color.blue : Color(.systemBackground))
++                .background(active ? Brand.solidBlue : Color(.systemBackground))
+                 .foregroundColor(active ? .white : .primary)
+                 .clipShape(Capsule())
+                 .overlay(Capsule().stroke(
+-                    active ? Color.blue : Color(.separator), lineWidth: 1))
++                    active ? Brand.solidBlue : Color(.separator), lineWidth: 1))
+         }
+         .buttonStyle(.plain)
+     }
+@@ -188,8 +188,8 @@ struct VocabCard: View {
+                     .scaledFont(size: 10, weight: .medium)
+                     .padding(.horizontal, 7)
+                     .padding(.vertical, 3)
+-                    .background(isBack ? Color.green.opacity(0.15) : Color.blue.opacity(0.12))
+-                    .foregroundColor(isBack ? .green : .blue)
++                    .background(isBack ? Brand.daun.opacity(0.15) : Brand.blue.opacity(0.12))
++                    .foregroundColor(isBack ? Brand.daun : Brand.blue)
+                     .clipShape(Capsule())
+                 Spacer()
+                 Image(systemName: "arrow.2.squarepath")
+@@ -250,7 +250,7 @@ struct GrammarCard: View {
+                         Text(point.titleId.bidiIsolated)
+                             .scaledFont(size: 13, weight: .medium, design: .serif)
+                             .italic()
+-                            .foregroundColor(.orange)
++                            .foregroundColor(Brand.sogan)
+                     }
+                     Spacer()
+                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
+@@ -279,7 +279,7 @@ struct GrammarCard: View {
+                             ForEach(Array(point.examples.enumerated()), id: \.offset) { _, ex in
+                                 HStack(alignment: .top, spacing: 10) {
+                                     Rectangle()
+-                                        .fill(Color.green.opacity(0.6))
++                                        .fill(Brand.daun.opacity(0.6))
+                                         .frame(width: 3)
+                                         .clipShape(Capsule())
+                                     VStack(alignment: .leading, spacing: 2) {
+diff --git a/IndonesianSmallTalk/Views/AddPhraseView.swift b/IndonesianSmallTalk/Views/AddPhraseView.swift
+index 13dba29..7811d27 100644
+--- a/IndonesianSmallTalk/Views/AddPhraseView.swift
++++ b/IndonesianSmallTalk/Views/AddPhraseView.swift
+@@ -40,7 +40,7 @@ struct AddPhraseView: View {
+                         Button(action: toggleDictation) {
+                             Image(systemName: speech.isListening ? "stop.circle.fill" : "mic.fill")
+                                 .scaledFont(size: 22)
+-                                .foregroundColor(speech.isListening ? .red : .blue)
++                                .foregroundColor(speech.isListening ? Brand.cabai : Brand.blue)
+                         }
+                         .buttonStyle(.plain)
+                         .accessibilityLabel(speech.isListening ? Text("받아쓰기 멈추기") : Text("받아쓰기"))
+@@ -87,7 +87,7 @@ struct AddPhraseView: View {
+                 Section {
+                     Toggle(isOn: $inKeyboard) {
+                         HStack(spacing: 6) {
+-                            Image(systemName: "keyboard").foregroundColor(.blue)
++                            Image(systemName: "keyboard").foregroundColor(Brand.blue)
+                             VStack(alignment: .leading, spacing: 2) {
+                                 Text("키보드에 표시").scaledFont(size: 14, weight: .medium)
+                                 Text("말문 표현 키보드에서 한 번 탭으로 입력 가능")
+diff --git a/IndonesianSmallTalk/Views/AddScenarioView.swift b/IndonesianSmallTalk/Views/AddScenarioView.swift
+index 15d0191..1067c49 100644
+--- a/IndonesianSmallTalk/Views/AddScenarioView.swift
++++ b/IndonesianSmallTalk/Views/AddScenarioView.swift
+@@ -122,7 +122,7 @@ struct AddScenarioView: View {
+                         Button(action: toggleDictation) {
+                             Image(systemName: speech.isListening ? "stop.circle.fill" : "mic.fill")
+                                 .scaledFont(size: 22)
+-                                .foregroundColor(speech.isListening ? .red : .blue)
++                                .foregroundColor(speech.isListening ? Brand.cabai : Brand.blue)
+                         }
+                         .buttonStyle(.plain)
+                         .accessibilityLabel(speech.isListening ? Text("받아쓰기 멈추기") : Text("받아쓰기"))
+@@ -161,7 +161,7 @@ struct AddScenarioView: View {
+                         }
+                     }
+                     if let saveError {
+-                        Text(saveError).font(.subheadline).foregroundColor(.red)
++                        Text(saveError).font(.subheadline).foregroundColor(Brand.cabai)
+                     }
+                 }
+ 
+diff --git a/IndonesianSmallTalk/Views/AddUserReplyView.swift b/IndonesianSmallTalk/Views/AddUserReplyView.swift
+index 56ed893..f39b717 100644
+--- a/IndonesianSmallTalk/Views/AddUserReplyView.swift
++++ b/IndonesianSmallTalk/Views/AddUserReplyView.swift
+@@ -59,7 +59,7 @@ struct AddUserReplyView: View {
+                                 .foregroundColor(.secondary)
+                         }
+                         .scaledFont(size: 14, weight: .medium)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                     }
+                 }
+ 
+@@ -71,7 +71,7 @@ struct AddUserReplyView: View {
+                         Button(action: toggleDictation) {
+                             Image(systemName: speech.isListening ? "stop.circle.fill" : "mic.fill")
+                                 .scaledFont(size: 22)
+-                                .foregroundColor(speech.isListening ? .red : .blue)
++                                .foregroundColor(speech.isListening ? Brand.cabai : Brand.blue)
+                         }
+                         .buttonStyle(.plain)
+                         .accessibilityLabel(speech.isListening ? Text("받아쓰기 멈추기") : Text("받아쓰기"))
+diff --git a/IndonesianSmallTalk/Views/CoachTipView.swift b/IndonesianSmallTalk/Views/CoachTipView.swift
+index 60adc7a..08fbadd 100644
+--- a/IndonesianSmallTalk/Views/CoachTipView.swift
++++ b/IndonesianSmallTalk/Views/CoachTipView.swift
+@@ -73,13 +73,13 @@ struct CoachTipView: View {
+                                 icon: "💬",
+                                 title: "스몰토크 전략",
+                                 content: tip.tip,
+-                                accentColor: .orange
++                                accentColor: Brand.sogan
+                             )
+                             TipCard(
+                                 icon: "📌",
+                                 title: "왜 효과적인가요?",
+                                 content: tip.why,
+-                                accentColor: .blue
++                                accentColor: Brand.blue
+                             )
+                         }
+ 
+@@ -122,10 +122,10 @@ struct PolarityDetailBadge: View {
+         .padding(.vertical, 8)
+         .background(
+             RoundedRectangle(cornerRadius: 10)
+-                .fill(polarity == .positive ? Color.green.opacity(0.1) : Color.orange.opacity(0.1))
++                .fill(polarity == .positive ? Brand.daun.opacity(0.1) : Brand.sogan.opacity(0.1))
+                 .overlay(
+                     RoundedRectangle(cornerRadius: 10)
+-                        .strokeBorder(polarity == .positive ? Color.green.opacity(0.3) : Color.orange.opacity(0.3))
++                        .strokeBorder(polarity == .positive ? Brand.daun.opacity(0.3) : Brand.sogan.opacity(0.3))
+                 )
+         )
+     }
+diff --git a/IndonesianSmallTalk/Views/EncouragementBanner.swift b/IndonesianSmallTalk/Views/EncouragementBanner.swift
+index 4ad0c77..4cf3cc3 100644
+--- a/IndonesianSmallTalk/Views/EncouragementBanner.swift
++++ b/IndonesianSmallTalk/Views/EncouragementBanner.swift
+@@ -40,10 +40,10 @@ struct EncouragementBanner: View {
+         .padding(.vertical, 10)
+         .background(
+             RoundedRectangle(cornerRadius: 10)
+-                .fill(Color.orange.opacity(0.08))
++                .fill(Brand.sogan.opacity(0.08))
+                 .overlay(
+                     RoundedRectangle(cornerRadius: 10)
+-                        .strokeBorder(Color.orange.opacity(0.3), lineWidth: 0.8)
++                        .strokeBorder(Brand.sogan.opacity(0.3), lineWidth: 0.8)
+                 )
+         )
+     }
+diff --git a/IndonesianSmallTalk/Views/GenerateScenarioView.swift b/IndonesianSmallTalk/Views/GenerateScenarioView.swift
+index e6226ef..16a2d14 100644
+--- a/IndonesianSmallTalk/Views/GenerateScenarioView.swift
++++ b/IndonesianSmallTalk/Views/GenerateScenarioView.swift
+@@ -119,10 +119,10 @@ struct GenerateScenarioView: View {
+                             .scaledFont(size: 13)
+                             .padding(.horizontal, 12)
+                             .padding(.vertical, 6)
+-                            .background(prompt == s ? Color.blue.opacity(0.15) : Color(.systemBackground))
+-                            .foregroundColor(prompt == s ? .blue : .primary)
++                            .background(prompt == s ? Brand.blue.opacity(0.15) : Color(.systemBackground))
++                            .foregroundColor(prompt == s ? Brand.blue : .primary)
+                             .clipShape(Capsule())
+-                            .overlay(Capsule().stroke(prompt == s ? Color.blue : Color(.separator), lineWidth: 1))
++                            .overlay(Capsule().stroke(prompt == s ? Brand.blue : Color(.separator), lineWidth: 1))
+                     }
+                     .buttonStyle(.plain)
+                 }
+@@ -161,7 +161,7 @@ struct GenerateScenarioView: View {
+                 .foregroundColor(.secondary)
+             }
+             .padding(12)
+-            .background(Color.blue.opacity(0.06))
++            .background(Brand.blue.opacity(0.06))
+             .clipShape(RoundedRectangle(cornerRadius: 10))
+ 
+             ZStack(alignment: .topLeading) {
+@@ -186,7 +186,7 @@ struct GenerateScenarioView: View {
+             if !htmlText.isEmpty {
+                 HStack(spacing: 6) {
+                     Image(systemName: "checkmark.circle.fill")
+-                        .foregroundColor(.green)
++                        .foregroundColor(Brand.daun)
+                         .scaledFont(size: 12)
+                     Text("\(htmlText.count.formatted(.number.locale(.app)))자 입력됨")
+                         .scaledFont(size: 12)
+@@ -194,7 +194,7 @@ struct GenerateScenarioView: View {
+                     Spacer()
+                     Button("지우기") { htmlText = "" }
+                         .scaledFont(size: 12)
+-                        .foregroundColor(.red)
++                        .foregroundColor(Brand.cabai)
+                 }
+             }
+         }
+@@ -208,10 +208,10 @@ struct GenerateScenarioView: View {
+                 HStack(spacing: 6) {
+                     Image(systemName: "key.fill")
+                         .scaledFont(size: 11)
+-                        .foregroundColor(apiKey.isEmpty ? .orange : .green)
++                        .foregroundColor(apiKey.isEmpty ? Brand.sogan : Brand.daun)
+                     Text(apiKey.isEmpty ? LocalizedStringKey("Anthropic API 키 설정 필요") : LocalizedStringKey("API 키 설정됨"))
+                         .scaledFont(size: 13, weight: .medium)
+-                        .foregroundColor(apiKey.isEmpty ? .orange : .green)
++                        .foregroundColor(apiKey.isEmpty ? Brand.sogan : Brand.daun)
+                     Spacer()
+                     Image(systemName: showAPIKey ? "chevron.up" : "chevron.down")
+                         .scaledFont(size: 11)
+@@ -231,7 +231,7 @@ struct GenerateScenarioView: View {
+                     Link("API 키 발급 → console.anthropic.com",
+                          destination: URL(string: "https://console.anthropic.com")!)
+                         .scaledFont(size: 11)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                 }
+                 .transition(.motion(.opacity.combined(with: .move(edge: .top))))
+             }
+@@ -255,7 +255,7 @@ struct GenerateScenarioView: View {
+                     .scaledFont(size: 16, weight: .semibold)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 14)
+-                    .background(canGenerate ? Color.blue : Color(.systemFill))
++                    .background(canGenerate ? Brand.solidBlue : Color(.systemFill))
+                     .foregroundColor(canGenerate ? .white : .secondary)
+                     .clipShape(RoundedRectangle(cornerRadius: 14))
+                 }
+@@ -265,7 +265,7 @@ struct GenerateScenarioView: View {
+                 if genState == .error {
+                     Label(errorMessage, systemImage: "exclamationmark.circle.fill")
+                         .scaledFont(size: 13)
+-                        .foregroundColor(.red)
++                        .foregroundColor(Brand.cabai)
+                         .padding(.horizontal, 4)
+                 }
+ 
+@@ -330,7 +330,7 @@ struct GenerateScenarioView: View {
+                     .scaledFont(size: 16, weight: .semibold)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 14)
+-                    .background(Color.green)
++                    .background(Brand.daunFill)
+                     .foregroundColor(.white)
+                     .clipShape(RoundedRectangle(cornerRadius: 14))
+             }
+@@ -398,7 +398,7 @@ private struct StatBadge: View {
+         HStack(spacing: 3) {
+             Image(systemName: icon)
+                 .scaledFont(size: 10)
+-                .foregroundColor(.blue)
++                .foregroundColor(Brand.blue)
+             Text(value)
+                 .scaledFont(size: 12, weight: .semibold)
+             Text(label)
+diff --git a/IndonesianSmallTalk/Views/HomeView.swift b/IndonesianSmallTalk/Views/HomeView.swift
+index 7fabd5f..0324c2a 100644
+--- a/IndonesianSmallTalk/Views/HomeView.swift
++++ b/IndonesianSmallTalk/Views/HomeView.swift
+@@ -197,7 +197,7 @@ struct HomeView: View {
+             if let err = sharedScenarioStore.lastError, !Self.hidesSyncErrors {
+                 Text(err)
+                     .font(.footnote)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(Brand.sogan)
+                     .padding(.horizontal, 18)
+                     .padding(.top, 4)
+             }
+@@ -577,9 +577,9 @@ struct ScenarioCard: View {
+ 
+     private var diffColor: Color {
+         switch scenario.difficulty {
+-        case .beginner: return .green
+-        case .intermediate: return Color.orange
+-        case .advanced: return .red
++        case .beginner: return Brand.daun
++        case .intermediate: return Brand.sogan
++        case .advanced: return Brand.cabai
+         }
+     }
+ 
+@@ -620,13 +620,13 @@ struct ScenarioCard: View {
+                                 .cornerRadius(5)
+                                 .fixedSize()
+                             if isLocked {
+-                                badgeChip(text: "Pro", color: Color(red: 0.85, green: 0.55, blue: 0.10), icon: "lock.fill")
++                                badgeChip(text: "Pro", color: Brand.kunyit, icon: "lock.fill")
+                             }
+                             switch effectiveBadge {
+                             case .userAdded:
+                                 badgeChip(text: String(localized: "내가 만든"), color: .purple)
+                             case .sharedByMe:
+-                                badgeChip(text: String(localized: "내가 공유"), color: .blue, icon: "person.2.fill")
++                                badgeChip(text: String(localized: "내가 공유"), color: Brand.blue, icon: "person.2.fill")
+                             case .sharedByFriend:
+                                 badgeChip(text: String(localized: "친구가 공유"), color: Color(red: 0.55, green: 0.35, blue: 0.85), icon: "person.2.fill")
+                             case .none:
+@@ -647,16 +647,16 @@ struct ScenarioCard: View {
+                 VStack(spacing: 3) {
+                     Image(systemName: "mic.fill")
+                         .scaledFont(size: 15)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                     Text("음성")
+                         .scaledFont(size: 9, weight: .medium)
+                         .lineLimit(1)
+                         .minimumScaleFactor(0.7)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                 }
+                 .frame(width: 48)
+                 .frame(maxHeight: .infinity)
+-                .background(Color.blue.opacity(0.06))
++                .background(Brand.blue.opacity(0.06))
+             }
+             .buttonStyle(.plain)
+         }
+@@ -720,9 +720,9 @@ struct AIScenarioCard: View {
+ 
+     private var diffColor: Color {
+         switch ConversationScenario.Difficulty(rawValue: ai.difficultyRaw) ?? .beginner {
+-        case .beginner: return .green
+-        case .intermediate: return .orange
+-        case .advanced: return .red
++        case .beginner: return Brand.daun
++        case .intermediate: return Brand.sogan
++        case .advanced: return Brand.cabai
+         }
+     }
+ 
+@@ -755,10 +755,10 @@ struct AIScenarioCard: View {
+                         HStack(spacing: 8) {
+                             Label("\(ai.vocabulary.count) 단어", systemImage: "textbook")
+                                 .scaledFont(size: 10, weight: .medium)
+-                                .foregroundColor(.blue)
++                                .foregroundColor(Brand.blue)
+                             Label("\(ai.grammarPoints.count) 문법", systemImage: "book.pages")
+                                 .scaledFont(size: 10, weight: .medium)
+-                                .foregroundColor(.green)
++                                .foregroundColor(Brand.daun)
+                         }
+                         .padding(.top, 1)
+                     }
+@@ -779,7 +779,7 @@ struct AIScenarioCard: View {
+                 Button(action: onPracticeTap) {
+                     Label("대화 연습", systemImage: "bubble.left.and.right.fill")
+                         .scaledFont(size: 12, weight: .semibold)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 10)
+                 }
+@@ -790,13 +790,13 @@ struct AIScenarioCard: View {
+                 Button(action: onVoiceTap) {
+                     Label("음성", systemImage: "mic.fill")
+                         .scaledFont(size: 12, weight: .semibold)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 10)
+                 }
+                 .buttonStyle(.plain)
+             }
+-            .background(Color.blue.opacity(0.04))
++            .background(Brand.blue.opacity(0.04))
+         }
+         .background(
+             RoundedRectangle(cornerRadius: 16)
+diff --git a/IndonesianSmallTalk/Views/JourneyTimetableView.swift b/IndonesianSmallTalk/Views/JourneyTimetableView.swift
+index f4901f7..b929090 100644
+--- a/IndonesianSmallTalk/Views/JourneyTimetableView.swift
++++ b/IndonesianSmallTalk/Views/JourneyTimetableView.swift
+@@ -48,7 +48,7 @@ struct JourneyTimetableView: View {
+             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                 Text("\(doneTotal)")
+                     .scaledFont(size: 30, weight: .heavy, design: .rounded)
+-                    .foregroundColor(.green)
++                    .foregroundColor(Brand.daun)
+                 Text("/ \(total)개 장면을 배웠어요")
+                     .scaledFont(size: 14, weight: .semibold)
+                     .foregroundColor(.secondary)
+@@ -59,7 +59,7 @@ struct JourneyTimetableView: View {
+                 ZStack(alignment: .leading) {
+                     Capsule().fill(Color(.quaternarySystemFill))
+                     Capsule()
+-                        .fill(Color.green)
++                        .fill(Brand.daun)
+                         .frame(width: total == 0 ? 0 : geo.size.width * Double(doneTotal) / Double(total))
+                 }
+             }
+@@ -138,9 +138,9 @@ struct JourneyTimetableView: View {
+                 RoundedRectangle(cornerRadius: 8, style: .continuous)
+                     .fill(items.isEmpty
+                           ? Color(.systemGroupedBackground)
+-                          : (doneAll ? Color.green.opacity(0.20) : Color(.tertiarySystemFill)))
++                          : (doneAll ? Brand.daun.opacity(0.20) : Color(.tertiarySystemFill)))
+                 RoundedRectangle(cornerRadius: 8, style: .continuous)
+-                    .strokeBorder(doneAll ? Color.green.opacity(0.45) : Color.clear,
++                    .strokeBorder(doneAll ? Brand.daun.opacity(0.45) : Color.clear,
+                                   lineWidth: 1.5)
+ 
+                 if items.isEmpty {
+@@ -159,7 +159,7 @@ struct JourneyTimetableView: View {
+                         HStack(spacing: 2) {
+                             ForEach(items.prefix(3), id: \.stop.id) { item in
+                                 Circle()
+-                                    .fill(progress.isDone(item.stop.id) ? Color.green : Color(.quaternaryLabel))
++                                    .fill(progress.isDone(item.stop.id) ? Brand.daun : Color(.quaternaryLabel))
+                                     .frame(width: 5, height: 5)
+                             }
+                         }
+@@ -173,7 +173,7 @@ struct JourneyTimetableView: View {
+                 if doneAll && differentiateWithoutColor {
+                     Image(systemName: "checkmark.circle.fill")
+                         .font(.system(size: 9, weight: .bold))
+-                        .foregroundColor(.green)
++                        .foregroundColor(Brand.daun)
+                         .padding(2)
+                 }
+             }
+@@ -217,7 +217,7 @@ struct JourneyTimetableView: View {
+                                         ZStack {
+                                             RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                 .fill(progress.isDone(stop.id)
+-                                                      ? Color.green.opacity(0.18)
++                                                      ? Brand.daun.opacity(0.18)
+                                                       : Color(.tertiarySystemFill))
+                                             Text(stop.emoji)
+                                                 .scaledFont(size: 20)
+@@ -228,7 +228,7 @@ struct JourneyTimetableView: View {
+                                             .scaledFont(size: 8, weight: .medium)
+                                             .lineLimit(1)
+                                             .minimumScaleFactor(0.8)
+-                                            .foregroundColor(progress.isDone(stop.id) ? .green : .secondary)
++                                            .foregroundColor(progress.isDone(stop.id) ? Brand.daun : .secondary)
+                                     }
+                                 }
+                                 .buttonStyle(.plain)
+@@ -290,7 +290,7 @@ struct JourneyTimetableView: View {
+                                 if progress.isDone(item.stop.id) {
+                                     Image(systemName: "checkmark.circle.fill")
+                                         .scaledFont(size: 16)
+-                                        .foregroundColor(.green)
++                                        .foregroundColor(Brand.daun)
+                                 }
+                                 Button {
+                                     let stop = item.stop
+diff --git a/IndonesianSmallTalk/Views/JourneyView.swift b/IndonesianSmallTalk/Views/JourneyView.swift
+index 2c0b200..9e3fb4f 100644
+--- a/IndonesianSmallTalk/Views/JourneyView.swift
++++ b/IndonesianSmallTalk/Views/JourneyView.swift
+@@ -127,12 +127,12 @@ struct JourneyCourseCard: View {
+                             ZStack {
+                                 Circle()
+                                     .fill(progress.isDone(stop.id)
+-                                          ? Color.green.opacity(0.18)
++                                          ? Brand.daun.opacity(0.18)
+                                           : Color(.tertiarySystemFill))
+                                     .frame(width: 40, height: 40)
+                                 if progress.isDone(stop.id) {
+                                     Circle()
+-                                        .strokeBorder(Color.green.opacity(0.45), lineWidth: 1.5)
++                                        .strokeBorder(Brand.daun.opacity(0.45), lineWidth: 1.5)
+                                         .frame(width: 40, height: 40)
+                                 }
+                                 Text(stop.emoji).font(.system(size: 21))
+@@ -141,7 +141,7 @@ struct JourneyCourseCard: View {
+                                 .scaledFont(size: 8, weight: .medium)
+                                 .lineLimit(1)
+                                 .fixedSize()
+-                                .foregroundColor(progress.isDone(stop.id) ? .green : .secondary)
++                                .foregroundColor(progress.isDone(stop.id) ? Brand.daun : .secondary)
+                         }
+                         if idx < course.stops.count - 1 {
+                             Rectangle()
+@@ -160,7 +160,7 @@ struct JourneyCourseCard: View {
+                         ZStack(alignment: .leading) {
+                             Capsule().fill(Color(.quaternarySystemFill))
+                             Capsule()
+-                                .fill(doneCount == course.stopCount ? Color.green : Color.accentColor)
++                                .fill(doneCount == course.stopCount ? Brand.daun : Color.accentColor)
+                                 .frame(width: max(0, geo.size.width * ratio))
+                         }
+                     }
+@@ -168,7 +168,7 @@ struct JourneyCourseCard: View {
+ 
+                     Text("\(doneCount)/\(course.stopCount)")
+                         .scaledFont(size: 10, weight: .bold)
+-                        .foregroundColor(doneCount == course.stopCount ? .green : .secondary)
++                        .foregroundColor(doneCount == course.stopCount ? Brand.daun : .secondary)
+                 }
+             }
+             .padding(16)
+@@ -362,7 +362,7 @@ struct JourneyDetailView: View {
+         return HStack(alignment: .top, spacing: 10) {
+             Text(stop.time)
+                 .scaledFont(size: 12, weight: .bold, design: .rounded)
+-                .foregroundColor(done ? .green : .primary)
++                .foregroundColor(done ? Brand.daun : .primary)
+                 .lineLimit(1)
+                 .fixedSize()
+                 .frame(minWidth: 50, alignment: .trailing)
+@@ -371,15 +371,15 @@ struct JourneyDetailView: View {
+             VStack(spacing: 0) {
+                 ZStack {
+                     Circle()
+-                        .fill(done ? Color.green.opacity(0.18) : Color(.secondarySystemGroupedBackground))
++                        .fill(done ? Brand.daun.opacity(0.18) : Color(.secondarySystemGroupedBackground))
+                         .frame(width: 44, height: 44)
+                     Circle()
+-                        .strokeBorder(done ? Color.green.opacity(0.5) : Color(.quaternaryLabel), lineWidth: 1.5)
++                        .strokeBorder(done ? Brand.daun.opacity(0.5) : Color(.quaternaryLabel), lineWidth: 1.5)
+                         .frame(width: 44, height: 44)
+                     if done {
+                         Image(systemName: "checkmark")
+                             .font(.system(size: 17, weight: .bold))
+-                            .foregroundColor(.green)
++                            .foregroundColor(Brand.daun)
+                     } else {
+                         Text(stop.emoji).font(.system(size: 23))
+                     }
+@@ -415,10 +415,10 @@ struct JourneyDetailView: View {
+                         if let score = progress.score(for: stop.id) {
+                             Text("\(score)점")
+                                 .scaledFont(size: 9, weight: .bold)
+-                                .foregroundColor(.green)
++                                .foregroundColor(Brand.daun)
+                                 .padding(.horizontal, 5)
+                                 .padding(.vertical, 2)
+-                                .background(Color.green.opacity(0.12))
++                                .background(Brand.daun.opacity(0.12))
+                                 .cornerRadius(4)
+                         }
+                         Spacer(minLength: 0)
+@@ -446,7 +446,7 @@ struct JourneyDetailView: View {
+             } label: {
+                 Image(systemName: "mic.fill")
+                     .scaledFont(size: 15)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+                     .frame(width: 46)
+                     .frame(maxHeight: .infinity)
+                     .contentShape(Rectangle())
+@@ -459,7 +459,7 @@ struct JourneyDetailView: View {
+                 .fill(Color(.secondarySystemGroupedBackground))
+                 .overlay(
+                     RoundedRectangle(cornerRadius: 14, style: .continuous)
+-                        .strokeBorder(done ? Color.green.opacity(0.35) : Color.clear, lineWidth: 1)
++                        .strokeBorder(done ? Brand.daun.opacity(0.35) : Color.clear, lineWidth: 1)
+                 )
+                 .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 1)
+         )
+diff --git a/IndonesianSmallTalk/Views/KeyboardManageView.swift b/IndonesianSmallTalk/Views/KeyboardManageView.swift
+index f7d85c8..903d8c3 100644
+--- a/IndonesianSmallTalk/Views/KeyboardManageView.swift
++++ b/IndonesianSmallTalk/Views/KeyboardManageView.swift
+@@ -132,8 +132,8 @@ struct KeyboardManageView: View {
+                     .scaledFont(size: 13, weight: .medium)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 7)
+-                    .background(Color.orange.opacity(0.12))
+-                    .foregroundColor(.orange)
++                    .background(Brand.sogan.opacity(0.12))
++                    .foregroundColor(Brand.sogan)
+                     .cornerRadius(8)
+             }
+             .buttonStyle(.plain)
+@@ -158,7 +158,7 @@ struct KeyboardManageView: View {
+                 Text("키보드에 표시 중")
+                     .font(.subheadline).foregroundColor(.secondary)
+                 Text("\(visibleCount)").scaledFont(size: 26, weight: .bold)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+             }
+             Divider().frame(height: 36)
+             VStack(alignment: .leading, spacing: 4) {
+@@ -169,7 +169,7 @@ struct KeyboardManageView: View {
+             Spacer()
+             Image(systemName: "keyboard")
+                 .font(.system(size: 28))
+-                .foregroundColor(.blue)
++                .foregroundColor(Brand.blue)
+         }
+         .padding(.vertical, 4)
+     }
+@@ -183,8 +183,8 @@ struct KeyboardManageView: View {
+                     .scaledFont(size: 13, weight: .medium)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 7)
+-                    .background(Color.blue.opacity(0.12))
+-                    .foregroundColor(.blue)
++                    .background(Brand.blue.opacity(0.12))
++                    .foregroundColor(Brand.blue)
+                     .cornerRadius(8)
+             }
+             .buttonStyle(.plain)
+@@ -221,10 +221,10 @@ struct KeyboardManageView: View {
+                             Text("\(phrase.studyCount)")
+                                 .scaledFont(size: 10, weight: .bold)
+                         }
+-                        .foregroundColor(.orange)
++                        .foregroundColor(Brand.sogan)
+                         .padding(.horizontal, 5)
+                         .padding(.vertical, 2)
+-                        .background(Color.orange.opacity(0.12))
++                        .background(Brand.sogan.opacity(0.12))
+                         .cornerRadius(4)
+                     }
+                 }
+diff --git a/IndonesianSmallTalk/Views/LanguagePickerView.swift b/IndonesianSmallTalk/Views/LanguagePickerView.swift
+index cba7474..6ad0d6d 100644
+--- a/IndonesianSmallTalk/Views/LanguagePickerView.swift
++++ b/IndonesianSmallTalk/Views/LanguagePickerView.swift
+@@ -5,14 +5,23 @@ import SwiftUI
+ /// 말문 브랜드 색. 아이콘(scripts/make_app_icon.py)과 같은 파랑 → 남색 바탕, 돌아오는 말풍선은 주황.
+ enum Brand {
+     static let deep = Color(red: 0.12, green: 0.16, blue: 0.47)
+-    /// 글자·아이콘에 쓰는 파랑. 어두운 화면에서는 밝게 바꿔 잘 보이게 한다.
+-    static let blue = Color(UIColor { trait in
+-        trait.userInterfaceStyle == .dark
+-            ? UIColor(red: 0.49, green: 0.58, blue: 1.00, alpha: 1)
+-            : UIColor(red: 0.23, green: 0.30, blue: 0.79, alpha: 1)
+-    })
+-    /// 바탕용 파랑 (화면 모드와 상관없이 같음)
+-    static let solidBlue = Color(red: 0.23, green: 0.30, blue: 0.79)
++    // 바틱 물감에서 딴 색. 에셋 colorset 이 라이트 · 다크 · 고대비를 나눠 갖는다 (글자는 바탕 대비 4.5:1, 고대비 7:1 이상).
++    /// 니라(쪽빛) — 앱 색. 글자 · 아이콘 · 링크.
++    static let blue = Color("Nila")
++    /// 니라 바탕 — 흰 글자가 올라가는 꽉 찬 단추.
++    static let solidBlue = Color("NilaFill")
++    /// 다운(판단 잎) — 정답 · 긍정 · 끝낸 것.
++    static let daun = Color("Daun")
++    /// 다운 바탕 — 흰 글자가 올라가는 초록 단추.
++    static let daunFill = Color("DaunFill")
++    /// 소간(바틱 갈색 물감) — 오류 · 부정 대답 · 중급 · 덧붙인 첫마디.
++    static let sogan = Color("Sogan")
++    /// 쿠닛(강황) — 점수 별 · 팁 · Pro 배지.
++    static let kunyit = Color("Kunyit")
++    /// 짜바이(고추) — 놓친 부분 · 고급 · 녹음 중.
++    static let cabai = Color("Cabai")
++    /// 짜바이 바탕 — 흰 아이콘이 올라가는 녹음 단추.
++    static let cabaiFill = Color("CabaiFill")
+     static let glow = Color(red: 1.00, green: 0.71, blue: 0.28)
+ 
+     static var gradient: LinearGradient {
+diff --git a/IndonesianSmallTalk/Views/MyPhrasesView.swift b/IndonesianSmallTalk/Views/MyPhrasesView.swift
+index e47c496..0268230 100644
+--- a/IndonesianSmallTalk/Views/MyPhrasesView.swift
++++ b/IndonesianSmallTalk/Views/MyPhrasesView.swift
+@@ -137,7 +137,7 @@ struct MyPhrasesView: View {
+                             } label: {
+                                 Label("수정", systemImage: "pencil")
+                             }
+-                            .tint(.blue)
++                            .tint(Brand.blue)
+                         }
+                     }
+                 }
+@@ -188,7 +188,7 @@ private struct PhraseRow: View {
+                 Button(action: onPlay) {
+                     Image(systemName: isSpeaking ? "speaker.wave.2.fill" : "play.circle.fill")
+                         .scaledFont(size: 24)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                 }
+                 .buttonStyle(.plain)
+                 .accessibilityLabel("듣기")
+@@ -208,8 +208,8 @@ private struct PhraseRow: View {
+                     .scaledFont(size: 12, weight: .medium)
+                     .padding(.horizontal, 10)
+                     .padding(.vertical, 5)
+-                    .background(Color.blue.opacity(0.12))
+-                    .foregroundColor(.blue)
++                    .background(Brand.blue.opacity(0.12))
++                    .foregroundColor(Brand.blue)
+                     .cornerRadius(8)
+                 }
+                 .buttonStyle(.plain)
+@@ -252,7 +252,7 @@ struct PolarityChip: View {
+             .padding(.vertical, 2)
+             .background(
+                 RoundedRectangle(cornerRadius: 4)
+-                    .fill(polarity == .positive ? Color.green.opacity(0.12) : Color.orange.opacity(0.12))
++                    .fill(polarity == .positive ? Brand.daun.opacity(0.12) : Brand.sogan.opacity(0.12))
+             )
+         }
+     }
+@@ -286,8 +286,8 @@ struct PhrasePracticeView: View {
+                         .scaledFont(size: 14, weight: .medium)
+                         .padding(.horizontal, 16)
+                         .padding(.vertical, 8)
+-                        .background(Color.blue.opacity(0.12))
+-                        .foregroundColor(.blue)
++                        .background(Brand.blue.opacity(0.12))
++                        .foregroundColor(Brand.blue)
+                         .cornerRadius(10)
+                 }
+                 .buttonStyle(.plain)
+@@ -313,7 +313,7 @@ struct PhrasePracticeView: View {
+                 Button(action: toggleListen) {
+                     ZStack {
+                         Circle()
+-                            .fill(speech.isListening ? Color.red : Color.blue)
++                            .fill(speech.isListening ? Brand.cabaiFill : Brand.solidBlue)
+                             .frame(width: 76, height: 76)
+                         Image(systemName: speech.isListening ? "stop.fill" : "mic.fill")
+                             .font(.system(size: 28, weight: .bold))
+@@ -383,10 +383,10 @@ struct PhrasePracticeView: View {
+         let (label, color): (LocalizedStringKey, Color) = {
+ 
+             switch percent {
+-            case 80...: return ("아주 좋아요!", .green)
+-            case 50..<80: return ("좋아요", .blue)
+-            case 20..<50: return ("조금만 더", .orange)
+-            default: return ("다시 해볼까요?", .red)
++            case 80...: return ("아주 좋아요!", Brand.daun)
++            case 50..<80: return ("좋아요", Brand.blue)
++            case 20..<50: return ("조금만 더", Brand.sogan)
++            default: return ("다시 해볼까요?", Brand.cabai)
+             }
+         }()
+         return HStack(spacing: 8) {
+diff --git a/IndonesianSmallTalk/Views/OnboardingView.swift b/IndonesianSmallTalk/Views/OnboardingView.swift
+index 1b35e04..79d6d4f 100644
+--- a/IndonesianSmallTalk/Views/OnboardingView.swift
++++ b/IndonesianSmallTalk/Views/OnboardingView.swift
+@@ -101,7 +101,7 @@ struct OnboardingView: View {
+                 VStack(alignment: .leading, spacing: 4) {
+                     Text("배울 언어")
+                         .scaledFont(size: 13, weight: .semibold)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                     Text("무슨 언어를 연습할까요?").accessibilityAddTraits(.isHeader)
+                         .scaledFont(size: 26, weight: .bold)
+                         .fixedSize(horizontal: false, vertical: true)
+@@ -122,7 +122,7 @@ struct OnboardingView: View {
+             VStack(alignment: .leading, spacing: 4) {
+                 Text("퇴근길 모드")
+                     .scaledFont(size: 13, weight: .semibold)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(Brand.sogan)
+                 Text("운전하면서 귀로 연습").accessibilityAddTraits(.isHeader)
+                     .scaledFont(size: 26, weight: .bold)
+             }
+@@ -155,7 +155,7 @@ struct OnboardingView: View {
+             VStack(alignment: .leading, spacing: 4) {
+                 Text("학습 방법")
+                     .scaledFont(size: 13, weight: .semibold)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+                 Text("들음 → 적음 → 키움").accessibilityAddTraits(.isHeader)
+                     .scaledFont(size: 26, weight: .bold)
+             }
+@@ -189,7 +189,7 @@ struct OnboardingView: View {
+                 VStack(alignment: .leading, spacing: 4) {
+                     Text("학습 철학")
+                         .scaledFont(size: 13, weight: .semibold)
+-                        .foregroundColor(.orange)
++                        .foregroundColor(Brand.sogan)
+                     Text("왜 굳이 직접 입력하나요?").accessibilityAddTraits(.isHeader)
+                         .scaledFont(size: 26, weight: .bold)
+                         .fixedSize(horizontal: false, vertical: true)
+@@ -239,10 +239,10 @@ struct OnboardingView: View {
+         .padding(14)
+         .background(
+             RoundedRectangle(cornerRadius: 14)
+-                .fill(Color.orange.opacity(0.08))
++                .fill(Brand.sogan.opacity(0.08))
+                 .overlay(
+                     RoundedRectangle(cornerRadius: 14)
+-                        .strokeBorder(Color.orange.opacity(0.3), lineWidth: 1)
++                        .strokeBorder(Brand.sogan.opacity(0.3), lineWidth: 1)
+                 )
+         )
+     }
+@@ -252,7 +252,7 @@ struct OnboardingView: View {
+             VStack(alignment: .leading, spacing: 4) {
+                 Text("사용 흐름")
+                     .scaledFont(size: 13, weight: .semibold)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+                 Text("4단계로 끝").accessibilityAddTraits(.isHeader)
+                     .scaledFont(size: 26, weight: .bold)
+             }
+@@ -290,7 +290,7 @@ struct OnboardingView: View {
+             VStack(alignment: .leading, spacing: 4) {
+                 Text("부가 기능")
+                     .scaledFont(size: 13, weight: .semibold)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+                 Text("필요할 때 꺼내 쓰기").accessibilityAddTraits(.isHeader)
+                     .scaledFont(size: 26, weight: .bold)
+             }
+@@ -312,7 +312,7 @@ struct OnboardingView: View {
+                 VStack(spacing: 4) {
+                     Image(systemName: "sparkles")
+                         .scaledFont(size: 18)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                     Text("이제 첫 시나리오를 만들어볼까요?")
+                         .scaledFont(size: 13, weight: .semibold)
+                 }
+@@ -349,7 +349,7 @@ struct OnboardingView: View {
+                 .font(.system(size: 16, weight: .bold))
+                 .foregroundColor(.white)
+                 .frame(width: 30, height: 30)
+-                .background(Circle().fill(Color.blue))
++                .background(Circle().fill(Brand.solidBlue))
+             VStack(alignment: .leading, spacing: 3) {
+                 Text(title).scaledFont(size: 14, weight: .bold)
+                 Text(desc).scaledFont(size: 12)
+diff --git a/IndonesianSmallTalk/Views/PaywallView.swift b/IndonesianSmallTalk/Views/PaywallView.swift
+index 9b9ada1..0301b69 100644
+--- a/IndonesianSmallTalk/Views/PaywallView.swift
++++ b/IndonesianSmallTalk/Views/PaywallView.swift
+@@ -37,7 +37,7 @@ struct PaywallView: View {
+                     if let message = pro.failureMessage, !pro.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Brand.sogan)
+                     }
+                     legal
+                 }
+diff --git a/IndonesianSmallTalk/Views/PracticeHistoryView.swift b/IndonesianSmallTalk/Views/PracticeHistoryView.swift
+index 881286f..d4d1b75 100644
+--- a/IndonesianSmallTalk/Views/PracticeHistoryView.swift
++++ b/IndonesianSmallTalk/Views/PracticeHistoryView.swift
+@@ -162,8 +162,8 @@ struct PracticeHistoryView: View {
+     }
+ 
+     private func scoreColor(_ score: Int) -> Color {
+-        if score >= 80 { return .green }
+-        if score >= 50 { return .orange }
+-        return .red
++        if score >= 80 { return Brand.daun }
++        if score >= 50 { return Brand.sogan }
++        return Brand.cabai
+     }
+ }
+diff --git a/IndonesianSmallTalk/Views/PracticeView.swift b/IndonesianSmallTalk/Views/PracticeView.swift
+index 68163ab..96230c4 100644
+--- a/IndonesianSmallTalk/Views/PracticeView.swift
++++ b/IndonesianSmallTalk/Views/PracticeView.swift
+@@ -270,9 +270,9 @@ struct PracticeView: View {
+             }) {
+                 Image(systemName: autoSpeak ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                     .font(.system(size: 13, weight: .semibold))
+-                    .foregroundColor(autoSpeak ? .blue : Color(.tertiaryLabel))
++                    .foregroundColor(autoSpeak ? Brand.blue : Color(.tertiaryLabel))
+                     .frame(width: 32, height: 32)
+-                    .background(autoSpeak ? Color.blue.opacity(0.12) : Color(.systemFill))
++                    .background(autoSpeak ? Brand.blue.opacity(0.12) : Color(.systemFill))
+                     .clipShape(Circle())
+             }
+             .accessibilityLabel(autoSpeak ? Text("자동 읽기 끄기") : Text("자동 읽기 켜기"))
+@@ -281,13 +281,13 @@ struct PracticeView: View {
+             HStack(spacing: 4) {
+                 Image(systemName: "star.fill")
+                     .scaledFont(size: 11)
+-                    .foregroundColor(.yellow)
++                    .foregroundColor(Brand.kunyit)
+                 Text("\(session.score)")
+                     .scaledFont(size: 14, weight: .bold)
+             }
+             .padding(.horizontal, 10)
+             .padding(.vertical, 5)
+-            .background(Color.yellow.opacity(0.15))
++            .background(Brand.kunyit.opacity(0.15))
+             .cornerRadius(20)
+             .accessibilityElement(children: .ignore)
+             .accessibilityLabel(Text("점수"))
+@@ -347,7 +347,7 @@ struct PracticeView: View {
+                 } label: {
+                     Image(systemName: "plus.circle")
+                         .scaledFont(size: 16)
+-                        .foregroundColor(.blue.opacity(0.6))
++                        .foregroundColor(Brand.blue.opacity(0.6))
+                 }
+                 .buttonStyle(.plain)
+                 .accessibilityLabel(Text("직접 추가하기"))
+@@ -514,7 +514,7 @@ struct PracticeView: View {
+ 
+             // ── pre-opener (root와 반대 발화자 먼저) ────────────
+             if !preOpeners.isEmpty {
+-                sectionLabel(preOpenerSectionLabel, color: .orange)
++                sectionLabel(preOpenerSectionLabel, color: Brand.sogan)
+ 
+                 ForEach(Array(preOpeners.enumerated()), id: \.element.id) { idx, opener in
+                     preOpenerItem(opener: opener, idx: idx)
+@@ -526,17 +526,17 @@ struct PracticeView: View {
+                 .animation(.spring(response: 0.38, dampingFraction: 0.82), value: preOpeners.count)
+             }
+ 
+-            addButton(label: preOpenerAddLabel, icon: "text.bubble.fill", color: .orange) {
++            addButton(label: preOpenerAddLabel, icon: "text.bubble.fill", color: Brand.sogan) {
+                 addReplyTarget = AddReplyTarget(parentNodeId: preOpenerParentId,
+                                                speaker: preOpenerSpeaker,
+                                                sharedScenario: nil)
+             }
+ 
+             // ── 기본 opener: 루트는 항상 하나 ──────────────────
+-            sectionLabel(defaultOpenerSectionLabel, color: .blue)
++            sectionLabel(defaultOpenerSectionLabel, color: Brand.blue)
+                 .padding(.top, 8)
+ 
+-            openerCard(opener: session.scenario.root, index: 0, accent: .blue)
++            openerCard(opener: session.scenario.root, index: 0, accent: Brand.blue)
+                 .onTapGesture { chooseRootOpener() }
+                 .accessibleTap(hint: "첫 마디 선택 후 바로 연습") { chooseRootOpener() }
+         }
+@@ -616,7 +616,7 @@ struct PracticeView: View {
+     }
+ 
+     private func preOpenerItem(opener: ConversationNode, idx: Int) -> some View {
+-        openerCard(opener: opener, index: idx, accent: .orange)
++        openerCard(opener: opener, index: idx, accent: Brand.sogan)
+             .onTapGesture { choosePreOpener(opener) }
+             .accessibleTap(hint: "첫 마디 선택 후 바로 연습") { choosePreOpener(opener) }
+             .contextMenu {
+@@ -751,7 +751,7 @@ struct PracticeView: View {
+             VStack(spacing: 6) {
+                 Image(systemName: "checkmark.circle.fill")
+                     .font(.system(size: 38))
+-                    .foregroundColor(.green)
++                    .foregroundColor(Brand.daun)
+                 Text("대화 완료!")
+                     .scaledFont(size: 17, weight: .bold)
+             }
+@@ -767,7 +767,7 @@ struct PracticeView: View {
+                     Circle()
+                         .trim(from: 0, to: CGFloat(finishCountdown) / 10.0)
+                         .stroke(
+-                            Color.blue,
++                            Brand.blue,
+                             style: StrokeStyle(lineWidth: 4, lineCap: .round)
+                         )
+                         .frame(width: 60, height: 60)
+@@ -778,7 +778,7 @@ struct PracticeView: View {
+                     // 숫자
+                     Text("\(finishCountdown)")
+                         .scaledFont(size: 20, weight: .bold, design: .rounded)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                         .contentTransition(.numericText(countsDown: true))
+                         .animation(.default, value: finishCountdown)
+                 }
+@@ -795,7 +795,7 @@ struct PracticeView: View {
+                         .foregroundColor(.white)
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 13)
+-                        .background(Color.blue, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
++                        .background(Brand.solidBlue, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                 }
+                 .buttonStyle(.plain)
+             }
+@@ -823,15 +823,15 @@ struct PracticeView: View {
+                              : Text("내 다음 대화 추가"))
+                             .scaledFont(size: 13, weight: .semibold)
+                     }
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 11)
+                     .background(
+                         RoundedRectangle(cornerRadius: 12, style: .continuous)
+-                            .fill(Color.blue.opacity(0.07))
++                            .fill(Brand.blue.opacity(0.07))
+                             .overlay(
+                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
+-                                    .strokeBorder(Color.blue.opacity(0.2), lineWidth: 1)
++                                    .strokeBorder(Brand.blue.opacity(0.2), lineWidth: 1)
+                             )
+                     )
+                 }
+@@ -893,7 +893,7 @@ struct ChatBubbleView: View {
+ 
+     private var borderColor: Color {
+         if isLatest {
+-            return isMe ? Color.blue.opacity(0.5) : Color.orange.opacity(0.5)
++            return isMe ? Brand.blue.opacity(0.5) : Brand.sogan.opacity(0.5)
+         }
+         return Color(.separator).opacity(0.5)
+     }
+@@ -912,7 +912,7 @@ struct ChatBubbleView: View {
+                         Button(action: onSpeak) {
+                             Image(systemName: isSpeakingThis ? "speaker.wave.2.fill" : "play.circle.fill")
+                                 .scaledFont(size: 14)
+-                                .foregroundColor(isSpeakingThis ? .blue : Color(.tertiaryLabel))
++                                .foregroundColor(isSpeakingThis ? Brand.blue : Color(.tertiaryLabel))
+                                 .symbolEffect(.bounce, value: isSpeakingThis)
+                         }
+                         .buttonStyle(.plain)
+@@ -979,7 +979,7 @@ struct ChatBubbleView: View {
+     private var speakerLabel: some View {
+         Text(node.speaker.labelKo)
+             .scaledFont(size: 9.5, weight: .semibold)
+-            .foregroundColor(isMe ? .blue : Color(.tertiaryLabel))
++            .foregroundColor(isMe ? Brand.blue : Color(.tertiaryLabel))
+     }
+ 
+     private var polarityBadge: some View {
+@@ -992,11 +992,11 @@ struct ChatBubbleView: View {
+             .padding(.vertical, 2)
+             .background(
+                 RoundedRectangle(cornerRadius: 4)
+-                    .fill(node.polarity == .positive ? Color.green.opacity(0.12) : Color.red.opacity(0.1))
++                    .fill(node.polarity == .positive ? Brand.daun.opacity(0.12) : Brand.cabai.opacity(0.1))
+                     .overlay(
+                         RoundedRectangle(cornerRadius: 4)
+                             .strokeBorder(
+-                                node.polarity == .positive ? Color.green.opacity(0.4) : Color.red.opacity(0.3),
++                                node.polarity == .positive ? Brand.daun.opacity(0.4) : Brand.cabai.opacity(0.3),
+                                 lineWidth: 0.8
+                             )
+                     )
+@@ -1013,7 +1013,7 @@ struct ChoiceButton: View {
+     @State private var pressed = false
+ 
+     private var accentColor: Color {
+-        node.polarity == .positive ? .green : node.polarity == .negative ? Color.orange : .blue
++        node.polarity == .positive ? Brand.daun : node.polarity == .negative ? Brand.sogan : Brand.blue
+     }
+ 
+     var body: some View {
+@@ -1065,11 +1065,11 @@ struct ChoiceButton: View {
+                     if node.polarity != .neutral {
+                         Text(node.polarity == .positive ? "+" : "−")
+                             .font(.system(size: 13, weight: .black))
+-                            .foregroundColor(node.polarity == .positive ? .green : Color.orange)
++                            .foregroundColor(node.polarity == .positive ? Brand.daun : Brand.sogan)
+                             .frame(width: 22, height: 22)
+                             .background(
+                                 Circle()
+-                                    .fill(node.polarity == .positive ? Color.green.opacity(0.12) : Color.orange.opacity(0.12))
++                                    .fill(node.polarity == .positive ? Brand.daun.opacity(0.12) : Brand.sogan.opacity(0.12))
+                             )
+                             .accessibilityLabel(node.polarity == .positive ? Text("긍정") : Text("부정"))
+                     }
+@@ -1077,9 +1077,9 @@ struct ChoiceButton: View {
+                         Button(action: onTipTap) {
+                             Image(systemName: "lightbulb.fill")
+                                 .font(.system(size: 11))
+-                                .foregroundColor(.yellow)
++                                .foregroundColor(Brand.kunyit)
+                                 .frame(width: 22, height: 22)
+-                                .background(Circle().fill(Color.yellow.opacity(0.15)))
++                                .background(Circle().fill(Brand.kunyit.opacity(0.15)))
+                         }
+                         .buttonStyle(.plain)
+                         .accessibilityLabel(Text("코치 팁"))
+diff --git a/IndonesianSmallTalk/Views/PronunciationPracticeView.swift b/IndonesianSmallTalk/Views/PronunciationPracticeView.swift
+index a8f191a..a17ab9f 100644
+--- a/IndonesianSmallTalk/Views/PronunciationPracticeView.swift
++++ b/IndonesianSmallTalk/Views/PronunciationPracticeView.swift
+@@ -240,8 +240,8 @@ struct PronunciationPracticeView: View {
+                     Text(highlighted(target: s.text, spoken: speech.recognizedText))
+                         .scaledFont(size: 19, weight: .semibold)
+                     HStack(spacing: 12) {
+-                        legend(color: .green, text: Text("맞게 들림"))
+-                        legend(color: .red, text: Text("놓친 부분"))
++                        legend(color: Brand.daun, text: Text("맞게 들림"))
++                        legend(color: Brand.cabai, text: Text("놓친 부분"))
+                     }
+                     .padding(.top, 2)
+                 }
+@@ -249,14 +249,14 @@ struct PronunciationPracticeView: View {
+             } else {
+                 Image(systemName: "ear.trianglebadge.exclamationmark")
+                     .font(.system(size: 30))
+-                    .foregroundColor(.orange)
++                    .foregroundColor(Brand.sogan)
+                 Text("잘 들리지 않았어요. 조금 더 크게 다시 말해 볼까요?")
+                     .scaledFont(size: 14)
+                     .foregroundColor(.secondary)
+                     .multilineTextAlignment(.center)
+             }
+             if let startError {
+-                Text(startError).scaledFont(size: 12).foregroundColor(.red)
++                Text(startError).scaledFont(size: 12).foregroundColor(Brand.cabai)
+             }
+         }
+         .frame(maxWidth: .infinity)
+@@ -316,9 +316,9 @@ struct PronunciationPracticeView: View {
+                     Button(action: toggleRecording) {
+                         ZStack {
+                             Circle()
+-                                .fill(phase == .recording ? Color.red : Brand.blue)
++                                .fill(phase == .recording ? Brand.cabaiFill : Brand.solidBlue)
+                                 .frame(width: 72, height: 72)
+-                                .shadow(color: (phase == .recording ? Color.red : Brand.blue).opacity(0.35), radius: 10, y: 4)
++                                .shadow(color: (phase == .recording ? Brand.cabai : Brand.blue).opacity(0.35), radius: 10, y: 4)
+                             Image(systemName: phase == .recording ? "stop.fill" : "mic.fill")
+                                 .font(.system(size: 28))
+                                 .foregroundColor(.white)
+@@ -447,9 +447,9 @@ struct PronunciationPracticeView: View {
+                 if norm.isEmpty {
+                     piece.foregroundColor = .secondary   // 구두점·공백
+                 } else if heardChars.contains(Character(norm)) {
+-                    piece.foregroundColor = .green
++                    piece.foregroundColor = Brand.daun
+                 } else {
+-                    piece.foregroundColor = .red
++                    piece.foregroundColor = Brand.cabai
+                     piece.underlineStyle = .single
+                 }
+                 result += piece
+@@ -463,9 +463,9 @@ struct PronunciationPracticeView: View {
+                 if norm.isEmpty {
+                     piece.foregroundColor = .secondary
+                 } else if norm.split(separator: " ").allSatisfy({ heardWords.contains(String($0)) }) {
+-                    piece.foregroundColor = .green
++                    piece.foregroundColor = Brand.daun
+                 } else {
+-                    piece.foregroundColor = .red
++                    piece.foregroundColor = Brand.cabai
+                     piece.underlineStyle = .single
+                 }
+                 result += piece
+@@ -478,9 +478,9 @@ struct PronunciationPracticeView: View {
+     }
+ 
+     private func scoreColor(_ s: Int) -> Color {
+-        if s >= 80 { return .green }
+-        if s >= 50 { return .orange }
+-        return .red
++        if s >= 80 { return Brand.daun }
++        if s >= 50 { return Brand.sogan }
++        return Brand.cabai
+     }
+ 
+     private func scoreComment(_ s: Int) -> String {
+diff --git a/IndonesianSmallTalk/Views/ResultView.swift b/IndonesianSmallTalk/Views/ResultView.swift
+index ebda80b..f93aa9b 100644
+--- a/IndonesianSmallTalk/Views/ResultView.swift
++++ b/IndonesianSmallTalk/Views/ResultView.swift
+@@ -105,9 +105,9 @@ struct ResultView: View {
+     // MARK: Stats Grid
+     private var statsGrid: some View {
+         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
+-            StatCard(icon: "⭐", value: "\(session.score)", label: "점수", color: .yellow)
+-            StatCard(icon: "💬", value: "\(session.totalChoices)", label: "대화 턴", color: .blue)
+-            StatCard(icon: "😊", value: "\(session.positiveChoices)", label: "긍정 선택", color: .green)
++            StatCard(icon: "⭐", value: "\(session.score)", label: "점수", color: Brand.kunyit)
++            StatCard(icon: "💬", value: "\(session.totalChoices)", label: "대화 턴", color: Brand.blue)
++            StatCard(icon: "😊", value: "\(session.positiveChoices)", label: "긍정 선택", color: Brand.daun)
+         }
+     }
+ 
+@@ -139,13 +139,13 @@ struct ResultView: View {
+             }) {
+                 Label("대화 트리 보기", systemImage: "tree")
+                     .scaledFont(size: 15, weight: .semibold)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 14)
+                     .background(
+                         RoundedRectangle(cornerRadius: 14)
+-                            .fill(Color.blue.opacity(0.1))
+-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.blue.opacity(0.3)))
++                            .fill(Brand.blue.opacity(0.1))
++                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.blue.opacity(0.3)))
+                     )
+             }
+ 
+@@ -218,11 +218,11 @@ struct ReviewRow: View {
+                 HStack(spacing: 5) {
+                     Text(node.speaker.labelKo)
+                         .scaledFont(size: 9.5, weight: .bold)
+-                        .foregroundColor(isMe ? .blue : .orange)
++                        .foregroundColor(isMe ? Brand.blue : Brand.sogan)
+                     if node.polarity != .neutral {
+                         Text(node.polarity == .positive ? "+" : "−")
+                             .scaledFont(size: 9, weight: .black)
+-                            .foregroundColor(node.polarity == .positive ? .green : .red)
++                            .foregroundColor(node.polarity == .positive ? Brand.daun : Brand.cabai)
+                     }
+                 }
+                 Text(node.text.bidiIsolated)
+diff --git a/IndonesianSmallTalk/Views/ScenarioImportView.swift b/IndonesianSmallTalk/Views/ScenarioImportView.swift
+index a787b03..0e8f3f7 100644
+--- a/IndonesianSmallTalk/Views/ScenarioImportView.swift
++++ b/IndonesianSmallTalk/Views/ScenarioImportView.swift
+@@ -128,7 +128,7 @@ struct ScenarioImportView: View {
+                 VStack(alignment: .leading, spacing: 3) {
+                     Label(String(localized: "\(issue.lineNumber)번째 줄", locale: .app), systemImage: "exclamationmark.triangle.fill")
+                         .scaledFont(size: 12, weight: .bold)
+-                        .foregroundColor(.orange)
++                        .foregroundColor(Brand.sogan)
+                     Text(verbatim: issue.raw.trimmingCharacters(in: .whitespaces))
+                         .scaledFont(size: 12, design: .monospaced)
+                         .lineLimit(2)
+diff --git a/IndonesianSmallTalk/Views/ScriptView.swift b/IndonesianSmallTalk/Views/ScriptView.swift
+index d3b3575..ad80016 100644
+--- a/IndonesianSmallTalk/Views/ScriptView.swift
++++ b/IndonesianSmallTalk/Views/ScriptView.swift
+@@ -184,7 +184,7 @@ struct ScriptView: View {
+                 .scaledFont(size: 15, weight: .semibold)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 14)
+-                .background(RoundedRectangle(cornerRadius: 14).fill(isPlayingAll ? Color.red : Brand.solidBlue))
++                .background(RoundedRectangle(cornerRadius: 14).fill(isPlayingAll ? Brand.cabaiFill : Brand.solidBlue))
+                 .foregroundColor(.white)
+         }
+         .padding(.horizontal, 18)
+diff --git a/IndonesianSmallTalk/Views/SettingsView.swift b/IndonesianSmallTalk/Views/SettingsView.swift
+index f9cb760..76637b8 100644
+--- a/IndonesianSmallTalk/Views/SettingsView.swift
++++ b/IndonesianSmallTalk/Views/SettingsView.swift
+@@ -117,7 +117,7 @@ struct SettingsView: View {
+             }
+         } footer: {
+             if let error = pro.failureMessage {
+-                Text(error).foregroundColor(.orange)
++                Text(error).foregroundColor(Brand.sogan)
+             } else if pro.subscription != nil || pro.tier == .free {
+                 Text("구독 해지·환불은 iPhone 설정 ▸ Apple 계정 ▸ 구독에서 할 수 있어요.")
+             }
+diff --git a/IndonesianSmallTalk/Views/StudyNoteImportView.swift b/IndonesianSmallTalk/Views/StudyNoteImportView.swift
+index e0f2dd1..c91e759 100644
+--- a/IndonesianSmallTalk/Views/StudyNoteImportView.swift
++++ b/IndonesianSmallTalk/Views/StudyNoteImportView.swift
+@@ -91,7 +91,7 @@ struct StudyNoteImportView: View {
+                 VStack(alignment: .leading, spacing: 4) {
+                     Label(String(localized: "\(issue.lineNumber)번째 줄", locale: .app), systemImage: "exclamationmark.triangle.fill")
+                         .scaledFont(size: 14, weight: .bold)
+-                        .foregroundColor(.orange)
++                        .foregroundColor(Brand.sogan)
+                     Text(verbatim: issue.raw.trimmingCharacters(in: .whitespaces))
+                         .scaledFont(size: 15)
+                         .lineLimit(2)
+diff --git a/IndonesianSmallTalk/Views/TreeMapView.swift b/IndonesianSmallTalk/Views/TreeMapView.swift
+index 8af260a..0782c04 100644
+--- a/IndonesianSmallTalk/Views/TreeMapView.swift
++++ b/IndonesianSmallTalk/Views/TreeMapView.swift
+@@ -66,7 +66,7 @@ struct TreeMapView: View {
+             .foregroundColor(selected ? .white : .secondary)
+             .frame(maxWidth: .infinity)
+             .padding(.vertical, 8)
+-            .background(selected ? Color.blue : Color.clear)
++            .background(selected ? Brand.solidBlue : Color.clear)
+             .clipShape(RoundedRectangle(cornerRadius: 9))
+         }
+         .buttonStyle(.plain)
+@@ -151,7 +151,7 @@ private struct ExplorerView: View {
+         }) {
+             Text(label)
+                 .scaledFont(size: 12, weight: isCurrent ? .bold : .regular)
+-                .foregroundColor(isCurrent ? .primary : .blue)
++                .foregroundColor(isCurrent ? .primary : Brand.blue)
+                 .padding(.horizontal, 10)
+                 .padding(.vertical, 5)
+                 .background(isCurrent ? Color(.systemFill) : Color.clear)
+@@ -165,7 +165,7 @@ private struct ExplorerView: View {
+ 
+     private var currentCard: some View {
+         let isMe = currentNode.speaker == .me
+-        let accentColor: Color = isMe ? .blue : Color.otherSpeaker
++        let accentColor: Color = isMe ? Brand.blue : Color.otherSpeaker
+ 
+         return VStack(alignment: .leading, spacing: 0) {
+             // Speaker strip
+@@ -246,12 +246,12 @@ private struct ExplorerView: View {
+         HStack(alignment: .top, spacing: 10) {
+             Image(systemName: "lightbulb.fill")
+                 .scaledFont(size: 12)
+-                .foregroundColor(.yellow)
++                .foregroundColor(Brand.kunyit)
+                 .padding(.top, 1)
+             VStack(alignment: .leading, spacing: 2) {
+                 Text(tip.label)
+                     .scaledFont(size: 11, weight: .bold)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(Brand.sogan)
+                 Text(tip.tip)
+                     .scaledFont(size: 12)
+                     .foregroundColor(.secondary)
+@@ -261,7 +261,7 @@ private struct ExplorerView: View {
+         .padding(.horizontal, 20)
+         .padding(.vertical, 12)
+         .frame(maxWidth: .infinity, alignment: .leading)
+-        .background(Color.orange.opacity(0.07))
++        .background(Brand.sogan.opacity(0.07))
+     }
+ 
+     // MARK: Branch section
+@@ -301,7 +301,7 @@ private struct ExplorerView: View {
+         VStack(spacing: 10) {
+             Image(systemName: "checkmark.circle.fill")
+                 .font(.system(size: 28))
+-                .foregroundColor(.green.opacity(0.7))
++                .foregroundColor(Brand.daun.opacity(0.7))
+             Text("대화 끝 — 이 분기는 여기서 마무리됩니다")
+                 .scaledFont(size: 13)
+                 .foregroundColor(.secondary)
+@@ -316,7 +316,7 @@ private struct ExplorerView: View {
+                 }) {
+                     Label("이전으로", systemImage: "chevron.backward")
+                         .scaledFont(size: 13, weight: .medium)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(Brand.blue)
+                 }
+                 .buttonStyle(.plain)
+             }
+@@ -330,8 +330,8 @@ private struct ExplorerView: View {
+ 
+     private func polarityPill(_ polarity: Polarity) -> some View {
+         let (label, color): (String, Color) = polarity == .positive
+-            ? (String(localized: "긍정 ✓"), .green)
+-            : (String(localized: "부정 ✕"), .red)
++            ? (String(localized: "긍정 ✓"), Brand.daun)
++            : (String(localized: "부정 ✕"), Brand.cabai)
+         return Text(label)
+             .scaledFont(size: 9, weight: .bold)
+             .foregroundColor(color)
+@@ -350,7 +350,7 @@ private struct BranchCard: View {
+     let onTap: () -> Void
+ 
+     private var isMe: Bool { node.speaker == .me }
+-    private var accentColor: Color { isMe ? .blue : Color.otherSpeaker }
++    private var accentColor: Color { isMe ? Brand.blue : Color.otherSpeaker }
+     private var childCount: Int { countDescendants(node) }
+ 
+     var body: some View {
+@@ -375,11 +375,11 @@ private struct BranchCard: View {
+                         if node.polarity != .neutral {
+                             (node.polarity == .positive ? Text("긍정") : Text("부정"))
+                                 .scaledFont(size: 9, weight: .semibold)
+-                                .foregroundColor(node.polarity == .positive ? .green : .red)
++                                .foregroundColor(node.polarity == .positive ? Brand.daun : Brand.cabai)
+                                 .padding(.horizontal, 5)
+                                 .padding(.vertical, 1)
+                                 .background(
+-                                    (node.polarity == .positive ? Color.green : Color.red)
++                                    (node.polarity == .positive ? Brand.daun : Brand.cabai)
+                                         .opacity(0.1)
+                                 )
+                                 .clipShape(Capsule())
+@@ -392,7 +392,7 @@ private struct BranchCard: View {
+                         } else {
+                             Text("끝")
+                                 .scaledFont(size: 10, weight: .medium)
+-                                .foregroundColor(Color.green.opacity(0.7))
++                                .foregroundColor(Brand.daun.opacity(0.7))
+                         }
+                     }
+ 
+@@ -524,7 +524,7 @@ private struct OutlineNodeRow: View {
+                         if node.polarity != .neutral {
+                             Text(node.polarity == .positive ? "+" : "−")
+                                 .scaledFont(size: 11, weight: .black)
+-                                .foregroundColor(node.polarity == .positive ? .green : .red)
++                                .foregroundColor(node.polarity == .positive ? Brand.daun : Brand.cabai)
+                                 .accessibilityLabel(node.polarity == .positive ? Text("긍정") : Text("부정"))
+                         }
+                         if !node.children.isEmpty {
+diff --git a/IndonesianSmallTalk/Views/VocabDialogView.swift b/IndonesianSmallTalk/Views/VocabDialogView.swift
+index 1d933fb..93c55aa 100644
+--- a/IndonesianSmallTalk/Views/VocabDialogView.swift
++++ b/IndonesianSmallTalk/Views/VocabDialogView.swift
+@@ -94,7 +94,7 @@ struct VocabDialogView: View {
+                         if !autoSpeak { speech.stopSpeaking() }
+                     } label: {
+                         Image(systemName: autoSpeak ? "speaker.wave.2.fill" : "speaker.slash.fill")
+-                            .foregroundColor(autoSpeak ? .blue : Color(.tertiaryLabel))
++                            .foregroundColor(autoSpeak ? Brand.blue : Color(.tertiaryLabel))
+                     }
+                     .accessibilityLabel(autoSpeak ? LocalizedStringKey("자동 발음 끄기") : LocalizedStringKey("자동 발음 켜기"))
+                 }
+@@ -164,9 +164,9 @@ struct VocabDialogView: View {
+             } label: {
+                 Image(systemName: "speaker.wave.2.fill")
+                     .font(.system(size: 16))
+-                    .foregroundColor(.blue)
++                    .foregroundColor(Brand.blue)
+                     .frame(width: 40, height: 40)
+-                    .background(Circle().fill(Color.blue.opacity(0.12)))
++                    .background(Circle().fill(Brand.blue.opacity(0.12)))
+             }
+             .buttonStyle(.plain)
+             .accessibilityLabel("듣기")
+@@ -282,7 +282,7 @@ struct VocabDialogView: View {
+     private func wordFooter(word: VocabWord) -> some View {
+         HStack(spacing: 10) {
+             Image(systemName: "checkmark.circle.fill")
+-                .foregroundColor(.green)
++                .foregroundColor(Brand.daun)
+             Text("이 단어의 예문 \(word.examples.count)개를 다 봤어요")
+                 .scaledFont(size: 12, weight: .medium)
+                 .foregroundColor(.secondary)
+@@ -291,7 +291,7 @@ struct VocabDialogView: View {
+         .padding(12)
+         .background(
+             RoundedRectangle(cornerRadius: 10)
+-                .fill(Color.green.opacity(0.08))
++                .fill(Brand.daun.opacity(0.08))
+         )
+     }
+ 
+@@ -309,7 +309,7 @@ struct VocabDialogView: View {
+                     .foregroundColor(.white)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 14)
+-                    .background(Color.blue, in: RoundedRectangle(cornerRadius: 14))
++                    .background(Brand.solidBlue, in: RoundedRectangle(cornerRadius: 14))
+                 }
+                 .buttonStyle(.plain)
+             } else {
+@@ -323,7 +323,7 @@ struct VocabDialogView: View {
+                     .foregroundColor(.white)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 14)
+-                    .background(atLastWord ? Color.green : Color.blue,
++                    .background(atLastWord ? Brand.daunFill : Brand.solidBlue,
+                                 in: RoundedRectangle(cornerRadius: 14))
+                 }
+                 .buttonStyle(.plain)
+@@ -344,7 +344,7 @@ struct VocabDialogView: View {
+             Spacer()
+             Image(systemName: "checkmark.seal.fill")
+                 .font(.system(size: 80))
+-                .foregroundColor(.green)
++                .foregroundColor(Brand.daun)
+             Text("완료!")
+                 .scaledFont(size: 28, weight: .bold, design: .rounded)
+             Text("\(words.count)개 단어 · 예문 \(words.reduce(0) { $0 + $1.examples.count })개를 둘러봤어요")
+@@ -356,7 +356,7 @@ struct VocabDialogView: View {
+                 .foregroundColor(.white)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 14)
+-                .background(Color.blue, in: RoundedRectangle(cornerRadius: 14))
++                .background(Brand.solidBlue, in: RoundedRectangle(cornerRadius: 14))
+                 .padding(.horizontal, 28)
+                 .padding(.bottom, 40)
+         }
+diff --git a/IndonesianSmallTalk/Views/VocabularyView.swift b/IndonesianSmallTalk/Views/VocabularyView.swift
+index faabbe6..3ddce87 100644
+--- a/IndonesianSmallTalk/Views/VocabularyView.swift
++++ b/IndonesianSmallTalk/Views/VocabularyView.swift
+@@ -25,7 +25,7 @@ struct VocabularyView: View {
+                         Label("미학습만 보기", systemImage: "graduationcap.fill")
+                             .scaledFont(size: 14)
+                     }
+-                    .tint(.blue)
++                    .tint(Brand.blue)
+                 }
+ 
+                 Section {
+@@ -56,7 +56,7 @@ struct VocabularyView: View {
+                                 Button { onEdit(word) } label: {
+                                     Label("수정", systemImage: "pencil")
+                                 }
+-                                .tint(.blue)
++                                .tint(Brand.blue)
+                             }
+                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                 Button {
+@@ -67,7 +67,7 @@ struct VocabularyView: View {
+                                     Label(word.isLearned ? LocalizedStringKey("미학습") : LocalizedStringKey("완료"),
+                                           systemImage: word.isLearned ? "minus.circle" : "checkmark.circle")
+                                 }
+-                                .tint(word.isLearned ? .orange : .green)
++                                .tint(word.isLearned ? Brand.sogan : Brand.daun)
+                             }
+                         }
+                     }
+@@ -112,8 +112,8 @@ struct VocabularyView: View {
+                     .scaledFont(size: 14, weight: .semibold)
+                     .padding(.horizontal, 20)
+                     .padding(.vertical, 10)
+-                    .background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+-                    .foregroundColor(.blue)
++                    .background(Brand.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
++                    .foregroundColor(Brand.blue)
+             }
+             .buttonStyle(.plain)
+             .padding(.top, 4)
+@@ -136,7 +136,7 @@ struct WordRow: View {
+             Button(action: onToggle) {
+                 Image(systemName: word.isLearned ? "checkmark.circle.fill" : "circle")
+                     .scaledFont(size: 22)
+-                    .foregroundColor(word.isLearned ? .green : Color(.tertiaryLabel))
++                    .foregroundColor(word.isLearned ? Brand.daun : Color(.tertiaryLabel))
+                     .animation(.spring(response: 0.3), value: word.isLearned)
+             }
+             .buttonStyle(.plain)
+@@ -184,11 +184,11 @@ struct WordRow: View {
+                     Button(action: onSpeak) {
+                         Image(systemName: isSpeakingThis ? "speaker.wave.2.fill" : "speaker.wave.2")
+                             .font(.system(size: 18))
+-                            .foregroundColor(isSpeakingThis ? .blue : .blue.opacity(0.7))
++                            .foregroundColor(isSpeakingThis ? Brand.blue : Brand.blue.opacity(0.7))
+                             .symbolEffect(.bounce, value: isSpeakingThis)
+                             .frame(width: 32, height: 32)
+                             .background(
+-                                Circle().fill(Color.blue.opacity(isSpeakingThis ? 0.18 : 0.10))
++                                Circle().fill(Brand.blue.opacity(isSpeakingThis ? 0.18 : 0.10))
+                             )
+                     }
+                     .buttonStyle(.plain)
+@@ -213,12 +213,12 @@ struct CategoryBadge: View {
+     static func color(for category: String) -> Color {
+         switch category {
+         case "인사·호칭":         return .pink
+-        case "긍정·부정·확인":    return .green
+-        case "부탁·사과·감사":    return .orange
++        case "긍정·부정·확인":    return Brand.daun
++        case "부탁·사과·감사":    return Brand.sogan
+         case "의문사":            return .purple
+-        case "동사·조동사":       return .blue
++        case "동사·조동사":       return Brand.blue
+         case "숫자·가격":         return Color(light: Color(red: 0.78, green: 0.56, blue: 0.0), dark: Color(red: 0.95, green: 0.72, blue: 0.2)) // amber
+-        case "식당·음식":         return .red
++        case "식당·음식":         return Brand.cabai
+         case "교통":              return .teal
+         case "장소·방향":         return .indigo
+         case "시간":              return Color(light: Color(red: 0.55, green: 0.40, blue: 0.30), dark: Color(red: 0.80, green: 0.64, blue: 0.52)) // brown
+@@ -283,8 +283,8 @@ struct TierBadge: View {
+ 
+     private var color: Color {
+         switch tier {
+-        case 1: return .red
+-        case 2: return .blue
++        case 1: return Brand.cabai
++        case 2: return Brand.blue
+         case 3: return .gray
+         default: return .secondary
+         }
+@@ -392,7 +392,7 @@ struct FlashcardView: View {
+                         if !autoSpeak { speech.stopSpeaking() }
+                     } label: {
+                         Image(systemName: autoSpeak ? "speaker.wave.2.fill" : "speaker.slash.fill")
+-                            .foregroundColor(autoSpeak ? .blue : Color(.tertiaryLabel))
++                            .foregroundColor(autoSpeak ? Brand.blue : Color(.tertiaryLabel))
+                     }
+                     .accessibilityLabel(autoSpeak ? LocalizedStringKey("자동 발음 끄기") : LocalizedStringKey("자동 발음 켜기"))
+                 }
+@@ -426,10 +426,10 @@ struct FlashcardView: View {
+                 HStack(spacing: 10) {
+                     Label("\(knownCount)", systemImage: "checkmark.circle.fill")
+                         .scaledFont(size: 12, weight: .medium)
+-                        .foregroundColor(.green)
++                        .foregroundColor(Brand.daun)
+                     Label("\(retryCount)", systemImage: "arrow.clockwise")
+                         .scaledFont(size: 12, weight: .medium)
+-                        .foregroundColor(.orange)
++                        .foregroundColor(Brand.sogan)
+                 }
+             }
+             GeometryReader { geo in
+@@ -475,7 +475,7 @@ struct FlashcardView: View {
+                 .foregroundColor(.white)
+                 .padding(.horizontal, 14)
+                 .padding(.vertical, 8)
+-                .background(Color.blue, in: Capsule())
++                .background(Brand.solidBlue, in: Capsule())
+             }
+             .buttonStyle(.plain)
+             .padding(.top, 4)
+@@ -495,7 +495,7 @@ struct FlashcardView: View {
+             VStack(spacing: 14) {
+                 Image(systemName: "checkmark.seal.fill")
+                     .scaledFont(size: 22)
+-                    .foregroundColor(.blue.opacity(0.4))
++                    .foregroundColor(Brand.blue.opacity(0.4))
+                     .accessibilityHidden(true)
+                 Text(word.korean.bidiIsolated)
+                     .scaledFont(size: 26, weight: .bold)
+@@ -518,13 +518,13 @@ struct FlashcardView: View {
+                     VStack(alignment: .leading, spacing: 12) {
+                         Text("예문")
+                             .scaledFont(size: 11, weight: .bold)
+-                            .foregroundColor(.blue)
++                            .foregroundColor(Brand.blue)
+                         ForEach(Array(word.examples.enumerated()), id: \.offset) { idx, ex in
+                             VStack(alignment: .leading, spacing: 4) {
+                                 HStack(alignment: .top, spacing: 6) {
+                                     Text("\(idx + 1).")
+                                         .scaledFont(size: 12, weight: .semibold)
+-                                        .foregroundColor(.blue.opacity(0.6))
++                                        .foregroundColor(Brand.blue.opacity(0.6))
+                                     Text(ex.indonesian.bidiIsolated)
+                                         .scaledFont(size: 14, weight: .semibold)
+                                         .foregroundColor(.primary)
+@@ -538,9 +538,9 @@ struct FlashcardView: View {
+                                     } label: {
+                                         Image(systemName: "speaker.wave.2.fill")
+                                             .font(.system(size: 13))
+-                                            .foregroundColor(.blue)
++                                            .foregroundColor(Brand.blue)
+                                             .frame(width: 26, height: 26)
+-                                            .background(Circle().fill(Color.blue.opacity(0.12)))
++                                            .background(Circle().fill(Brand.blue.opacity(0.12)))
+                                     }
+                                     .buttonStyle(.plain)
+                                     .accessibilityLabel("예문 듣기")
+@@ -570,12 +570,12 @@ struct FlashcardView: View {
+         .frame(minHeight: 220, maxHeight: 380)
+         .background(
+             RoundedRectangle(cornerRadius: 24, style: .continuous)
+-                .fill(Color.blue.opacity(0.05))
++                .fill(Brand.blue.opacity(0.05))
+                 .overlay(
+                     RoundedRectangle(cornerRadius: 24, style: .continuous)
+-                        .strokeBorder(Color.blue.opacity(0.18), lineWidth: 1.5)
++                        .strokeBorder(Brand.blue.opacity(0.18), lineWidth: 1.5)
+                 )
+-                .shadow(color: Color.blue.opacity(0.08), radius: 14, x: 0, y: 5)
++                .shadow(color: Brand.blue.opacity(0.08), radius: 14, x: 0, y: 5)
+         )
+     }
+ 
+@@ -593,13 +593,13 @@ struct FlashcardView: View {
+                     Text("다시")
+                         .scaledFont(size: 13, weight: .semibold)
+                 }
+-                .foregroundColor(.orange)
++                .foregroundColor(Brand.sogan)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 18)
+-                .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
++                .background(Brand.sogan.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                 .overlay(
+                     RoundedRectangle(cornerRadius: 18, style: .continuous)
+-                        .strokeBorder(Color.orange.opacity(0.25), lineWidth: 1)
++                        .strokeBorder(Brand.sogan.opacity(0.25), lineWidth: 1)
+                 )
+             }
+             .buttonStyle(.plain)
+@@ -614,13 +614,13 @@ struct FlashcardView: View {
+                     Text("알아요!")
+                         .scaledFont(size: 13, weight: .semibold)
+                 }
+-                .foregroundColor(.green)
++                .foregroundColor(Brand.daun)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 18)
+-                .background(Color.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
++                .background(Brand.daun.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                 .overlay(
+                     RoundedRectangle(cornerRadius: 18, style: .continuous)
+-                        .strokeBorder(Color.green.opacity(0.25), lineWidth: 1)
++                        .strokeBorder(Brand.daun.opacity(0.25), lineWidth: 1)
+                 )
+             }
+             .buttonStyle(.plain)
+@@ -671,11 +671,11 @@ struct FlashcardView: View {
+                 FlashcardResultCard(icon: "checkmark.circle.fill",
+                                     value: "\(knownCount)개",
+                                     label: "알았어요",
+-                                    color: .green)
++                                    color: Brand.daun)
+                 FlashcardResultCard(icon: "arrow.clockwise",
+                                     value: "\(retryCount)개",
+                                     label: "다시 학습",
+-                                    color: .orange)
++                                    color: Brand.sogan)
+             }
+             .padding(.horizontal, 28)
+ 
+@@ -686,7 +686,7 @@ struct FlashcardView: View {
+                 .foregroundColor(.white)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 14)
+-                .background(Color.blue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
++                .background(Brand.solidBlue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                 .padding(.horizontal, 28)
+                 .padding(.bottom, 40)
+         }

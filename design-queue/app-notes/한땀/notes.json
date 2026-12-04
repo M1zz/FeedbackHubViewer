@@ -1,0 +1,31 @@
+{
+  "app": "한땀",
+  "screens": ["home", "maker"],
+  "palette": [
+    {"role": "홍실 (ThreadRed)", "use": "강조 글자 · 아이콘 · 잠금 안내 글자 · 취소 단추 · 앱 강조색", "light": "#C23A33", "lightHC": "#962B26", "dark": "#FF7A6E", "darkHC": "#FFA89F",
+     "contrast": {"light": 4.9, "lightHC": 7.25, "dark": 7.02, "darkHC": 10.25}},
+    {"role": "홍실 천 (ThreadRedFill)", "use": "흰 글자를 얹는 빨간 바탕 — 홈 큰 카드, '도안 만들기' 단추, 고른 크기 칸", "light": "#C23A33", "lightHC": "#962B26", "dark": "#B8352E", "darkHC": "#962B26",
+     "contrast": {"light": 5.32, "lightHC": 7.86, "dark": 5.85, "darkHC": 7.86}},
+    {"role": "청록실 (ThreadTeal)", "use": "단계 번호 동그라미(바탕 색 글자), 'Pro 사용 중' 글자", "light": "#16756B", "lightHC": "#0E554E", "dark": "#5CC7B8", "darkHC": "#8FDDD2",
+     "contrast": {"light": 5.1, "lightHC": 7.97, "dark": 8.77, "darkHC": 12.14}},
+    {"role": "겨자실 (ThreadMustard)", "use": "요금제 뱃지 바탕(검은 글자), 하트 비즈 장식", "light": "#E0A526", "lightHC": "#F0BE4C", "dark": "#F5C654", "darkHC": "#FFD978",
+     "contrast": {"light": 9.58, "lightHC": 12.17, "dark": 13.09, "darkHC": 15.45}},
+    {"role": "면천 (Linen)", "use": "화면 바탕", "light": "#FAF5ED", "lightHC": "#FAF5ED", "dark": "#1A1714", "darkHC": "#121010", "contrast": {}},
+    {"role": "면천 카드 (LinenCard)", "use": "카드 바탕", "light": "#FFFFFF", "lightHC": "#FFFFFF", "dark": "#2B2624", "darkHC": "#1C1917", "contrast": {}},
+    {"role": "먹실 (InkThread)", "use": "본문 글자", "light": "#2B211C", "lightHC": "#000000", "dark": "#F2F2F2", "darkHC": "#FFFFFF",
+     "contrast": {"light": 14.47, "lightHC": 19.35, "dark": 15.94, "darkHC": 18.96}}
+  ],
+  "changes": [
+    "코드에 직접 적힌 앱 색 7개(빨강 · 빨강 바탕 · 겨자 · 청록 · 바탕 · 카드 · 글자)를 에셋 색 7개로 옮겨 고대비 모양을 더함 — 이 색을 쓰는 화면(홈 · 새 도안 · 도안 보기 · 결제 · 온보딩) 전부에 한꺼번에 적용",
+    "비어 있던 앱 강조색(AccentColor)을 홍실로 채움 — 설정은 있었는데 에셋이 없었음",
+    "홍실을 조금 깊게(#CC3D36 → #C23A33) 해 면천 바탕에서도 4.5:1을 넘김",
+    "어두운 화면의 빨간 바탕을 #B8352E로 따로 두어 흰 글자 대비 5.8:1",
+    "고대비를 켜면 빨강 · 청록이 더 진해지고(밝은 화면) 더 밝아짐(어두운 화면) — 모두 7:1 이상"
+  ],
+  "concerns": [
+    "원래 색이 이미 앱 소재(면천 바탕 + 빨간 실)에 맞게 잘 잡혀 있어, 보통 모드에서는 차이가 작다. 눈에 띄는 변화는 고대비 모드다.",
+    "예전 픽셀 아트 도구 화면(PixelatedPhotoView, CreatorContentView)은 늘 검은 화면에 시스템 .cyan · .yellow · .blue · .purple 을 많이 쓴다. 이번 시안은 색만 바꾸는 범위라 손대지 않았다 — 따로 정리할 거리.",
+    "어두운 화면 꽉 찬 빨간 단추는 흰 글자를 유지(대비 5.85:1)해 어두운 글자로 바꿀 필요가 없었다.",
+    "홈 스크린샷 장면이 실행할 때마다 '1·2·3 단계' 줄이 보이기도 안 보이기도 한다(앱 장면 동작이고 색 변경과 무관)."
+  ]
+}

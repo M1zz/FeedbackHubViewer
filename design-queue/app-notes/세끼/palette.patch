@@ -1,0 +1,1976 @@
+diff --git a/RoutineCamera/Assets.xcassets/AccentColor.colorset/Contents.json b/RoutineCamera/Assets.xcassets/AccentColor.colorset/Contents.json
+index eb87897..b5fe526 100644
+--- a/RoutineCamera/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/RoutineCamera/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,11 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "idiom" : "universal"
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB2",
++          "green": "0x3E",
++          "blue": "0x0A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7F",
++          "green": "0x2C",
++          "blue": "0x07",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x50",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xB4",
++          "blue": "0x8C",
++          "alpha": "1.000"
++        }
++      }
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/RoutineCamera/Assets.xcassets/Barley.colorset/Contents.json b/RoutineCamera/Assets.xcassets/Barley.colorset/Contents.json
+new file mode 100644
+index 0000000..6a80900
+--- /dev/null
++++ b/RoutineCamera/Assets.xcassets/Barley.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7E",
++          "green": "0x62",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5A",
++          "green": "0x46",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF2",
++          "green": "0xC2",
++          "blue": "0x30",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xDA",
++          "blue": "0x6B",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RoutineCamera/Assets.xcassets/Greens.colorset/Contents.json b/RoutineCamera/Assets.xcassets/Greens.colorset/Contents.json
+new file mode 100644
+index 0000000..be3f3f0
+--- /dev/null
++++ b/RoutineCamera/Assets.xcassets/Greens.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x73",
++          "blue": "0x36",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x16",
++          "green": "0x52",
++          "blue": "0x27",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4C",
++          "green": "0xD4",
++          "blue": "0x72",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8E",
++          "green": "0xE6",
++          "blue": "0xA6",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RoutineCamera/Assets.xcassets/NightSky.colorset/Contents.json b/RoutineCamera/Assets.xcassets/NightSky.colorset/Contents.json
+new file mode 100644
+index 0000000..d230afb
+--- /dev/null
++++ b/RoutineCamera/Assets.xcassets/NightSky.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x21",
++          "green": "0x52",
++          "blue": "0xCC",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x17",
++          "green": "0x3C",
++          "blue": "0x94",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x82",
++          "green": "0xA8",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xAF",
++          "green": "0xC7",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RoutineCamera/Assets.xcassets/OnGochujang.colorset/Contents.json b/RoutineCamera/Assets.xcassets/OnGochujang.colorset/Contents.json
+new file mode 100644
+index 0000000..dfe3c17
+--- /dev/null
++++ b/RoutineCamera/Assets.xcassets/OnGochujang.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x0E",
++          "blue": "0x02",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1A",
++          "green": "0x08",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RoutineCamera/Assets.xcassets/Water.colorset/Contents.json b/RoutineCamera/Assets.xcassets/Water.colorset/Contents.json
+new file mode 100644
+index 0000000..9b94567
+--- /dev/null
++++ b/RoutineCamera/Assets.xcassets/Water.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0B",
++          "green": "0x68",
++          "blue": "0x93",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x08",
++          "green": "0x4B",
++          "blue": "0x6B",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4C",
++          "green": "0xC3",
++          "blue": "0xF2",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8F",
++          "green": "0xD9",
++          "blue": "0xF7",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RoutineCamera/Assets.xcassets/Yolk.colorset/Contents.json b/RoutineCamera/Assets.xcassets/Yolk.colorset/Contents.json
+new file mode 100644
+index 0000000..df304d2
+--- /dev/null
++++ b/RoutineCamera/Assets.xcassets/Yolk.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA0",
++          "green": "0x4E",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x72",
++          "green": "0x37",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xA5",
++          "blue": "0x33",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC5",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RoutineCamera/Model/HabitStore.swift b/RoutineCamera/Model/HabitStore.swift
+index 14d7c52..e156340 100644
+--- a/RoutineCamera/Model/HabitStore.swift
++++ b/RoutineCamera/Model/HabitStore.swift
+@@ -287,8 +287,8 @@ extension Stamp.Kind {
+ 
+     var color: Color {
+         switch self {
+-        case .more: return .green
+-        case .less: return .orange
++        case .more: return .greens
++        case .less: return .gochujang
+         }
+     }
+ }
+diff --git a/RoutineCamera/Model/MealType+UI.swift b/RoutineCamera/Model/MealType+UI.swift
+index 741d288..b883ce5 100644
+--- a/RoutineCamera/Model/MealType+UI.swift
++++ b/RoutineCamera/Model/MealType+UI.swift
+@@ -16,10 +16,10 @@ extension MealType {
+ 
+     nonisolated var symbolColor: Color {
+         switch self {
+-        case .breakfast: return .orange
+-        case .lunch: return .yellow
+-        case .dinner: return .blue
+-        case .snack1: return .green
++        case .breakfast: return .yolk
++        case .lunch: return .barley
++        case .dinner: return .nightSky
++        case .snack1: return .greens
+         case .snack2: return .pink
+         case .snack3: return .purple
+         default: return .teal
+diff --git a/RoutineCamera/StatisticsView.swift b/RoutineCamera/StatisticsView.swift
+index e786381..4af65ea 100644
+--- a/RoutineCamera/StatisticsView.swift
++++ b/RoutineCamera/StatisticsView.swift
+@@ -186,7 +186,7 @@ struct ProToolsCard: View {
+         HStack(spacing: 12) {
+             Image(systemName: feature.leeoIcon)
+                 .font(.title3)
+-                .foregroundStyle(.orange)
++                .foregroundStyle(.gochujang)
+                 .frame(width: 28)
+             Text(feature.leeoTitle)
+                 .foregroundColor(.primary)
+@@ -268,7 +268,7 @@ struct WeeklyStatsView: View {
+                             .frame(height: 12)
+ 
+                         RoundedRectangle(cornerRadius: 8)
+-                            .fill(Color.blue)
++                            .fill(Color.accentColor)
+                             .frame(width: geometry.size.width * CGFloat(Double(stats.days) / Double(stats.daysSoFar)), height: 12)
+                     }
+                 }
+@@ -342,7 +342,7 @@ struct MonthlyStatsView: View {
+                             .frame(height: 12)
+ 
+                         RoundedRectangle(cornerRadius: 8)
+-                            .fill(Color.green)
++                            .fill(Color.greens)
+                             .frame(width: geometry.size.width * CGFloat(Double(stats.days) / Double(stats.daysSoFar)), height: 12)
+                     }
+                 }
+@@ -584,7 +584,7 @@ struct AchievementsSectionView: View {
+                         .frame(height: 12)
+ 
+                     RoundedRectangle(cornerRadius: 8)
+-                        .fill(Color.orange)
++                        .fill(Color.gochujang)
+                         .frame(width: geometry.size.width * CGFloat(unlockedCount) / CGFloat(achievementManager.achievements.count), height: 12)
+                 }
+             }
+@@ -619,7 +619,7 @@ struct AchievementsSectionView: View {
+             }) {
+                 Text("모든 업적 보기")
+                     .font(.subheadline)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(.accentColor)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 8)
+             }
+@@ -661,7 +661,7 @@ struct AllAchievementsView: View {
+                                 if let date = achievement.unlockedDate {
+                                     Text(date, style: .date)
+                                         .font(.caption2)
+-                                        .foregroundColor(.green)
++                                        .foregroundColor(.greens)
+                                 }
+                             }
+ 
+@@ -669,7 +669,7 @@ struct AllAchievementsView: View {
+ 
+                             if achievement.isUnlocked {
+                                 Image(systemName: "checkmark.circle.fill")
+-                                    .foregroundColor(.green)
++                                    .foregroundColor(.greens)
+                                     .font(.title3)
+                                     .accessibilityHidden(true)
+                             } else {
+@@ -923,7 +923,7 @@ struct ComparisonStatsView: View {
+                 .frame(maxWidth: .infinity)
+ 
+                 Image(systemName: "arrow.forward")
+-                    .foregroundColor(.blue)
++                    .foregroundColor(.accentColor)
+                     .font(.title2)
+ 
+                 VStack(spacing: 8) {
+@@ -933,7 +933,7 @@ struct ComparisonStatsView: View {
+                     Text("\(getWeeklyRecordCount(from: afterDate))")
+                         .font(.title)
+                         .fontWeight(.bold)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(.accentColor)
+                     Text("기록")
+                         .font(.caption)
+                         .foregroundColor(.secondary)
+@@ -945,13 +945,13 @@ struct ComparisonStatsView: View {
+             if difference > 0 {
+                 Text("✨ \(difference)회 더 기록했어요!")
+                     .font(.subheadline)
+-                    .foregroundColor(.green)
++                    .foregroundColor(.greens)
+                     .frame(maxWidth: .infinity, alignment: .center)
+                     .padding(.top, 8)
+             } else if difference < 0 {
+                 Text("💪 조금만 더 힘내세요!")
+                     .font(.subheadline)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+                     .frame(maxWidth: .infinity, alignment: .center)
+                     .padding(.top, 8)
+             } else {
+@@ -1105,14 +1105,14 @@ struct FoodConsumptionStatsView: View {
+                             Text("#\(index + 1)")
+                                 .font(.caption)
+                                 .fontWeight(.bold)
+-                                // 노랑 바탕엔 흰 글자가 안 읽혀 1위만 검정 글자
+-                                .foregroundColor(index == 0 ? .black : .white)
++                                // 메달 바탕 위 글자 — 바탕이 밝아지는 다크 모드에선 어두운 글자
++                                .foregroundColor(.onGochujang)
+                                 .frame(width: 28, height: 28)
+                                 .background(
+                                     Circle()
+                                         .fill(index < 3 ?
+-                                            (index == 0 ? Color.yellow : index == 1 ? Color.gray : Color.orange) :
+-                                            Color.blue.opacity(0.6)
++                                            (index == 0 ? Color.barley : index == 1 ? Color.gray : Color.yolk) :
++                                            Color.accentColor
+                                         )
+                                 )
+ 
+@@ -1128,7 +1128,7 @@ struct FoodConsumptionStatsView: View {
+                             Text("\(item.mealCount)끼")
+                                 .font(.subheadline)
+                                 .fontWeight(.bold)
+-                                .foregroundColor(.blue)
++                                .foregroundColor(.accentColor)
+                         }
+                         .padding(.vertical, 4)
+                     }
+@@ -1159,10 +1159,10 @@ struct ProBadge: View {
+     var body: some View {
+         Label(feature.tierName, systemImage: "crown.fill")
+             .font(.caption.weight(.semibold))
+-            .foregroundColor(.orange)
++            .foregroundColor(.gochujang)
+             .padding(.horizontal, 8)
+             .padding(.vertical, 3)
+-            .background(Capsule().fill(Color.orange.opacity(0.15)))
++            .background(Capsule().fill(Color.gochujang.opacity(0.15)))
+             .accessibilityLabel(Text("세끼 \(feature.tierName) 기능", comment: "VoiceOver: badge for a paid tier feature (tier name)"))
+     }
+ }
+diff --git a/RoutineCamera/View/AccessibilitySupport.swift b/RoutineCamera/View/AccessibilitySupport.swift
+index 1c5bc90..8314af3 100644
+--- a/RoutineCamera/View/AccessibilitySupport.swift
++++ b/RoutineCamera/View/AccessibilitySupport.swift
+@@ -30,8 +30,13 @@ private struct ScaledSystemFont: ViewModifier {
+ 
+ // MARK: - 충분한 대비
+ 
+-extension Color {
+-    /// 흰 글자를 얹는 초록·주황 바탕. 시스템 초록·주황은 흰 글자와 대비가 2:1 남짓이라 한 톤 깊게 쓴다.
+-    static let solidGreen = Color(red: 0.14, green: 0.54, blue: 0.24)
+-    static let solidOrange = Color(red: 0.75, green: 0.33, blue: 0.0)
++/// 세끼 팔레트 — 밥상 색. 모두 Assets 의 colorset(기본 · 고대비 · 다크 · 다크 고대비)이라
++/// 글자는 실제 바탕과 4.5:1, 고대비에서는 7:1 이상으로 읽힌다. 이름은 Xcode 가 colorset 에서 만든다:
++/// `.onGochujang`(꽉 찬 단추 위 글자) · 끼니 색 `.yolk`(아침) `.barley`(점심) `.nightSky`(저녁) `.greens`(간식 · 다 먹음) · `.water`(물)
++extension ShapeStyle where Self == Color {
++    /// 고추장 — 앱 색(아이콘의 주황). 단추 · 링크 · 강조 · 주의 글자. AccentColor 그 자체
++    static var gochujang: Color { .accentColor }
++    /// `.onGochujang` 글자를 얹는 꽉 찬 바탕
++    static var solidGreen: Color { .greens }
++    static var solidOrange: Color { .accentColor }
+ }
+diff --git a/RoutineCamera/View/AppLock.swift b/RoutineCamera/View/AppLock.swift
+index a8b1962..9e0a044 100644
+--- a/RoutineCamera/View/AppLock.swift
++++ b/RoutineCamera/View/AppLock.swift
+@@ -103,7 +103,7 @@ private struct AppLockOverlay: ViewModifier {
+                         .padding(.horizontal, 24)
+                         .padding(.vertical, 12)
+                         .background(Capsule().fill(Color.accentColor))
+-                        .foregroundColor(.white)
++                        .foregroundColor(.onGochujang)
+                 }
+                 .disabled(isAuthenticating)
+             }
+diff --git a/RoutineCamera/View/CameraCapture.swift b/RoutineCamera/View/CameraCapture.swift
+index 778b291..6184795 100644
+--- a/RoutineCamera/View/CameraCapture.swift
++++ b/RoutineCamera/View/CameraCapture.swift
+@@ -432,10 +432,10 @@ private struct CameraPermissionNotice: View {
+             } label: {
+                 Text("설정 열기")
+                     .scaledFont(size: 16, weight: .semibold)
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onGochujang)
+                     .padding(.horizontal, 20)
+                     .padding(.vertical, 10)
+-                    .background(Capsule().fill(Color.blue))
++                    .background(Capsule().fill(Color.accentColor))
+             }
+             .accessibilityHint("두 번 탭하면 설정 앱에서 카메라 권한을 켤 수 있습니다")
+         }
+@@ -486,10 +486,10 @@ struct PreviewView: View {
+                         onConfirm()
+                     }
+                     .scaledFont(size: 17, weight: .bold)
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onGochujang)
+                     .padding(.vertical, 14)
+                     .frame(maxWidth: .infinity)
+-                    .background(RoundedRectangle(cornerRadius: 13).fill(Color.blue))
++                    .background(RoundedRectangle(cornerRadius: 13).fill(Color.accentColor))
+                     .lineLimit(1)
+                     .minimumScaleFactor(0.6)
+                 }
+diff --git a/RoutineCamera/View/CameraPickerView.swift b/RoutineCamera/View/CameraPickerView.swift
+index c28ed12..93ea07b 100644
+--- a/RoutineCamera/View/CameraPickerView.swift
++++ b/RoutineCamera/View/CameraPickerView.swift
+@@ -143,7 +143,7 @@ struct CameraPickerView: View {
+                         }
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 12)
+-                        .foregroundColor(selectedTab == 0 ? .blue : .gray)
++                        .foregroundColor(selectedTab == 0 ? .accentColor : .gray)
+                     }
+                     // 보이스오버에서도 지금 보고 있는 쪽을 '선택됨' 으로 알린다
+                     .accessibilityAddTraits(selectedTab == 0 ? .isSelected : [])
+@@ -161,7 +161,7 @@ struct CameraPickerView: View {
+                         }
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 12)
+-                        .foregroundColor(selectedTab == 1 ? .blue : .gray)
++                        .foregroundColor(selectedTab == 1 ? .accentColor : .gray)
+                     }
+                     .accessibilityAddTraits(selectedTab == 1 ? .isSelected : [])
+                 }
+@@ -429,7 +429,7 @@ struct CameraPickerView: View {
+             Text(title)
+                 .scaledFont(size: 16, weight: .semibold)
+         }
+-        .foregroundColor(.blue)
++        .foregroundColor(.accentColor)
+         .frame(maxWidth: .infinity)
+         .padding(.vertical, 12)
+         .background(Color(.systemGroupedBackground))
+diff --git a/RoutineCamera/View/CaredMealsView.swift b/RoutineCamera/View/CaredMealsView.swift
+index 31267ab..0e8e0d4 100644
+--- a/RoutineCamera/View/CaredMealsView.swift
++++ b/RoutineCamera/View/CaredMealsView.swift
+@@ -83,8 +83,8 @@ struct CaredMealsPromptView: View {
+                     .fontWeight(.semibold)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 15)
+-                    .background(Color.blue)
+-                    .foregroundColor(.white)
++                    .background(Color.accentColor)
++                    .foregroundColor(.onGochujang)
+                     .clipShape(RoundedRectangle(cornerRadius: 14))
+             }
+             .buttonStyle(.plain)
+diff --git a/RoutineCamera/View/ContentView.swift b/RoutineCamera/View/ContentView.swift
+index 5181e32..0aa7de6 100644
+--- a/RoutineCamera/View/ContentView.swift
++++ b/RoutineCamera/View/ContentView.swift
+@@ -250,7 +250,7 @@ struct ContentView: View {
+                 GeometryReader { geo in
+                     ZStack(alignment: .leading) {
+                         Capsule().fill(Color(.systemGray5)).frame(height: 6)
+-                        Capsule().fill(achieved ? Color.green : Color.blue)
++                        Capsule().fill(achieved ? Color.greens : Color.accentColor)
+                             .frame(width: geo.size.width * CGFloat(progress), height: 6)
+                     }
+                 }
+@@ -557,10 +557,10 @@ struct ContentView: View {
+                                     Text("오늘")
+                                         .scaledFont(size: 15, weight: .semibold)
+                                 }
+-                                .foregroundColor(.white)
++                                .foregroundColor(.onGochujang)
+                                 .padding(.horizontal, 14)
+                                 .padding(.vertical, 10)
+-                                .background(Capsule().fill(Color.blue))
++                                .background(Capsule().fill(Color.accentColor))
+                                 .shadow(color: .black.opacity(0.15), radius: 5, y: 2)
+                             }
+                             .padding(.trailing, 16)
+@@ -717,10 +717,10 @@ struct RecordNowBanner: View {
+                     .scaledFont(size: 13, weight: .semibold)
+                     .opacity(0.7)
+             }
+-            .foregroundColor(.white)
++            .foregroundColor(.onGochujang)
+             .padding(.horizontal, 14)
+             .padding(.vertical, 12)
+-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.blue))
++            .background(RoundedRectangle(cornerRadius: 12).fill(Color.accentColor))
+         }
+         .padding(.horizontal, 16)
+         .padding(.vertical, 6)
+diff --git a/RoutineCamera/View/DailySectionView.swift b/RoutineCamera/View/DailySectionView.swift
+index 96fe65a..80fb1f8 100644
+--- a/RoutineCamera/View/DailySectionView.swift
++++ b/RoutineCamera/View/DailySectionView.swift
+@@ -204,11 +204,11 @@ struct DailySectionView: View {
+         }
+         .background(
+             RoundedRectangle(cornerRadius: 14)
+-                .fill(isToday ? Color.blue.opacity(0.04) : Color(.systemBackground))
++                .fill(isToday ? Color.accentColor.opacity(0.04) : Color(.systemBackground))
+         )
+         .overlay(
+             RoundedRectangle(cornerRadius: 14)
+-                .strokeBorder(isToday ? Color.blue.opacity(0.35) : Color.clear, lineWidth: 1.5)
++                .strokeBorder(isToday ? Color.accentColor.opacity(0.35) : Color.clear, lineWidth: 1.5)
+         )
+         .frame(height: cellHeight)
+     }
+diff --git a/RoutineCamera/View/DietGuideView.swift b/RoutineCamera/View/DietGuideView.swift
+index cd319b0..f09242f 100644
+--- a/RoutineCamera/View/DietGuideView.swift
++++ b/RoutineCamera/View/DietGuideView.swift
+@@ -15,12 +15,12 @@ extension DietGuide.Kind {
+     var tint: Color {
+         switch self {
+         case .avoid: return .red
+-        case .limit: return .orange
+-        case .eat: return .green
++        case .limit: return .gochujang
++        case .eat: return .greens
+         case .plan: return .accentColor
+         case .schedule: return .purple
+-        case .warning: return .orange
+-        case .other: return .teal
++        case .warning: return .gochujang
++        case .other: return .water
+         }
+     }
+ 
+@@ -541,7 +541,7 @@ private struct SectionCard: View {
+         let body = isTip ? String(text.dropFirst()).trimmingCharacters(in: .whitespaces) : text
+         return HStack(alignment: .firstTextBaseline, spacing: 10) {
+             Image(systemName: isTip ? "lightbulb.fill" : "info.circle.fill")
+-                .foregroundStyle(isTip ? Color.yellow : Color.secondary)
++                .foregroundStyle(isTip ? Color.barley : Color.secondary)
+                 .accessibilityHidden(true)
+             guideText(body)
+                 .foregroundStyle(isTip ? .primary : .secondary)
+@@ -549,7 +549,7 @@ private struct SectionCard: View {
+             Spacer(minLength: 0)
+         }
+         .padding(12)
+-        .background(RoundedRectangle(cornerRadius: 12).fill(isTip ? Color.yellow.opacity(0.12) : Color(.tertiarySystemFill)))
++        .background(RoundedRectangle(cornerRadius: 12).fill(isTip ? Color.barley.opacity(0.12) : Color(.tertiarySystemFill)))
+         .accessibilityElement(children: .combine)
+     }
+ 
+@@ -592,7 +592,7 @@ private struct SectionCard: View {
+     private func calloutView(_ item: DietGuide.Item) -> some View {
+         HStack(alignment: .firstTextBaseline, spacing: 10) {
+             Image(systemName: "star.fill")
+-                .foregroundStyle(.yellow)
++                .foregroundStyle(.barley)
+                 .accessibilityHidden(true)
+             VStack(alignment: .leading, spacing: 4) {
+                 if let label = item.label {
+@@ -604,7 +604,7 @@ private struct SectionCard: View {
+             Spacer(minLength: 0)
+         }
+         .padding(12)
+-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.yellow.opacity(0.15)))
++        .background(RoundedRectangle(cornerRadius: 12).fill(Color.barley.opacity(0.15)))
+         .accessibilityElement(children: .combine)
+     }
+ 
+@@ -702,7 +702,7 @@ struct HintRow: View {
+     var body: some View {
+         HStack(alignment: .firstTextBaseline, spacing: 8) {
+             Image(systemName: hint.isCaution ? hint.kind.bullet : "checkmark.circle.fill")
+-                .foregroundStyle(hint.isCaution ? hint.kind.tint : .green)
++                .foregroundStyle(hint.isCaution ? hint.kind.tint : .greens)
+                 .accessibilityHidden(true)
+             Text(hint.text)
+                 .fixedSize(horizontal: false, vertical: true)
+diff --git a/RoutineCamera/View/ExerciseGridView.swift b/RoutineCamera/View/ExerciseGridView.swift
+index 9aae04d..f36bc7e 100644
+--- a/RoutineCamera/View/ExerciseGridView.swift
++++ b/RoutineCamera/View/ExerciseGridView.swift
+@@ -57,7 +57,7 @@ struct ExerciseGridView: View {
+                     .scaledFont(size: 17, weight: .semibold)
+                 Spacer()
+             }
+-            .foregroundColor(.white)
++            .foregroundColor(.onGochujang)
+             .padding(.vertical, 16)
+             .padding(.horizontal, 18)
+             .background(Color.solidGreen)
+diff --git a/RoutineCamera/View/FeedbackThreadView.swift b/RoutineCamera/View/FeedbackThreadView.swift
+index 8dcb6e0..2d7256b 100644
+--- a/RoutineCamera/View/FeedbackThreadView.swift
++++ b/RoutineCamera/View/FeedbackThreadView.swift
+@@ -37,12 +37,12 @@ struct ReactionBar: View {
+                             .background(
+                                 Circle()
+                                     .fill(mine.contains(emoji)
+-                                          ? Color.orange.opacity(0.18)
++                                          ? Color.gochujang.opacity(0.18)
+                                           : Color(.systemGray6))
+                             )
+                             .overlay(
+                                 Circle()
+-                                    .stroke(mine.contains(emoji) ? Color.orange : Color.clear,
++                                    .stroke(mine.contains(emoji) ? Color.gochujang : Color.clear,
+                                             lineWidth: 1.5)
+                             )
+                     }
+@@ -118,12 +118,12 @@ struct ReactionSummary: View {
+                         .background(
+                             Capsule()
+                                 .fill(group.containsMine
+-                                      ? Color.orange.opacity(0.15)
++                                      ? Color.gochujang.opacity(0.15)
+                                       : Color(.systemGray6))
+                         )
+                         .overlay(
+                             Capsule()
+-                                .stroke(group.containsMine ? Color.orange.opacity(0.6) : Color.clear,
++                                .stroke(group.containsMine ? Color.gochujang.opacity(0.6) : Color.clear,
+                                         lineWidth: 1)
+                         )
+                         .accessibilityElement(children: .ignore)
+@@ -148,7 +148,7 @@ private struct FeedbackBubble: View {
+                 if isMine { Spacer(minLength: 0) }
+                 (isMine ? Text("나") : Text(verbatim: feedback.authorNickname))
+                     .scaledFont(size: 13, weight: .semibold)
+-                    .foregroundColor(isMine ? .green : .blue)
++                    .foregroundColor(isMine ? .greens : .accentColor)
+                 Text(feedback.createdAt, style: .relative)
+                     .scaledFont(size: 11)
+                     .foregroundColor(.secondary)
+@@ -167,7 +167,7 @@ private struct FeedbackBubble: View {
+                 .multilineTextAlignment(isMine ? .trailing : .leading)
+                 .background(
+                     RoundedRectangle(cornerRadius: 10)
+-                        .fill(isMine ? Color.green.opacity(0.12) : Color.blue.opacity(0.1))
++                        .fill(isMine ? Color.greens.opacity(0.12) : Color.accentColor.opacity(0.1))
+                 )
+         }
+         .accessibilityElement(children: .combine)
+@@ -210,7 +210,7 @@ struct FeedbackThreadView: View {
+             if let errorMessage {
+                 Label(errorMessage, systemImage: "exclamationmark.triangle")
+                     .scaledFont(size: 13)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+                     .fixedSize(horizontal: false, vertical: true)
+             } else if isLoading && feedbacks.isEmpty {
+                 HStack(spacing: 8) {
+@@ -337,13 +337,13 @@ struct FriendFeedbackSection: View {
+                     .cornerRadius(12)
+                     .overlay(
+                         RoundedRectangle(cornerRadius: 12)
+-                            .stroke(Color.orange.opacity(0.3), lineWidth: 1)
++                            .stroke(Color.gochujang.opacity(0.3), lineWidth: 1)
+                     )
+ 
+                 if let sendError {
+                     Label(sendError, systemImage: "exclamationmark.triangle")
+                         .scaledFont(size: 13)
+-                        .foregroundColor(.orange)
++                        .foregroundColor(.gochujang)
+                         .fixedSize(horizontal: false, vertical: true)
+                 }
+ 
+@@ -362,7 +362,7 @@ struct FriendFeedbackSection: View {
+                     .frame(maxWidth: .infinity)
+                     .padding()
+                     .background(trimmedText.isEmpty ? Color.gray : Color.solidOrange)
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onGochujang)
+                     .cornerRadius(12)
+                 }
+                 .disabled(trimmedText.isEmpty || isSubmitting)
+diff --git a/RoutineCamera/View/FoodTagsView.swift b/RoutineCamera/View/FoodTagsView.swift
+index aeb8682..70564a2 100644
+--- a/RoutineCamera/View/FoodTagsView.swift
++++ b/RoutineCamera/View/FoodTagsView.swift
+@@ -25,8 +25,8 @@ struct FoodTagsView: View {
+                         .scaledFont(size: 14)
+                         .padding(.horizontal, 10)
+                         .padding(.vertical, 5)
+-                        .background(Color.blue.opacity(0.15))
+-                        .foregroundColor(.blue)
++                        .background(Color.accentColor.opacity(0.15))
++                        .foregroundColor(.accentColor)
+                         .cornerRadius(12)
+                 }
+             }
+@@ -52,7 +52,7 @@ struct FoodTagsView: View {
+                         Image(systemName: showFullAnalysis ? "chevron.up" : "chevron.down")
+                             .scaledFont(size: 11)
+                     }
+-                    .foregroundColor(.blue)
++                    .foregroundColor(.accentColor)
+                 }
+                 .padding(.top, 4)
+             }
+diff --git a/RoutineCamera/View/FriendsView.swift b/RoutineCamera/View/FriendsView.swift
+index 56af2e3..c746b0e 100644
+--- a/RoutineCamera/View/FriendsView.swift
++++ b/RoutineCamera/View/FriendsView.swift
+@@ -49,7 +49,7 @@ struct FriendsView: View {
+             HStack(spacing: 10) {
+                 Image(systemName: "person.crop.circle.fill")
+                     .scaledFont(size: 32)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(.accentColor)
+                     .accessibilityHidden(true)
+ 
+                 VStack(alignment: .leading, spacing: 2) {
+@@ -66,7 +66,7 @@ struct FriendsView: View {
+ 
+                 Text("변경")
+                     .scaledFont(size: 14, weight: .medium)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(.accentColor)
+                 Image(systemName: "chevron.forward")
+                     .scaledFont(size: 12, weight: .semibold)
+                     .foregroundColor(.secondary)
+@@ -106,7 +106,7 @@ struct FriendsView: View {
+                         } else {
+                             Text(friendManager.myUserCode)
+                                 .scaledFont(size: 32, weight: .bold, design: .monospaced)
+-                                .foregroundColor(.blue)
++                                .foregroundColor(.accentColor)
+                                 .frame(maxWidth: .infinity)
+                                 .accessibilityLabel("내 친구 코드")
+                                 .accessibilityValue(friendManager.myUserCode.map { String($0) }.joined(separator: " "))
+@@ -116,7 +116,7 @@ struct FriendsView: View {
+                             }) {
+                                 Image(systemName: "doc.on.doc")
+                                     .scaledFont(size: 20)
+-                                    .foregroundColor(.blue)
++                                    .foregroundColor(.accentColor)
+                             }
+                             .accessibilityLabel("친구 코드 복사")
+                         }
+@@ -133,8 +133,8 @@ struct FriendsView: View {
+                                 .frame(maxWidth: Platform.isMac ? nil : .infinity)
+                                 .padding(.horizontal, Platform.isMac ? 16 : 0)
+                                 .padding(.vertical, Platform.isMac ? 6 : 10)
+-                                .background(Color.blue)
+-                                .foregroundColor(.white)
++                                .background(Color.accentColor)
++                                .foregroundColor(.onGochujang)
+                                 .cornerRadius(10)
+                         }
+                     }
+@@ -149,7 +149,7 @@ struct FriendsView: View {
+                     if let warning = friendManager.codeStatusWarning {
+                         HStack(alignment: .top, spacing: 8) {
+                             Image(systemName: "exclamationmark.triangle.fill")
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.gochujang)
+                                 .accessibilityHidden(true)
+ 
+                             VStack(alignment: .leading, spacing: 6) {
+@@ -168,7 +168,7 @@ struct FriendsView: View {
+                         }
+                         .frame(maxWidth: .infinity, alignment: .leading)
+                         .padding(12)
+-                        .background(Color.orange.opacity(0.12))
++                        .background(Color.gochujang.opacity(0.12))
+                         .cornerRadius(10)
+                         .accessibilityElement(children: .combine)
+                     }
+@@ -200,7 +200,7 @@ struct FriendsView: View {
+                         Section {
+                             HStack(alignment: .top, spacing: 8) {
+                                 Image(systemName: "exclamationmark.triangle.fill")
+-                                    .foregroundColor(.orange)
++                                    .foregroundColor(.gochujang)
+                                     .accessibilityHidden(true)
+ 
+                                 VStack(alignment: .leading, spacing: 6) {
+@@ -273,7 +273,7 @@ struct FriendsView: View {
+                         }) {
+                             Image(systemName: "testtube.2")
+                                 .scaledFont(size: 20)
+-                                .foregroundColor(friendManager.isLoading ? .gray : .orange)
++                                .foregroundColor(friendManager.isLoading ? .gray : .gochujang)
+                         }
+                         .disabled(friendManager.isLoading)
+                         .accessibilityLabel("샘플 친구 생성")
+@@ -285,7 +285,7 @@ struct FriendsView: View {
+                         }) {
+                             Image(systemName: "person.circle")
+                                 .scaledFont(size: 20)
+-                                .foregroundColor(.blue)
++                                .foregroundColor(.accentColor)
+                         }
+                         .accessibilityLabel("계정 설정")
+                     }
+@@ -400,10 +400,10 @@ struct FriendsView: View {
+             Button(action: { showingAddFriend = true }) {
+                 Label("친구 요청 보내기", systemImage: "person.badge.plus")
+                     .scaledFont(size: 15, weight: .semibold)
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onGochujang)
+                     .padding(.horizontal, 20)
+                     .padding(.vertical, 10)
+-                    .background(Color.blue)
++                    .background(Color.accentColor)
+                     .cornerRadius(10)
+             }
+             .buttonStyle(.plain)
+@@ -428,7 +428,7 @@ struct FriendsView: View {
+                 } label: {
+                     Image(systemName: friendManager.notifyFriendMeals ? "bell.fill" : "bell.slash")
+                         .font(.system(size: 17))
+-                        .foregroundColor(friendManager.notifyFriendMeals ? .orange : .secondary)
++                        .foregroundColor(friendManager.notifyFriendMeals ? .gochujang : .secondary)
+                         .frame(width: 36, height: 36)
+                 }
+                 .buttonStyle(.plain)
+@@ -455,12 +455,12 @@ struct FriendsView: View {
+             HStack(spacing: 12) {
+                 ZStack {
+                     Circle()
+-                        .fill(Color.blue.opacity(0.1))
++                        .fill(Color.accentColor.opacity(0.1))
+                         .frame(width: 50, height: 50)
+ 
+                     Text(String(friend.name.prefix(1)))
+                         .scaledFont(size: 24, weight: .bold)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(.accentColor)
+                 }
+ 
+                 VStack(alignment: .leading, spacing: 4) {
+@@ -673,7 +673,7 @@ struct FriendWeekOverview: View {
+             }
+             .frame(maxWidth: .infinity)
+             .padding(.vertical, 6)
+-            .background(RoundedRectangle(cornerRadius: 8).fill(isToday ? Color.blue.opacity(0.08) : Color.clear))
++            .background(RoundedRectangle(cornerRadius: 8).fill(isToday ? Color.accentColor.opacity(0.08) : Color.clear))
+         }
+         .buttonStyle(.plain)
+         .disabled(meals.isEmpty)
+@@ -698,11 +698,11 @@ struct FriendRequestRow: View {
+         HStack(spacing: 12) {
+             ZStack {
+                 Circle()
+-                    .fill(Color.orange.opacity(0.12))
++                    .fill(Color.gochujang.opacity(0.12))
+                     .frame(width: 44, height: 44)
+                 Text(String(request.name.prefix(1)))
+                     .scaledFont(size: 20, weight: .bold)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+             }
+ 
+             VStack(alignment: .leading, spacing: 3) {
+@@ -740,7 +740,7 @@ struct FriendRequestRow: View {
+         if let errorText {
+             Label(errorText, systemImage: "exclamationmark.triangle.fill")
+                 .font(.caption)
+-                .foregroundColor(.orange)
++                .foregroundColor(.gochujang)
+                 .fixedSize(horizontal: false, vertical: true)
+         }
+         }
+@@ -900,10 +900,10 @@ struct AddFriendSheet: View {
+                     Text(buttonTitle)
+                         .scaledFont(size: 18, weight: .semibold)
+                 }
+-                .foregroundColor(.white)
++                .foregroundColor(.onGochujang)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 16)
+-                .background(parsedCodes.isEmpty || isWorking ? Color.gray : Color.blue)
++                .background(parsedCodes.isEmpty || isWorking ? Color.gray : Color.accentColor)
+                 .cornerRadius(12)
+             }
+             .disabled(parsedCodes.isEmpty || isWorking)
+@@ -938,7 +938,7 @@ struct AddFriendSheet: View {
+         VStack(spacing: 18) {
+             Image(systemName: failures.isEmpty ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                 .font(.system(size: 60))
+-                .foregroundColor(failures.isEmpty ? .green : .orange)
++                .foregroundColor(failures.isEmpty ? .greens : .gochujang)
+ 
+             Text(headline(sent: sent, failures: failures))
+                 .scaledFont(size: 20, weight: .bold)
+@@ -977,10 +977,10 @@ struct AddFriendSheet: View {
+             } label: {
+                 Text("완료")
+                     .scaledFont(size: 18, weight: .semibold)
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onGochujang)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 16)
+-                    .background(Color.blue)
++                    .background(Color.accentColor)
+                     .cornerRadius(12)
+             }
+             .padding(.horizontal)
+@@ -1250,7 +1250,7 @@ struct TimelineView: View {
+             } label: {
+                 Image(systemName: "arrow.up.circle.fill")
+                     .font(.title3)
+-                    .foregroundColor(.blue)
++                    .foregroundColor(.accentColor)
+             }
+             .disabled(recordedDates.isEmpty)
+             .accessibilityLabel("최신 기록으로")
+@@ -1387,7 +1387,7 @@ struct NudgeTodayRow: View {
+         VStack(alignment: .leading, spacing: 10) {
+             HStack(spacing: 8) {
+                 Image(systemName: "hand.point.right.fill")
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+                     .accessibilityHidden(true)
+                 Text(album == .exercise
+                      ? "\(friend.name)님이 오늘 아직 운동 기록이 없어요"
+@@ -1405,8 +1405,8 @@ struct NudgeTodayRow: View {
+                         .scaledFont(size: 14, weight: .semibold)
+                         .padding(.horizontal, 12)
+                         .padding(.vertical, 8)
+-                        .background(Capsule().fill(Color.orange.opacity(0.15)))
+-                        .foregroundColor(.orange)
++                        .background(Capsule().fill(Color.gochujang.opacity(0.15)))
++                        .foregroundColor(.gochujang)
+                 }
+                 .disabled(pokingMeal != nil)
+ 
+@@ -1425,7 +1425,7 @@ struct NudgeTodayRow: View {
+         }
+         .padding(14)
+         .frame(maxWidth: .infinity, alignment: .leading)
+-        .background(Color.orange.opacity(0.07))
++        .background(Color.gochujang.opacity(0.07))
+         .cornerRadius(12)
+         .padding(.horizontal)
+         .padding(.top, 12)
+@@ -1696,7 +1696,7 @@ struct FriendMealCard: View {
+                         Text("응원 남기기")
+                     }
+                     .scaledFont(size: 14, weight: .semibold)
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onGochujang)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 10)
+                     .background(Color.solidOrange)
+@@ -1811,7 +1811,7 @@ struct ICloudRequiredView: View {
+             // 아이콘
+             Image(systemName: "person.2.fill")
+                 .font(.system(size: 80))
+-                .foregroundColor(.blue)
++                .foregroundColor(.accentColor)
+ 
+             // 제목
+             VStack(spacing: 12) {
+diff --git a/RoutineCamera/View/GroupsView.swift b/RoutineCamera/View/GroupsView.swift
+index c68b08f..1d14eb8 100644
+--- a/RoutineCamera/View/GroupsView.swift
++++ b/RoutineCamera/View/GroupsView.swift
+@@ -136,7 +136,7 @@ struct GroupsView: View {
+         VStack(spacing: 14) {
+             Image(systemName: "exclamationmark.icloud")
+                 .font(.system(size: 50))
+-                .foregroundColor(.orange)
++                .foregroundColor(.gochujang)
+                 .accessibilityHidden(true)
+ 
+             Text("그룹 목록을 불러오지 못했어요")
+@@ -160,7 +160,7 @@ struct GroupsView: View {
+     private func warningBanner(_ text: String) -> some View {
+         HStack(alignment: .top, spacing: 8) {
+             Image(systemName: "exclamationmark.triangle.fill")
+-                .foregroundColor(.orange)
++                .foregroundColor(.gochujang)
+                 .accessibilityHidden(true)
+             Text(text)
+                 .font(.caption)
+@@ -169,7 +169,7 @@ struct GroupsView: View {
+         }
+         .padding(10)
+         .frame(maxWidth: .infinity, alignment: .leading)
+-        .background(Color.orange.opacity(0.12))
++        .background(Color.gochujang.opacity(0.12))
+     }
+ 
+     private var emptyState: some View {
+@@ -189,10 +189,10 @@ struct GroupsView: View {
+                 } label: {
+                     Label("그룹 만들기", systemImage: "plus.circle")
+                         .scaledFont(size: 15, weight: .semibold)
+-                        .foregroundColor(.white)
++                        .foregroundColor(.onGochujang)
+                         .padding(.horizontal, 18)
+                         .padding(.vertical, 12)
+-                        .background(Color.blue)
++                        .background(Color.accentColor)
+                         .cornerRadius(10)
+                 }
+ 
+@@ -201,10 +201,10 @@ struct GroupsView: View {
+                 } label: {
+                     Label("코드로 참여", systemImage: "person.badge.key")
+                         .scaledFont(size: 15, weight: .semibold)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(.accentColor)
+                         .padding(.horizontal, 18)
+                         .padding(.vertical, 12)
+-                        .background(Color.blue.opacity(0.12))
++                        .background(Color.accentColor.opacity(0.12))
+                         .cornerRadius(10)
+                 }
+             }
+@@ -420,7 +420,7 @@ struct CreateGroupSheet: View {
+             if case .failed(let message) = phase {
+                 Label(message, systemImage: "exclamationmark.triangle.fill")
+                     .scaledFont(size: 13)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+                     .multilineTextAlignment(.leading)
+                     .fixedSize(horizontal: false, vertical: true)
+                     .padding(.horizontal)
+@@ -465,7 +465,7 @@ struct CreateGroupSheet: View {
+         VStack(spacing: 20) {
+             Image(systemName: "checkmark.circle.fill")
+                 .font(.system(size: 60))
+-                .foregroundColor(.green)
++                .foregroundColor(.greens)
+ 
+             Text("'\(group.name)' 그룹을 만들었어요")
+                 .scaledFont(size: 20, weight: .bold)
+@@ -631,7 +631,7 @@ struct JoinGroupSheet: View {
+             if case .failed(let message) = phase {
+                 Label(message, systemImage: "exclamationmark.triangle.fill")
+                     .scaledFont(size: 13)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+                     .multilineTextAlignment(.leading)
+                     .fixedSize(horizontal: false, vertical: true)
+                     .padding(.horizontal)
+@@ -676,7 +676,7 @@ struct JoinGroupSheet: View {
+         VStack(spacing: 20) {
+             Image(systemName: "checkmark.circle.fill")
+                 .font(.system(size: 60))
+-                .foregroundColor(.green)
++                .foregroundColor(.greens)
+ 
+             Text("'\(group.name)' 그룹에 참여했어요")
+                 .scaledFont(size: 20, weight: .bold)
+@@ -923,7 +923,7 @@ struct GroupFeedView: View {
+             VStack(spacing: 10) {
+                 Image(systemName: "exclamationmark.icloud")
+                     .font(.system(size: 44))
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+                     .accessibilityHidden(true)
+ 
+                 Text(loadError)
+@@ -1070,7 +1070,7 @@ struct GroupMemberTile: View {
+ 
+     private var hasRecord: Bool { !recorded.isEmpty }
+ 
+-    private var tint: Color { hasRecord ? .green : .gray }
++    private var tint: Color { hasRecord ? .greens : .gray }
+ 
+     var body: some View {
+         VStack(spacing: 6) {
+@@ -1079,19 +1079,19 @@ struct GroupMemberTile: View {
+                     .fill(tint.opacity(hasRecord ? 0.18 : 0.12))
+                     .frame(width: 56, height: 56)
+                     .overlay(
+-                        Circle().stroke(hasRecord ? Color.green.opacity(0.7) : Color.clear,
++                        Circle().stroke(hasRecord ? Color.greens.opacity(0.7) : Color.clear,
+                                         lineWidth: 2)
+                     )
+                     .overlay(
+                         Text(String(member.nickname.prefix(1)))
+                             .scaledFont(size: 22, weight: .bold)
+-                            .foregroundColor(hasRecord ? .green : .secondary)
++                            .foregroundColor(hasRecord ? .greens : .secondary)
+                     )
+ 
+                 // 색만으로 구분하지 않는다 — 색각 이상에서도 읽히도록 기호를 함께 둔다
+                 Image(systemName: hasRecord ? "checkmark.circle.fill" : "minus.circle.fill")
+                     .scaledFont(size: 17)
+-                    .foregroundStyle(.white, hasRecord ? Color.green : Color.gray)
++                    .foregroundStyle(.white, hasRecord ? Color.greens : Color.gray)
+                     .offset(x: 2, y: 2)
+             }
+ 
+@@ -1187,11 +1187,11 @@ struct GroupMemberSection: View {
+             HStack(spacing: 10) {
+                 ZStack {
+                     Circle()
+-                        .fill(Color.blue.opacity(0.12))
++                        .fill(Color.accentColor.opacity(0.12))
+                         .frame(width: 36, height: 36)
+                     Text(String(member.nickname.prefix(1)))
+                         .scaledFont(size: 16, weight: .bold)
+-                        .foregroundColor(.blue)
++                        .foregroundColor(.accentColor)
+                 }
+ 
+                 Text(isMe ? String(localized: "\(member.nickname) (나)", comment: "Member name marked as the current user") : member.nickname)
+diff --git a/RoutineCamera/View/Habits/DayCheckInCard.swift b/RoutineCamera/View/Habits/DayCheckInCard.swift
+index 97a3e0b..d1ce12b 100644
+--- a/RoutineCamera/View/Habits/DayCheckInCard.swift
++++ b/RoutineCamera/View/Habits/DayCheckInCard.swift
+@@ -42,7 +42,7 @@ struct DayCheckInCard: View {
+             stamps
+ 
+             HStack(spacing: 10) {
+-                CupCounter(symbol: "drop.fill", color: .cyan,
++                CupCounter(symbol: "drop.fill", color: .water,
+                            title: String(localized: "물", comment: "Counter: glasses of water"),
+                            count: log.water) { habits.addWater($0, on: date) }
+                 CupCounter(symbol: "cup.and.saucer.fill", color: .brown,
+diff --git a/RoutineCamera/View/Habits/HabitCalendarView.swift b/RoutineCamera/View/Habits/HabitCalendarView.swift
+index 6b8da63..c0462ea 100644
+--- a/RoutineCamera/View/Habits/HabitCalendarView.swift
++++ b/RoutineCamera/View/Habits/HabitCalendarView.swift
+@@ -199,7 +199,7 @@ struct HabitCalendarView: View {
+                         .minimumScaleFactor(0.6)
+                         .frame(height: 14)
+                     HStack(spacing: 2) {
+-                        if log.water > 0 { Image(systemName: "drop.fill").foregroundStyle(.cyan) }
++                        if log.water > 0 { Image(systemName: "drop.fill").foregroundStyle(.water) }
+                         if log.caffeine > 0 { Image(systemName: "cup.and.saucer.fill").foregroundStyle(.brown) }
+                         if ateSomething && cover == nil { Circle().fill(Color.secondary.opacity(0.5)).frame(width: 4, height: 4) }
+                     }
+@@ -217,7 +217,7 @@ struct HabitCalendarView: View {
+                                                 startPoint: .top, endPoint: .bottom))
+                 } else {
+                     (filter.map { log.stamps.contains($0) } == true
+-                     ? (habits.stamp(id: filter!)?.kind.color ?? .green).opacity(0.15)
++                     ? (habits.stamp(id: filter!)?.kind.color ?? .greens).opacity(0.15)
+                      : Color.clear)
+                 }
+             }
+diff --git a/RoutineCamera/View/Habits/StampManagerView.swift b/RoutineCamera/View/Habits/StampManagerView.swift
+index 17b116d..8942fa1 100644
+--- a/RoutineCamera/View/Habits/StampManagerView.swift
++++ b/RoutineCamera/View/Habits/StampManagerView.swift
+@@ -47,7 +47,7 @@ struct StampManagerView: View {
+                                 row(stamp)
+                                 Spacer()
+                                 Image(systemName: "plus.circle.fill")
+-                                    .foregroundStyle(.green)
++                                    .foregroundStyle(.greens)
+                             }
+                         }
+                         .buttonStyle(.plain)
+diff --git a/RoutineCamera/View/MealBackfillView.swift b/RoutineCamera/View/MealBackfillView.swift
+index f6261e3..2c8aa15 100644
+--- a/RoutineCamera/View/MealBackfillView.swift
++++ b/RoutineCamera/View/MealBackfillView.swift
+@@ -85,7 +85,7 @@ struct MealBackfillView: View {
+             } footer: {
+                 if !settingsManager.shareMealsToCloud {
+                     Text("설정의 '내 식단 공유'가 꺼져 있어 올릴 수 없습니다.")
+-                        .foregroundColor(.orange)
++                        .foregroundColor(.gochujang)
+                 } else {
+                     Text("중단해도 다음에 이어서 올립니다. 이미 올라간 날짜는 사진을 다시 보내지 않고 건너뜁니다.")
+                 }
+diff --git a/RoutineCamera/View/MealPaceViews.swift b/RoutineCamera/View/MealPaceViews.swift
+index 5c3b1c0..5e5d424 100644
+--- a/RoutineCamera/View/MealPaceViews.swift
++++ b/RoutineCamera/View/MealPaceViews.swift
+@@ -65,7 +65,7 @@ struct MealPaceRow: View {
+         HStack(spacing: 6) {
+             value.fontWeight(.semibold).monospacedDigit()
+             Text(verbatim: "·").foregroundColor(.secondary)
+-            note.foregroundColor(reached ? .green : .secondary)
++            note.foregroundColor(reached ? .greens : .secondary)
+         }
+     }
+ }
+@@ -122,7 +122,7 @@ struct MealPaceCard: View {
+ 
+     @ViewBuilder
+     private func measured(_ summary: MealPace.Summary) -> some View {
+-        let tint: Color = summary.isUnhurried ? .green : .orange
++        let tint: Color = summary.isUnhurried ? .greens : .gochujang
+ 
+         VStack(alignment: .leading, spacing: 8) {
+             ViewThatFits(in: .horizontal) {
+diff --git a/RoutineCamera/View/MealPhotoGrid.swift b/RoutineCamera/View/MealPhotoGrid.swift
+index 62af08e..2f918e5 100644
+--- a/RoutineCamera/View/MealPhotoGrid.swift
++++ b/RoutineCamera/View/MealPhotoGrid.swift
+@@ -105,7 +105,7 @@ struct MealPhotoGrid<Header: View>: View {
+         .accessibilityHint("두 번 탭하여 자세히 보기")
+     }
+ 
+-    private var tint: Color { isExercise ? .green : .orange }
++    private var tint: Color { isExercise ? .greens : .gochujang }
+ 
+     @ViewBuilder
+     private func thumbnail(_ record: MealRecord) -> some View {
+@@ -116,10 +116,10 @@ struct MealPhotoGrid<Header: View>: View {
+         } else {
+             // 사진 없이 남긴 기록
+             ZStack {
+-                (isExercise ? Color.green : record.mealType.symbolColor).opacity(0.15)
++                (isExercise ? Color.greens : record.mealType.symbolColor).opacity(0.15)
+                 Image(systemName: isExercise ? "figure.run" : record.mealType.symbolName)
+                     .scaledFont(size: 30)
+-                    .foregroundColor(isExercise ? .green : record.mealType.symbolColor)
++                    .foregroundColor(isExercise ? .greens : record.mealType.symbolColor)
+             }
+         }
+     }
+diff --git a/RoutineCamera/View/MealPhotoView.swift b/RoutineCamera/View/MealPhotoView.swift
+index 101d28d..9c8a960 100644
+--- a/RoutineCamera/View/MealPhotoView.swift
++++ b/RoutineCamera/View/MealPhotoView.swift
+@@ -33,7 +33,7 @@ struct MealPhotoView: View {
+     private var isExerciseMode: Bool { SettingsManager.shared.albumType == .exercise }
+     private var slotLabel: String { isExerciseMode ? String(localized: "slot.workout", defaultValue: "운동", comment: "Slot label in workout mode") : mealType.displayName }
+     private var slotSymbolName: String { isExerciseMode ? "figure.run" : mealType.symbolName }
+-    private var slotSymbolColor: Color { isExerciseMode ? .green : mealType.symbolColor }
++    private var slotSymbolColor: Color { isExerciseMode ? .greens : mealType.symbolColor }
+ 
+     // 미래 날짜 확인
+     private var isFutureDate: Bool {
+@@ -227,7 +227,7 @@ struct MealPhotoView: View {
+                     Spacer()
+                     Text("\(unreadFeedbackCount)")
+                         .font(.system(size: 11, weight: .bold))
+-                        .foregroundColor(.white)
++                        .foregroundColor(.onGochujang)
+                         .frame(width: 22, height: 22)
+                         .background(Color.solidOrange)
+                         .clipShape(Circle())
+@@ -267,7 +267,7 @@ struct MealPhotoView: View {
+             // + 초대는 '지금 기록할 수 있는' 오늘·유예 기간에만.
+             // 과거 미기록 칸은 +를 빼서 "못 채운 칸"이 아니라 조용한 빈 공간으로 둔다.
+             if isToday || (isWithinGracePeriod && isPastDateMissed) {
+-                plusIcon(color: .blue)
++                plusIcon(color: .accentColor)
+             }
+         }
+     }
+@@ -306,13 +306,13 @@ struct MealPhotoView: View {
+     // 랜덤 음식 심볼 가져오기 (날짜와 식사 타입으로 시드 생성)
+     private func getRandomFoodSymbol() -> (icon: String, color: Color) {
+         let foodSymbols: [(String, Color)] = [
+-            ("fork.knife", .orange),
++            ("fork.knife", .gochujang),
+             ("cup.and.saucer.fill", .brown),
+-            ("leaf.fill", .green),
+-            ("carrot.fill", .orange),
++            ("leaf.fill", .greens),
++            ("carrot.fill", .gochujang),
+             ("birthday.cake.fill", .pink),
+             ("takeoutbag.and.cup.and.straw.fill", .red),
+-            ("fish.fill", .blue),
++            ("fish.fill", .accentColor),
+             ("cooktop.fill", .gray),
+             ("wineglass.fill", .purple),
+             ("mug.fill", .brown)
+@@ -535,10 +535,10 @@ struct EmptyMealFeedbackSheet: View {
+                         Text("지금 기록하기")
+                             .scaledFont(size: 16, weight: .semibold)
+                     }
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onGochujang)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 14)
+-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.blue))
++                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.accentColor))
+                 }
+                 .padding(.horizontal, 16)
+                 .padding(.vertical, 8)
+diff --git a/RoutineCamera/View/MealRhythmCard.swift b/RoutineCamera/View/MealRhythmCard.swift
+index 0b498f8..98a7584 100644
+--- a/RoutineCamera/View/MealRhythmCard.swift
++++ b/RoutineCamera/View/MealRhythmCard.swift
+@@ -51,7 +51,7 @@ struct MealRhythmCard: View {
+     private var fullDaysText: some View {
+         Text("다 챙긴 날 \(fullDays)일")
+             .font(.body.weight(.semibold))
+-            .foregroundColor(fullDays > 0 ? .green : .secondary)
++            .foregroundColor(fullDays > 0 ? .greens : .secondary)
+     }
+ 
+     var body: some View {
+diff --git a/RoutineCamera/View/MomentsView.swift b/RoutineCamera/View/MomentsView.swift
+index 07f4810..1f22d95 100644
+--- a/RoutineCamera/View/MomentsView.swift
++++ b/RoutineCamera/View/MomentsView.swift
+@@ -318,10 +318,10 @@ struct MomentsView: View {
+                     .scaledFont(size: 17, weight: .semibold)
+                 Spacer()
+             }
+-            .foregroundColor(.white)
++            .foregroundColor(.onGochujang)
+             .padding(.vertical, 16)
+             .padding(.horizontal, 18)
+-            .background(isExercise ? Color.solidGreen : Color.blue)
++            .background(isExercise ? Color.solidGreen : Color.accentColor)
+             .cornerRadius(16)
+         }
+         .buttonStyle(.plain)
+@@ -410,7 +410,7 @@ struct MomentsView: View {
+                         } else {
+                             Image(systemName: record.ateAll ? "checkmark.circle.fill" : record.mealType.symbolName)
+                                 .scaledFont(size: 26)
+-                                .foregroundColor(record.ateAll ? .green : record.mealType.symbolColor.opacity(0.6))
++                                .foregroundColor(record.ateAll ? .greens : record.mealType.symbolColor.opacity(0.6))
+                         }
+                     }
+                     .clipShape(RoundedRectangle(cornerRadius: 10))
+@@ -422,7 +422,7 @@ struct MomentsView: View {
+                         tag(LocalizedStringKey(portion.tagTitle), system: "chart.pie.fill", color: .purple)
+                     }
+                     if !(record.memo ?? "").isEmpty {
+-                        tag("메모", system: "note.text", color: .orange)
++                        tag("메모", system: "note.text", color: .gochujang)
+                     }
+                 }
+                 .lineLimit(1)
+@@ -481,7 +481,7 @@ struct MomentsView: View {
+                     if !hidesSnackLabel {
+                         Image(systemName: isExercise ? "figure.run" : record.mealType.symbolName)
+                             .scaledFont(size: 13)
+-                            .foregroundColor(isExercise ? .green : record.mealType.symbolColor)
++                            .foregroundColor(isExercise ? .greens : record.mealType.symbolColor)
+                         Text(isExercise ? AlbumType.exercise.displayName : record.mealType.displayName)
+                             .font(.subheadline.weight(.semibold))
+                             .foregroundColor(.primary)
+@@ -503,7 +503,7 @@ struct MomentsView: View {
+                         switch pending {
+                         case .afterPhotoToday:
+                             // 식전만 찍힌 오늘 기록 — 무엇이 비었는지 그대로 말해준다
+-                            tag("식후 사진 필요", system: "hourglass", color: .orange)
++                            tag("식후 사진 필요", system: "hourglass", color: .gochujang)
+                         case .afterPhoto:
+                             tag("식후 사진 필요", system: "pencil.circle", color: .gray)
+                         case .beforePhoto:
+@@ -515,7 +515,7 @@ struct MomentsView: View {
+                             tag(LocalizedStringKey(portion.tagTitle), system: "chart.pie.fill", color: .purple)
+                         }
+                         if hasMemo {
+-                            tag("메모", system: "note.text", color: .orange)
++                            tag("메모", system: "note.text", color: .gochujang)
+                         }
+                     }
+                     // 좁은 화면에서 표시가 "…" 로 잘리지 않게 한 줄에 맞춰 줄인다
+@@ -596,7 +596,7 @@ struct MomentsView: View {
+                 .overlay(
+                     Image(systemName: isExercise ? "figure.run" : (record.ateAll ? "checkmark.circle.fill" : record.mealType.symbolName))
+                         .scaledFont(size: 26)
+-                        .foregroundColor(isExercise ? .green : (record.ateAll ? .green : record.mealType.symbolColor.opacity(0.6)))
++                        .foregroundColor(isExercise ? .greens : (record.ateAll ? .greens : record.mealType.symbolColor.opacity(0.6)))
+                 )
+         }
+     }
+diff --git a/RoutineCamera/View/PhotoDetailView.swift b/RoutineCamera/View/PhotoDetailView.swift
+index d335d05..2636a2b 100644
+--- a/RoutineCamera/View/PhotoDetailView.swift
++++ b/RoutineCamera/View/PhotoDetailView.swift
+@@ -73,7 +73,7 @@ struct PhotoDetailView: View {
+                                     .foregroundColor(.secondary)
+                                 Text("탭하여 사진 추가")
+                                     .scaledFont(size: 14)
+-                                    .foregroundColor(.blue)
++                                    .foregroundColor(.accentColor)
+                             }
+                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                             .background(Color(.systemGray6))
+@@ -99,7 +99,7 @@ struct PhotoDetailView: View {
+                                     .foregroundColor(.secondary)
+                                 Text("탭하여 사진 추가")
+                                     .scaledFont(size: 14)
+-                                    .foregroundColor(.blue)
++                                    .foregroundColor(.accentColor)
+                             }
+                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                             .background(Color(.systemGray6))
+@@ -128,7 +128,7 @@ struct PhotoDetailView: View {
+                                         .foregroundColor(.secondary)
+                                     Text("탭하여 사진 추가")
+                                         .scaledFont(size: 14)
+-                                        .foregroundColor(.blue)
++                                        .foregroundColor(.accentColor)
+                                 }
+                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                 .background(Color(.systemGray6))
+@@ -150,14 +150,14 @@ struct PhotoDetailView: View {
+                                 VStack(spacing: 12) {
+                                     Image(systemName: "checkmark.circle.fill")
+                                         .font(.system(size: 60))
+-                                        .foregroundColor(.green)
++                                        .foregroundColor(.greens)
+                                         .accessibilityHidden(true)
+                                     Text("식후 사진 없이 마쳤어요")
+                                         .scaledFont(size: 18)
+                                         .foregroundColor(.secondary)
+                                     Text("탭하여 식후 사진 추가")
+                                         .scaledFont(size: 14)
+-                                        .foregroundColor(.blue)
++                                        .foregroundColor(.accentColor)
+                                 }
+                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                 .background(Color(.systemGray6))
+@@ -177,7 +177,7 @@ struct PhotoDetailView: View {
+                                         .foregroundColor(.secondary)
+                                     Text("탭하여 사진 추가")
+                                         .scaledFont(size: 14)
+-                                        .foregroundColor(.blue)
++                                        .foregroundColor(.accentColor)
+ 
+                                     // 식후는 찍지 않고 이 식사를 마치고 싶을 때
+                                     if record.beforeImageData != nil {
+@@ -224,7 +224,7 @@ struct PhotoDetailView: View {
+                             // 운동 모드에서는 저장 슬롯(아침/점심/…) 대신 "운동"으로 표시
+                             let isExercise = SettingsManager.shared.albumType == .exercise
+                             Image(systemName: isExercise ? "figure.run" : mealType.symbolName)
+-                                .foregroundColor(isExercise ? .green : mealType.symbolColor)
++                                .foregroundColor(isExercise ? .greens : mealType.symbolColor)
+                                 .scaledFont(size: 24)
+                             Text(isExercise ? String(localized: "slot.workout", defaultValue: "운동", comment: "Slot label in workout mode") : mealType.displayName)
+                                 .scaledFont(size: 24, weight: .bold)
+@@ -293,7 +293,7 @@ struct PhotoDetailView: View {
+                                             Button(action: undoAnalysis) {
+                                                 Label("되돌리기", systemImage: "arrow.uturn.backward")
+                                                     .scaledFont(size: 13)
+-                                                    .foregroundColor(.blue)
++                                                    .foregroundColor(.accentColor)
+                                             }
+                                             .disabled(analyzingFood)
+                                             .padding(.trailing, 8)
+@@ -311,7 +311,7 @@ struct PhotoDetailView: View {
+                                                     Text(analyzingFood ? "분석 중" : "다시 분석")
+                                                         .scaledFont(size: 13)
+                                                 }
+-                                                .foregroundColor(.blue)
++                                                .foregroundColor(.accentColor)
+                                             }
+                                             .disabled(analyzingFood)
+                                         }
+@@ -349,7 +349,7 @@ struct PhotoDetailView: View {
+                                         Text(buttonText)
+                                     }
+                                     .scaledFont(size: 16)
+-                                    .foregroundColor(.blue)
++                                    .foregroundColor(.accentColor)
+                                 }
+                                 .disabled(analyzingFood)
+                             } else if currentPage == 1 {
+@@ -768,7 +768,7 @@ struct PhotoDetailView: View {
+                 Spacer(minLength: 0)
+             }
+             .scaledFont(size: 17)
+-            .foregroundColor(.blue)
++            .foregroundColor(.accentColor)
+         }
+         .buttonStyle(.plain)
+         .accessibilityLabel(Text("찍은 곳: \(place.name ?? String(localized: "지도에서 보기"))"))
+diff --git a/RoutineCamera/View/PlaceTipBanner.swift b/RoutineCamera/View/PlaceTipBanner.swift
+index 24e022c..4b72476 100644
+--- a/RoutineCamera/View/PlaceTipBanner.swift
++++ b/RoutineCamera/View/PlaceTipBanner.swift
+@@ -52,7 +52,7 @@ struct PlaceTipBanner: View {
+                         .font(.subheadline.weight(.semibold))
+                         .padding(.horizontal, 12)
+                         .padding(.vertical, 6)
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(.onGochujang)
+                         .background(Capsule().fill(Color.accentColor))
+                 }
+                 Button {
+diff --git a/RoutineCamera/View/Pro/WeeklyReportView.swift b/RoutineCamera/View/Pro/WeeklyReportView.swift
+index 9a3831d..68c91c0 100644
+--- a/RoutineCamera/View/Pro/WeeklyReportView.swift
++++ b/RoutineCamera/View/Pro/WeeklyReportView.swift
+@@ -143,7 +143,7 @@ struct WeeklyReportView: View {
+                 ZStack {
+                     Color(.tertiarySystemFill)
+                     Image(systemName: record.ateAll ? "checkmark.circle.fill" : record.mealType.symbolName)
+-                        .foregroundStyle(record.ateAll ? .green : record.mealType.symbolColor)
++                        .foregroundStyle(record.ateAll ? .greens : record.mealType.symbolColor)
+                 }
+             }
+         }
+diff --git a/RoutineCamera/View/SettingsView.swift b/RoutineCamera/View/SettingsView.swift
+index f06a6a1..4084bef 100644
+--- a/RoutineCamera/View/SettingsView.swift
++++ b/RoutineCamera/View/SettingsView.swift
+@@ -344,14 +344,14 @@ struct SettingsView: View {
+                     Label("켜짐", systemImage: "checkmark.circle.fill")
+                         .labelStyle(.titleAndIcon)
+                         .font(.body)
+-                        .foregroundColor(.green)
++                        .foregroundColor(.greens)
+                 case .registering:
+                     ProgressView().scaleEffect(0.7)
+                 case .failed:
+                     Label("꺼짐", systemImage: "exclamationmark.triangle.fill")
+                         .labelStyle(.titleAndIcon)
+                         .font(.body)
+-                        .foregroundColor(.orange)
++                        .foregroundColor(.gochujang)
+                 case .unknown:
+                     Text("확인 중")
+                         .font(.body)
+@@ -418,7 +418,7 @@ struct SettingsView: View {
+             if settingsManager.recordPlace && locationProvider.isDenied {
+                 Text("위치 권한이 꺼져 있어 찍은 곳을 남기지 못해요.")
+                     .font(.body)
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.gochujang)
+                     .fixedSize(horizontal: false, vertical: true)
+                 Button("설정 앱에서 위치 허용하기") {
+                     MealLocationProvider.openAppSettings()
+@@ -526,7 +526,7 @@ struct SettingsView: View {
+                 }
+             }
+         } icon: {
+-            Image(systemName: "crown.fill").foregroundColor(.orange)
++            Image(systemName: "crown.fill").foregroundColor(.gochujang)
+         }
+ 
+         // 다음 칸이 있으면 꽉 찬 단추로 — 설정에서 가장 먼저 눈에 들어오는 길
+diff --git a/RoutineCamera/View/WeekPhotoStrip.swift b/RoutineCamera/View/WeekPhotoStrip.swift
+index 713f69d..0add56c 100644
+--- a/RoutineCamera/View/WeekPhotoStrip.swift
++++ b/RoutineCamera/View/WeekPhotoStrip.swift
+@@ -67,10 +67,10 @@ struct WeekPhotoStrip: View {
+         } else if mealStore.dietMeals(for: day).values.contains(where: \.isComplete) {
+             // 사진 없이 남긴 날
+             ZStack {
+-                Color.green.opacity(0.15)
++                Color.greens.opacity(0.15)
+                 Image(systemName: "checkmark")
+                     .font(.footnote.weight(.semibold))
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(.greens)
+             }
+         } else if isToday {
+             // 오늘은 아직 끝나지 않았으니 빈 날이 아니라 남은 자리

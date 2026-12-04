@@ -1,0 +1,749 @@
+diff --git a/JapanTransit/Common/Theme.swift b/JapanTransit/Common/Theme.swift
+index 6023692..ac8f505 100644
+--- a/JapanTransit/Common/Theme.swift
++++ b/JapanTransit/Common/Theme.swift
+@@ -9,24 +9,28 @@ import SwiftUI
+ // 색은 아이콘에서 온다: 藍(남색) 바탕, 朱(빨강) 표시판. 바탕은 따뜻한 종이색(和紙).
+ 
+ enum Theme {
++    // 글자 · 단추 색은 에셋(라이트 · 다크 · 고대비 4모양)에 있다. 바탕 대비 4.5:1, 고대비 7:1 이상.
+     /// 藍 — brand, tint.
+-    static let indigo = Color(light: 0x34_56_98, dark: 0x8F_AE_EE)
++    static let indigo = Color("Ai")
+     /// 藍 as a fill under white text — stays deep in dark mode so white reads.
+-    static let indigoFill = Color(light: 0x34_56_98, dark: 0x3A_5F_B0)
++    static let indigoFill = Color("AiFill")
+     /// 朱 — the icon's destination plate. Used sparingly: arrival, warnings.
+-    static let vermilion = Color(light: 0xD6_33_3F, dark: 0xFF_6B_73)
++    static let vermilion = Color("Shu")
+     /// 朱 as a fill under white text.
+-    static let vermilionFill = Color(light: 0xD6_33_3F, dark: 0xC4_2D_3A)
++    static let vermilionFill = Color("ShuFill")
+     /// 和紙 — page background.
+     static let paper = Color(light: 0xF4_F1_EA, dark: 0x0E_13_1E)
+     /// Cards on the paper.
+     static let card = Color(light: 0xFF_FF_FF, dark: 0x18_20_30)
+     static let ink = Color(light: 0x1A_22_33, dark: 0xEC_EE_F3)
+-    static let inkSoft = Color(light: 0x5D_66_78, dark: 0xA3_AB_BB)
++    static let inkSoft = Color("Sumi")
+     static let hairline = Color(light: 0xE4_DF_D4, dark: 0x27_30_42)
+     /// Platform direction signs: white type on deep navy, like the real ones.
+     static let signBoard = Color(light: 0x1B_27_44, dark: 0x22_2F_4F)
+-    static let caution = Color(light: 0x9A_58_00, dark: 0xF2_B2_4C)
++    /// 黄金 — 주의 · 막차 표시 글자 (시스템 주황 대신).
++    static let caution = Color("Kogane")
++    /// 発車 초록 — "지금 내려요", 맞는 열차 (시스템 초록 대신).
++    static let go = Color("Midori")
+ 
+     static let corner: CGFloat = 18
+ }
+diff --git a/JapanTransit/Features/Guide/GuideView.swift b/JapanTransit/Features/Guide/GuideView.swift
+index 3ce2ead..317db58 100644
+--- a/JapanTransit/Features/Guide/GuideView.swift
++++ b/JapanTransit/Features/Guide/GuideView.swift
+@@ -248,7 +248,7 @@ struct GuideView: View {
+     /// 내릴 역: 가까워질수록 색이 짙어지고 커진다 (4곳 이상 차분 · 2~3 주황 · 1 빨강 · 0 초록).
+     private func alightCard(_ leg: TripGuide.Leg, left: Int) -> some View {
+         let stop = leg.alighting.station
+-        let color: Color = left == 0 ? .green : left == 1 ? Theme.vermilion : left <= 3 ? .orange : Theme.inkSoft
++        let color: Color = left == 0 ? Theme.go : left == 1 ? Theme.vermilion : left <= 3 ? Theme.caution : Theme.inkSoft
+         return VStack(alignment: .leading, spacing: 6) {
+             HStack {
+                 Text("내릴 역").font(.caption.weight(.heavy)).foregroundStyle(color)
+diff --git a/JapanTransit/Features/Planner/RouteDetailView.swift b/JapanTransit/Features/Planner/RouteDetailView.swift
+index 71d6825..c91029b 100644
+--- a/JapanTransit/Features/Planner/RouteDetailView.swift
++++ b/JapanTransit/Features/Planner/RouteDetailView.swift
+@@ -93,7 +93,7 @@ struct RouteDetailView: View {
+                     .frame(height: 48)
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(Theme.indigo)
++            .tint(Theme.indigoFill)
+         }
+         .card()
+     }
+diff --git a/JapanTransit/Resources/Assets.xcassets/AccentColor.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/AccentColor.colorset/Contents.json
+index ae0d6c4..24f0cd1 100644
+--- a/JapanTransit/Resources/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/JapanTransit/Resources/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,7 +1,78 @@
+ {
+-  "colors" : [
+-    { "idiom" : "universal", "color" : { "color-space" : "srgb", "components" : { "red" : "0.204", "green" : "0.337", "blue" : "0.596", "alpha" : "1.000" } } },
+-    { "idiom" : "universal", "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ], "color" : { "color-space" : "srgb", "components" : { "red" : "0.478", "green" : "0.620", "blue" : "0.918", "alpha" : "1.000" } } }
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x34",
++          "green": "0x56",
++          "blue": "0x98",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x46",
++          "blue": "0x7E",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8F",
++          "green": "0xAE",
++          "blue": "0xEE",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB4",
++          "green": "0xC9",
++          "blue": "0xF5",
++          "alpha": "1.000"
++        }
++      }
++    }
+   ],
+-  "info" : { "author" : "xcode", "version" : 1 }
+-}
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/JapanTransit/Resources/Assets.xcassets/Ai.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/Ai.colorset/Contents.json
+new file mode 100644
+index 0000000..24f0cd1
+--- /dev/null
++++ b/JapanTransit/Resources/Assets.xcassets/Ai.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x34",
++          "green": "0x56",
++          "blue": "0x98",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x46",
++          "blue": "0x7E",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8F",
++          "green": "0xAE",
++          "blue": "0xEE",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB4",
++          "green": "0xC9",
++          "blue": "0xF5",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/JapanTransit/Resources/Assets.xcassets/AiFill.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/AiFill.colorset/Contents.json
+new file mode 100644
+index 0000000..f9d497f
+--- /dev/null
++++ b/JapanTransit/Resources/Assets.xcassets/AiFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x34",
++          "green": "0x56",
++          "blue": "0x98",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x46",
++          "blue": "0x7E",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3A",
++          "green": "0x5F",
++          "blue": "0xB0",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x4A",
++          "blue": "0x8C",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/JapanTransit/Resources/Assets.xcassets/Kogane.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/Kogane.colorset/Contents.json
+new file mode 100644
+index 0000000..53bf146
+--- /dev/null
++++ b/JapanTransit/Resources/Assets.xcassets/Kogane.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8F",
++          "green": "0x52",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6E",
++          "green": "0x3F",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF2",
++          "green": "0xB2",
++          "blue": "0x4C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF8",
++          "green": "0xCB",
++          "blue": "0x80",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/JapanTransit/Resources/Assets.xcassets/Midori.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/Midori.colorset/Contents.json
+new file mode 100644
+index 0000000..aeb69db
+--- /dev/null
++++ b/JapanTransit/Resources/Assets.xcassets/Midori.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x23",
++          "green": "0x76",
++          "blue": "0x31",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1C",
++          "green": "0x5D",
++          "blue": "0x28",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5F",
++          "green": "0xD0",
++          "blue": "0x75",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8F",
++          "green": "0xE0",
++          "blue": "0x9F",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/JapanTransit/Resources/Assets.xcassets/Shu.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/Shu.colorset/Contents.json
+new file mode 100644
+index 0000000..7c728aa
+--- /dev/null
++++ b/JapanTransit/Resources/Assets.xcassets/Shu.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC4",
++          "green": "0x2F",
++          "blue": "0x3A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8E",
++          "green": "0x1F",
++          "blue": "0x29",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x7A",
++          "blue": "0x80",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xA8",
++          "blue": "0xAC",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/JapanTransit/Resources/Assets.xcassets/ShuFill.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/ShuFill.colorset/Contents.json
+new file mode 100644
+index 0000000..e6c63ea
+--- /dev/null
++++ b/JapanTransit/Resources/Assets.xcassets/ShuFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC4",
++          "green": "0x2F",
++          "blue": "0x3A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9E",
++          "green": "0x26",
++          "blue": "0x30",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB8",
++          "green": "0x29",
++          "blue": "0x3A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x95",
++          "green": "0x1F",
++          "blue": "0x2E",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/JapanTransit/Resources/Assets.xcassets/Sumi.colorset/Contents.json b/JapanTransit/Resources/Assets.xcassets/Sumi.colorset/Contents.json
+new file mode 100644
+index 0000000..d32bdc9
+--- /dev/null
++++ b/JapanTransit/Resources/Assets.xcassets/Sumi.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5D",
++          "green": "0x66",
++          "blue": "0x78",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x45",
++          "green": "0x4D",
++          "blue": "0x5C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA3",
++          "green": "0xAB",
++          "blue": "0xBB",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC3",
++          "green": "0xC9",
++          "blue": "0xD4",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file

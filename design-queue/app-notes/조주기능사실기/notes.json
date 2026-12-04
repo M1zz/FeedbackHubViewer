@@ -1,0 +1,107 @@
+{
+ "app": "조주기능사실기",
+ "screens": [
+  "home",
+  "result"
+ ],
+ "palette": [
+  {
+   "role": "구리(Copper)",
+   "use": "앱 색 — 단계 표시, 고른 잔·재료·조주법, 랜덤 실습 아이콘 바탕(바 도구 구리색)",
+   "light": "#A84A2C",
+   "lightHC": "#7E3720",
+   "dark": "#E08A6C",
+   "darkHC": "#F0B29C",
+   "contrast": {
+    "light": 5.11,
+    "lightHC": 7.67,
+    "dark": 5.32,
+    "darkHC": 7.67
+   }
+  },
+  {
+   "role": "위스키 호박(Amber)",
+   "use": "채점에서 양이 틀린 재료 경고 아이콘",
+   "light": "#9A5800",
+   "lightHC": "#6E3F00",
+   "dark": "#F2A93B",
+   "darkHC": "#FFCB7A",
+   "contrast": {
+    "light": 4.99,
+    "lightHC": 7.93,
+    "dark": 6.98,
+    "darkHC": 9.34
+   }
+  },
+  {
+   "role": "라임(Lime)",
+   "use": "합격 · 정답 글자와 점수 고리, 맞은 항목 표시",
+   "light": "#2B7A2E",
+   "lightHC": "#1D5A20",
+   "dark": "#7FD46A",
+   "darkHC": "#ACE89C",
+   "contrast": {
+    "light": 4.79,
+    "lightHC": 7.42,
+    "dark": 7.65,
+    "darkHC": 9.81
+   }
+  },
+  {
+   "role": "체리(Cherry)",
+   "use": "불합격 · 오답 글자, 모의고사 아이콘 바탕, 남은 1분 타이머",
+   "light": "#C0283C",
+   "lightHC": "#8E1C2B",
+   "dark": "#FF7A88",
+   "darkHC": "#FFABB4",
+   "contrast": {
+    "light": 5.21,
+    "lightHC": 8.0,
+    "dark": 5.57,
+    "darkHC": 7.79
+   }
+  },
+  {
+   "role": "자두(Plum)",
+   "use": "칵테일 골라서 실습 아이콘 바탕(앱 아이콘 짙은 자주에서)",
+   "light": "#6E3A6E",
+   "lightHC": "#4F2750",
+   "dark": "#B98AB9",
+   "darkHC": "#D5B6D5",
+   "contrast": {
+    "light": 7.55,
+    "lightHC": 10.83,
+    "dark": 4.91,
+    "darkHC": 7.62
+   }
+  },
+  {
+   "role": "색 바탕 위 글자(OnFill)",
+   "use": "색 바탕 아이콘 · 고른 칩 글자 — 라이트 흰색, 다크는 짙은 자주 글자",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1A0E14",
+   "darkHC": "#1A0E14",
+   "contrast": {
+    "light": 5.71,
+    "lightHC": 8.56,
+    "dark": 7.18,
+    "darkHC": 10.34
+   }
+  }
+ ],
+ "changes": [
+  "앱 색(AccentColor)을 1모양에서 라이트·다크·고대비 4모양으로, 라이트는 조금 짙은 구리색으로",
+  "홈 메뉴 아이콘 바탕 주황·파랑·빨강 → 구리·자두·체리",
+  "홈 '평균 N점'·최근 점수의 초록/빨강 글자 → 라임/체리",
+  "채점 결과 합격 고리·합격/불합격 글자·정답/오답 글자 초록/빨강 → 라임/체리, 양 틀림 주황 아이콘 → 위스키 호박",
+  "모의고사 남은 시간·불합격 글자 빨강 → 체리, 끝난 잔 초록 칩 → 라임",
+  "메뉴·칩의 흰 글자 → 다크에서는 짙은 글자(OnFill)",
+  "'랜덤 실습' 제목·설명이 단추 색에 물들어 연하게 보이던 것(설명 대비 부족) → 기본 글자색으로"
+ ],
+ "concerns": [
+  "다크 모드 아이콘 바탕은 밝은 색이라 흰 아이콘 대신 짙은 아이콘을 씁니다.",
+  "모의고사 · 칵테일 고르기 화면은 찍지 않았지만 같은 색 이름으로 바뀌었습니다.",
+  "AccentColor 를 바꿔 LeeoKit 화면의 강조색도 함께 구리색 4모양을 따릅니다(LeeoKit 코드는 손대지 않음)."
+ ]
+}

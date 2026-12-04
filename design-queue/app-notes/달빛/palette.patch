@@ -1,0 +1,705 @@
+diff --git a/Dalbit/App/Assets/Assets.xcassets/Ember.colorset/Contents.json b/Dalbit/App/Assets/Assets.xcassets/Ember.colorset/Contents.json
+new file mode 100644
+index 0000000..279929f
+--- /dev/null
++++ b/Dalbit/App/Assets/Assets.xcassets/Ember.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC0",
++          "green": "0x39",
++          "blue": "0x2F",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x86",
++          "green": "0x26",
++          "blue": "0x1F",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF0",
++          "green": "0x8A",
++          "blue": "0x82",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF8",
++          "green": "0xB4",
++          "blue": "0xAD",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Dalbit/App/Assets/Assets.xcassets/Lamplight.colorset/Contents.json b/Dalbit/App/Assets/Assets.xcassets/Lamplight.colorset/Contents.json
+new file mode 100644
+index 0000000..1e92a3a
+--- /dev/null
++++ b/Dalbit/App/Assets/Assets.xcassets/Lamplight.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA4",
++          "green": "0x52",
++          "blue": "0x1C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7A",
++          "green": "0x3C",
++          "blue": "0x12",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xE9",
++          "green": "0xA7",
++          "blue": "0x7C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF5",
++          "green": "0xCB",
++          "blue": "0xA9",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Dalbit/App/Assets/Assets.xcassets/Leaf.colorset/Contents.json b/Dalbit/App/Assets/Assets.xcassets/Leaf.colorset/Contents.json
+new file mode 100644
+index 0000000..9d763ad
+--- /dev/null
++++ b/Dalbit/App/Assets/Assets.xcassets/Leaf.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x22",
++          "green": "0x77",
++          "blue": "0x4F",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x14",
++          "green": "0x52",
++          "blue": "0x34",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6F",
++          "green": "0xD3",
++          "blue": "0xA6",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA3",
++          "green": "0xE8",
++          "blue": "0xC6",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Dalbit/App/Assets/Assets.xcassets/Mist.colorset/Contents.json b/Dalbit/App/Assets/Assets.xcassets/Mist.colorset/Contents.json
+new file mode 100644
+index 0000000..2e5ed8a
+--- /dev/null
++++ b/Dalbit/App/Assets/Assets.xcassets/Mist.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1B",
++          "green": "0x6E",
++          "blue": "0x8C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x13",
++          "green": "0x53",
++          "blue": "0x6A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7C",
++          "green": "0xC8",
++          "blue": "0xE8",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xAD",
++          "green": "0xDD",
++          "blue": "0xF2",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Dalbit/App/Assets/Assets.xcassets/MoonFillBottom.colorset/Contents.json b/Dalbit/App/Assets/Assets.xcassets/MoonFillBottom.colorset/Contents.json
+new file mode 100644
+index 0000000..f52d14f
+--- /dev/null
++++ b/Dalbit/App/Assets/Assets.xcassets/MoonFillBottom.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x57",
++          "green": "0x51",
++          "blue": "0xC4",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3C",
++          "green": "0x35",
++          "blue": "0xAE",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5B",
++          "green": "0x4F",
++          "blue": "0xD0",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3F",
++          "green": "0x35",
++          "blue": "0xAE",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Dalbit/App/Assets/Assets.xcassets/MoonFillTop.colorset/Contents.json b/Dalbit/App/Assets/Assets.xcassets/MoonFillTop.colorset/Contents.json
+new file mode 100644
+index 0000000..aeb7aed
+--- /dev/null
++++ b/Dalbit/App/Assets/Assets.xcassets/MoonFillTop.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6A",
++          "green": "0x64",
++          "blue": "0xDA",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4A",
++          "green": "0x43",
++          "blue": "0xC4",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6A",
++          "green": "0x5F",
++          "blue": "0xE0",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4B",
++          "green": "0x40",
++          "blue": "0xC2",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Dalbit/App/Assets/Assets.xcassets/Moonlight.colorset/Contents.json b/Dalbit/App/Assets/Assets.xcassets/Moonlight.colorset/Contents.json
+new file mode 100644
+index 0000000..21eec57
+--- /dev/null
++++ b/Dalbit/App/Assets/Assets.xcassets/Moonlight.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5F",
++          "green": "0x5A",
++          "blue": "0xCF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3F",
++          "green": "0x38",
++          "blue": "0xB8",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA8",
++          "green": "0xA4",
++          "blue": "0xF2",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC9",
++          "green": "0xC6",
++          "blue": "0xFA",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Dalbit/App/Core/Models/CustomSound.swift b/Dalbit/App/Core/Models/CustomSound.swift
+index 07f6ff2..9c604d4 100644
+--- a/Dalbit/App/Core/Models/CustomSound.swift
++++ b/Dalbit/App/Core/Models/CustomSound.swift
+@@ -396,9 +396,9 @@ extension SoundCategory {
+         case .SingingBowl:
+             return .purple
+         case .Bird:
+-            return .green
++            return DS.Colors.success
+         case .Rain:
+-            return .cyan
++            return DS.Colors.mist
+         case .Ambient:
+             return .indigo
+         case .ASMR:
+diff --git a/Dalbit/App/Core/Models/PresetSound.swift b/Dalbit/App/Core/Models/PresetSound.swift
+index b69120c..62b6544 100644
+--- a/Dalbit/App/Core/Models/PresetSound.swift
++++ b/Dalbit/App/Core/Models/PresetSound.swift
+@@ -160,9 +160,9 @@ enum PresetCategory: String, CaseIterable, Codable {
+ 
+     var color: Color {
+         switch self {
+-        case .sleep: return Color(.PrimaryPurple)
+-        case .focus: return .orange
+-        case .meditation: return .green
++        case .sleep: return DS.Colors.accent
++        case .focus: return DS.Colors.warm
++        case .meditation: return DS.Colors.success
+         case .nature: return .brown
+         case .rain: return .blue
+         }
+diff --git a/Dalbit/App/DesignSystem/Theme.swift b/Dalbit/App/DesignSystem/Theme.swift
+index 3babe1d..53683eb 100644
+--- a/Dalbit/App/DesignSystem/Theme.swift
++++ b/Dalbit/App/DesignSystem/Theme.swift
+@@ -54,12 +54,13 @@ enum DS {
+         /// 은은하게 눌린 표면 (입력창, 칩 비선택 등)
+         static let surfaceSunken = Color(light: 0xEDEBF6, dark: 0x201D30)
+ 
+-        /// 포인트 컬러 (부드러운 라벤더/페리윙클)
+-        static let accent = Color(light: 0x6F6AD6, dark: 0xA8A4F2)
++        /// 포인트 컬러 '달빛' — 부드러운 라벤더/페리윙클.
++        /// 에셋(Moonlight)이 라이트·다크·대비 증가 네 모양을 가진다. 배경·표면 위 글자 4.5:1, 대비 증가 7:1 이상.
++        static let accent = Color("Moonlight")
+         /// 포인트의 옅은 배경
+         static let accentSoft = Color(light: 0xECEAFB, dark: 0x2B2742)
+-        /// 보조 포인트 (따뜻한 살구)
+-        static let warm = Color(light: 0xE9A77C, dark: 0xE9A77C)
++        /// 보조 포인트 '등불' — 따뜻한 살구빛(프리미엄 왕관 · 즐겨찾기). 에셋 Lamplight.
++        static let warm = Color("Lamplight")
+ 
+         /// **채워진 면 위에 흰 글씨를 올릴 때 쓰는 진한 포인트.**
+         ///
+@@ -67,8 +68,9 @@ enum DS {
+         ///    라벤더라 흰 글씨와의 명도 대비가 2.2:1 밖에 안 나온다(WCAG AA 4.5:1 미달).
+         ///    큰 파스텔 덩어리가 우주 배경 위에 얹히면 값싸 보이기도 한다.
+         ///    아래 두 색은 흰 글씨 기준 4.8:1 이상을 확보한다.
+-        static let accentFillTop = Color(light: 0x7B75E4, dark: 0x6A5FE0)
+-        static let accentFillBottom = Color(light: 0x5B55C7, dark: 0x5B4FD0)
++        ///    대비 증가에서는 7:1 이상이 되도록 더 짙어진다(에셋 MoonFillTop · MoonFillBottom).
++        static let accentFillTop = Color("MoonFillTop")
++        static let accentFillBottom = Color("MoonFillBottom")
+ 
+         /// 채워진 포인트 면. 위→아래로 살짝 어두워져 평평한 판때기로 보이지 않게 한다.
+         static var accentFill: LinearGradient {
+@@ -100,8 +102,12 @@ enum DS {
+                                      lightHighContrast: 0xA9A6BD, darkHighContrast: 0x6E6987)
+ 
+         /// 상태색
+-        static let success = Color(light: 0x4FAE84, dark: 0x6FD3A6)
+-        static let danger = Color(light: 0xE0685F, dark: 0xF08A82)
++        /// '새잎' — 잘 됐어요 · 새소리 · 명상. 에셋 Leaf.
++        static let success = Color("Leaf")
++        /// '불씨' — 지우기 · 오류. 에셋 Ember.
++        static let danger = Color("Ember")
++        /// '새벽안개' — 빗소리 카테고리. 에셋 Mist.
++        static let mist = Color("Mist")
+     }
+ 
+     // MARK: Shadow
+diff --git a/Dalbit/App/Features/Player/SoundThumbnailView.swift b/Dalbit/App/Features/Player/SoundThumbnailView.swift
+index eda9e8c..5830da7 100644
+--- a/Dalbit/App/Features/Player/SoundThumbnailView.swift
++++ b/Dalbit/App/Features/Player/SoundThumbnailView.swift
+@@ -200,8 +200,8 @@ struct SoundThumbnailView: View {
+         switch category {
+         case .WaterDrop: return .blue
+         case .SingingBowl: return .purple
+-        case .Bird: return .green
+-        case .Rain: return .cyan
++        case .Bird: return DS.Colors.success
++        case .Rain: return DS.Colors.mist
+         case .Ambient: return .indigo
+         case .ASMR: return .pink
+         case .none: return .gray
+diff --git a/Dalbit/App/Features/Subscription/SubscriptionView.swift b/Dalbit/App/Features/Subscription/SubscriptionView.swift
+index 2715ee6..6f4dc98 100644
+--- a/Dalbit/App/Features/Subscription/SubscriptionView.swift
++++ b/Dalbit/App/Features/Subscription/SubscriptionView.swift
+@@ -378,7 +378,7 @@ struct SubscriptionView: View {
+                         case .invalid:
+                             Text(L.Subscription.promoInvalid.localized)
+                                 .font(DS.Font.caption())
+-                                .foregroundColor(.red)
++                                .foregroundColor(DS.Colors.danger)
+                         }
+                     }
+                 }

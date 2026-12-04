@@ -1,0 +1,621 @@
+diff --git a/CalendarSnap.xcodeproj/project.pbxproj b/CalendarSnap.xcodeproj/project.pbxproj
+index 36a10bf..570ecb0 100644
+--- a/CalendarSnap.xcodeproj/project.pbxproj
++++ b/CalendarSnap.xcodeproj/project.pbxproj
+@@ -424,6 +424,7 @@
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+ 				CODE_SIGN_ENTITLEMENTS = CalendarSnap/CalendarSnap.entitlements;
+ 				CODE_SIGN_STYLE = Automatic;
+ 				CURRENT_PROJECT_VERSION = 10;
+@@ -460,6 +461,7 @@
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+ 				CODE_SIGN_ENTITLEMENTS = CalendarSnap/CalendarSnap.entitlements;
+ 				CODE_SIGN_STYLE = Automatic;
+ 				CURRENT_PROJECT_VERSION = 10;
+diff --git a/CalendarSnap/Assets.xcassets/AccentColor.colorset/Contents.json b/CalendarSnap/Assets.xcassets/AccentColor.colorset/Contents.json
+new file mode 100644
+index 0000000..a5f54d3
+--- /dev/null
++++ b/CalendarSnap/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x25",
++          "green": "0x63",
++          "blue": "0xEB",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x18",
++          "green": "0x44",
++          "blue": "0xAA",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6E",
++          "green": "0x9B",
++          "blue": "0xF5",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9D",
++          "green": "0xBD",
++          "blue": "0xF8",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/CalendarSnap/Assets.xcassets/Good.colorset/Contents.json b/CalendarSnap/Assets.xcassets/Good.colorset/Contents.json
+new file mode 100644
+index 0000000..8bde21e
+--- /dev/null
++++ b/CalendarSnap/Assets.xcassets/Good.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x26",
++          "green": "0x7F",
++          "blue": "0x36",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1C",
++          "green": "0x5D",
++          "blue": "0x28",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5B",
++          "green": "0xD1",
++          "blue": "0x71",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8F",
++          "green": "0xE3",
++          "blue": "0xA0",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/CalendarSnap/Assets.xcassets/OnBrand.colorset/Contents.json b/CalendarSnap/Assets.xcassets/OnBrand.colorset/Contents.json
+new file mode 100644
+index 0000000..2978b27
+--- /dev/null
++++ b/CalendarSnap/Assets.xcassets/OnBrand.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0B",
++          "green": "0x15",
++          "blue": "0x30",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0B",
++          "green": "0x15",
++          "blue": "0x30",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/CalendarSnap/Assets.xcassets/Sunday.colorset/Contents.json b/CalendarSnap/Assets.xcassets/Sunday.colorset/Contents.json
+new file mode 100644
+index 0000000..cc39aff
+--- /dev/null
++++ b/CalendarSnap/Assets.xcassets/Sunday.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC6",
++          "green": "0x28",
++          "blue": "0x28",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA5",
++          "green": "0x1F",
++          "blue": "0x1F",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x7B",
++          "blue": "0x72",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xA8",
++          "blue": "0xA1",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/CalendarSnap/Assets.xcassets/Warn.colorset/Contents.json b/CalendarSnap/Assets.xcassets/Warn.colorset/Contents.json
+new file mode 100644
+index 0000000..69a6db1
+--- /dev/null
++++ b/CalendarSnap/Assets.xcassets/Warn.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB8",
++          "green": "0x4A",
++          "blue": "0x0E",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8C",
++          "green": "0x36",
++          "blue": "0x07",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x9F",
++          "blue": "0x50",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC0",
++          "blue": "0x8A",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/CalendarSnap/ChildAvatarView.swift b/CalendarSnap/ChildAvatarView.swift
+index 730b8ea..6a5a6d1 100644
+--- a/CalendarSnap/ChildAvatarView.swift
++++ b/CalendarSnap/ChildAvatarView.swift
+@@ -35,7 +35,7 @@ struct ChildAvatarView: View {
+                 .overlay {
+                     Text(String(initial))
+                         .font(.system(size: size * 0.42, weight: .bold))
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(ScannedEvent.onChild)
+                 }
+         } else {
+             Circle()
+diff --git a/CalendarSnap/ContentView.swift b/CalendarSnap/ContentView.swift
+index 71cc480..10b0e4b 100644
+--- a/CalendarSnap/ContentView.swift
++++ b/CalendarSnap/ContentView.swift
+@@ -634,11 +634,12 @@ struct ContentView: View {
+                          : String(localized: "일정 \(scanned.count)개 저장 + 알림 받기", locale: AppLocale.locale))
+                         .fontWeight(.semibold)
+                 }
++                .foregroundStyle(Color("OnBrand"))
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 8)
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(savedBanner ? .green : .accentColor)
++            .tint(savedBanner ? Color("Good") : .accentColor)
+ 
+             if let resultMessage {
+                 Text(resultMessage)
+diff --git a/CalendarSnap/FamilySharing/FamilySharingSection.swift b/CalendarSnap/FamilySharing/FamilySharingSection.swift
+index 42dc3db..e3c3cb2 100644
+--- a/CalendarSnap/FamilySharing/FamilySharingSection.swift
++++ b/CalendarSnap/FamilySharing/FamilySharingSection.swift
+@@ -132,7 +132,7 @@ struct FamilySharingSection: View {
+             Text(participantName(participant))
+             Spacer()
+             Text(participant.acceptanceStatus == .accepted ? "참여 중" : "수락 대기")
+-                .foregroundStyle(participant.acceptanceStatus == .accepted ? .green : .secondary)
++                .foregroundStyle(participant.acceptanceStatus == .accepted ? Color("Good") : .secondary)
+         }
+         .accessibilityElement(children: .combine)
+     }
+diff --git a/CalendarSnap/MonthCalendarView.swift b/CalendarSnap/MonthCalendarView.swift
+index 9ee6025..57a1476 100644
+--- a/CalendarSnap/MonthCalendarView.swift
++++ b/CalendarSnap/MonthCalendarView.swift
+@@ -236,8 +236,8 @@ struct MonthCalendarView: View {
+     /// 아랍어(걸프)는 금 · 토가 주말이고 금요일이 일요일 자리라 금요일 빨강 · 토요일 파랑.
+     private func restDayColor(_ weekday: Int) -> Color? {
+         switch weekday {
+-        case AppLocale.isArabic ? 6 : 1: return .red
+-        case 7: return .blue
++        case AppLocale.isArabic ? 6 : 1: return Color("Sunday")
++        case 7: return .accentColor
+         default: return nil
+         }
+     }
+@@ -308,7 +308,7 @@ struct MonthCalendarView: View {
+                 Text("\(day)")
+                     .font(.callout.weight(isToday || isSelected ? .bold : .regular))
+                     .minimumScaleFactor(0.7)
+-                    .foregroundStyle(isSelected ? AnyShapeStyle(.white)
++                    .foregroundStyle(isSelected ? AnyShapeStyle(Color("OnBrand"))
+                                      : restDayColor(weekday).map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary))
+                     .frame(width: 32, height: 32)
+                     .background {
+@@ -513,7 +513,7 @@ struct MonthCalendarView: View {
+                     if !event.childName.isEmpty {
+                         Text(event.childName)
+                             .font(.caption.weight(.semibold))
+-                            .foregroundStyle(.white)
++                            .foregroundStyle(ScannedEvent.onChild)
+                             .padding(.horizontal, 7)
+                             .padding(.vertical, 2)
+                             .background(event.color(children: registeredChildren), in: Capsule())
+diff --git a/CalendarSnap/PaywallView.swift b/CalendarSnap/PaywallView.swift
+index 8b5b259..86214c8 100644
+--- a/CalendarSnap/PaywallView.swift
++++ b/CalendarSnap/PaywallView.swift
+@@ -45,7 +45,7 @@ struct PaywallView: View {
+                     if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Color("Warn"))
+                     }
+                     legal
+                 }
+@@ -215,9 +215,10 @@ struct PaywallView: View {
+         } label: {
+             Group {
+                 if purchases.isWorking {
+-                    ProgressView().tint(.white)
++                    ProgressView().tint(Color("OnBrand"))
+                 } else {
+                     Text(title).font(.body.weight(.semibold))
++                        .foregroundStyle(Color("OnBrand"))
+                 }
+             }
+             .frame(maxWidth: .infinity, minHeight: 28)
+@@ -330,7 +331,7 @@ struct PaywallView: View {
+             case .yes:
+                 Image(systemName: "checkmark")
+                     .font(.body.weight(.semibold))
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(Color("Good"))
+                     .accessibilityLabel(Text("있음"))
+             case .no:
+                 Text(verbatim: "–")
+diff --git a/CalendarSnap/SettingsView.swift b/CalendarSnap/SettingsView.swift
+index a47fdc1..51275e0 100644
+--- a/CalendarSnap/SettingsView.swift
++++ b/CalendarSnap/SettingsView.swift
+@@ -257,7 +257,7 @@ struct SettingsView: View {
+                 HStack(spacing: 4) {
+                     Text(className.hasSuffix("반") ? className : String(localized: "\(className)반"))
+                         .font(.caption.weight(.semibold))
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(Color("OnBrand"))
+                         .padding(.horizontal, 8)
+                         .padding(.vertical, 2)
+                         .background(.tint, in: Capsule())
+diff --git a/Shared/ScannedEvent.swift b/Shared/ScannedEvent.swift
+index 584852b..6803f81 100644
+--- a/Shared/ScannedEvent.swift
++++ b/Shared/ScannedEvent.swift
+@@ -1,5 +1,6 @@
+ import Foundation
+ import SwiftUI
++import UIKit
+ 
+ /// 달력 사진에서 추출된 일정 하나를 나타내는 모델.
+ /// 앱 타깃과 위젯 타깃이 함께 사용합니다.
+@@ -110,12 +111,36 @@ extension ScannedEvent {
+ // MARK: - 아이별 색상
+ 
+ extension ScannedEvent {
+-    /// 아이 순서 기반 팔레트 (앱·위젯 공통).
+-    static let childPalette: [Color] = [.orange, .teal, .purple, .pink, .indigo, .mint]
++    /// 아이 순서 기반 크레파스 팔레트 (앱·위젯 공통 — 위젯도 읽어야 해서 에셋이 아닌 코드에 둔다).
++    /// 라이트: 진한 크레파스 + 흰 글자, 다크: 밝은 크레파스 + `onChild` 어두운 글자. 글자 대비 4.5:1, 고대비 7:1 이상.
++    /// 순서: 귤 · 바다 · 포도 · 딸기 · 풀잎 · 해바라기
++    static let childPalette: [Color] = [
++        crayon(0xC2410C, 0x8F2F08, 0xFFA15C, 0xFFC596),
++        crayon(0x0F7670, 0x0A5A55, 0x4FD1C5, 0x8BE3DA),
++        crayon(0x7C3AED, 0x5B21B6, 0xBFA2FA, 0xD8C8FC),
++        crayon(0xC0266D, 0x961C54, 0xF78BB8, 0xFAB6D3),
++        crayon(0x3F7A1A, 0x2F5C13, 0x9BD66B, 0xBFE6A0),
++        crayon(0x8A6100, 0x6B4B00, 0xF2C14E, 0xF7D88A),
++    ]
++
++    /// 아이 색 위에 얹는 글자 (아바타 첫 글자 · 이름표).
++    static let onChild = crayon(0xFFFFFF, 0xFFFFFF, 0x14110D, 0x14110D)
++
++    private static func crayon(_ light: UInt32, _ lightHC: UInt32, _ dark: UInt32, _ darkHC: UInt32) -> Color {
++        func ui(_ hex: UInt32) -> UIColor {
++            UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
++                    blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
++        }
++        return Color(UIColor { t in
++            let high = t.accessibilityContrast == .high
++            if t.userInterfaceStyle == .dark { return ui(high ? darkHC : dark) }
++            return ui(high ? lightHC : light)
++        })
++    }
+ 
+-    /// 등록된 아이 목록에서의 순서로 색을 정함. 미등록/공통은 주황.
++    /// 등록된 아이 목록에서의 순서로 색을 정함. 미등록/공통은 귤색.
+     static func color(for childName: String, children: [String]) -> Color {
+-        guard let index = children.firstIndex(of: childName) else { return .orange }
++        guard let index = children.firstIndex(of: childName) else { return childPalette[0] }
+         return childPalette[index % childPalette.count]
+     }
+ 

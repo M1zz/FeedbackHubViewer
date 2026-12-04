@@ -1,0 +1,26 @@
+{
+  "app": "하늘색",
+  "screens": ["home", "plans"],
+  "palette": [
+    {"role": "한낮 (AccentColor)", "use": "앱 색 전부: 판 아래 촬영 단추, 목록 단추 아이콘, 요금제 단추·선택 테두리·가격 글자·링크", "light": "#1D5FA6", "lightHC": "#143F6B", "dark": "#86BEF0", "darkHC": "#BEDDF8", "contrast": {"light": 4.88, "lightHC": 7.87, "dark": 5.49, "darkHC": 7.26}},
+    {"role": "한낮 위 글자 (SkyOnNoon)", "use": "한낮·맑음 색으로 꽉 찬 단추 위 글자와 아이콘(촬영 단추 카메라, 요금제 시작 단추, 잠긴 화면 단추, 카메라 화면 단추, 저장 체크)", "light": "#FFFFFF", "lightHC": "#FFFFFF", "dark": "#071526", "darkHC": "#071526", "contrast": {"light": 6.48, "lightHC": 10.75, "dark": 9.3, "darkHC": 13.01}},
+    {"role": "노을 (SkyDusk)", "use": "요금제 화면에서 구매가 안 될 때 뜨는 경고 글자", "light": "#A3410C", "lightHC": "#6E2B07", "dark": "#F7A46C", "darkHC": "#FFD0B2", "contrast": {"light": 4.77, "lightHC": 7.59, "dark": 5.51, "darkHC": 7.26}},
+    {"role": "맑음 (SkyClear)", "use": "요금제 비교표의 포함 체크, 카드에 한 마디를 적었을 때의 저장 체크", "light": "#176B51", "lightHC": "#0E4A37", "dark": "#66D4AB", "darkHC": "#A6EAD0", "contrast": {"light": 4.88, "lightHC": 7.51, "dark": 5.96, "darkHC": 7.41}},
+    {"role": "말풍선 (SkyBubble)", "use": "판에서 하늘을 눌렀을 때 사진 위에 떠오르는 한 마디 말풍선(흰 글자). 늘 사진 위라 모양과 관계없이 같은 진한 파랑", "light": "#1D5FA6", "lightHC": "#143F6B", "dark": "#1D5FA6", "darkHC": "#143F6B", "contrast": {"light": 6.48, "lightHC": 10.75, "dark": 6.48, "darkHC": 10.75}}
+  ],
+  "changes": [
+    "AccentColor 를 2모양(밝은 #4A90D9 · 어두운 #79B4EA, 둘 다 흰 글자 대비 미달)에서 4모양 한낮 파랑으로 바꿈. 아이콘 고리의 한낮 파랑(#3388C8)을 깊게 눌러 맞춤",
+    "앱 맨 위에 .tint(Color(\"AccentColor\")) 한 줄, 앱 화면의 Color.accentColor 11곳(촬영 단추, 요금제) → Color(\"AccentColor\")",
+    "꽉 찬 단추 흰 글자 5곳(촬영 단추, 요금제 시작, 잠긴 화면 단추, 카메라 화면 단추, 구매 중 표시) → 한낮 위 글자. 다크에서는 어두운 남색 글자",
+    "시스템 주황 경고 글자 1곳 → 노을",
+    "시스템 초록 체크 2곳(비교표, 저장 체크) → 맑음",
+    "말풍선 고정 파랑 #1C87FF(흰 글자 대비 3.6:1) → 말풍선 #1D5FA6(6.5:1)"
+  ],
+  "concerns": [
+    "지금 앱은 AccentColor 가 있는데도 단추가 시스템 파랑(#0088FF)으로 나온다. 확인한 것: 타겟 빌드 설정 ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor 정상, Info.plist NSAccentColorName 정상, Assets.car 에 AccentColor 들어 있음, 앱 전체를 덮는 .tint 없음. 그런데 Color.accentColor 자체가 시스템 파랑(고대비에서는 시스템 파랑 고대비 값)으로 풀린다. iOS 27.2 시뮬레이터 + Xcode 27.2 디버그 빌드에서 본 것이고, 원인은 못 찾았다. 그래서 Color.accentColor 대신 에셋 이름으로 직접 부르게 했다 — 보내죠와 같은 증상이라 Xcode/iOS 27 쪽 문제일 가능성이 크다",
+    "메인(판)은 사진 색이 주인공이라 앱 색은 촬영 단추와 목록 아이콘에만 보인다. 그래서 색이 가장 많이 보이는 요금제 화면을 함께 찍었다",
+    "노을(경고 글자)은 구매 실패 때만, 맑음(체크)은 요금제 비교표 아래쪽과 카드 저장 때만 보여 사진에는 거의 안 나온다. 말풍선도 하늘을 눌러야 떠서 찍지 않았다",
+    "찍을 때만 위치 허락 창을 끄고(데모 실행일 때 위치 묻기 건너뜀), 요금제 화면을 바로 여는 데모 인자를 잠깐 넣었다. patch 에는 넣지 않았다",
+    "위젯은 바꾸지 않았다(앱 색을 쓰지 않음). LeeoKit 화면도 그대로"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+ "골드위크": {
+  "stage": "applied",
+  "note": "금박과 먹남색 · 홈 다시 짬 (12월 4일 main)"
+ },
+ "햇빛바라기": {
+  "stage": "applied",
+  "note": "DayPalette · 설정 목표 4개 선택지 (첫 시안)"
+ },
+ "마이파이": {
+  "stage": "applied",
+  "note": "안내판 노랑 · 홈과 아이콘 새로 짬"
+ },
+ "인생맛집": {
+  "stage": "applied",
+  "note": "붉은 도장과 노란 별 · 지도, 도장첩, 상세 새로 짬"
+ },
+ "이어생각": {
+  "stage": "applied",
+  "note": "회색은 어제, 주황은 오늘 · 뜻마다 다른 심볼, 홈 새로 짬"
+ },
+ "팔랑북": {
+  "stage": "working",
+  "note": "밤 무대와 하늘색 치마 · 구현 중"
+ },
+ "세끼": {
+  "stage": "applied",
+  "note": "아이콘 주황에 맞춘 고추장 색 · 끼니별 색"
+ },
+ "말문": {
+  "stage": "working",
+  "note": "쪽빛은 듣는 말, 주황은 내 말 · 승인됨, 구현 차례 대기"
+ },
+ "코칭일지": {
+  "stage": "working",
+  "note": "색 + 화면 다시 짜기 승인됨 · 구현 차례 대기"
+ },
+ "아이일정": {
+  "stage": "working",
+  "note": "색은 아이의 것, 노란 쪽지는 준비물 · 승인됨, 구현 차례 대기"
+ },
+ "오늘의 주접": {
+  "stage": "working",
+  "note": "노란 말풍선과 분홍 노을 + 문구 보강 · 승인됨, 구현 차례 대기"
+ },
+ "우리집 가정법원": {
+  "stage": "working",
+  "note": "나무 의사봉과 명패(그림자 없이) · 승인됨, 구현 차례 대기"
+ },
+ "돈꼬마트": {
+  "stage": "working",
+  "note": "일력(큰 날짜, 빨간 날) + 다듬은 아이콘 · 승인됨, 구현 차례 대기"
+ },
+ "쑥쑥용돈": {
+  "stage": "working",
+  "note": "색 시안 승인됨 · 빌드 차례 대기"
+ },
+ "음력날짜계산기": {
+  "stage": "working",
+  "note": "그날 뜨는 달 · 승인됨, 구현 차례 대기"
+ },
+ "장표스냅": {
+  "stage": "proposed"
+ },
+ "욕망의 무지개": {
+  "stage": "proposed"
+ },
+ "벅뚜벅뚜": {
+  "stage": "proposed"
+ },
+ "펀칭": {
+  "stage": "proposed"
+ },
+ "질문노트": {
+  "stage": "proposed"
+ },
+ "초견": {
+  "stage": "proposed"
+ },
+ "조주기능사실기": {
+  "stage": "proposed"
+ },
+ "링롱": {
+  "stage": "proposed"
+ },
+ "달빛": {
+  "stage": "proposed"
+ },
+ "달빛 오락실": {
+  "stage": "proposed"
+ },
+ "걱정주차장": {
+  "stage": "proposed"
+ },
+ "한땀": {
+  "stage": "proposed"
+ },
+ "보내죠": {
+  "stage": "proposed"
+ },
+ "하늘색": {
+  "stage": "proposed"
+ },
+ "일본길찾기": {
+  "stage": "proposed"
+ },
+ "한국길찾기": {
+  "stage": "proposed"
+ },
+ "밑줄": {
+  "stage": "proposed"
+ },
+ "낫마템포": {
+  "stage": "proposed"
+ },
+ "불타는내인생": {
+  "stage": "proposed"
+ }
+}

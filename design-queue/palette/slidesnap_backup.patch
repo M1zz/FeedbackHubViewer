@@ -1,0 +1,1105 @@
+diff --git a/SlideSnap/Assets.xcassets/AccentColor.colorset/Contents.json b/SlideSnap/Assets.xcassets/AccentColor.colorset/Contents.json
+index 7fd33da..5277625 100644
+--- a/SlideSnap/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/SlideSnap/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.906",
+-          "green" : "0.478",
+-          "red" : "0.204"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1B",
++          "green": "0x63",
++          "blue": "0xD6"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1B",
++          "green": "0x47",
++          "blue": "0x9E"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x60",
++          "green": "0x95",
++          "blue": "0xE9"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA3",
++          "green": "0xC2",
++          "blue": "0xF2"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/Lamp.colorset/Contents.json b/SlideSnap/Assets.xcassets/Lamp.colorset/Contents.json
+new file mode 100644
+index 0000000..405909c
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/Lamp.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB5",
++          "green": "0x44",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x87",
++          "green": "0x2D",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9F",
++          "blue": "0x43"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xBE",
++          "blue": "0x80"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/LampFill.colorset/Contents.json b/SlideSnap/Assets.xcassets/LampFill.colorset/Contents.json
+new file mode 100644
+index 0000000..0b13466
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/LampFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB5",
++          "green": "0x44",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x87",
++          "green": "0x2D",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB5",
++          "green": "0x44",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x87",
++          "green": "0x2D",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/LampOnDark.colorset/Contents.json b/SlideSnap/Assets.xcassets/LampOnDark.colorset/Contents.json
+new file mode 100644
+index 0000000..6f8a118
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/LampOnDark.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xB2",
++          "blue": "0x73"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xE7",
++          "blue": "0xD6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xB2",
++          "blue": "0x73"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xE7",
++          "blue": "0xD6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/Laser.colorset/Contents.json b/SlideSnap/Assets.xcassets/Laser.colorset/Contents.json
+new file mode 100644
+index 0000000..24e80aa
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/Laser.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD6",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xEB",
++          "blue": "0x97"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD6",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xEB",
++          "blue": "0x97"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/OnProjector.colorset/Contents.json b/SlideSnap/Assets.xcassets/OnProjector.colorset/Contents.json
+new file mode 100644
+index 0000000..a616c63
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/OnProjector.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x04",
++          "green": "0x0F",
++          "blue": "0x20"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x04",
++          "green": "0x0F",
++          "blue": "0x20"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/Ready.colorset/Contents.json b/SlideSnap/Assets.xcassets/Ready.colorset/Contents.json
+new file mode 100644
+index 0000000..7736623
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/Ready.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x23",
++          "green": "0x79",
++          "blue": "0x33"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x15",
++          "green": "0x57",
++          "blue": "0x22"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x51",
++          "green": "0xCF",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0xE3",
++          "blue": "0x99"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/ReadyFill.colorset/Contents.json b/SlideSnap/Assets.xcassets/ReadyFill.colorset/Contents.json
+new file mode 100644
+index 0000000..e8591ad
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/ReadyFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x23",
++          "green": "0x79",
++          "blue": "0x33"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x15",
++          "green": "0x57",
++          "blue": "0x22"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x23",
++          "green": "0x79",
++          "blue": "0x33"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x15",
++          "green": "0x57",
++          "blue": "0x22"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/Assets.xcassets/ReadyOnDark.colorset/Contents.json b/SlideSnap/Assets.xcassets/ReadyOnDark.colorset/Contents.json
+new file mode 100644
+index 0000000..4af38ec
+--- /dev/null
++++ b/SlideSnap/Assets.xcassets/ReadyOnDark.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x74",
++          "green": "0xDE",
++          "blue": "0x8C"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD1",
++          "green": "0xF4",
++          "blue": "0xDD"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x74",
++          "green": "0xDE",
++          "blue": "0x8C"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD1",
++          "green": "0xF4",
++          "blue": "0xDD"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/SlideSnap/CameraCaptureView.swift b/SlideSnap/CameraCaptureView.swift
+index 459fc92..506b691 100644
+--- a/SlideSnap/CameraCaptureView.swift
++++ b/SlideSnap/CameraCaptureView.swift
+@@ -40,7 +40,7 @@ struct DetectionOverlay: View {
+     let locked: Bool
+ 
+     var body: some View {
+-        let color: Color = locked ? .green : .white
++        let color: Color = locked ? Color("ReadyOnDark") : .white
+ 
+         ZStack {
+             // 안쪽 살짝 채우기 + 외곽선
+@@ -126,7 +126,7 @@ private struct ShutterRing: View {
+ 
+     var body: some View {
+         Circle()
+-            .stroke(retakeArmed ? Color.orange : detection.isLocked ? Color.green : .white, lineWidth: 4)
++            .stroke(retakeArmed ? Color("LampOnDark") : detection.isLocked ? Color("ReadyOnDark") : .white, lineWidth: 4)
+             .frame(width: 76, height: 76)
+             .animation(.easeOut(duration: 0.15), value: detection.isLocked)
+     }
+@@ -378,7 +378,7 @@ struct CameraCaptureView: View {
+                 }
+             }
+             .foregroundStyle(.white)
+-            .background(Color.orange.opacity(0.85), in: Capsule())
++            .background(Color("LampFill"), in: Capsule())
+             .padding(.horizontal, 24)
+             .transition(.move(edge: .top).combined(with: .opacity))
+         } else if let candidate = continueCandidate, captureCount == 0, !continueDismissed {
+@@ -521,7 +521,7 @@ struct CameraCaptureView: View {
+                     Text("자동")
+                         .font(.subheadline.weight(.semibold))
+                 }
+-                .foregroundStyle(camera.autoCaptureEnabled ? Color.green : .white)
++                .foregroundStyle(camera.autoCaptureEnabled ? Color("ReadyOnDark") : .white)
+                 .padding(.horizontal, 14)
+                 .padding(.vertical, 8)
+                 .background(.black.opacity(0.4), in: Capsule())
+@@ -665,7 +665,7 @@ struct CameraCaptureView: View {
+         } label: {
+             Image(systemName: "arrow.triangle.2.circlepath.camera")
+                 .font(.title2)
+-                .foregroundStyle(armedRetake == nil ? Color.white : Color.orange)
++                .foregroundStyle(armedRetake == nil ? Color.white : Color("LampOnDark"))
+                 .frame(width: 52, height: 52)
+                 .background(.black.opacity(0.4), in: Circle())
+         }
+@@ -781,6 +781,7 @@ struct CameraCaptureView: View {
+                 }
+             }
+             .buttonStyle(.borderedProminent)
++            .foregroundStyle(Color("OnProjector"))
+         }
+         .foregroundStyle(.white)
+         .padding()
+diff --git a/SlideSnap/CornerAdjustView.swift b/SlideSnap/CornerAdjustView.swift
+index c17ec42..0930b35 100644
+--- a/SlideSnap/CornerAdjustView.swift
++++ b/SlideSnap/CornerAdjustView.swift
+@@ -71,10 +71,10 @@ struct CornerAdjustView: View {
+                         .accessibilityHidden(true)
+ 
+                     QuadShape(quad: quad, rect: fitted)
+-                        .fill(Color.yellow.opacity(0.12))
++                        .fill(Color("Laser").opacity(0.12))
+ 
+                     QuadShape(quad: quad, rect: fitted)
+-                        .stroke(Color.yellow, lineWidth: 2)
++                        .stroke(Color("Laser"), lineWidth: 2)
+ 
+                     ForEach(Corner.allCases, id: \.self) { corner in
+                         handle(corner, in: fitted)
+@@ -120,10 +120,10 @@ struct CornerAdjustView: View {
+         let point = Self.viewPoint(quad[corner], in: rect)
+         return ZStack {
+             Circle()
+-                .fill(Color.yellow.opacity(0.35))
++                .fill(Color("Laser").opacity(0.35))
+                 .frame(width: 44, height: 44)
+             Circle()
+-                .fill(Color.yellow)
++                .fill(Color("Laser"))
+                 .frame(width: 18, height: 18)
+                 .overlay(Circle().stroke(.white, lineWidth: 2))
+         }
+@@ -185,7 +185,7 @@ struct CornerAdjustView: View {
+                 p.move(to: CGPoint(x: d / 2 - 10, y: d / 2)); p.addLine(to: CGPoint(x: d / 2 + 10, y: d / 2))
+                 p.move(to: CGPoint(x: d / 2, y: d / 2 - 10)); p.addLine(to: CGPoint(x: d / 2, y: d / 2 + 10))
+             }
+-            .stroke(Color.yellow, lineWidth: 1.5)
++            .stroke(Color("Laser"), lineWidth: 1.5)
+         }
+         .frame(width: d, height: d, alignment: .topLeading)
+         .background(Color.black)
+diff --git a/SlideSnap/DuplicateSlides.swift b/SlideSnap/DuplicateSlides.swift
+index 6fc03c7..a4fef81 100644
+--- a/SlideSnap/DuplicateSlides.swift
++++ b/SlideSnap/DuplicateSlides.swift
+@@ -163,6 +163,7 @@ struct DuplicateSlidesView: View {
+                             .frame(maxWidth: .infinity)
+                     }
+                     .buttonStyle(.borderedProminent)
++                    .foregroundStyle(Color("OnProjector"))
+                     .controlSize(.large)
+                     .padding()
+                     .background(.bar)
+diff --git a/SlideSnap/OnboardingView.swift b/SlideSnap/OnboardingView.swift
+index a847ee5..ced0e10 100644
+--- a/SlideSnap/OnboardingView.swift
++++ b/SlideSnap/OnboardingView.swift
+@@ -88,6 +88,7 @@ struct OnboardingView: View {
+                         .padding(.vertical, 6)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnProjector"))
+                 .controlSize(.large)
+ 
+                 Button("찍어 둔 사진 가져오기") { finish(.photos) }
+@@ -100,6 +101,7 @@ struct OnboardingView: View {
+                         .padding(.vertical, 6)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnProjector"))
+                 .controlSize(.large)
+                 .disabled(!trial.done.contains(page))
+                 .animation(.easeInOut, value: trial.done)
+@@ -215,7 +217,7 @@ private struct StepPage<Stage: View>: View {
+                 if done {
+                     Image(systemName: "checkmark.circle.fill")
+                         .font(.title)
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(Color("Ready"))
+                         .transition(.scale.combined(with: .opacity))
+                 }
+             }
+@@ -305,7 +307,7 @@ private struct CaptureStep: View {
+         Button(action: capture) {
+             ZStack {
+                 Circle().stroke(Color.primary.opacity(0.85), lineWidth: 4).frame(width: 74, height: 74)
+-                Circle().fill(locked ? Color.green : Color.primary.opacity(0.85)).frame(width: 60, height: 60)
++                Circle().fill(locked ? Color("ReadyFill") : Color.primary.opacity(0.85)).frame(width: 60, height: 60)
+             }
+             .scaleEffect(!captured && pulse && !reduceMotion ? 1.07 : 1)
+             .animation(captured ? .default : .easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: pulse)
+@@ -387,6 +389,7 @@ private struct StraightenStep: View {
+                         .padding(.horizontal, 8)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnProjector"))
+                 .controlSize(.large)
+                 .disabled(!trial.processed || straight)
+                 .opacity(straight ? 0 : 1)
+@@ -418,11 +421,11 @@ private struct StraightenStep: View {
+                     // 앱이 찾아낸 장표 테두리를 한 바퀴 그린다
+                     QuadOutline(points: points)
+                         .trim(from: 0, to: traced)
+-                        .stroke(Color.yellow, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
++                        .stroke(Color("Laser"), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+                         .opacity(straight ? 0 : 1)
+                     ForEach(points.indices, id: \.self) { index in
+                         Circle()
+-                            .fill(Color.yellow)
++                            .fill(Color("Laser"))
+                             .frame(width: 14, height: 14)
+                             .scaleEffect(traced >= 1 && !straight ? 1 : 0.01)
+                             .animation(.spring(duration: 0.4, bounce: 0.5), value: traced)
+@@ -554,8 +557,8 @@ private struct SearchStep: View {
+                         ForEach(found.boxes.indices, id: \.self) { index in
+                             let box = found.boxes[index]
+                             RoundedRectangle(cornerRadius: 3)
+-                                .fill(Color.yellow.opacity(0.45))
+-                                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.orange, lineWidth: 2))
++                                .fill(Color("Laser").opacity(0.45))
++                                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color("Lamp"), lineWidth: 2))
+                                 .frame(width: box.width * rect.width + 8, height: box.height * rect.height + 6)
+                                 .offset(x: rect.minX + box.minX * rect.width - 4,
+                                         y: rect.minY + box.minY * rect.height - 3)
+@@ -624,7 +627,7 @@ private struct QuickStartStep: View {
+ 
+             Image(systemName: "camera.viewfinder")
+                 .font(.title2.weight(.semibold))
+-                .foregroundStyle(.white)
++                .foregroundStyle(Color("OnProjector"))
+                 .frame(width: 56, height: 56)
+                 .background(Color.accentColor, in: Circle())
+                 .overlay {
+diff --git a/SlideSnap/PaywallShowcase.swift b/SlideSnap/PaywallShowcase.swift
+index d9f5ca6..46403cd 100644
+--- a/SlideSnap/PaywallShowcase.swift
++++ b/SlideSnap/PaywallShowcase.swift
+@@ -216,7 +216,7 @@ private struct SummaryArt: View {
+                     .font(.caption.weight(.bold))
+                     .foregroundStyle(.white)
+                     .frame(width: 26, height: 26)
+-                    .background(Color.green, in: Circle())
++                    .background(Color("ReadyFill"), in: Circle())
+                     .offset(x: 8, y: -8)
+             }
+         }
+@@ -238,7 +238,7 @@ private struct ExportArt: View {
+                 .font(.title3.weight(.bold))
+                 .foregroundStyle(.secondary)
+             VStack(spacing: 12) {
+-                file("PPTX", color: .orange)
++                file("PPTX", color: Color("Lamp"))
+                 file("MD", color: theme.accent)
+             }
+         }
+@@ -277,7 +277,7 @@ private struct EverythingInPlusArt: View {
+                         .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+                 }
+             }
+-            Image(systemName: "checkmark.seal.fill").font(.title).foregroundStyle(.green)
++            Image(systemName: "checkmark.seal.fill").font(.title).foregroundStyle(Color("Ready"))
+         }
+         .padding(16)
+     }
+diff --git a/SlideSnap/PaywallView.swift b/SlideSnap/PaywallView.swift
+index 78b2906..aa91327 100644
+--- a/SlideSnap/PaywallView.swift
++++ b/SlideSnap/PaywallView.swift
+@@ -110,7 +110,7 @@ struct PaywallView: View {
+                 if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                     Label(message, systemImage: "exclamationmark.triangle")
+                         .font(.body)
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(Color("Lamp"))
+                 }
+                 legal
+                 Button("코드 사용") { redeemingCode = true }
+diff --git a/SlideSnap/PresentationDetailView.swift b/SlideSnap/PresentationDetailView.swift
+index 23c546b..1ff4331 100644
+--- a/SlideSnap/PresentationDetailView.swift
++++ b/SlideSnap/PresentationDetailView.swift
+@@ -248,6 +248,7 @@ struct PresentationDetailView: View {
+                     Label("촬영하기", systemImage: "camera.fill")
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnProjector"))
+             }
+             Button {
+                 showingPhotoImport = true
+@@ -600,7 +601,7 @@ struct PresentationDetailView: View {
+             if slide.corners == nil && !isSelecting {
+                 Image(systemName: "exclamationmark.triangle.fill")
+                     .font(.caption)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(Color("LampOnDark"))
+                     .padding(4)
+                     .background(.black.opacity(0.5), in: Circle())
+                     .padding(5)
+diff --git a/SlideSnap/PresentationListView.swift b/SlideSnap/PresentationListView.swift
+index 34b1e81..0314b90 100644
+--- a/SlideSnap/PresentationListView.swift
++++ b/SlideSnap/PresentationListView.swift
+@@ -534,6 +534,7 @@ struct PresentationListView: View {
+                 } actions: {
+                     Button("장표 찍기", systemImage: "camera") { openCamera() }
+                         .buttonStyle(.borderedProminent)
++                        .foregroundStyle(Color("OnProjector"))
+                     Button("사진에서 가져오기", systemImage: "photo.on.rectangle.angled") { showingPhotoImport = true }
+                 }
+             } else {
+@@ -545,6 +546,7 @@ struct PresentationListView: View {
+                 } actions: {
+                     Button("설정 열기", systemImage: "gearshape") { showingSettings = true }
+                         .buttonStyle(.borderedProminent)
++                        .foregroundStyle(Color("OnProjector"))
+                 }
+             }
+         } else if isGridView {
+@@ -742,6 +744,7 @@ struct PresentationListView: View {
+                     paywallFeature = .recording
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnProjector"))
+                 .font(.body.weight(.semibold))
+                 .padding(.top, 2)
+             }
+diff --git a/SlideSnap/StudyView.swift b/SlideSnap/StudyView.swift
+index e996678..36ec617 100644
+--- a/SlideSnap/StudyView.swift
++++ b/SlideSnap/StudyView.swift
+@@ -216,7 +216,7 @@ struct StudyView: View {
+                     Label("다시 볼래요", systemImage: "arrow.uturn.backward")
+                         .frame(maxWidth: .infinity)
+                 }
+-                .tint(.orange)
++                .tint(Color("LampFill"))
+                 .keyboardShortcut(.leftArrow, modifiers: [])
+ 
+                 Button {
+@@ -225,7 +225,7 @@ struct StudyView: View {
+                     Label("알았어요", systemImage: "checkmark")
+                         .frame(maxWidth: .infinity)
+                 }
+-                .tint(.green)
++                .tint(Color("ReadyFill"))
+                 .keyboardShortcut(.rightArrow, modifiers: [])
+             } else {
+                 Button {
+@@ -234,6 +234,7 @@ struct StudyView: View {
+                     Label("답 보기", systemImage: "eye")
+                         .frame(maxWidth: .infinity)
+                 }
++                .foregroundStyle(Color("OnProjector"))
+                 .keyboardShortcut(.space, modifiers: [])
+             }
+         }
+@@ -255,7 +256,7 @@ struct StudyView: View {
+         return VStack(spacing: 24) {
+             Image(systemName: review == 0 ? "checkmark.seal.fill" : "arrow.triangle.2.circlepath")
+                 .font(.system(size: 56))
+-                .foregroundStyle(review == 0 ? .green : .orange)
++                .foregroundStyle(review == 0 ? Color("Ready") : Color("Lamp"))
+             VStack(spacing: 8) {
+                 Text("한 바퀴 끝났어요")
+                     .font(.title2.weight(.bold))
+@@ -271,6 +272,7 @@ struct StudyView: View {
+                             .frame(maxWidth: .infinity)
+                     }
+                     .buttonStyle(.borderedProminent)
++                    .foregroundStyle(Color("OnProjector"))
+                 }
+                 Button {
+                     startRound(.all)

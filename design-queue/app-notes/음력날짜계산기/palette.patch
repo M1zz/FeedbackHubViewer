@@ -1,0 +1,1696 @@
+diff --git a/DDayCounter/Assets.xcassets/AccentColor.colorset/Contents.json b/DDayCounter/Assets.xcassets/AccentColor.colorset/Contents.json
+index 117af9f..2814242 100644
+--- a/DDayCounter/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/DDayCounter/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0xF5",
+-          "green" : "0x6E",
+-          "red" : "0x4C"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x55",
++          "blue": "0xF3"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0B",
++          "green": "0x31",
++          "blue": "0xC6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x75",
++          "green": "0x8F",
++          "blue": "0xF7"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC6",
++          "green": "0xD1",
++          "blue": "0xFC"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Cheongja.colorset/Contents.json b/DDayCounter/Assets.xcassets/Cheongja.colorset/Contents.json
+new file mode 100644
+index 0000000..e621052
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Cheongja.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0C",
++          "green": "0x71",
++          "blue": "0x81"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x08",
++          "green": "0x4F",
++          "blue": "0x5A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x11",
++          "green": "0xA3",
++          "blue": "0xBA"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x72",
++          "green": "0xE1",
++          "blue": "0xF2"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Hobak.colorset/Contents.json b/DDayCounter/Assets.xcassets/Hobak.colorset/Contents.json
+new file mode 100644
+index 0000000..7ed6516
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Hobak.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8F",
++          "green": "0x5D",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x65",
++          "green": "0x41",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF5",
++          "green": "0x9F",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC9",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/HobakFill.colorset/Contents.json b/DDayCounter/Assets.xcassets/HobakFill.colorset/Contents.json
+new file mode 100644
+index 0000000..5f07d00
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/HobakFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8F",
++          "green": "0x5D",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x65",
++          "green": "0x41",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8F",
++          "green": "0x5D",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x65",
++          "green": "0x41",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Jaju.colorset/Contents.json b/DDayCounter/Assets.xcassets/Jaju.colorset/Contents.json
+new file mode 100644
+index 0000000..74510f4
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Jaju.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6E",
++          "green": "0x46",
++          "blue": "0xE8"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x46",
++          "green": "0x19",
++          "blue": "0xCA"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA0",
++          "green": "0x85",
++          "blue": "0xF0"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD8",
++          "green": "0xCD",
++          "blue": "0xF9"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Jindallae.colorset/Contents.json b/DDayCounter/Assets.xcassets/Jindallae.colorset/Contents.json
+new file mode 100644
+index 0000000..83e5f61
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Jindallae.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC2",
++          "green": "0x1B",
++          "blue": "0x55"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8B",
++          "green": "0x13",
++          "blue": "0x3D"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xEA",
++          "green": "0x68",
++          "blue": "0x96"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF7",
++          "green": "0xC5",
++          "blue": "0xD7"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Jjokbit.colorset/Contents.json b/DDayCounter/Assets.xcassets/Jjokbit.colorset/Contents.json
+new file mode 100644
+index 0000000..2814242
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Jjokbit.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x55",
++          "blue": "0xF3"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0B",
++          "green": "0x31",
++          "blue": "0xC6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x75",
++          "green": "0x8F",
++          "blue": "0xF7"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC6",
++          "green": "0xD1",
++          "blue": "0xFC"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Meok.colorset/Contents.json b/DDayCounter/Assets.xcassets/Meok.colorset/Contents.json
+new file mode 100644
+index 0000000..5bc32ac
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Meok.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x21",
++          "green": "0x25",
++          "blue": "0x29"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x00",
++          "green": "0x00",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xE9",
++          "green": "0xE4",
++          "blue": "0xD8"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF8",
++          "green": "0xF5",
++          "blue": "0xEE"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Solip.colorset/Contents.json b/DDayCounter/Assets.xcassets/Solip.colorset/Contents.json
+new file mode 100644
+index 0000000..212dbc4
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Solip.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x27",
++          "green": "0x76",
++          "blue": "0x35"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1B",
++          "green": "0x53",
++          "blue": "0x25"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x40",
++          "green": "0xC0",
++          "blue": "0x57"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA3",
++          "green": "0xE1",
++          "blue": "0xAE"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Assets.xcassets/Yeonji.colorset/Contents.json b/DDayCounter/Assets.xcassets/Yeonji.colorset/Contents.json
+new file mode 100644
+index 0000000..9b395f6
+--- /dev/null
++++ b/DDayCounter/Assets.xcassets/Yeonji.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC8",
++          "green": "0x00",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x90",
++          "green": "0x00",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x6B",
++          "blue": "0x6B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0xC4"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayCounter/Shared/Color+Hex.swift b/DDayCounter/Shared/Color+Hex.swift
+index af5c8aa..5cd0ceb 100644
+--- a/DDayCounter/Shared/Color+Hex.swift
++++ b/DDayCounter/Shared/Color+Hex.swift
+@@ -33,6 +33,28 @@ enum DDayPalette {
+         "#212529"  // 블랙
+     ]
+ 
++    /// 저장된 색(hex) → 에셋의 먹색 이름. 저장값은 그대로 두고, 그릴 때만
++    /// 라이트 · 다크 · 고대비에 맞춰 글자로 읽히는(4.5:1, 고대비 7:1) 색으로 바꾼다.
++    private static let inks: [String: String] = [
++        "#4C6EF5": "Jjokbit",   // 쪽빛
++        "#FF6B6B": "Yeonji",    // 연지
++        "#F59F00": "Hobak",     // 호박
++        "#40C057": "Solip",     // 솔잎
++        "#7048E8": "Jaju",      // 자주
++        "#7950F2": "Jaju",
++        "#1098AD": "Cheongja",  // 청자
++        "#12B886": "Cheongja",
++        "#E64980": "Jindallae", // 진달래
++        "#212529": "Meok"       // 먹 (다크에선 한지색)
++    ]
++
++    static func color(for hex: String) -> Color {
++        let key = "#" + hex.trimmingCharacters(in: .whitespacesAndNewlines)
++            .trimmingCharacters(in: CharacterSet(charactersIn: "#")).uppercased()
++        if let name = inks[key] { return Color(name) }
++        return Color(hex: hex) ?? Color("Jjokbit")
++    }
++
+     static let symbols: [String] = [
+         "🎯", "📚", "❤️", "🎂", "✈️", "💍", "🎓", "🏆",
+         "🍼", "🎄", "🎉", "💼", "🏥", "🐣", "🌸", "⭐️"
+diff --git a/DDayCounter/Shared/DDayItem.swift b/DDayCounter/Shared/DDayItem.swift
+index fe6d08e..40e8161 100644
+--- a/DDayCounter/Shared/DDayItem.swift
++++ b/DDayCounter/Shared/DDayItem.swift
+@@ -207,7 +207,7 @@ extension DDayItem {
+     }
+ 
+     var color: Color {
+-        Color(hex: colorHex) ?? Color(hex: "#4C6EF5")!
++        DDayPalette.color(for: colorHex)
+     }
+ }
+ 
+diff --git a/DDayCounter/Views/ContentView.swift b/DDayCounter/Views/ContentView.swift
+index 34ea134..c13d203 100644
+--- a/DDayCounter/Views/ContentView.swift
++++ b/DDayCounter/Views/ContentView.swift
+@@ -64,7 +64,7 @@ struct ContentView: View {
+                         } label: {
+                             Label("위젯 고정", systemImage: "pin.fill")
+                         }
+-                        .tint(.orange)
++                        .tint(Color("HobakFill"))
+                     }
+                     .swipeActions(edge: .trailing) {
+                         Button(role: .destructive) {
+@@ -127,7 +127,7 @@ struct DDayRow: View {
+                     if isPinned {
+                         Image(systemName: "pin.fill")
+                             .font(.caption2)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Color("Hobak"))
+                     }
+                 }
+                 if let lunar = item.lunarText() {
+diff --git a/DDayCounter/Views/DDayEditorView.swift b/DDayCounter/Views/DDayEditorView.swift
+index c98a415..fc0ed05 100644
+--- a/DDayCounter/Views/DDayEditorView.swift
++++ b/DDayCounter/Views/DDayEditorView.swift
+@@ -106,7 +106,7 @@ struct DDayEditorView: View {
+                     .pickerStyle(.segmented)
+                     Text(previewText)
+                         .font(.system(size: 28, weight: .bold, design: .rounded))
+-                        .foregroundStyle(Color(hex: colorHex) ?? .accentColor)
++                        .foregroundStyle(DDayPalette.color(for: colorHex))
+                         .frame(maxWidth: .infinity, alignment: .center)
+                         .padding(.vertical, 4)
+                 }
+@@ -120,12 +120,12 @@ struct DDayEditorView: View {
+                                     .frame(width: 44, height: 44)
+                                     .background(
+                                         Circle().fill(symbol == s
+-                                                      ? (Color(hex: colorHex) ?? .accentColor).opacity(0.2)
++                                                      ? DDayPalette.color(for: colorHex).opacity(0.2)
+                                                       : Color.gray.opacity(0.1))
+                                     )
+                                     .overlay(
+                                         Circle().stroke(symbol == s
+-                                                        ? (Color(hex: colorHex) ?? .accentColor)
++                                                        ? DDayPalette.color(for: colorHex)
+                                                         : .clear, lineWidth: 2)
+                                     )
+                                     .onTapGesture { symbol = s }
+@@ -140,7 +140,7 @@ struct DDayEditorView: View {
+                         HStack(spacing: 12) {
+                             ForEach(DDayPalette.colors, id: \.self) { hex in
+                                 Circle()
+-                                    .fill(Color(hex: hex) ?? .accentColor)
++                                    .fill(DDayPalette.color(for: hex))
+                                     .frame(width: 34, height: 34)
+                                     .overlay(
+                                         Circle().stroke(.primary, lineWidth: colorHex == hex ? 3 : 0)
+@@ -199,7 +199,7 @@ struct DDayEditorView: View {
+                     Spacer()
+                     Text(preview.countText())
+                         .font(.headline)
+-                        .foregroundStyle(Color(hex: colorHex) ?? .accentColor)
++                        .foregroundStyle(DDayPalette.color(for: colorHex))
+                 }
+                 Text(preview.solarDateText())
+                     .font(.body.weight(.semibold))
+@@ -260,7 +260,7 @@ struct DDayEditorView: View {
+ 
+     private func relationChip(_ r: String) -> some View {
+         let selected = relation.trimmingCharacters(in: .whitespaces) == r
+-        let tint = Color(hex: colorHex) ?? .accentColor
++        let tint = DDayPalette.color(for: colorHex)
+         return Button {
+             // 선택된 칩을 다시 누르면 해제
+             relation = selected ? "" : r
+@@ -269,7 +269,7 @@ struct DDayEditorView: View {
+                 .font(.subheadline)
+                 .padding(.horizontal, 12)
+                 .padding(.vertical, 6)
+-                .background(Capsule().fill(selected ? tint.opacity(0.2) : Color.gray.opacity(0.1)))
++                .background(Capsule().fill(selected ? tint.opacity(0.15) : Color.gray.opacity(0.1)))
+                 .overlay(Capsule().stroke(selected ? tint : .clear, lineWidth: 1.5))
+                 .foregroundStyle(selected ? tint : .primary)
+         }
+@@ -318,7 +318,7 @@ struct DDayEditorView: View {
+                 .foregroundStyle(.secondary)
+             Spacer()
+             Text(solarDateString)
+-                .foregroundStyle(Color(hex: colorHex) ?? .accentColor)
++                .foregroundStyle(DDayPalette.color(for: colorHex))
+         }
+         .font(.subheadline)
+     }
+diff --git a/DDayWidget/Assets.xcassets/Cheongja.colorset/Contents.json b/DDayWidget/Assets.xcassets/Cheongja.colorset/Contents.json
+new file mode 100644
+index 0000000..e621052
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Cheongja.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0C",
++          "green": "0x71",
++          "blue": "0x81"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x08",
++          "green": "0x4F",
++          "blue": "0x5A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x11",
++          "green": "0xA3",
++          "blue": "0xBA"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x72",
++          "green": "0xE1",
++          "blue": "0xF2"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/Assets.xcassets/Hobak.colorset/Contents.json b/DDayWidget/Assets.xcassets/Hobak.colorset/Contents.json
+new file mode 100644
+index 0000000..7ed6516
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Hobak.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8F",
++          "green": "0x5D",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x65",
++          "green": "0x41",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF5",
++          "green": "0x9F",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC9",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/Assets.xcassets/Jaju.colorset/Contents.json b/DDayWidget/Assets.xcassets/Jaju.colorset/Contents.json
+new file mode 100644
+index 0000000..74510f4
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Jaju.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6E",
++          "green": "0x46",
++          "blue": "0xE8"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x46",
++          "green": "0x19",
++          "blue": "0xCA"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA0",
++          "green": "0x85",
++          "blue": "0xF0"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD8",
++          "green": "0xCD",
++          "blue": "0xF9"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/Assets.xcassets/Jindallae.colorset/Contents.json b/DDayWidget/Assets.xcassets/Jindallae.colorset/Contents.json
+new file mode 100644
+index 0000000..83e5f61
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Jindallae.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC2",
++          "green": "0x1B",
++          "blue": "0x55"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8B",
++          "green": "0x13",
++          "blue": "0x3D"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xEA",
++          "green": "0x68",
++          "blue": "0x96"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF7",
++          "green": "0xC5",
++          "blue": "0xD7"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/Assets.xcassets/Jjokbit.colorset/Contents.json b/DDayWidget/Assets.xcassets/Jjokbit.colorset/Contents.json
+new file mode 100644
+index 0000000..2814242
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Jjokbit.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x55",
++          "blue": "0xF3"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0B",
++          "green": "0x31",
++          "blue": "0xC6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x75",
++          "green": "0x8F",
++          "blue": "0xF7"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC6",
++          "green": "0xD1",
++          "blue": "0xFC"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/Assets.xcassets/Meok.colorset/Contents.json b/DDayWidget/Assets.xcassets/Meok.colorset/Contents.json
+new file mode 100644
+index 0000000..5bc32ac
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Meok.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x21",
++          "green": "0x25",
++          "blue": "0x29"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x00",
++          "green": "0x00",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xE9",
++          "green": "0xE4",
++          "blue": "0xD8"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF8",
++          "green": "0xF5",
++          "blue": "0xEE"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/Assets.xcassets/Solip.colorset/Contents.json b/DDayWidget/Assets.xcassets/Solip.colorset/Contents.json
+new file mode 100644
+index 0000000..212dbc4
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Solip.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x27",
++          "green": "0x76",
++          "blue": "0x35"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1B",
++          "green": "0x53",
++          "blue": "0x25"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x40",
++          "green": "0xC0",
++          "blue": "0x57"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA3",
++          "green": "0xE1",
++          "blue": "0xAE"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/Assets.xcassets/Yeonji.colorset/Contents.json b/DDayWidget/Assets.xcassets/Yeonji.colorset/Contents.json
+new file mode 100644
+index 0000000..9b395f6
+--- /dev/null
++++ b/DDayWidget/Assets.xcassets/Yeonji.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC8",
++          "green": "0x00",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x90",
++          "green": "0x00",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x6B",
++          "blue": "0x6B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0xC4"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/DDayWidget/DDayWidgetViews.swift b/DDayWidget/DDayWidgetViews.swift
+index a61eb3e..7fbb2f1 100644
+--- a/DDayWidget/DDayWidgetViews.swift
++++ b/DDayWidget/DDayWidgetViews.swift
+@@ -197,7 +197,7 @@ struct WidgetRelationTag: View {
+             .foregroundStyle(item.color)
+             .padding(.horizontal, 6)
+             .padding(.vertical, 2)
+-            .background(Capsule().fill(item.color.opacity(0.18)))
++            .background(Capsule().fill(item.color.opacity(0.15)))
+             .lineLimit(1)
+             .fixedSize()
+     }

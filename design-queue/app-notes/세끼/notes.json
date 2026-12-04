@@ -1,0 +1,125 @@
+{
+ "app": "세끼",
+ "screens": [
+  "home",
+  "stats"
+ ],
+ "palette": [
+  {
+   "role": "고추장 (Gochujang)",
+   "use": "앱 색 — 아이콘의 주황. 단추 · 링크 · 강조 · 주의 글자(예: \"지금보다 3분 더 천천히\"), 간식 기록하기 단추 바탕",
+   "light": "#B23E0A",
+   "lightHC": "#7F2C07",
+   "dark": "#FF8A50",
+   "darkHC": "#FFB48C",
+   "contrast": {
+    "light": 4.66,
+    "lightHC": 7.12,
+    "dark": 5.65,
+    "darkHC": 7.08
+   }
+  },
+  {
+   "role": "고추장 위 글자 (OnGochujang)",
+   "use": "고추장 · 푸성귀 등으로 꽉 채운 단추 위 글자 (라이트는 흰색, 다크는 짙은 밤색)",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#2A0E02",
+   "darkHC": "#1A0800",
+   "contrast": {
+    "light": 5.86,
+    "lightHC": 9.27,
+    "dark": 7.75,
+    "darkHC": 11.27
+   }
+  },
+  {
+   "role": "노른자 (Yolk)",
+   "use": "아침 끼니 색, 3위 메달",
+   "light": "#A04E00",
+   "lightHC": "#723700",
+   "dark": "#FFA533",
+   "darkHC": "#FFC57A",
+   "contrast": {
+    "light": 4.7,
+    "lightHC": 7.19,
+    "dark": 6.41,
+    "darkHC": 7.72
+   }
+  },
+  {
+   "role": "보리 (Barley)",
+   "use": "점심 끼니 색, 식단 안내의 팁 글자, 1위 메달",
+   "light": "#7E6200",
+   "lightHC": "#5A4600",
+   "dark": "#F2C230",
+   "darkHC": "#FFDA6B",
+   "contrast": {
+    "light": 4.68,
+    "lightHC": 7.08,
+    "dark": 7.27,
+    "darkHC": 8.59
+   }
+  },
+  {
+   "role": "밤하늘 (NightSky)",
+   "use": "저녁 끼니 색",
+   "light": "#2152CC",
+   "lightHC": "#173C94",
+   "dark": "#82A8FF",
+   "darkHC": "#AFC7FF",
+   "contrast": {
+    "light": 5.3,
+    "lightHC": 7.66,
+    "dark": 5.57,
+    "darkHC": 7.16
+   }
+  },
+  {
+   "role": "푸성귀 (Greens)",
+   "use": "간식 끼니 색, 다 먹음 · 잘함 · 챙긴 스탬프(초록)",
+   "light": "#1F7336",
+   "lightHC": "#165227",
+   "dark": "#4CD472",
+   "darkHC": "#8EE6A6",
+   "contrast": {
+    "light": 4.75,
+    "lightHC": 7.19,
+    "dark": 6.56,
+    "darkHC": 7.95
+   }
+  },
+  {
+   "role": "물 (Water)",
+   "use": "물 잔 아이콘, 식단 안내의 기타 글자",
+   "light": "#0B6893",
+   "lightHC": "#084B6B",
+   "dark": "#4CC3F2",
+   "darkHC": "#8FD9F7",
+   "contrast": {
+    "light": 4.91,
+    "lightHC": 7.29,
+    "dark": 6.3,
+    "darkHC": 7.68
+   }
+  }
+ ],
+ "changes": [
+  "앱 색(AccentColor)이 비어 기본 파랑이던 것을 아이콘 주황에 맞춘 고추장으로 채움",
+  "파랑 단추 · 링크 · 강조 55곳 → 고추장 (저녁 끼니 색만 밤하늘로 따로)",
+  "주황 글자 · 칩 · 막대 47곳 → 고추장 (통계 숫자 · 식사 속도 막대 · 주의 문구 포함)",
+  "초록 글자 · 틴트 38곳 → 푸성귀",
+  "노랑 6곳 → 보리, 물 아이콘 cyan 2곳 · teal 1곳 → 물",
+  "끼니 색: 아침 주황 → 노른자, 점심 노랑 → 보리, 저녁 파랑 → 밤하늘, 간식 초록 → 푸성귀",
+  "꽉 찬 단추 위 흰 글자 20곳 → 고추장 위 글자(다크에선 어두운 글자). solidOrange · solidGreen 은 새 색을 가리키게 바꿈",
+  "통계 순위 메달: 1위 노랑+검정 글자 · 4위 이하 연한 파랑 → 보리 · 노른자 · 고추장 바탕에 같은 글자색"
+ ],
+ "concerns": [
+  "다크 모드 꽉 찬 단추(간식 기록하기 등)는 고추장이 밝은 주황이라 흰 글자가 안 읽혀 어두운 글자로 바꿨다",
+  "간식(푸성귀)과 다 먹음 체크가 같은 초록이다 — 원래도 둘 다 시스템 초록이었다",
+  "간식2 분홍 · 간식3 보라 · '절반 먹었어요' 보라 태그 · 2위 메달 회색은 그대로 둠 (밝은 바탕에서 4.5:1 미만일 수 있음)",
+  "위젯(SekkiWidget)의 초록 · 주황, 사진에 찍히는 끼니 라벨(Models.swift UIColor), 결제 화면 그림(PaywallShowcaseArt), LeeoKit 화면은 손대지 않음",
+  "색 칩 바탕(색 15% 깔림) 위 라이트 기본값은 흰 카드 위에서는 4.5:1 이상이지만, 회색 바탕(#F2F2F7) 위 칩에서는 4.2~4.4:1 정도까지 내려갈 수 있다",
+  "통계 화면은 OPEN_SCREEN_FOR_TEST=stats 로 띄웠다. LeeoKit 실행 횟수(leeo.engagement.launchCount)가 쌓이면 다른 창이 먼저 떠 통계가 안 열려서 찍을 때마다 1로 되돌렸다"
+ ]
+}

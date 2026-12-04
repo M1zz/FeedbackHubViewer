@@ -1,0 +1,150 @@
+{
+ "app": "코칭일지",
+ "screens": [
+  "home",
+  "detail"
+ ],
+ "palette": [
+  {
+   "role": "잉크 남색 (Ink(AccentColor))",
+   "use": "앱 색: 누적 시간 막대, 단추, 달력 오늘",
+   "light": "#1F4068",
+   "lightHC": "#162E4C",
+   "dark": "#89BDF1",
+   "darkHC": "#B8D8F8",
+   "contrast": {
+    "light": 9.45,
+    "lightHC": 12.31,
+    "dark": 7.04,
+    "darkHC": 9.43
+   }
+  },
+  {
+   "role": "잉크 위 글자 (OnInk)",
+   "use": "달력에서 고른 날짜 글자(남색 동그라미 위)",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#08111C",
+   "darkHC": "#000000",
+   "contrast": {
+    "light": 10.54,
+    "lightHC": 13.73,
+    "dark": 9.58,
+    "darkHC": 14.22
+   }
+  },
+  {
+   "role": "주의 메모 (Caution)",
+   "use": "주의 표시, 최대 시간 임박, 변환 실패, 일시정지 안내",
+   "light": "#9A4A0E",
+   "lightHC": "#723508",
+   "dark": "#F0A65E",
+   "darkHC": "#FFCB9A",
+   "contrast": {
+    "light": 5.6,
+    "lightHC": 8.45,
+    "dark": 6.85,
+    "darkHC": 9.46
+   }
+  },
+  {
+   "role": "승인 도장 (Approved)",
+   "use": "저장됨, 작성 점검 통과, 인정 범위",
+   "light": "#22703A",
+   "lightHC": "#185129",
+   "dark": "#6CCB87",
+   "darkHC": "#A4E4B4",
+   "contrast": {
+    "light": 5.46,
+    "lightHC": 8.37,
+    "dark": 6.99,
+    "darkHC": 9.51
+   }
+  },
+  {
+   "role": "반려 도장 (Rejected)",
+   "use": "오류 표시, 인정 안 되는 시간, 잠금 오류 글자",
+   "light": "#B3261E",
+   "lightHC": "#8A1C16",
+   "dark": "#FF8A80",
+   "darkHC": "#FFB7AF",
+   "contrast": {
+    "light": 5.86,
+    "lightHC": 8.33,
+    "dark": 6.1,
+    "darkHC": 8.39
+   }
+  },
+  {
+   "role": "유료 도장 (PaidSeal)",
+   "use": "목록의 유료 배지 바탕(흰 글자)",
+   "light": "#2D5A94",
+   "lightHC": "#1F4673",
+   "dark": "#2D5A94",
+   "darkHC": "#1F4673",
+   "contrast": {
+    "light": 7.0,
+    "lightHC": 9.62,
+    "dark": 7.0,
+    "darkHC": 9.62
+   }
+  },
+  {
+   "role": "무료 도장 (FreeSeal)",
+   "use": "목록의 무료 배지 바탕(흰 글자)",
+   "light": "#22703A",
+   "lightHC": "#185129",
+   "dark": "#22703A",
+   "darkHC": "#185129",
+   "contrast": {
+    "light": 6.09,
+    "lightHC": 9.34,
+    "dark": 6.09,
+    "darkHC": 9.34
+   }
+  },
+  {
+   "role": "CTC 도장 (CTCSeal)",
+   "use": "목록의 CTC 배지 바탕(흰 글자)",
+   "light": "#6A3E9C",
+   "lightHC": "#52307A",
+   "dark": "#6A3E9C",
+   "darkHC": "#52307A",
+   "contrast": {
+    "light": 7.55,
+    "lightHC": 10.18,
+    "dark": 7.55,
+    "darkHC": 10.18
+   }
+  },
+  {
+   "role": "녹음 도장 (Stamp)",
+   "use": "녹음 종료 단추 · 녹음 시작 단추 · 녹음 레벨 막대",
+   "light": "#B3261E",
+   "lightHC": "#8A1C16",
+   "dark": "#B3261E",
+   "darkHC": "#8A1C16",
+   "contrast": {
+    "light": 6.54,
+    "lightHC": 9.3,
+    "dark": 6.54,
+    "darkHC": 9.3
+   }
+  }
+ ],
+ "changes": [
+  "앱 색(AccentColor)을 4 모양으로: 고대비에서 더 진한 남색, 다크 고대비에서 더 밝은 하늘색",
+  "주황 경고 글자 · 아이콘 9곳 → 주의 메모(Caution)",
+  "시스템 빨강 오류 글자 · 아이콘 10곳 → 반려 도장(Rejected) — 라이트에서 시스템 빨강은 흰 바탕 3.6:1 로 모자랐음",
+  "초록 정상 글자 6곳 → 승인 도장(Approved)",
+  "목록 배지 무료 초록 · 유료 파랑 · CTC 보라 → 차분한 도장 색(흰 글자 6:1 이상, 다크에서도 같은 진한 바탕)",
+  "녹음 종료 단추 빨강 바탕 · 녹음 시작 단추 빨강 · 녹음 레벨 막대 주황/빨강 → 녹음 도장(Stamp) · Caution",
+  "달력 고른 날짜의 흰 글자 → OnInk(다크에서는 하늘색 동그라미 위 어두운 글자)"
+ ],
+ "concerns": [
+  "찍은 데모 데이터에는 오류 1건만 있어 주황(주의) 색은 화면에 나오지 않음 — 주의 색은 대비 계산으로만 확인",
+  "다크 모드 배지는 바탕을 밝히지 않고 라이트와 같은 진한 도장 색을 그대로 씀(흰 글자 유지)",
+  "LeeoKit 화면의 꽉 찬 단추는 손대지 않음",
+  "화면 구성은 바꾸지 않음(B3 시안 별도)"
+ ]
+}

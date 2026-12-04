@@ -1,0 +1,165 @@
+{
+ "app": "장표스냅",
+ "screens": [
+  "list",
+  "detail",
+  "study",
+  "paywall"
+ ],
+ "palette": [
+  {
+   "role": "Projector",
+   "asset": "AccentColor",
+   "use": "프로젝터 빛 파랑 — 앱 색. 고른 장표 테두리, 선택 표시, 꽉 찬 단추 바탕, 요금제 강조",
+   "light": "#1B63D6",
+   "lightHC": "#1B479E",
+   "dark": "#6095E9",
+   "darkHC": "#A3C2F2",
+   "contrast": {
+    "light": 4.65,
+    "lightHC": 7.06,
+    "dark": 4.63,
+    "darkHC": 7.67
+   }
+  },
+  {
+   "role": "OnProjector",
+   "asset": "OnProjector",
+   "use": "파랑 단추 위 글자(라이트는 흰색, 다크는 짙은 남색)",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#040F20",
+   "darkHC": "#040F20",
+   "contrast": {
+    "light": 5.52,
+    "lightHC": 8.6,
+    "dark": 6.37,
+    "darkHC": 10.56
+   }
+  },
+  {
+   "role": "Lamp",
+   "asset": "Lamp",
+   "use": "램프 경고 주황 — 결제가 막힌 이유, 공부하기 '다시 볼래요' 결과, PPTX 표시",
+   "light": "#B5440A",
+   "lightHC": "#872D0A",
+   "dark": "#FF9F43",
+   "darkHC": "#FFBE80",
+   "contrast": {
+    "light": 4.66,
+    "lightHC": 7.12,
+    "dark": 6.83,
+    "darkHC": 8.58
+   }
+  },
+  {
+   "role": "LampFill",
+   "asset": "LampFill",
+   "use": "흰 글자를 얹는 주황 바탕 — 다시 찍기 캡슐, '다시 볼래요' 단추",
+   "light": "#B5440A",
+   "lightHC": "#872D0A",
+   "dark": "#B5440A",
+   "darkHC": "#872D0A",
+   "contrast": {
+    "light": 5.53,
+    "lightHC": 8.71,
+    "dark": 5.53,
+    "darkHC": 8.71
+   }
+  },
+  {
+   "role": "LampOnDark",
+   "asset": "LampOnDark",
+   "use": "카메라 · 장표 사진 위 어두운 동그라미 속 주황 — 인식 못 한 장표 표시, 다시 찍기 단추",
+   "light": "#FFB273",
+   "lightHC": "#FFE7D6",
+   "dark": "#FFB273",
+   "darkHC": "#FFE7D6",
+   "contrast": {
+    "light": 4.78,
+    "lightHC": 7.11,
+    "dark": 4.78,
+    "darkHC": 7.11
+   }
+  },
+  {
+   "role": "Ready",
+   "asset": "Ready",
+   "use": "준비됨 초록 — 다 됐어요 체크, 한 바퀴 다 맞힘",
+   "light": "#237933",
+   "lightHC": "#155722",
+   "dark": "#51CF66",
+   "darkHC": "#8AE399",
+   "contrast": {
+    "light": 4.63,
+    "lightHC": 7.14,
+    "dark": 6.95,
+    "darkHC": 8.98
+   }
+  },
+  {
+   "role": "ReadyFill",
+   "asset": "ReadyFill",
+   "use": "흰 글자를 얹는 초록 바탕 — '알았어요' 단추, 잠금 배지",
+   "light": "#237933",
+   "lightHC": "#155722",
+   "dark": "#237933",
+   "darkHC": "#155722",
+   "contrast": {
+    "light": 5.45,
+    "lightHC": 8.68,
+    "dark": 5.45,
+    "darkHC": 8.68
+   }
+  },
+  {
+   "role": "ReadyOnDark",
+   "asset": "ReadyOnDark",
+   "use": "카메라 위 초록 — 장표를 잡았을 때 테두리, 자동 촬영 켬",
+   "light": "#74DE8C",
+   "lightHC": "#D1F4DD",
+   "dark": "#74DE8C",
+   "darkHC": "#D1F4DD",
+   "contrast": {
+    "light": 5.06,
+    "lightHC": 7.12,
+    "dark": 5.06,
+    "darkHC": 7.12
+   }
+  },
+  {
+   "role": "Laser",
+   "asset": "Laser",
+   "use": "레이저 포인터 노랑 — 사진 위 모서리 조정 선과 손잡이, 찾은 낱말 형광펜",
+   "light": "#FFD60A",
+   "lightHC": "#FFEB97",
+   "dark": "#FFD60A",
+   "darkHC": "#FFEB97",
+   "contrast": {
+    "light": 5.99,
+    "lightHC": 7.08,
+    "dark": 5.99,
+    "darkHC": 7.08
+   }
+  }
+ ],
+ "changes": [
+  "앱 색(AccentColor) 한 가지 → 4 모양(기본 · 고대비 · 다크 · 다크 고대비), 라이트 #347AE7 → #1B63D6 로 조금 짙게",
+  "주황 경고 글자 4곳(결제 막힘 · 한 바퀴 결과 · PPTX 표시 · 찾은 낱말 테두리) → Lamp",
+  "장표 썸네일 '인식 못 함' 표시 · 카메라 다시 찍기 단추 · 다시 찍기 테두리 주황 3곳 → LampOnDark",
+  "다시 찍기 캡슐 주황 바탕(흰 글자) · '다시 볼래요' 단추 → LampFill",
+  "초록 7곳 → Ready(체크 2곳) · ReadyFill('알았어요' 단추 · 잠금 배지 · 온보딩 셔터) · ReadyOnDark(카메라 잡힘 테두리 2곳 · 자동 촬영 글자)",
+  "모서리 조정 · 온보딩 노랑 7곳 → Laser",
+  "앱 색으로 꽉 찬 단추 11곳 · 온보딩 카메라 동그라미 글자 → OnProjector (다크에서 흰 글자가 3.1:1 이라 짙은 남색 글자로)"
+ ],
+ "concerns": [
+  "발표 목록 · 발표 상세에는 앱 색이 거의 안 보인다(위 단추가 유리 막대라 검은 아이콘, 썸네일은 장표 사진). 새 색이 보이는 화면으로 공부하기(study) · 요금제(paywall)를 더 찍었다.",
+  "다크 모드의 파랑 꽉 찬 단추는 글자가 흰색이 아니라 짙은 남색이 된다(흰 글자는 3.1:1).",
+  "카메라 · 사진 위 색(LampOnDark · ReadyOnDark · Laser)은 바탕이 사진이라 정해지지 않는다. 회색 사진 위 검정 40% 캡슐 기준으로 4.5:1 · 고대비 7:1 을 맞췄다.",
+  "녹음 빨간 점 · 녹음 중 빨간 캡슐, 설정 오류 빨간 글자, LeeoKit 화면은 손대지 않았다.",
+  "다시 찍기 캡슐은 원래 85% 불투명이었는데 흰 글자 대비를 지키려고 꽉 채웠다.",
+  "공부하기: 예전 '다시 볼래요'(시스템 주황) · '알았어요'(시스템 초록) 단추는 흰 글자 대비가 약 2:1 이었다. 이제 LampFill · ReadyFill 로 5.5:1 이다.",
+  "요금제의 '구독하기'는 LeeoKit 단추(LeeoPrimaryButton)라 손대지 않았다. 다크에서는 새 파랑 #6095E9 위 흰 글자가 3.1:1 이다. LeeoKit 쪽에서 글자 색을 정해야 한다.",
+  "요금제 그림의 무한대 동그라미 배지(흰 아이콘, 장식)도 다크에서 3.1:1 이다. 그림 기준 3:1 은 넘는다."
+ ]
+}

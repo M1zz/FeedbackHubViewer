@@ -1,0 +1,1115 @@
+diff --git a/FamilyBank/Assets.xcassets/AccentColor.colorset/Contents.json b/FamilyBank/Assets.xcassets/AccentColor.colorset/Contents.json
+index 00852e1..9198262 100644
+--- a/FamilyBank/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/FamilyBank/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.400",
+-          "green" : "0.620",
+-          "red" : "0.150"
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1A",
++          "green": "0x77",
++          "blue": "0x4B",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x13",
++          "green": "0x55",
++          "blue": "0x36",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3D",
++          "green": "0xC4",
++          "blue": "0x86",
++          "alpha": "1.000"
+         }
+       },
+-      "idiom" : "universal"
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x94",
++          "green": "0xEB",
++          "blue": "0xBF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Assets.xcassets/Berry.colorset/Contents.json b/FamilyBank/Assets.xcassets/Berry.colorset/Contents.json
+new file mode 100644
+index 0000000..5e11b12
+--- /dev/null
++++ b/FamilyBank/Assets.xcassets/Berry.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC4",
++          "green": "0x2B",
++          "blue": "0x30",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x93",
++          "green": "0x1E",
++          "blue": "0x22",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x7D",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0xC1",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Assets.xcassets/Coin.colorset/Contents.json b/FamilyBank/Assets.xcassets/Coin.colorset/Contents.json
+new file mode 100644
+index 0000000..045c639
+--- /dev/null
++++ b/FamilyBank/Assets.xcassets/Coin.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB0",
++          "green": "0x4A",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x84",
++          "green": "0x36",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xA5",
++          "blue": "0x52",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0x8D",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Assets.xcassets/Grape.colorset/Contents.json b/FamilyBank/Assets.xcassets/Grape.colorset/Contents.json
+new file mode 100644
+index 0000000..6ef3b29
+--- /dev/null
++++ b/FamilyBank/Assets.xcassets/Grape.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4F",
++          "green": "0x4C",
++          "blue": "0xC9",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3A",
++          "green": "0x37",
++          "blue": "0x9A",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9C",
++          "green": "0x9A",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xD6",
++          "green": "0xD5",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Assets.xcassets/Leaf.colorset/Contents.json b/FamilyBank/Assets.xcassets/Leaf.colorset/Contents.json
+new file mode 100644
+index 0000000..e983c92
+--- /dev/null
++++ b/FamilyBank/Assets.xcassets/Leaf.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x7A",
++          "blue": "0x2F",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1D",
++          "green": "0x5A",
++          "blue": "0x22",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5F",
++          "green": "0xD0",
++          "blue": "0x68",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x95",
++          "green": "0xE3",
++          "blue": "0x9B",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Assets.xcassets/OnFill.colorset/Contents.json b/FamilyBank/Assets.xcassets/OnFill.colorset/Contents.json
+new file mode 100644
+index 0000000..72ee964
+--- /dev/null
++++ b/FamilyBank/Assets.xcassets/OnFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x08",
++          "green": "0x20",
++          "blue": "0x0F",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x08",
++          "green": "0x20",
++          "blue": "0x0F",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Assets.xcassets/Piggy.colorset/Contents.json b/FamilyBank/Assets.xcassets/Piggy.colorset/Contents.json
+new file mode 100644
+index 0000000..5c7b5ae
+--- /dev/null
++++ b/FamilyBank/Assets.xcassets/Piggy.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x63",
++          "blue": "0xD1",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x16",
++          "green": "0x4A",
++          "blue": "0x9E",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6D",
++          "green": "0xA8",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xBA",
++          "green": "0xD7",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Assets.xcassets/Plum.colorset/Contents.json b/FamilyBank/Assets.xcassets/Plum.colorset/Contents.json
+new file mode 100644
+index 0000000..d3ff31a
+--- /dev/null
++++ b/FamilyBank/Assets.xcassets/Plum.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8A",
++          "green": "0x3F",
++          "blue": "0xC4",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x67",
++          "green": "0x2D",
++          "blue": "0x95",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC9",
++          "green": "0x9B",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xE8",
++          "green": "0xD6",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyBank/Store/PaywallView.swift b/FamilyBank/Store/PaywallView.swift
+index d92fd2f..aa638bd 100644
+--- a/FamilyBank/Store/PaywallView.swift
++++ b/FamilyBank/Store/PaywallView.swift
+@@ -41,7 +41,7 @@ struct PaywallView: View {
+                     PlanComparisonTable()
+                     if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Color("Coin"))
+                     }
+                     legal
+                 }
+@@ -194,7 +194,7 @@ struct PaywallView: View {
+         } label: {
+             Group {
+                 if purchases.isWorking {
+-                    ProgressView().tint(.white)
++                    ProgressView().tint(Color("OnFill"))
+                 } else {
+                     Text(title).font(.headline)
+                 }
+@@ -202,6 +202,7 @@ struct PaywallView: View {
+             .frame(maxWidth: .infinity, minHeight: 32)
+         }
+         .buttonStyle(.borderedProminent)
++        .foregroundStyle(Color("OnFill"))
+         .controlSize(.large)
+         .disabled(purchases.isWorking || product.map { purchases.owns($0.id) } ?? true)
+     }
+@@ -420,7 +421,7 @@ struct PlanComparisonTable: View {
+         case .yes:
+             Image(systemName: "checkmark")
+                 .font(.body.weight(.bold))
+-                .foregroundStyle(.green)
++                .foregroundStyle(Color("Leaf"))
+         case .no:
+             Text(verbatim: "–").foregroundStyle(.secondary)
+         case .text(let value):
+diff --git a/FamilyBank/Views/Components.swift b/FamilyBank/Views/Components.swift
+index c8860b5..cdfed2c 100644
+--- a/FamilyBank/Views/Components.swift
++++ b/FamilyBank/Views/Components.swift
+@@ -120,15 +120,15 @@ func chartPoints(_ values: [Int]) -> [ChartPoint] {
+ extension TxKind {
+     var color: Color {
+         switch self {
+-        case .allowance: return .pink
+-        case .payment: return .orange
+-        case .receive: return .green
+-        case .deposit: return .blue
+-        case .withdraw: return .cyan
+-        case .interest: return .purple
+-        case .buy: return .indigo
+-        case .sell: return .teal
+-        case .deduct: return .red
++        case .allowance: return Color("AccentColor")
++        case .payment: return Color("Coin")
++        case .receive: return Color("Leaf")
++        case .deposit: return Color("Piggy")
++        case .withdraw: return Color("Piggy")
++        case .interest: return Color("Plum")
++        case .buy: return Color("Grape")
++        case .sell: return Color("Grape")
++        case .deduct: return Color("Berry")
+         }
+     }
+ }
+@@ -218,7 +218,7 @@ struct TransactionRow: View {
+         HStack(spacing: 12) {
+             Image(systemName: tx.kind.icon)
+                 .font(.callout)
+-                .foregroundStyle(.white)
++                .foregroundStyle(Color("OnFill"))
+                 .frame(width: 34, height: 34)
+                 .background(tx.kind.color.gradient, in: Circle())
+                 .accessibilityLabel(Text(LocalizedStringKey(tx.kind.rawValue)))
+@@ -242,7 +242,7 @@ struct TransactionRow: View {
+             Text(verbatim: "\(tx.kind.isIncome ? "+" : "-")\(tx.amount.comma)".ltr)
+                 .font(.subheadline.weight(.bold))
+                 .monospacedDigit()
+-                .foregroundStyle(tx.kind.isIncome ? Color.green : Color.red)
++                .foregroundStyle(tx.kind.isIncome ? Color("Leaf") : Color("Berry"))
+         }
+         .padding(.vertical, 2)
+         .accessibilityElement(children: .combine)
+diff --git a/FamilyBank/Views/EducationView.swift b/FamilyBank/Views/EducationView.swift
+index a3a11e4..bb1398c 100644
+--- a/FamilyBank/Views/EducationView.swift
++++ b/FamilyBank/Views/EducationView.swift
+@@ -228,7 +228,7 @@ struct LessonDetailView: View {
+                 }
+ 
+                 // 함께 해보기
+-                guideCard(icon: "🙌", title: String(localized: "앱으로 함께 해보기"), tint: .green) {
++                guideCard(icon: "🙌", title: String(localized: "앱으로 함께 해보기"), tint: Color("Leaf")) {
+                     Text(lesson.activity)
+                         .font(.subheadline)
+                         .lineSpacing(4)
+@@ -326,14 +326,14 @@ struct CompoundCalculatorView: View {
+                     x: .value("주", point.id),
+                     y: .value("금액", point.value)
+                 )
+-                .foregroundStyle(Color.purple.gradient)
++                .foregroundStyle(Color("Plum").gradient)
+                 .interpolationMethod(.catmullRom)
+ 
+                 AreaMark(
+                     x: .value("주", point.id),
+                     y: .value("금액", point.value)
+                 )
+-                .foregroundStyle(Color.purple.opacity(0.12).gradient)
++                .foregroundStyle(Color("Plum").opacity(0.12).gradient)
+                 .interpolationMethod(.catmullRom)
+             }
+             .timeChart()
+@@ -342,7 +342,7 @@ struct CompoundCalculatorView: View {
+             VStack(alignment: .leading, spacing: 4) {
+                 Text("\(Int(weeks))주 뒤: \(finalAmount.comma) \(settings.currencyName)")
+                     .font(.headline)
+-                    .foregroundStyle(.purple)
++                    .foregroundStyle(Color("Plum"))
+                 Text("이자로만 \((finalAmount - Int(principal)).comma) \(settings.currencyName)을(를) 벌었어요!")
+                     .font(.caption)
+                     .foregroundStyle(.secondary)
+@@ -441,8 +441,8 @@ struct InflationSimulatorView: View {
+             }
+             .timeChart()
+             .chartForegroundStyleScale([
+-                String(localized: "지갑에 둔 돈"): Color.orange,
+-                String(localized: "저축한 돈"): Color.blue
++                String(localized: "지갑에 둔 돈"): Color("Coin"),
++                String(localized: "저축한 돈"): Color("Piggy")
+             ])
+             .chartLineStyleScale([
+                 String(localized: "지갑에 둔 돈"): StrokeStyle(lineWidth: 2, dash: [5, 4]),
+@@ -457,10 +457,10 @@ struct InflationSimulatorView: View {
+                 AdaptiveStack(alignment: .leading, spacing: 16) {
+                     Label("지갑: \(walletFinal.comma)", systemImage: "wallet.pass.fill")
+                         .font(.subheadline.weight(.bold))
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(Color("Coin"))
+                     Label("저축: \(savedFinal.comma)", systemImage: "building.columns.fill")
+                         .font(.subheadline.weight(.bold))
+-                        .foregroundStyle(.blue)
++                        .foregroundStyle(Color("Piggy"))
+                 }
+                 Text(savedFinal > walletFinal
+                      ? String(localized: "지갑에 그냥 둔 돈은 힘이 줄었지만, 저축한 돈은 지켜냈어요! 💪")
+diff --git a/FamilyBank/Views/HomeView.swift b/FamilyBank/Views/HomeView.swift
+index 62bf3c2..3655074 100644
+--- a/FamilyBank/Views/HomeView.swift
++++ b/FamilyBank/Views/HomeView.swift
+@@ -90,9 +90,9 @@ struct MemberCard: View {
+             }
+ 
+             AdaptiveStack(spacing: 8) {
+-                assetChip(String(localized: "지갑"), member.balance, .green)
+-                assetChip(String(localized: "저축"), member.savings, .blue)
+-                assetChip(String(localized: "투자"), member.investValue, .indigo)
++                assetChip(String(localized: "지갑"), member.balance, Color("Leaf"))
++                assetChip(String(localized: "저축"), member.savings, Color("Piggy"))
++                assetChip(String(localized: "투자"), member.investValue, Color("Grape"))
+             }
+         }
+         .card()
+diff --git a/FamilyBank/Views/InvestView.swift b/FamilyBank/Views/InvestView.swift
+index b4ed6a8..3c1bcd9 100644
+--- a/FamilyBank/Views/InvestView.swift
++++ b/FamilyBank/Views/InvestView.swift
+@@ -145,7 +145,7 @@ struct ProductCard: View {
+                         .monospacedDigit()
+                     Text("\(product.changeRate >= 0 ? "▲" : "▼") \(String(format: "%.1f", abs(product.changeRate)))%")
+                         .font(.caption.weight(.bold))
+-                        .foregroundStyle(product.changeRate >= 0 ? Color.red : Color.blue)
++                        .foregroundStyle(product.changeRate >= 0 ? Color("Berry") : Color("Piggy"))
+                 }
+             }
+ 
+@@ -156,7 +156,7 @@ struct ProductCard: View {
+                         x: .value("일", point.id),
+                         y: .value("가격", point.value)
+                     )
+-                    .foregroundStyle((product.changeRate >= 0 ? Color.red : Color.blue).gradient)
++                    .foregroundStyle((product.changeRate >= 0 ? Color("Berry") : Color("Piggy")).gradient)
+                 }
+                 // 가로축은 시간이다. 아랍어(RTL)에서도 왼쪽이 과거, 오른쪽이 지금이다.
+                 .environment(\.layoutDirection, .leftToRight)
+@@ -228,7 +228,7 @@ struct ProductDetailView: View {
+                                 .monospacedDigit()
+                             Text("\(product.changeRate >= 0 ? "▲" : "▼") \(String(format: "%.1f", abs(product.changeRate)))%")
+                                 .font(.caption.weight(.bold))
+-                                .foregroundStyle(product.changeRate >= 0 ? Color.red : Color.blue)
++                                .foregroundStyle(product.changeRate >= 0 ? Color("Berry") : Color("Piggy"))
+                         }
+ 
+                         if product.priceHistory.count >= 2 {
+@@ -263,7 +263,7 @@ struct ProductDetailView: View {
+                                     Spacer(minLength: 8)
+                                     Text(verbatim: "\(holding.profit >= 0 ? "+" : "")\(holding.profit.comma) (\(String(format: "%.1f", holding.profitRate))%)".ltr)
+                                         .font(.subheadline.weight(.bold))
+-                                        .foregroundStyle(holding.profit >= 0 ? Color.red : Color.blue)
++                                        .foregroundStyle(holding.profit >= 0 ? Color("Berry") : Color("Piggy"))
+                                 }
+                             } else {
+                                 Text("아직 보유하고 있지 않아요")
+@@ -301,7 +301,8 @@ struct ProductDetailView: View {
+                                         .frame(maxWidth: .infinity)
+                                 }
+                                 .buttonStyle(.borderedProminent)
+-                                .tint(.red)
++                                .tint(Color("Berry"))
++                                .foregroundStyle(Color("OnFill"))
+ 
+                                 Button {
+                                     sell(investor)
+@@ -310,7 +311,8 @@ struct ProductDetailView: View {
+                                         .frame(maxWidth: .infinity)
+                                 }
+                                 .buttonStyle(.borderedProminent)
+-                                .tint(.blue)
++                                .tint(Color("Piggy"))
++                                .foregroundStyle(Color("OnFill"))
+                                 .disabled((holding?.quantity ?? 0) < quantity)
+                             }
+                         }
+diff --git a/FamilyBank/Views/InviteView.swift b/FamilyBank/Views/InviteView.swift
+index 6fea6ad..7148fc4 100644
+--- a/FamilyBank/Views/InviteView.swift
++++ b/FamilyBank/Views/InviteView.swift
+@@ -94,6 +94,7 @@ struct InviteCardView: View {
+                         .padding(.vertical, 6)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnFill"))
+ 
+                 Text("💡 메시지, 카카오톡 등으로 초대장을 보낼 수 있어요.\n같은 iCloud 계정으로 로그인한 기기라면 데이터가 자동으로 함께 보여요.")
+                     .font(.caption)
+diff --git a/FamilyBank/Views/MarketView.swift b/FamilyBank/Views/MarketView.swift
+index 82d61e7..999f639 100644
+--- a/FamilyBank/Views/MarketView.swift
++++ b/FamilyBank/Views/MarketView.swift
+@@ -36,19 +36,19 @@ struct MarketView: View {
+                                       settings.inflationSinceStart >= 0.5
+                                       ? String(localized: "시작보다 +\(settings.inflationSinceStart.cleanPercent)%")
+                                       : String(localized: "시작 100 기준"),
+-                                      .orange)
++                                      Color("Coin"))
+                         indicatorCard("🎈", String(localized: "물가 상승률"),
+                                       String(localized: "주 \(settings.activeInflationRate.cleanPercent)%"),
+                                       settings.activeInflationRate > 0 ? String(localized: "매주 물가가 올라요") : String(localized: "인플레이션 없음"),
+-                                      .red)
++                                      Color("Berry"))
+                         indicatorCard("💱", String(localized: "환율"),
+                                       String(localized: "1 = \(Int(settings.wonPerCoin).comma)원"),
+                                       String(localized: "1 \(settings.currencyName)의 실제 가치"),
+-                                      .green)
++                                      Color("Leaf"))
+                         indicatorCard("🏦", String(localized: "저축 이자율"),
+                                       String(localized: "주 \(settings.weeklyInterestRate.cleanPercent)%"),
+                                       String(localized: "저축통장에 매주 복리"),
+-                                      .blue)
++                                      Color("Piggy"))
+                     }
+ 
+                     // 물가 추이
+@@ -62,13 +62,13 @@ struct MarketView: View {
+                                     x: .value("주", point.id),
+                                     y: .value("물가지수", point.value)
+                                 )
+-                                .foregroundStyle(Color.orange.gradient)
++                                .foregroundStyle(Color("Coin").gradient)
+                                 .interpolationMethod(.catmullRom)
+                                 AreaMark(
+                                     x: .value("주", point.id),
+                                     y: .value("물가지수", point.value)
+                                 )
+-                                .foregroundStyle(Color.orange.opacity(0.12).gradient)
++                                .foregroundStyle(Color("Coin").opacity(0.12).gradient)
+                                 .interpolationMethod(.catmullRom)
+                             }
+                             .timeChart()
+@@ -94,9 +94,9 @@ struct MarketView: View {
+                         }
+                         MoneyText(amount: totalCirculation, currencyName: settings.currencyName, font: .title2)
+                         AdaptiveStack(spacing: 8) {
+-                            supplyChip(String(localized: "지갑"), totalWallet, .green)
+-                            supplyChip(String(localized: "저축"), totalSavings, .blue)
+-                            supplyChip(String(localized: "투자"), totalInvest, .indigo)
++                            supplyChip(String(localized: "지갑"), totalWallet, Color("Leaf"))
++                            supplyChip(String(localized: "저축"), totalSavings, Color("Piggy"))
++                            supplyChip(String(localized: "투자"), totalInvest, Color("Grape"))
+                         }
+                     }
+                     .card()
+diff --git a/FamilyBank/Views/MemberDetailView.swift b/FamilyBank/Views/MemberDetailView.swift
+index eec3cd7..8678948 100644
+--- a/FamilyBank/Views/MemberDetailView.swift
++++ b/FamilyBank/Views/MemberDetailView.swift
+@@ -58,7 +58,8 @@ struct MemberDetailView: View {
+                     }
+                     .buttonStyle(.borderedProminent)
+                     .controlSize(.large)
+-                    .tint(.orange)
++                    .tint(Color("Coin"))
++                    .foregroundStyle(Color("OnFill"))
+                 }
+ 
+                 // 액션 버튼
+@@ -69,6 +70,7 @@ struct MemberDetailView: View {
+                         actionLabel("가게", systemImage: "storefront.fill")
+                     }
+                     .buttonStyle(.borderedProminent)
++                    .foregroundStyle(Color("OnFill"))
+                     .controlSize(.large)
+ 
+                     Button {
+@@ -112,7 +114,7 @@ struct MemberDetailView: View {
+                                         .monospacedDigit()
+                                     Text(verbatim: "\(holding.profit >= 0 ? "+" : "")\(holding.profit.comma) (\(String(format: "%.1f", holding.profitRate))%)".ltr)
+                                         .font(.caption.weight(.semibold))
+-                                        .foregroundStyle(holding.profit >= 0 ? Color.red : Color.blue)
++                                        .foregroundStyle(holding.profit >= 0 ? Color("Berry") : Color("Piggy"))
+                                 }
+                             }
+                             .padding(.vertical, 4)
+diff --git a/FamilyBank/Views/OnboardingView.swift b/FamilyBank/Views/OnboardingView.swift
+index 93c3ac1..b39d43c 100644
+--- a/FamilyBank/Views/OnboardingView.swift
++++ b/FamilyBank/Views/OnboardingView.swift
+@@ -83,6 +83,7 @@ struct OnboardingView: View {
+                     .frame(maxWidth: .infinity)
+             }
+             .buttonStyle(.borderedProminent)
++            .foregroundStyle(Color("OnFill"))
+             .controlSize(.large)
+         }
+     }
+@@ -119,7 +120,7 @@ struct OnboardingView: View {
+             if let errorMessage {
+                 Text(errorMessage)
+                     .font(.caption)
+-                    .foregroundStyle(.red)
++                    .foregroundStyle(Color("Berry"))
+             }
+ 
+             Spacer()
+@@ -142,6 +143,7 @@ struct OnboardingView: View {
+                     Text("다음").frame(maxWidth: .infinity)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnFill"))
+                 .controlSize(.large)
+             }
+         }
+@@ -187,7 +189,7 @@ struct OnboardingView: View {
+             if let errorMessage {
+                 Text(errorMessage)
+                     .font(.caption)
+-                    .foregroundStyle(.red)
++                    .foregroundStyle(Color("Berry"))
+             }
+ 
+             HStack {
+@@ -200,6 +202,7 @@ struct OnboardingView: View {
+                     Text("시작하기 🎉").frame(maxWidth: .infinity)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnFill"))
+                 .controlSize(.large)
+             }
+         }
+diff --git a/FamilyBank/Views/SavingsView.swift b/FamilyBank/Views/SavingsView.swift
+index 5b3b9ef..3b17545 100644
+--- a/FamilyBank/Views/SavingsView.swift
++++ b/FamilyBank/Views/SavingsView.swift
+@@ -52,7 +52,7 @@ struct SavingsView: View {
+                         Text("주간 이자율")
+                         Spacer()
+                         Text("\(settings.weeklyInterestRate.cleanPercent)% (복리)")
+-                            .foregroundStyle(.purple)
++                            .foregroundStyle(Color("Plum"))
+                             .fontWeight(.semibold)
+                     }
+                     HStack {
+@@ -90,14 +90,14 @@ struct SavingsView: View {
+                                 x: .value("주", point.id),
+                                 y: .value("금액", point.value)
+                             )
+-                            .foregroundStyle(Color.purple.gradient)
++                            .foregroundStyle(Color("Plum").gradient)
+                             .interpolationMethod(.catmullRom)
+ 
+                             AreaMark(
+                                 x: .value("주", point.id),
+                                 y: .value("금액", point.value)
+                             )
+-                            .foregroundStyle(Color.purple.opacity(0.12).gradient)
++                            .foregroundStyle(Color("Plum").opacity(0.12).gradient)
+                             .interpolationMethod(.catmullRom)
+                         }
+                         .timeChart()
+@@ -106,7 +106,7 @@ struct SavingsView: View {
+                         if let last = projection.last {
+                             Text("12주 뒤 예상: \(last.value.comma) \(settings.currencyName) (+\((last.value - member.savings).comma))")
+                                 .font(.subheadline.weight(.semibold))
+-                                .foregroundStyle(.purple)
++                                .foregroundStyle(Color("Plum"))
+                         }
+                     }
+                 }
+diff --git a/FamilyBank/Views/StoreView.swift b/FamilyBank/Views/StoreView.swift
+index 1d18a17..325dbf5 100644
+--- a/FamilyBank/Views/StoreView.swift
++++ b/FamilyBank/Views/StoreView.swift
+@@ -74,6 +74,7 @@ struct StoreListView: View {
+                                 if payer != nil {
+                                     Button("사기") { buyTarget = item }
+                                         .buttonStyle(.borderedProminent)
++                                        .foregroundStyle(Color("OnFill"))
+                                         .controlSize(.mini)
+                                 }
+                             }

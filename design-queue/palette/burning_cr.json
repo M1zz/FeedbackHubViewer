@@ -1,0 +1,66 @@
+{
+ "palette": {
+  "Ember": {
+   "light": "#9C4310",
+   "lightHC": "#71300A",
+   "dark": "#FF8033",
+   "darkHC": "#FFA66B"
+  },
+  "Scorch": {
+   "light": "#B0222E",
+   "lightHC": "#7E1420",
+   "dark": "#FF6E7A",
+   "darkHC": "#FFA3AB"
+  },
+  "Sprout": {
+   "light": "#17662F",
+   "lightHC": "#0E4A21",
+   "dark": "#4DC76B",
+   "darkHC": "#8BE09F"
+  },
+  "OnEmber": {
+   "light": "#FFFBF5",
+   "lightHC": "#FFFFFF",
+   "dark": "#000000",
+   "darkHC": "#000000"
+  }
+ },
+ "contrast": {
+  "Ember": {
+   "light": 5.02,
+   "lightHC": 7.6,
+   "dark": 6.67,
+   "darkHC": 8.69
+  },
+  "Scorch": {
+   "light": 5.19,
+   "lightHC": 8.06,
+   "dark": 6.18,
+   "darkHC": 8.81
+  },
+  "Sprout": {
+   "light": 5.43,
+   "lightHC": 8.01,
+   "dark": 7.71,
+   "darkHC": 10.55
+  },
+  "OnEmber": {
+   "light": 6.32,
+   "lightHC": 9.86,
+   "dark": 8.39,
+   "darkHC": 10.92
+  },
+  "Ember-vs-Scorch(색 차이 참고)": {
+   "light": 1.04,
+   "lightHC": 1.06,
+   "dark": 1.08,
+   "darkHC": 1.01
+  },
+  "OnEmber@85%": {
+   "light": 4.78,
+   "lightHC": 6.89,
+   "dark": 6.35,
+   "darkHC": 8.13
+  }
+ }
+}

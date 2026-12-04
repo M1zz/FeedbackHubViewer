@@ -1,0 +1,961 @@
+diff --git a/WifiSnap/Assets.xcassets/LinkGreen.colorset/Contents.json b/WifiSnap/Assets.xcassets/LinkGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..1dfd3da
+--- /dev/null
++++ b/WifiSnap/Assets.xcassets/LinkGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x22",
++          "green": "0x75",
++          "blue": "0x32",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x18",
++          "green": "0x53",
++          "blue": "0x24",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4F",
++          "green": "0xCB",
++          "blue": "0x64",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9E",
++          "green": "0xE3",
++          "blue": "0xAC",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WifiSnap/Assets.xcassets/OnColor.colorset/Contents.json b/WifiSnap/Assets.xcassets/OnColor.colorset/Contents.json
+new file mode 100644
+index 0000000..1646c7b
+--- /dev/null
++++ b/WifiSnap/Assets.xcassets/OnColor.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0B",
++          "green": "0x15",
++          "blue": "0x20",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x00",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WifiSnap/Assets.xcassets/ScanOrange.colorset/Contents.json b/WifiSnap/Assets.xcassets/ScanOrange.colorset/Contents.json
+new file mode 100644
+index 0000000..ed5dfd7
+--- /dev/null
++++ b/WifiSnap/Assets.xcassets/ScanOrange.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA8",
++          "green": "0x49",
++          "blue": "0x0B",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x75",
++          "green": "0x33",
++          "blue": "0x08",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x9F",
++          "blue": "0x43",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC6",
++          "blue": "0x9A",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WifiSnap/Assets.xcassets/SignPurple.colorset/Contents.json b/WifiSnap/Assets.xcassets/SignPurple.colorset/Contents.json
+new file mode 100644
+index 0000000..fe3fb38
+--- /dev/null
++++ b/WifiSnap/Assets.xcassets/SignPurple.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x58",
++          "green": "0x51",
++          "blue": "0xDF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2E",
++          "green": "0x25",
++          "blue": "0xCA",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA2",
++          "green": "0x9B",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xD2",
++          "green": "0xD0",
++          "blue": "0xF6",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WifiSnap/Assets.xcassets/WifiBlue.colorset/Contents.json b/WifiSnap/Assets.xcassets/WifiBlue.colorset/Contents.json
+new file mode 100644
+index 0000000..1098fd3
+--- /dev/null
++++ b/WifiSnap/Assets.xcassets/WifiBlue.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x13",
++          "green": "0x69",
++          "blue": "0xAC",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0D",
++          "green": "0x4A",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4A",
++          "green": "0xA8",
++          "blue": "0xF0",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB1",
++          "green": "0xD8",
++          "blue": "0xF6",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WifiSnap/Views/ContentView.swift b/WifiSnap/Views/ContentView.swift
+index 41d2421..9da0df5 100644
+--- a/WifiSnap/Views/ContentView.swift
++++ b/WifiSnap/Views/ContentView.swift
+@@ -488,7 +488,7 @@ struct ContentView: View {
+                     } label: {
+                         Image(systemName: "list.bullet.circle.fill")
+                             .font(.title2)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(WifiPalette.scan)
+                     }
+                     .accessibilityLabel("목록에서 와이파이 고르기")
+                 }
+@@ -582,9 +582,9 @@ struct ContentView: View {
+                             .font(.caption.weight(.medium))
+                             .padding(.horizontal, 10)
+                             .padding(.vertical, 6)
+-                            .background(isSelected ? Color.orange.opacity(0.2) : Color(.tertiarySystemFill),
++                            .background(isSelected ? WifiPalette.scan.opacity(0.15) : Color(.tertiarySystemFill),
+                                         in: Capsule())
+-                            .foregroundStyle(isSelected ? .orange : .primary)
++                            .foregroundStyle(isSelected ? WifiPalette.scan : .primary)
+                         }
+                         .buttonStyle(.plain)
+                         .accessibilityAddTraits(isSelected ? .isSelected : [])
+@@ -627,14 +627,14 @@ struct ContentView: View {
+                 HStack(spacing: 10) {
+                     Image(systemName: "wifi")
+                         .font(.title2)
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(WifiPalette.onColor)
+                         .frame(width: 44, height: 44)
+-                        .background(.green, in: RoundedRectangle(cornerRadius: 12))
++                        .background(WifiPalette.link, in: RoundedRectangle(cornerRadius: 12))
+                         .accessibilityHidden(true)
+                     VStack(alignment: .leading, spacing: 2) {
+                         Text("📍 지금 연결됨")
+                             .font(.caption.weight(.semibold))
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(WifiPalette.link)
+                         Text(network.ssid.bidiIsolated)
+                             .font(.title3.weight(.bold))
+                             .lineLimit(1)
+@@ -661,7 +661,7 @@ struct ContentView: View {
+                 }
+                 .buttonStyle(.bordered)
+                 .buttonBorderShape(.capsule)
+-                .tint(.indigo)
++                .tint(WifiPalette.sign)
+             }
+         }
+     }
+@@ -675,9 +675,9 @@ struct ContentView: View {
+                 HStack(spacing: 10) {
+                     Image(systemName: "plus.circle.fill")
+                         .font(.title3)
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(WifiPalette.onColor)
+                         .frame(width: 34, height: 34)
+-                        .background(.blue, in: RoundedRectangle(cornerRadius: 9))
++                        .background(WifiPalette.wifi, in: RoundedRectangle(cornerRadius: 9))
+                         .accessibilityHidden(true)
+                     Text("와이파이 추가").font(.subheadline.weight(.bold))
+                     Spacer()
+@@ -704,6 +704,7 @@ struct ContentView: View {
+                             .frame(maxWidth: .infinity, minHeight: 40)
+                     }
+                     .buttonStyle(.borderedProminent)
++                    .foregroundStyle(WifiPalette.onColor)
+                     .disabled(!ImagePicker.isCameraAvailable)
+ 
+                     Button {
+@@ -740,7 +741,7 @@ struct ContentView: View {
+         card {
+             cardHeader(icon: manualEntry ? "keyboard" : "camera.viewfinder",
+                        title: manualEntry ? String(localized: "직접 입력한 와이파이") : String(localized: "스캔한 와이파이"),
+-                       color: .orange)
++                       color: WifiPalette.scan)
+ 
+             if isRecognizing {
+                 HStack {
+@@ -768,7 +769,7 @@ struct ContentView: View {
+                             .frame(maxWidth: .infinity, minHeight: 36)
+                     }
+                     .buttonStyle(.bordered)
+-                    .tint(.orange)
++                    .tint(WifiPalette.scan)
+                 }
+ 
+                 if !isConnecting {
+@@ -795,7 +796,7 @@ struct ContentView: View {
+         .overlay(alignment: .leading) {
+             // 왼쪽 주황색 액센트 바로 공유 카드와 시각적으로 확실히 구분
+             RoundedRectangle(cornerRadius: 3)
+-                .fill(.orange)
++                .fill(WifiPalette.scan)
+                 .frame(width: 4)
+                 .padding(.vertical, 10)
+         }
+@@ -868,7 +869,7 @@ struct ContentView: View {
+                     } label: {
+                         Text(String(character))
+                             .font(.body.monospaced().weight(.semibold))
+-                            .foregroundStyle(changed ? Color.orange : character.isCased ? .primary : .secondary)
++                            .foregroundStyle(changed ? WifiPalette.scan : character.isCased ? .primary : .secondary)
+                             .frame(minWidth: 24, minHeight: 34)
+                             .background(character.isCased ? Color(.tertiarySystemFill) : .clear,
+                                         in: RoundedRectangle(cornerRadius: 6))
+@@ -899,7 +900,7 @@ struct ContentView: View {
+         for (offset, character) in new.enumerated() where offset >= oldChars.count || oldChars[offset] != character {
+             let start = text.index(text.startIndex, offsetByCharacters: offset)
+             let end = text.index(start, offsetByCharacters: 1)
+-            text[start..<end].foregroundColor = .orange
++            text[start..<end].foregroundColor = WifiPalette.scan
+             text[start..<end].font = .callout.monospaced().bold()
+         }
+         return text
+@@ -924,11 +925,11 @@ struct ContentView: View {
+                     .frame(maxWidth: .infinity, minHeight: prominent ? 0 : 40)
+             }
+         }
+-        .tint(.orange)
++        .tint(WifiPalette.scan)
+         .disabled(credentials.ssid.isEmpty || isConnecting)
+ 
+         if prominent {
+-            button.buttonStyle(.borderedProminent)
++            button.buttonStyle(.borderedProminent).foregroundStyle(WifiPalette.onColor)
+         } else {
+             button.buttonStyle(.bordered).buttonBorderShape(.capsule)
+         }
+@@ -945,11 +946,11 @@ struct ContentView: View {
+                 .font(prominent ? .headline : .subheadline.weight(.semibold))
+                 .frame(maxWidth: .infinity, minHeight: prominent ? 0 : 40)
+         }
+-        .tint(.blue)
++        .tint(WifiPalette.wifi)
+         .disabled(credentials.ssid.isEmpty || isConnecting)
+ 
+         if prominent {
+-            button.buttonStyle(.borderedProminent)
++            button.buttonStyle(.borderedProminent).foregroundStyle(WifiPalette.onColor)
+         } else {
+             button.buttonStyle(.bordered).buttonBorderShape(.capsule)
+         }
+@@ -1011,7 +1012,7 @@ struct ContentView: View {
+                     }
+                     .buttonStyle(.bordered)
+                     .buttonBorderShape(.capsule)
+-                    .tint(.green)
++                    .tint(WifiPalette.link)
+                 }
+             }
+ 
+@@ -1042,7 +1043,7 @@ struct ContentView: View {
+                                     } label: {
+                                         Label("공유", systemImage: "square.and.arrow.up")
+                                     }
+-                                    .tint(.blue)
++                                    .tint(WifiPalette.wifi)
+                                 }
+                                 // 오른쪽으로 밀면 → 이 폰 연결
+                                 .swipeActions(edge: .leading, allowsFullSwipe: true) {
+@@ -1051,7 +1052,7 @@ struct ContentView: View {
+                                     } label: {
+                                         Label("연결", systemImage: "wifi")
+                                     }
+-                                    .tint(.orange)
++                                    .tint(WifiPalette.scan)
+                                 }
+                         }
+                     }
+@@ -1075,7 +1076,7 @@ struct ContentView: View {
+                 // 와이파이 이름 앞 구분자
+                 Image(systemName: "wifi")
+                     .font(.footnote.weight(.semibold))
+-                    .foregroundStyle(.blue)
++                    .foregroundStyle(WifiPalette.wifi)
+                     .accessibilityHidden(true)
+ 
+                 // 이름은 어떤 길이여도 잘리지 않는다 — 모자라면 여러 줄로 감싼다
+@@ -1090,15 +1091,15 @@ struct ContentView: View {
+                     Text("📶 핫스팟")
+                         .font(.caption2.weight(.semibold))
+                         .padding(.horizontal, 7).padding(.vertical, 2)
+-                        .background(Color.orange.opacity(0.18), in: Capsule())
+-                        .foregroundStyle(.orange)
++                        .background(WifiPalette.scan.opacity(0.15), in: Capsule())
++                        .foregroundStyle(WifiPalette.scan)
+                         .fixedSize()
+                 } else if let tag = nearbyTag(for: network) {
+                     Text(tag)
+                         .font(.caption2.weight(.semibold))
+                         .padding(.horizontal, 7).padding(.vertical, 2)
+-                        .background(Color.green.opacity(0.18), in: Capsule())
+-                        .foregroundStyle(.green)
++                        .background(WifiPalette.link.opacity(0.15), in: Capsule())
++                        .foregroundStyle(WifiPalette.link)
+                         .fixedSize()   // 뱃지는 압축·줄바꿈 없이 항상 온전히
+                 }
+ 
+@@ -1230,7 +1231,7 @@ struct ContentView: View {
+         HStack(spacing: 10) {
+             Image(systemName: icon)
+                 .font(.title3)
+-                .foregroundStyle(.white)
++                .foregroundStyle(WifiPalette.onColor)
+                 .frame(width: 34, height: 34)
+                 .background(color, in: RoundedRectangle(cornerRadius: 9))
+                 .accessibilityHidden(true)
+@@ -1581,3 +1582,17 @@ extension ImagePicker.Source: Identifiable {
+ #Preview {
+     ContentView()
+ }
++
++/// 마이파이의 색 — 모두 라이트 · 다크 · 고대비 네 모양을 가진 에셋 색이라 글자로 써도 대비 4.5:1(고대비 7:1)을 넘는다.
++enum WifiPalette {
++    /// 와이파이 파랑 — 앱 아이콘의 파랑. 앱 색(버튼 · 링크 · QR 만들기 · 저장 목록 표시)
++    static let wifi = Color("WifiBlue")
++    /// 스캔 주황 — 사진에서 읽은 값, 고른 후보, '이 폰 연결', 핫스팟 표시
++    static let scan = Color("ScanOrange")
++    /// 연결 초록 — 지금 연결됨, 근처 뱃지, 지도 핀, 복사됨
++    static let link = Color("LinkGreen")
++    /// 안내판 보라 — 손님용 안내판 만들기
++    static let sign = Color("SignPurple")
++    /// 색 바탕 위 글자 · 아이콘 — 라이트는 흰색, 다크는 거의 검정 (밝아진 다크 색 위에서도 읽히게)
++    static let onColor = Color("OnColor")
++}
+diff --git a/WifiSnap/Views/CredentialPuzzleView.swift b/WifiSnap/Views/CredentialPuzzleView.swift
+index c360f2d..d59ec60 100644
+--- a/WifiSnap/Views/CredentialPuzzleView.swift
++++ b/WifiSnap/Views/CredentialPuzzleView.swift
+@@ -56,7 +56,7 @@ struct CredentialPuzzleView: View {
+         HStack(spacing: 10) {
+             Image(systemName: slot == .ssid ? "wifi" : "key.fill")
+                 .font(.footnote.weight(.bold))
+-                .foregroundStyle(isTargeted ? Color.orange : .secondary)
++                .foregroundStyle(isTargeted ? WifiPalette.scan : .secondary)
+                 .frame(width: 20)
+                 .accessibilityHidden(true)
+ 
+@@ -101,11 +101,11 @@ struct CredentialPuzzleView: View {
+         }
+         .padding(.horizontal, 12)
+         .padding(.vertical, 10)
+-        .background(isTargeted ? Color.orange.opacity(0.14) : Color(.tertiarySystemFill),
++        .background(isTargeted ? WifiPalette.scan.opacity(0.15) : Color(.tertiarySystemFill),
+                     in: RoundedRectangle(cornerRadius: 10))
+         .overlay {
+             RoundedRectangle(cornerRadius: 10)
+-                .strokeBorder(isTargeted ? Color.orange : .clear, lineWidth: 2)
++                .strokeBorder(isTargeted ? WifiPalette.scan : .clear, lineWidth: 2)
+         }
+         .animation(.snappy(duration: 0.15), value: isTargeted)
+         // 칸에 있는 값도 다른 칸으로 끌어 옮길 수 있게 (아이디↔비밀번호 뒤바뀜 교정)
+@@ -174,10 +174,10 @@ struct CredentialPuzzleView: View {
+             .font(.caption.weight(.medium))
+             .padding(.horizontal, 10)
+             .padding(.vertical, 7)
+-            .background(isUsed ? Color.orange.opacity(0.2) : Color(.tertiarySystemFill), in: Capsule())
+-            .foregroundStyle(isUsed ? Color.orange : .primary)
++            .background(isUsed ? WifiPalette.scan.opacity(0.15) : Color(.tertiarySystemFill), in: Capsule())
++            .foregroundStyle(isUsed ? WifiPalette.scan : .primary)
+             .overlay {
+-                Capsule().strokeBorder(isUsed ? Color.orange.opacity(0.5) : .clear, lineWidth: 1)
++                Capsule().strokeBorder(isUsed ? WifiPalette.scan.opacity(0.5) : .clear, lineWidth: 1)
+             }
+         }
+         .buttonStyle(.plain)
+diff --git a/WifiSnap/Views/LiveScanView.swift b/WifiSnap/Views/LiveScanView.swift
+index 985f048..af708b3 100644
+--- a/WifiSnap/Views/LiveScanView.swift
++++ b/WifiSnap/Views/LiveScanView.swift
+@@ -55,7 +55,8 @@ struct LiveScanView: View {
+                 Text("이대로 쓰기").frame(maxWidth: .infinity, minHeight: 40)
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(.orange)
++            .foregroundStyle(WifiPalette.onColor)
++            .tint(WifiPalette.scan)
+             .disabled(lines.isEmpty)
+         }
+         .padding(14)
+@@ -67,7 +68,7 @@ struct LiveScanView: View {
+         HStack(spacing: 10) {
+             Image(systemName: icon)
+                 .font(.footnote.weight(.bold))
+-                .foregroundStyle(value.isEmpty ? Color.secondary : .orange)
++                .foregroundStyle(value.isEmpty ? Color.secondary : WifiPalette.scan)
+                 .frame(width: 20)
+                 .accessibilityHidden(true)
+             Text(label)
+diff --git a/WifiSnap/Views/MapSheet.swift b/WifiSnap/Views/MapSheet.swift
+index 268c218..0f21631 100644
+--- a/WifiSnap/Views/MapSheet.swift
++++ b/WifiSnap/Views/MapSheet.swift
+@@ -46,7 +46,7 @@ struct MapSheet: View {
+             UserAnnotation()
+             ForEach(located) { net in
+                 Marker(net.ssid, systemImage: "wifi", coordinate: net.coordinate!)
+-                    .tint(.green)
++                    .tint(WifiPalette.link)
+                     .tag(net.id)
+             }
+         }
+@@ -69,9 +69,9 @@ struct MapSheet: View {
+         HStack(spacing: 12) {
+             Image(systemName: "wifi")
+                 .font(.title3)
+-                .foregroundStyle(.white)
++                .foregroundStyle(WifiPalette.onColor)
+                 .frame(width: 40, height: 40)
+-                .background(.green, in: RoundedRectangle(cornerRadius: 10))
++                .background(WifiPalette.link, in: RoundedRectangle(cornerRadius: 10))
+             Text(net.ssid.bidiIsolated)
+                 .font(.headline)
+                 .lineLimit(1)
+@@ -84,7 +84,8 @@ struct MapSheet: View {
+                     .font(.subheadline.weight(.semibold))
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(.green)
++            .foregroundStyle(WifiPalette.onColor)
++            .tint(WifiPalette.link)
+             .fixedSize()
+         }
+         .padding(14)
+diff --git a/WifiSnap/Views/NetworkDetailSheet.swift b/WifiSnap/Views/NetworkDetailSheet.swift
+index 202ed4f..29d8ed3 100644
+--- a/WifiSnap/Views/NetworkDetailSheet.swift
++++ b/WifiSnap/Views/NetworkDetailSheet.swift
+@@ -145,7 +145,7 @@ struct NetworkDetailSheet: View {
+                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                 }
+                 .buttonStyle(.plain)
+-                .foregroundStyle(copied ? .green : .secondary)
++                .foregroundStyle(copied ? WifiPalette.link : .secondary)
+                 .accessibilityLabel(copied ? String(localized: "비밀번호 복사됨") : String(localized: "비밀번호 복사"))
+             }
+             .padding(.horizontal, 14)
+@@ -164,7 +164,7 @@ struct NetworkDetailSheet: View {
+                 Label("내 핫스팟", systemImage: "personalhotspot")
+                     .font(.subheadline.weight(.semibold))
+             }
+-            .tint(.orange)
++            .tint(WifiPalette.scan)
+             .onChange(of: isHotspot) { _, value in onSetHotspot(value) }
+ 
+             if isHotspot {
+@@ -192,7 +192,8 @@ struct NetworkDetailSheet: View {
+                         .frame(maxWidth: .infinity, minHeight: 44)
+                 }
+                 .buttonStyle(.borderedProminent)
+-                .tint(.orange)
++                .foregroundStyle(WifiPalette.onColor)
++                .tint(WifiPalette.scan)
+             }
+ 
+             Button {
+@@ -203,7 +204,7 @@ struct NetworkDetailSheet: View {
+                     .frame(maxWidth: .infinity, minHeight: 42)
+             }
+             .buttonStyle(.bordered)
+-            .tint(.indigo)
++            .tint(WifiPalette.sign)
+ 
+             if let qrImage {
+                 ShareLink(
+diff --git a/WifiSnap/Views/PaywallView.swift b/WifiSnap/Views/PaywallView.swift
+index 3506cea..9e29a8a 100644
+--- a/WifiSnap/Views/PaywallView.swift
++++ b/WifiSnap/Views/PaywallView.swift
+@@ -48,7 +48,7 @@ struct PaywallView: View {
+                     if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(WifiPalette.scan)
+                     }
+                     legal
+                 }
+@@ -279,7 +279,7 @@ struct PaywallView: View {
+         } label: {
+             Group {
+                 if purchases.isWorking {
+-                    ProgressView().tint(.white)
++                    ProgressView().tint(WifiPalette.onColor)
+                 } else {
+                     Text(title).font(.headline)
+                 }
+@@ -287,6 +287,7 @@ struct PaywallView: View {
+             .frame(maxWidth: .infinity, minHeight: 30)
+         }
+         .buttonStyle(.borderedProminent)
++        .foregroundStyle(WifiPalette.onColor)
+         .controlSize(.large)
+         .disabled(purchases.isWorking || product == nil)
+     }
+diff --git a/WifiSnap/Views/PhotoTextPickerView.swift b/WifiSnap/Views/PhotoTextPickerView.swift
+index 7ca148b..21f95ba 100644
+--- a/WifiSnap/Views/PhotoTextPickerView.swift
++++ b/WifiSnap/Views/PhotoTextPickerView.swift
+@@ -66,10 +66,10 @@ struct PhotoTextPickerView: View {
+                             let rect = viewRect(words[index].box, in: size)
+                             let isOn = selected.contains(index)
+                             RoundedRectangle(cornerRadius: 3)
+-                                .fill(isOn ? Color.orange.opacity(0.4) : Color.white.opacity(0.12))
++                                .fill(isOn ? WifiPalette.scan.opacity(0.4) : Color.white.opacity(0.12))
+                                 .overlay {
+                                     RoundedRectangle(cornerRadius: 3)
+-                                        .strokeBorder(isOn ? Color.orange : Color.white.opacity(0.6), lineWidth: isOn ? 2 : 1)
++                                        .strokeBorder(isOn ? WifiPalette.scan : Color.white.opacity(0.6), lineWidth: isOn ? 2 : 1)
+                                 }
+                                 .frame(width: rect.width, height: rect.height)
+                                 .offset(x: rect.minX, y: rect.minY)
+@@ -155,7 +155,8 @@ struct PhotoTextPickerView: View {
+                 }
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(.orange)
++            .foregroundStyle(WifiPalette.onColor)
++            .tint(WifiPalette.scan)
+             .disabled(value.isEmpty)
+ 
+             current(icon: "wifi", label: String(localized: "아이디"), value: ssid)
+@@ -167,7 +168,7 @@ struct PhotoTextPickerView: View {
+         HStack(spacing: 8) {
+             Image(systemName: icon)
+                 .font(.footnote.weight(.bold))
+-                .foregroundStyle(value.isEmpty ? Color.secondary : .orange)
++                .foregroundStyle(value.isEmpty ? Color.secondary : WifiPalette.scan)
+                 .frame(width: 20)
+                 .accessibilityHidden(true)
+             Text(label)
+diff --git a/WifiSnap/Views/PosterListSheet.swift b/WifiSnap/Views/PosterListSheet.swift
+index 75ab047..fa874f8 100644
+--- a/WifiSnap/Views/PosterListSheet.swift
++++ b/WifiSnap/Views/PosterListSheet.swift
+@@ -38,7 +38,7 @@ struct PosterListSheet: View {
+                                 } label: {
+                                     Label("복제", systemImage: "doc.on.doc")
+                                 }
+-                                .tint(.indigo)
++                                .tint(WifiPalette.sign)
+                             }
+                     }
+                 } footer: {
+diff --git a/WifiSnap/Views/QRCodeSheet.swift b/WifiSnap/Views/QRCodeSheet.swift
+index 19d729c..360acdf 100644
+--- a/WifiSnap/Views/QRCodeSheet.swift
++++ b/WifiSnap/Views/QRCodeSheet.swift
+@@ -49,6 +49,7 @@ struct QRCodeSheet: View {
+                             .frame(maxWidth: .infinity)
+                     }
+                     .buttonStyle(.borderedProminent)
++                    .foregroundStyle(WifiPalette.onColor)
+                     .padding(.horizontal)
+                 } else {
+                     ContentUnavailableView("QR 생성 실패",
+diff --git a/WifiSnap/Views/WifiListImportSheet.swift b/WifiSnap/Views/WifiListImportSheet.swift
+index 1363d5e..17b959d 100644
+--- a/WifiSnap/Views/WifiListImportSheet.swift
++++ b/WifiSnap/Views/WifiListImportSheet.swift
+@@ -71,6 +71,7 @@ struct WifiListImportSheet: View {
+                         .frame(maxWidth: .infinity, minHeight: 40)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(WifiPalette.onColor)
+             }
+             .padding(.vertical, 4)
+         }
+diff --git a/WifiSnap/Views/WifiPosterSheet.swift b/WifiSnap/Views/WifiPosterSheet.swift
+index 716cbf8..aa13c86 100644
+--- a/WifiSnap/Views/WifiPosterSheet.swift
++++ b/WifiSnap/Views/WifiPosterSheet.swift
+@@ -378,6 +378,7 @@ struct WifiPosterSheet: View {
+                 .frame(maxWidth: .infinity, minHeight: 46)
+         }
+         .buttonStyle(.borderedProminent)
++        .foregroundStyle(WifiPalette.onColor)
+         .disabled(qrImage == nil)
+         .padding(16)
+         .background(.bar)
+diff --git a/WifiSnap/Views/WifiSnapOnboardingView.swift b/WifiSnap/Views/WifiSnapOnboardingView.swift
+index c4d0abd..1906f74 100644
+--- a/WifiSnap/Views/WifiSnapOnboardingView.swift
++++ b/WifiSnap/Views/WifiSnapOnboardingView.swift
+@@ -17,15 +17,15 @@ struct WifiSnapOnboardingView: View {
+ 
+     private let pages: [Page] = [
+         Page(symbol: "qrcode",
+-             tint: .green,
++             tint: WifiPalette.link,
+              title: String(localized: "보여주기만 하면 연결"),
+              message: String(localized: "지금 연결된 와이파이를 QR로 보여 주세요.\n친구가 카메라로 비추면 비밀번호를 몰라도 바로 연결돼요.")),
+         Page(symbol: "camera.viewfinder",
+-             tint: .blue,
++             tint: WifiPalette.wifi,
+              title: String(localized: "사진 한 장으로 연결"),
+              message: String(localized: "카페·숙소의 와이파이 안내문을 찍거나 앨범에서 고르세요.\n이름과 비밀번호를 읽어 이 폰을 연결해 줘요.")),
+         Page(symbol: "doc.text.image",
+-             tint: .indigo,
++             tint: WifiPalette.sign,
+              title: String(localized: "손님용 안내판 만들기"),
+              message: String(localized: "매장이나 집에 둘 와이파이 안내판을 만들어\n인쇄하거나 이미지로 공유할 수 있어요."))
+     ]
+@@ -66,6 +66,7 @@ struct WifiSnapOnboardingView: View {
+                     .frame(maxWidth: .infinity, minHeight: 50)
+             }
+             .buttonStyle(.borderedProminent)
++            .foregroundStyle(WifiPalette.onColor)
+             .buttonBorderShape(.capsule)
+             .padding(.horizontal, 24)
+             .padding(.bottom, 24)
+@@ -78,7 +79,7 @@ struct WifiSnapOnboardingView: View {
+             Spacer()
+             Image(systemName: page.symbol)
+                 .font(.system(size: 64, weight: .semibold))
+-                .foregroundStyle(.white)
++                .foregroundStyle(WifiPalette.onColor)
+                 .frame(width: 120, height: 120)
+                 .background(page.tint, in: RoundedRectangle(cornerRadius: 28))
+                 .accessibilityHidden(true)
+diff --git a/WifiSnap/WifiSnapApp.swift b/WifiSnap/WifiSnapApp.swift
+index a941860..c37d3fd 100644
+--- a/WifiSnap/WifiSnapApp.swift
++++ b/WifiSnap/WifiSnapApp.swift
+@@ -79,6 +79,8 @@ struct WifiSnapApp: App {
+                 // 영수증을 읽고 요금제 상품을 불러온다. 팁 상품 · 끝나지 않은 팁도 LeeoStore 가 함께 챙긴다.
+                 .task { await PurchaseManager.shared.refresh() }
+                 // 숫자는 0-9 로 (아랍어에서 ١٢٣ 과 섞이지 않게 → Locale.app)
++                // 앱 색은 아이콘의 와이파이 파랑 — 시트 · 버튼 · 링크가 모두 이 색을 따른다 (→ WifiPalette)
++                .tint(WifiPalette.wifi)
+                 .environment(\.locale, .app)
+         }
+         #endif

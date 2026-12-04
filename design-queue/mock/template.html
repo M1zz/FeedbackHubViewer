@@ -1,0 +1,177 @@
+<title>앱 디자인 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 위에서 아래로 읽는 검토 문서. 시안마다 '지금 / 바꾼 뒤' 두 폰을 나란히, 승인 번호를 크게 */
+:root{
+  --bg:#F3F4F1; --paper:#FFFFFF; --ink:#18201C; --soft:#56615B; --line:#D9DDD6;
+  --mark:#0E6B55; --markInk:#FFFFFF; --warn:#A33A12;
+  --sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121614; --paper:#1B201D; --ink:#EEF2EE; --soft:#A9B3AC; --line:#2E3531;
+  --mark:#5FD3B0; --markInk:#06261D; --warn:#FF9A6B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121614; --paper:#1B201D; --ink:#EEF2EE; --soft:#A9B3AC; --line:#2E3531;
+  --mark:#5FD3B0; --markInk:#06261D; --warn:#FF9A6B; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:30px;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;margin:56px 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+p{margin:0 0 10px;max-width:66ch}
+.lead{color:var(--soft)}
+.howto{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:18px}
+.howto b{font-family:var(--mono);color:var(--mark)}
+.prop{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:22px}
+.id{font-family:var(--mono);font-size:14px;background:var(--mark);color:var(--markInk);padding:2px 9px;border-radius:6px}
+.why{color:var(--soft);margin-top:6px}
+.pair{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0}
+.cap{font-size:13px;color:var(--soft);letter-spacing:.04em}
+.notes{flex:1 1 260px;min-width:0}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin-bottom:6px}
+.shot{width:260px;max-width:100%;border-radius:30px;border:6px solid #1A1A1A;display:block}
+/* 폰 시안 (앱 화면은 앱 자체 색을 쓰므로 일부러 고정 밝은 화면) */
+.phone{width:260px;max-width:100%;height:540px;border-radius:30px;border:6px solid #1A1A1A;background:#F2F2F7;color:#111;position:relative;overflow:hidden;font-size:12px;line-height:1.35}
+.phone.dark{background:#0B0B0E;color:#F2F2F2}
+.sb{display:flex;justify-content:space-between;padding:10px 18px 0;font-weight:600;font-size:12px}
+.tb{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px 0}
+.tb.l{justify-content:space-between}
+.ic{width:30px;height:30px;border-radius:15px;background:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.big{font-size:22px;font-weight:700;padding:4px 14px 0}
+.card{background:#fff;border-radius:14px;margin:8px 10px;padding:10px 12px}
+.phone.dark .card{background:#1C1C22}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.muted{color:#6B6B72}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;min-height:44px;font-weight:700;font-size:13px}
+.btn2{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:12px;min-height:44px;font-weight:600;font-size:12px;background:#fff;border:1px solid #D5D5DB}
+.bottom{position:absolute;left:10px;right:10px;bottom:14px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 10px;border-radius:10px;background:#EFEFF2;font-weight:600;font-size:12px}
+.seg{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:8px 0 4px}
+.annot{font-size:11px;color:#A33A12;font-weight:700}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.pal{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.pal h4{margin:0 0 4px;font-size:16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.quads{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+.q{border-radius:10px;padding:8px;font-size:11px;min-width:0}
+.q .lab{opacity:.75;margin-bottom:6px;display:block}
+.q .b{border-radius:8px;min-height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.q .t{margin-top:6px;font-weight:700}
+.num{font-family:var(--mono);font-size:10.5px;opacity:.8}
+.was{font-size:12px;color:var(--soft);margin-top:8px}
+.was s{color:var(--warn)}
+@media (prefers-reduced-motion:no-preference){.prop{transition:border-color .2s}.prop:hover{border-color:var(--mark)}}
+</style>
+<div class="wrap">
+<h1>앱 디자인 시안</h1>
+<p class="lead">2026년 12월 2일. 앞서 정한 순서의 2단계(앱별 색 묶음)와 3단계(화면 다시 짜기)입니다. 1단계(설정의 Pro를 맨 위로, 색 값 몇 개 진하게)는 승인 없이 진행 중입니다.</p>
+<div class="howto">답할 때는 번호로 말해 주세요. 예: <b>A 전부 승인</b>, <b>B1 승인, B2는 버튼을 위로</b>. 승인한 것만 코드에 넣고 커밋합니다. 앱 화면 시안은 앱의 밝은 화면 기준이고, 색은 아래 A에서 라이트 · 다크 · 고대비 네 가지를 모두 보입니다.</div>
+
+{{PALETTE}}
+
+<h2>B. 화면 다시 짜기</h2>
+<p class="lead">기준은 힉의 법칙입니다. 화면마다 주인공 하나, 주요 단추 하나. 덜 쓰는 기능은 쓰는 자리 옆 큰 단추나 한 단계 안쪽으로.</p>
+
+<section class="prop" id="b1">
+<h3><span class="id">B1</span> 골드위크 홈</h3>
+<p class="why">지금은 위쪽 카드에 작은 동그라미 단추 3개(공유, 스캔, 추가)가 있고, 숫자 세 개가 같은 크기로 경쟁합니다. 사람이 가장 궁금한 건 "몇 일 남았나"와 "언제 쉬나"입니다.</p>
+<div class="pair">
+<div class="col"><span class="cap">지금</span><img class="shot" src="{{GW}}" alt="골드위크 홈 지금 화면"></div>
+<div class="col"><span class="cap">바꾼 뒤</span>
+<div class="phone">
+ <div class="sb"><span>9:41</span><span>●●● ◔</span></div>
+ <div class="tb"><div class="ic">⋯</div></div>
+ <div style="padding:6px 16px 0"><div class="muted" style="font-weight:600">남은 연차</div>
+  <div style="font-size:44px;font-weight:800;color:#AB5700;line-height:1.05">8<span style="font-size:20px;font-weight:600;color:#6B6B72"> / 20일</span></div>
+  <div class="seg"><span style="flex:8;background:#AB5700"></span><span style="flex:4;background:#E0A85E"></span><span style="flex:8;background:#E7DCC4"></span></div>
+  <div class="muted" style="font-size:11px">쓴 8일 · 잡아 둔 4일 · 남은 8일</div>
+ </div>
+ <div class="card" style="margin-top:12px"><div class="muted" style="font-size:11px">다음 휴가</div><div style="font-weight:700;font-size:15px;white-space:nowrap">78일 뒤 · 12월 23일</div><div class="muted" style="font-size:11px;margin-top:2px;white-space:nowrap">평소엔 74일마다 쉬었어요</div></div>
+ <div class="card"><div style="font-weight:700;margin-bottom:6px">다가오는 휴가</div>
+  <div class="row" style="padding:5px 0"><span style="white-space:nowrap">한글날 <span class="muted">10월 9일</span></span><b style="color:#B42318">D-3</b></div>
+  <div class="row" style="padding:5px 0;border-top:1px solid #EEE"><span>휴가 <span class="muted">12/23-24</span></span><b style="color:#1F57C3">D-78</b></div>
+  <div class="row" style="padding:5px 0;border-top:1px solid #EEE"><span>크리스마스 <span class="muted">12월 25일</span></span><b style="color:#B42318">D-80</b></div>
+ </div>
+ <div class="bottom"><div class="btn" style="background:#AB5700;color:#fff">＋ 연차 넣기</div></div>
+</div></div>
+<div class="notes"><ul>
+<li>주인공은 <b>남은 연차</b> 숫자 하나. 쓴 · 잡아 둔 날은 막대와 작은 글씨로.</li>
+<li>주요 단추는 아래쪽 <b>연차 넣기</b> 하나(44pt 넘게). 공유와 일정 스캔은 오른쪽 위 ⋯ 안으로.</li>
+<li>"휴가 페이스" 그래프는 다음 휴가 카드를 누르면 열리는 화면으로.</li>
+<li>안내 카드의 주황 단추(흰 글자 2.2:1)는 짙은 금색(흰 글자 5.1:1, 고대비 7.9:1)으로.</li>
+<li>피로도 0~10 슬라이더는 얼굴 다섯 개 중 고르기로.</li>
+</ul></div>
+</div>
+</section>
+
+<section class="prop" id="b2">
+<h3><span class="id">B2</span> 아이일정 첫 화면</h3>
+<p class="why">처음 연 사람은 "알림장을 찍거나 문자를 붙여넣어 보세요"라는 글만 보고, 정작 찍는 단추는 오른쪽 위 작은 아이콘 3개 중 하나입니다. 휴지통과 설정까지 위에 5개가 몰려 있습니다.</p>
+<div class="pair">
+<div class="col"><span class="cap">지금 (일정이 비었을 때)</span>
+<div class="phone">
+ <div class="sb"><span>9:41</span><span>●●● ◔</span></div>
+ <div class="tb l"><div style="display:flex;gap:6px"><div class="ic">⚙︎</div><div class="ic">🗑</div></div><div style="display:flex;gap:6px"><div class="ic">📋</div><div class="ic">📷</div><div class="ic">🖼</div></div></div>
+ <div class="big">아이일정</div>
+ <div class="muted" style="padding:6px 16px 2px">누구의 일정인가요?</div>
+ <div class="card" style="display:flex;gap:10px"><span class="chip" style="border-radius:20px;background:#F6A25A;color:#fff">지</span><span class="chip" style="border-radius:20px;background:#5BC9D6;color:#fff">서</span></div>
+ <div class="card" style="text-align:center;padding:22px 14px"><div style="font-size:24px;color:#999">📅</div><div style="font-weight:700;font-size:14px;margin:6px 0">어린이집 알림장을 찍거나 문자를 붙여넣어 보세요</div><div class="muted">한 달 일정을 자동으로 추출해 캘린더에 한 번에 추가하고 알림을 보내드려요.</div><div class="annot" style="margin-top:8px">← 단추가 없음</div></div>
+</div></div>
+<div class="col"><span class="cap">바꾼 뒤</span>
+<div class="phone">
+ <div class="sb"><span>9:41</span><span>●●● ◔</span></div>
+ <div class="tb"><div class="ic">⚙︎</div></div>
+ <div class="big">아이일정</div>
+ <div class="muted" style="padding:6px 16px 2px">누구의 일정인가요?</div>
+ <div class="card" style="display:flex;gap:10px"><span class="chip" style="border-radius:20px;background:#C2410C;color:#fff">지</span><span class="chip" style="border-radius:20px;background:#0E7C66;color:#fff">서</span></div>
+ <div class="card" style="text-align:center;padding:18px 14px"><div style="font-size:26px">📄</div><div style="font-weight:700;font-size:15px;margin:6px 0 4px">알림장 한 장이면 한 달 일정이 끝나요</div><div class="muted" style="margin-bottom:12px">찍으면 날짜와 준비물을 골라 캘린더에 넣고 알려 드려요.</div>
+  <div class="btn" style="background:#1B66ED;color:#fff">📷 알림장 찍기</div>
+  <div style="display:flex;gap:6px;margin-top:8px"><div class="btn2" style="flex:1">🖼 앨범에서</div><div class="btn2" style="flex:1">📋 문자 붙여넣기</div></div>
+ </div>
+</div></div>
+<div class="notes"><ul>
+<li>빈 화면 카드 안에 큰 <b>알림장 찍기</b> 하나, 그 밑에 앨범 · 문자 붙여넣기 두 개(둘 다 44pt).</li>
+<li>오른쪽 위 아이콘 3개는 없애고, 휴지통은 일정이 있을 때만 결과 목록 옆에.</li>
+<li>일정을 읽은 뒤 화면(아래 "일정 4개 저장 + 알림 받기")은 지금도 좋아서 그대로.</li>
+<li>설정에서 요금제 칸을 맨 위로(1단계에서 함께 처리 중).</li>
+<li>아이 요약 줄 글자를 한 단계 키움.</li>
+</ul></div>
+</div>
+</section>
+
+<section class="prop" id="b3">
+<h3><span class="id">B3</span> 코칭일지 목록</h3>
+<p class="why">앱의 핵심인 녹음 시작(◉)이 오른쪽 위 같은 크기 아이콘 4개 중 첫 번째라 눈에 띄지 않습니다. 엑셀 내보내기는 자격 신청 때 한 번 쓰는 기능인데 같은 줄에 있습니다.</p>
+<div class="pair">
+<div class="col"><span class="cap">지금</span><img class="shot" src="{{CL}}" alt="코칭일지 목록 지금 화면"></div>
+<div class="col"><span class="cap">바꾼 뒤</span>
+<div class="phone">
+ <div class="sb"><span>9:41</span><span>●●● ◔</span></div>
+ <div class="tb"><div class="ic">📅</div><div class="ic">⚙︎</div></div>
+ <div class="big">코칭일지</div>
+ <div class="card"><div class="row muted" style="font-size:11px"><span>누적 코칭시간</span><span>KAC 목표 50시간</span></div>
+  <div style="font-size:20px;font-weight:800">41시간 5분</div>
+  <div class="seg"><span style="flex:41;background:#1F4068"></span><span style="flex:9;background:#E3E6EC"></span></div>
+  <div class="row" style="font-size:11px"><span>유료 27:45 · 무료 6:40 · CTC 6:40</span></div>
+  <div class="row" style="margin-top:6px"><span style="color:#267F36;font-weight:700">✔ 작성 점검 통과</span></div>
+  <div class="btn2" style="margin-top:8px">⇪ 엑셀로 내보내기</div>
+ </div>
+ <div class="muted" style="padding:4px 16px;font-weight:600">2026년 10월</div>
+ <div class="card"><div class="row"><b>한소율</b><b>40분</b></div><div class="muted">10-23 18:30-19:10 · 무료 · 1:1 대면</div></div>
+ <div class="bottom" style="display:flex;gap:8px"><div class="btn" style="flex:1;background:#1F4068;color:#fff">◉ 코칭 시작</div><div class="btn2" style="width:48px">＋</div></div>
+</div></div>
+<div class="notes"><ul>
+<li>주요 단추는 아래쪽 큰 <b>코칭 시작</b> 하나. 옆 ＋에 직접 입력 · 오디오 파일 가져오기.</li>
+<li>엑셀 내보내기는 "작성 점검 통과" 바로 밑. 점검을 보고 바로 내보내는 흐름.</li>
+<li>오른쪽 위에는 달력과 설정만 남김.</li>
+<li>주황 "주의 N건"과 변환 실패 표시는 짙은 경고색으로.</li>
+<li>설정의 긴 설명 9문단은 "자세히" 다음 화면으로.</li>
+</ul></div>
+</div>
+</section>
+
+<p class="lead" style="margin-top:32px">나머지 화면 다시 짜기(오늘의 주접, 말문, 가정법원, 장표스냅, 초견, 인생맛집, 쑥쑥용돈, 달빛, 퇴사각, 낫마템포 등)는 B를 승인받은 뒤 같은 모양으로 다음 묶음을 올립니다.</p>
+</div>

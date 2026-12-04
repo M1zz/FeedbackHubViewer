@@ -1,0 +1,27 @@
+diff --git a/SkyDex/Support/Place.swift b/SkyDex/Support/Place.swift
+index 436bd1e..2379884 100644
+--- a/SkyDex/Support/Place.swift
++++ b/SkyDex/Support/Place.swift
+@@ -44,6 +44,9 @@ final class Place: NSObject {
+     /// Call when the board appears. Asks the first time and then only takes a
+     /// fresh reading, which matters for someone who travels a time zone.
+     func refresh() {
++        #if DEBUG
++        if ScreenshotDemo.isOn { return }
++        #endif
+         switch manager.authorizationStatus {
+         case .notDetermined:
+             manager.requestWhenInUseAuthorization()
+diff --git a/SkyDex/Views/SettingsView.swift b/SkyDex/Views/SettingsView.swift
+index abb9d7a..bfc3a1c 100644
+--- a/SkyDex/Views/SettingsView.swift
++++ b/SkyDex/Views/SettingsView.swift
+@@ -20,7 +20,7 @@ struct SettingsView: View {
+     @State private var plans = SkyStore.shared
+     @State private var paywall: SkyFeature?
+     /// 처음부터 고르는 페이월(들어온 기능 없이).
+-    @State private var showingPlans = false
++    @State private var showingPlans = ScreenshotDemo.screen == "plans"
+     @State private var managingSubscription = false
+     @State private var showingGraduation = false
+     @State private var redeemingCode = false

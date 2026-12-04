@@ -1,0 +1,1022 @@
+{
+ "골드위크": {
+  "Brand": {
+   "light": "#AB5700",
+   "lightHC": "#804100",
+   "dark": "#FFA32E",
+   "darkHC": "#FFA32E"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#241200",
+   "darkHC": "#241200"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "마이파이": {
+  "Brand": {
+   "light": "#1572BC",
+   "lightHC": "#0F548A",
+   "dark": "#2E96E8",
+   "darkHC": "#5CADED"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#041420",
+   "darkHC": "#041420"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "세끼": {
+  "Brand": {
+   "light": "#C14508",
+   "lightHC": "#903306",
+   "dark": "#F77C40",
+   "darkHC": "#F88954"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#220C01",
+   "darkHC": "#220C01"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "인생맛집": {
+  "Brand": {
+   "light": "#AE540C",
+   "lightHC": "#813E09",
+   "dark": "#F07C1E",
+   "darkHC": "#F28D3B"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#211002",
+   "darkHC": "#211002"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "장표스냅": {
+  "Brand": {
+   "light": "#1B69E2",
+   "lightHC": "#144DA6",
+   "dark": "#4283E9",
+   "darkHC": "#7BA8EF"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#040F20",
+   "darkHC": "#040F20"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "욕망의 무지개": {
+  "Brand": {
+   "light": "#006BE0",
+   "lightHC": "#004FA6",
+   "dark": "#0D81FF",
+   "darkHC": "#5CAAFF"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#001124",
+   "darkHC": "#001124"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "불타는내인생": {
+  "Brand": {
+   "light": "#AD4D13",
+   "lightHC": "#863C0F",
+   "dark": "#BF5515",
+   "darkHC": "#E87631"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#000000",
+   "darkHC": "#000000"
+  },
+  "Warn": {
+   "light": "#BD480A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#257D35",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F7F1E6",
+   "dark": "#000000"
+  }
+ },
+ "달빛": {
+  "Brand": {
+   "light": "#6762D4",
+   "lightHC": "#433CC9",
+   "dark": "#A8A4F2",
+   "darkHC": "#A8A4F2"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#09081C",
+   "darkHC": "#09081C"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F6F5FB",
+   "dark": "#121019"
+  }
+ },
+ "벅뚜벅뚜": {
+  "Brand": {
+   "light": "#A8241C",
+   "lightHC": "#9D221A",
+   "dark": "#DC5141",
+   "darkHC": "#E7887E"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1F0705",
+   "darkHC": "#1F0705"
+  },
+  "Warn": {
+   "light": "#BD480A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#257D35",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F5F2E8",
+   "dark": "#171719"
+  }
+ },
+ "펀칭": {
+  "Brand": {
+   "light": "#D81E1C",
+   "lightHC": "#A21715",
+   "dark": "#E8504E",
+   "darkHC": "#EE7F7D"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#200404",
+   "darkHC": "#200404"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#141210"
+  }
+ },
+ "이어생각": {
+  "Brand": {
+   "light": "#B05500",
+   "lightHC": "#823E00",
+   "dark": "#FF9533",
+   "darkHC": "#FF9533"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#241100",
+   "darkHC": "#241100"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "팔랑북": {
+  "Brand": {
+   "light": "#AE540C",
+   "lightHC": "#813E09",
+   "dark": "#F07C1E",
+   "darkHC": "#F28D3B"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#211002",
+   "darkHC": "#211002"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "질문노트": {
+  "Brand": {
+   "light": "#5E5CE6",
+   "lightHC": "#3532E0",
+   "dark": "#7D7AFF",
+   "darkHC": "#A09EFF"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#05051F",
+   "darkHC": "#05051F"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "밑줄": {
+  "Brand": {
+   "light": "#9E5E1D",
+   "lightHC": "#754615",
+   "dark": "#F2A34A",
+   "darkHC": "#F2A34A"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1E1205",
+   "darkHC": "#1E1205"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "일본길찾기": {
+  "Brand": {
+   "light": "#345698",
+   "lightHC": "#30508D",
+   "dark": "#8FAEEE",
+   "darkHC": "#8FAEEE"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#090F1B",
+   "darkHC": "#090F1B"
+  },
+  "Warn": {
+   "light": "#BD480A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#257D35",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F4F1EA",
+   "dark": "#0E131E"
+  }
+ },
+ "오늘의 주접": {
+  "Brand": {
+   "light": "#DB143E",
+   "lightHC": "#A30F2E",
+   "dark": "#F05878",
+   "darkHC": "#F4879E"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#210309",
+   "darkHC": "#210309"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "말문": {
+  "Brand": {
+   "light": "#3B4CCA",
+   "lightHC": "#3343BB",
+   "dark": "#7D94FF",
+   "darkHC": "#8CA1FF"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#080A1C",
+   "darkHC": "#080A1C"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "코칭일지": {
+  "Brand": {
+   "light": "#1F4068",
+   "lightHC": "#1F4068",
+   "dark": "#89BDF1",
+   "darkHC": "#89BDF1"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#08111C",
+   "darkHC": "#08111C"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "아이일정": {
+  "Brand": {
+   "light": "#1B66ED",
+   "lightHC": "#0E4AB5",
+   "dark": "#4381F1",
+   "darkHC": "#7CA7F5"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#030D21",
+   "darkHC": "#030D21"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "한국길찾기": {
+  "Brand": {
+   "light": "#CD2E3A",
+   "lightHC": "#9B232C",
+   "dark": "#E5505B",
+   "darkHC": "#EE8A91"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1D0708",
+   "darkHC": "#1D0708"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "StickyPresenter 리모컨": {
+  "Brand": {
+   "light": "#886B09",
+   "lightHC": "#644E07",
+   "dark": "#F2C83A",
+   "darkHC": "#F2C83A"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#211A02",
+   "darkHC": "#211A02"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "보태줘": {
+  "Brand": {
+   "light": "#14606E",
+   "lightHC": "#125865",
+   "dark": "#1E91A6",
+   "darkHC": "#26B7D1"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#051A1E",
+   "darkHC": "#051A1E"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "한땀": {
+  "Brand": {
+   "light": "#CC3D36",
+   "lightHC": "#992C27",
+   "dark": "#FF7366",
+   "darkHC": "#FF7A6E"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1C0807",
+   "darkHC": "#1C0807"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#FAF5ED",
+   "dark": "#1A1714"
+  }
+ },
+ "달빛 오락실": {
+  "Brand": {
+   "light": "#8D690B",
+   "lightHC": "#684D08",
+   "dark": "#F2C759",
+   "darkHC": "#F2C759"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#211903",
+   "darkHC": "#211903"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#0F1226"
+  }
+ },
+ "음력날짜계산기": {
+  "Brand": {
+   "light": "#3B60F4",
+   "lightHC": "#0D37E0",
+   "dark": "#5D7CF6",
+   "darkHC": "#8DA3F9"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#020822",
+   "darkHC": "#020822"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "돈꼬마트": {
+  "Brand": {
+   "light": "#D72420",
+   "lightHC": "#9F1B18",
+   "dark": "#ED8987",
+   "darkHC": "#ED8B89"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1F0505",
+   "darkHC": "#1F0505"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "쑥쑥용돈": {
+  "Brand": {
+   "light": "#1E7D51",
+   "lightHC": "#165C3C",
+   "dark": "#269E66",
+   "darkHC": "#2DBD7A"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#071D13",
+   "darkHC": "#071D13"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "우리집 가정법원": {
+  "Brand": {
+   "light": "#856B1A",
+   "lightHC": "#624F13",
+   "dark": "#C9A227",
+   "darkHC": "#C9A227"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1E1806",
+   "darkHC": "#1E1806"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "초견": {
+  "Brand": {
+   "light": "#286BD5",
+   "lightHC": "#1D4F9D",
+   "dark": "#4B83DD",
+   "darkHC": "#80A8E7"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#060F1E",
+   "darkHC": "#060F1E"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "걱정주차장": {
+  "Brand": {
+   "light": "#8C6800",
+   "lightHC": "#684E00",
+   "dark": "#FFCC38",
+   "darkHC": "#FFCC38"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#241B00",
+   "darkHC": "#241B00"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1A1C21"
+  }
+ },
+ "조주기능사실기": {
+  "Brand": {
+   "light": "#B25132",
+   "lightHC": "#853C25",
+   "dark": "#CD6C4D",
+   "darkHC": "#DC9781"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#1C0D08",
+   "darkHC": "#1C0D08"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "링롱": {
+  "Brand": {
+   "light": "#006AE3",
+   "lightHC": "#004EA6",
+   "dark": "#1281FF",
+   "darkHC": "#5FAAFF"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#001124",
+   "darkHC": "#001124"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "낫마템포": {
+  "Brand": {
+   "light": "#09779A",
+   "lightHC": "#075772",
+   "dark": "#22D3EE",
+   "darkHC": "#22D3EE"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#021A22",
+   "darkHC": "#021A22"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ },
+ "하늘색": {
+  "Brand": {
+   "light": "#2770BC",
+   "lightHC": "#1D538B",
+   "dark": "#79B4EA",
+   "darkHC": "#79B4EA"
+  },
+  "OnBrand": {
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#06121E",
+   "darkHC": "#06121E"
+  },
+  "Warn": {
+   "light": "#BF490A",
+   "lightHC": "#8C3607",
+   "dark": "#FF9F43",
+   "darkHC": "#FF9F43"
+  },
+  "Good": {
+   "light": "#267F36",
+   "lightHC": "#1C5D28",
+   "dark": "#51CF66",
+   "darkHC": "#51CF66"
+  },
+  "bg": {
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  }
+ }
+}

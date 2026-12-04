@@ -1,0 +1,1332 @@
+diff --git a/Jujob/AppContentViews/AchievementsView.swift b/Jujob/AppContentViews/AchievementsView.swift
+index 9665ef0..3c9539e 100644
+--- a/Jujob/AppContentViews/AchievementsView.swift
++++ b/Jujob/AppContentViews/AchievementsView.swift
+@@ -18,7 +18,7 @@ struct AchievementsView: View {
+     var body: some View {
+         NavigationView {
+             ZStack {
+-                Color(#colorLiteral(red: 0.1350388601, green: 0.1350388601, blue: 0.1350388601, alpha: 1))
++                JujobPalette.night
+                     .edgesIgnoringSafeArea(.all)
+ 
+                 ScrollView {
+@@ -64,7 +64,7 @@ struct AchievementsView: View {
+         HStack(alignment: .top, spacing: 12) {
+             Image(systemName: "trophy.fill")
+                 .font(.title2)
+-                .foregroundColor(.orange)
++                .foregroundColor(JujobPalette.star)
+                 .accessibilityHidden(true)
+             VStack(alignment: .leading, spacing: 8) {
+                 Text("7일 연속으로 주접을 받았어요")
+@@ -72,7 +72,7 @@ struct AchievementsView: View {
+                     .foregroundColor(.white)
+                 Text("오래 둘 위젯이니 내 홈 화면에 어울리게 꾸며 보세요.")
+                     .font(.body)
+-                    .foregroundColor(.gray)
++                    .foregroundColor(JujobPalette.whisper)
+                     .fixedSize(horizontal: false, vertical: true)
+                 Button {
+                     streakCardDismissed = true
+@@ -80,7 +80,7 @@ struct AchievementsView: View {
+                 } label: {
+                     Text("오늘의 주접 Pro 보기").font(.body.weight(.semibold))
+                 }
+-                .tint(.orange)
++                .tint(JujobPalette.heart)
+             }
+             Spacer(minLength: 0)
+             Button {
+@@ -88,14 +88,14 @@ struct AchievementsView: View {
+             } label: {
+                 Image(systemName: "xmark")
+                     .font(.body)
+-                    .foregroundColor(.gray)
++                    .foregroundColor(JujobPalette.whisper)
+             }
+             .accessibilityLabel(Text("닫기"))
+         }
+         .padding()
+         .background(
+             RoundedRectangle(cornerRadius: 15)
+-                .fill(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)))
++                .fill(JujobPalette.nightCard)
+         )
+     }
+ 
+@@ -112,14 +112,14 @@ struct AchievementsView: View {
+                     title: String(localized: "현재 연속"),
+                     value: "\(preferencesManager.dailyStreak.currentStreak)",
+                     icon: "flame.fill",
+-                    color: .orange
++                    color: JujobPalette.glow
+                 )
+ 
+                 StreakCard(
+                     title: String(localized: "최고 기록"),
+                     value: "\(preferencesManager.dailyStreak.longestStreak)",
+                     icon: "star.fill",
+-                    color: .yellow
++                    color: JujobPalette.star
+                 )
+             }
+ 
+@@ -133,7 +133,7 @@ struct AchievementsView: View {
+         .padding()
+         .background(
+             RoundedRectangle(cornerRadius: 20)
+-                .fill(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)))
++                .fill(JujobPalette.nightCard)
+         )
+     }
+ 
+@@ -171,14 +171,14 @@ struct StreakCard: View {
+ 
+             Text(title)
+                 .font(.system(.subheadline))
+-                .foregroundColor(.gray)
++                .foregroundColor(JujobPalette.whisper)
+         }
+         .frame(maxWidth: .infinity)
+         .padding(.vertical, 20)
+         .accessibilityElement(children: .combine)
+         .background(
+             RoundedRectangle(cornerRadius: 15)
+-                .fill(Color(#colorLiteral(red: 0.1764705926, green: 0.1921568662, blue: 0.2078431398, alpha: 1)))
++                .fill(JujobPalette.nightTile)
+         )
+     }
+ }
+@@ -197,12 +197,12 @@ struct AchievementCard: View {
+         HStack(spacing: 15) {
+             ZStack {
+                 Circle()
+-                    .fill(achievement.isUnlocked ? Color.yellow.opacity(0.3) : Color.gray.opacity(0.3))
++                    .fill(achievement.isUnlocked ? JujobPalette.star.opacity(0.3) : Color.gray.opacity(0.3))
+                     .frame(width: 60, height: 60)
+ 
+                 Image(systemName: achievement.isUnlocked ? "trophy.fill" : "lock.fill")
+                     .font(.system(size: 28))
+-                    .foregroundColor(achievement.isUnlocked ? .yellow : .gray)
++                    .foregroundColor(achievement.isUnlocked ? JujobPalette.star : .gray)
+             }
+ 
+             VStack(alignment: .leading, spacing: 5) {
+@@ -212,12 +212,12 @@ struct AchievementCard: View {
+ 
+                 Text(achievement.description)
+                     .font(.system(.subheadline))
+-                    .foregroundColor(.gray)
++                    .foregroundColor(JujobPalette.whisper)
+ 
+                 if achievement.isUnlocked, let date = formattedDate {
+                     Text(date)
+                         .font(.system(.caption))
+-                        .foregroundColor(.blue)
++                        .foregroundColor(JujobPalette.star)
+                 }
+             }
+ 
+@@ -226,11 +226,11 @@ struct AchievementCard: View {
+         .padding()
+         .background(
+             RoundedRectangle(cornerRadius: 15)
+-                .fill(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)))
++                .fill(JujobPalette.nightCard)
+         )
+         .overlay(
+             RoundedRectangle(cornerRadius: 15)
+-                .stroke(achievement.isUnlocked ? Color.yellow.opacity(0.5) : Color.clear, lineWidth: 2)
++                .stroke(achievement.isUnlocked ? JujobPalette.star.opacity(0.5) : Color.clear, lineWidth: 2)
+         )
+         .accessibilityElement(children: .combine)
+     }
+diff --git a/Jujob/AppContentViews/FavoritesView.swift b/Jujob/AppContentViews/FavoritesView.swift
+index dc60d14..661adc3 100644
+--- a/Jujob/AppContentViews/FavoritesView.swift
++++ b/Jujob/AppContentViews/FavoritesView.swift
+@@ -15,7 +15,7 @@ struct FavoritesView: View {
+     var body: some View {
+         NavigationView {
+             ZStack {
+-                Color(#colorLiteral(red: 0.1350388601, green: 0.1350388601, blue: 0.1350388601, alpha: 1))
++                JujobPalette.night
+                     .edgesIgnoringSafeArea(.all)
+ 
+                 if preferencesManager.favoriteQuotes.isEmpty {
+@@ -72,7 +72,7 @@ struct FavoritesView: View {
+         VStack(spacing: 20) {
+             Image(systemName: "star.fill")
+                 .font(.system(size: 60))
+-                .foregroundColor(.yellow)
++                .foregroundColor(JujobPalette.star)
+                 .accessibilityHidden(true)
+ 
+             Text("즐겨찾기가 비어있어요")
+@@ -125,7 +125,7 @@ struct FavoriteQuoteCard: View {
+                     preferencesManager.toggleFavorite(quoteText: quoteText)
+                 }) {
+                     Image(systemName: "star.fill")
+-                        .foregroundColor(.yellow)
++                        .foregroundColor(JujobPalette.star)
+                 }
+                 .accessibilityLabel(Text("즐겨찾기"))
+                 .accessibilityAddTraits(.isSelected)
+@@ -134,7 +134,7 @@ struct FavoriteQuoteCard: View {
+         .padding()
+         .background(
+             RoundedRectangle(cornerRadius: 15)
+-                .fill(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)))
++                .fill(JujobPalette.nightCard)
+         )
+     }
+ }
+diff --git a/Jujob/AppContentViews/HistoryView.swift b/Jujob/AppContentViews/HistoryView.swift
+index db9e142..b954b23 100644
+--- a/Jujob/AppContentViews/HistoryView.swift
++++ b/Jujob/AppContentViews/HistoryView.swift
+@@ -15,7 +15,7 @@ struct HistoryView: View {
+     var body: some View {
+         NavigationView {
+             ZStack {
+-                Color(#colorLiteral(red: 0.1350388601, green: 0.1350388601, blue: 0.1350388601, alpha: 1))
++                JujobPalette.night
+                     .edgesIgnoringSafeArea(.all)
+ 
+                 if preferencesManager.quoteHistory.isEmpty {
+@@ -123,7 +123,7 @@ struct HistoryQuoteCard: View {
+                     preferencesManager.toggleFavorite(quoteText: history.quoteText)
+                 }) {
+                     Image(systemName: preferencesManager.isFavorite(quoteText: history.quoteText) ? "star.fill" : "star")
+-                        .foregroundColor(.yellow)
++                        .foregroundColor(JujobPalette.star)
+                 }
+                 .accessibilityLabel(Text("즐겨찾기"))
+                 .accessibilityAddTraits(preferencesManager.isFavorite(quoteText: history.quoteText) ? .isSelected : [])
+@@ -132,7 +132,7 @@ struct HistoryQuoteCard: View {
+         .padding()
+         .background(
+             RoundedRectangle(cornerRadius: 15)
+-                .fill(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)))
++                .fill(JujobPalette.nightCard)
+         )
+     }
+ }
+diff --git a/Jujob/AppContentViews/MainContentView.swift b/Jujob/AppContentViews/MainContentView.swift
+index 4bc525c..d046766 100644
+--- a/Jujob/AppContentViews/MainContentView.swift
++++ b/Jujob/AppContentViews/MainContentView.swift
+@@ -218,7 +218,7 @@ struct MainContentView: View {
+         }
+         .padding([.leading, .trailing], 30)
+         .foregroundColor(.white)
+-        .background(RoundedCorner(radius: 35, corners: [.topLeft, .topRight]).foregroundColor(Color(#colorLiteral(red: 0.1350388601, green: 0.1350388601, blue: 0.1350388601, alpha: 1))))
++        .background(RoundedCorner(radius: 35, corners: [.topLeft, .topRight]).foregroundColor(JujobPalette.night))
+         .edgesIgnoringSafeArea(.bottom)
+     }
+ 
+@@ -270,7 +270,7 @@ struct MainContentView: View {
+                 FeatureButton(
+                     icon: "star.fill",
+                     title: String(localized: "즐겨찾기"),
+-                    color: .yellow
++                    color: JujobPalette.star
+                 ) {
+                     actionSheet = .favorites
+                 }
+@@ -278,7 +278,7 @@ struct MainContentView: View {
+                 FeatureButton(
+                     icon: "clock.fill",
+                     title: String(localized: "히스토리"),
+-                    color: .green
++                    color: JujobPalette.fresh
+                 ) {
+                     actionSheet = .history
+                 }
+@@ -286,7 +286,7 @@ struct MainContentView: View {
+                 FeatureButton(
+                     icon: "trophy.fill",
+                     title: String(localized: "나의 기록"),
+-                    color: .orange
++                    color: JujobPalette.star
+                 ) {
+                     actionSheet = .achievements
+                 }
+@@ -302,13 +302,13 @@ struct MainContentView: View {
+                 FeatureButton(
+                     icon: "arrow.right.circle.fill",
+                     title: String(localized: "다음 주접"),
+-                    color: .cyan
++                    color: JujobPalette.heart
+                 ) {
+                     manager.loadNextQuote()
+                 }
+             }
+             .padding()
+-            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1))))
++            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(JujobPalette.nightCard))
+         }
+     }
+ 
+@@ -394,7 +394,7 @@ struct MainContentView: View {
+                 }
+             }
+             .padding()
+-            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1))))
++            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(JujobPalette.nightCard))
+         }
+     }
+ 
+@@ -444,7 +444,7 @@ struct MainContentView: View {
+                 TextAlignmentPicker(selection: $textAlignmentIndex, manager: manager)
+             }
+             .padding()
+-            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1))))
++            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(JujobPalette.nightCard))
+         }
+     }
+ 
+@@ -494,7 +494,7 @@ struct MainContentView: View {
+                 }
+             }
+             .padding()
+-            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1))))
++            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(JujobPalette.nightCard))
+         }
+     }
+ 
+@@ -505,7 +505,7 @@ struct MainContentView: View {
+                 .padding(.bottom, 10)
+             ProSettingsSection { actionSheet = .graduation }
+                 .padding()
+-                .background(RoundedRectangle(cornerRadius: 15).foregroundColor(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1))))
++                .background(RoundedRectangle(cornerRadius: 15).foregroundColor(JujobPalette.nightCard))
+         }
+     }
+ 
+@@ -536,7 +536,7 @@ struct MainContentView: View {
+                     HStack {
+                         Image(systemName: "paperplane")
+                             .font(.system(size: 18))
+-                            .foregroundColor(.pink)
++                            .foregroundColor(JujobPalette.heart)
+                             .frame(width: 28)
+                         Text("인스타그램 DM (@lee25_ios)")
+                             .foregroundColor(.white)
+@@ -552,7 +552,7 @@ struct MainContentView: View {
+                 JujobVaultRow()
+             }
+             .padding()
+-            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1))))
++            .background(RoundedRectangle(cornerRadius: 15).foregroundColor(JujobPalette.nightCard))
+         }
+     }
+ }
+@@ -594,7 +594,7 @@ struct FeatureButton: View {
+             .padding(.vertical, 4)
+             .background(
+                 RoundedRectangle(cornerRadius: 12)
+-                    .fill(Color(#colorLiteral(red: 0.1764705926, green: 0.1921568662, blue: 0.2078431398, alpha: 1)))
++                    .fill(JujobPalette.nightTile)
+             )
+         }
+     }
+@@ -657,3 +657,25 @@ struct ContentView_Previews: PreviewProvider {
+         }
+     }
+ }
++
++// MARK: - 앱 색
++/// 오늘의 주접 색. 꾸미기 판 · 시트는 밝은 모드에서도 늘 밤색이라, 글자 색은 밤 바탕 기준으로 고르고
++/// 고대비에서는 더 밝게(바탕은 더 어둡게) 바뀐다. 사용자가 고르는 위젯 그라데이션 색은 여기 없다.
++enum JujobPalette {
++    /// 하트 분홍 — 앱 아이콘 색. 다음 주접 · Pro · 응원 같은 앱의 단추와 글자
++    static let heart = Color("Heart")
++    /// 하트 분홍 단추 위 글자 (아주 짙은 자주)
++    static let onHeart = Color("OnHeart")
++    /// 반짝이 금색 — 즐겨찾기 별 · 트로피 · 업적
++    static let star = Color("Star")
++    /// 불꽃 귤색 — 연속 기록 · 알림 글
++    static let glow = Color("Glow")
++    /// 새싹 초록 — 히스토리 · 복원
++    static let fresh = Color("Fresh")
++    /// 밤 바탕 위 흐린 글자
++    static let whisper = Color("Whisper")
++    /// 꾸미기 판 바탕 · 그 위 카드 · 카드 안 단추
++    static let night = Color("Night")
++    static let nightCard = Color("NightCard")
++    static let nightTile = Color("NightTile")
++}
+diff --git a/Jujob/AppContentViews/MoodSelectionView.swift b/Jujob/AppContentViews/MoodSelectionView.swift
+index f8fc10a..eabfe4e 100644
+--- a/Jujob/AppContentViews/MoodSelectionView.swift
++++ b/Jujob/AppContentViews/MoodSelectionView.swift
+@@ -19,7 +19,7 @@ struct MoodSelectionView: View {
+     var body: some View {
+         NavigationView {
+             ZStack {
+-                Color(#colorLiteral(red: 0.1350388601, green: 0.1350388601, blue: 0.1350388601, alpha: 1))
++                JujobPalette.night
+                     .edgesIgnoringSafeArea(.all)
+ 
+                 ScrollView {
+@@ -138,7 +138,7 @@ struct CategoryCard: View {
+                             endPoint: .bottomTrailing
+                         )
+                         : LinearGradient(
+-                            colors: [Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)), Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1))],
++                            colors: [JujobPalette.nightCard, JujobPalette.nightCard],
+                             startPoint: .topLeading,
+                             endPoint: .bottomTrailing
+                         )
+diff --git a/Jujob/AppContentViews/ProPaywallView.swift b/Jujob/AppContentViews/ProPaywallView.swift
+index d9d05ae..3b34549 100644
+--- a/Jujob/AppContentViews/ProPaywallView.swift
++++ b/Jujob/AppContentViews/ProPaywallView.swift
+@@ -44,14 +44,14 @@ struct ProPaywallView: View {
+                     if pro.hasPro {
+                         Label("오늘의 주접 Pro를 쓰고 있어요. 고마워요.", systemImage: "checkmark.seal.fill")
+                             .font(.body.weight(.semibold))
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(JujobPalette.heart)
+                     } else {
+                         plans
+                     }
+                     if let message = pro.failureMessage, !pro.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(JujobPalette.glow)
+                             .fixedSize(horizontal: false, vertical: true)
+                     }
+                     legal
+@@ -78,7 +78,7 @@ struct ProPaywallView: View {
+             }
+             .task { await loadPlans() }
+         }
+-        .tint(.orange)
++        .tint(JujobPalette.heart)
+     }
+ 
+     // MARK: 머리
+@@ -88,7 +88,7 @@ struct ProPaywallView: View {
+             if let lead = momentLead {
+                 Text(lead)
+                     .font(.title3.weight(.semibold))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(JujobPalette.heart)
+                     .fixedSize(horizontal: false, vertical: true)
+             }
+             ProPreviewCard(moment: moment)
+@@ -172,7 +172,7 @@ struct ProPaywallView: View {
+             .multilineTextAlignment(.center)
+             Group {
+                 if let pro {
+-                    pro.foregroundStyle(.orange)
++                    pro.foregroundStyle(JujobPalette.heart)
+                 } else {
+                     check
+                 }
+@@ -182,7 +182,7 @@ struct ProPaywallView: View {
+             .multilineTextAlignment(.center)
+         }
+         .font(.body.weight(highlighted ? .semibold : .regular))
+-        .foregroundStyle(highlighted ? Color.orange : .primary)
++        .foregroundStyle(highlighted ? JujobPalette.heart : .primary)
+         .accessibilityElement(children: .ignore)
+         .accessibilityLabel(Text(title))
+         .accessibilityValue(Text("Pro에서 열려요"))
+@@ -191,7 +191,7 @@ struct ProPaywallView: View {
+     private var check: some View {
+         Image(systemName: "checkmark")
+             .font(.body.weight(.bold))
+-            .foregroundStyle(.orange)
++            .foregroundStyle(JujobPalette.heart)
+             .frame(minWidth: 44)
+     }
+ 
+@@ -241,7 +241,7 @@ struct ProPaywallView: View {
+                 Text(title).foregroundStyle(.primary)
+                 Spacer()
+                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+-                    .foregroundStyle(selected ? Color.orange : .secondary)
++                    .foregroundStyle(selected ? JujobPalette.heart : .secondary)
+                     .accessibilityHidden(true)
+             }
+             .frame(minHeight: 44)
+@@ -275,9 +275,9 @@ struct ProPaywallView: View {
+         } label: {
+             Group {
+                 if pro.isWorking {
+-                    ProgressView().tint(.white)
++                    ProgressView().tint(JujobPalette.onHeart)
+                 } else {
+-                    Text(buyTitle).font(.headline)
++                    Text(buyTitle).font(.headline).foregroundStyle(JujobPalette.onHeart)
+                 }
+             }
+             .frame(maxWidth: .infinity, minHeight: 32)
+@@ -416,7 +416,7 @@ struct ProSettingsSection: View {
+         VStack(spacing: 20) {
+             if !pro.hasPro {
+                 Button { pro.present(.settings) } label: {
+-                    row(icon: "sparkles", color: .orange) {
++                    row(icon: "sparkles", color: JujobPalette.heart) {
+                         Text("글꼴 13종 · 배경 이미지 · 배경 색 · 글자 색 · 행간")
+                             .font(.body)
+                             .fixedSize(horizontal: false, vertical: true)
+@@ -432,7 +432,7 @@ struct ProSettingsSection: View {
+                 }
+                 Divider().background(Color.white)
+                 Button(action: showGraduation) {
+-                    row(icon: "graduationcap", color: .orange) { Text(LeeoLadderText.switchToLifetimeEntry) }
++                    row(icon: "graduationcap", color: JujobPalette.heart) { Text(LeeoLadderText.switchToLifetimeEntry) }
+                 }
+             } else {
+                 // 유료 다운로드로 산 사람 · 가족 공유로 받은 사람.
+@@ -445,7 +445,7 @@ struct ProSettingsSection: View {
+                     restoreMessage = pro.hasPro ? nil : pro.failureMessage
+                 }
+             } label: {
+-                row(icon: "arrow.clockwise", color: .green) { Text("구매 복원") }
++                row(icon: "arrow.clockwise", color: JujobPalette.fresh) { Text("구매 복원") }
+             }
+             .disabled(pro.isWorking)
+             if let restoreMessage {
+@@ -464,7 +464,7 @@ struct ProSettingsSection: View {
+         HStack {
+             Image(systemName: "checkmark.seal.fill")
+                 .font(.system(size: 18))
+-                .foregroundColor(.orange)
++                .foregroundColor(JujobPalette.heart)
+                 .frame(width: 28)
+                 .accessibilityHidden(true)
+             Text(title).font(.body.weight(.semibold))
+@@ -503,7 +503,7 @@ struct ProBadge: View {
+             Image(systemName: "lock.fill")
+         }
+         .font(.body.weight(.semibold))
+-        .foregroundColor(.orange)
++        .foregroundColor(JujobPalette.heart)
+         .accessibilityElement(children: .ignore)
+         .accessibilityLabel(Text("Pro에서 열려요"))
+     }
+diff --git a/Jujob/AppContentViews/UserNameSettingView.swift b/Jujob/AppContentViews/UserNameSettingView.swift
+index 46cb443..da78087 100644
+--- a/Jujob/AppContentViews/UserNameSettingView.swift
++++ b/Jujob/AppContentViews/UserNameSettingView.swift
+@@ -15,7 +15,7 @@ struct UserNameSettingView: View {
+     var body: some View {
+         NavigationView {
+             ZStack {
+-                Color(#colorLiteral(red: 0.1350388601, green: 0.1350388601, blue: 0.1350388601, alpha: 1))
++                JujobPalette.night
+                     .edgesIgnoringSafeArea(.all)
+ 
+                 VStack(spacing: 30) {
+@@ -65,7 +65,7 @@ struct UserNameSettingView: View {
+             .padding()
+             .background(
+                 RoundedRectangle(cornerRadius: 12)
+-                    .fill(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)))
++                    .fill(JujobPalette.nightCard)
+             )
+             .overlay(
+                 RoundedRectangle(cornerRadius: 12)
+@@ -136,7 +136,7 @@ struct PreviewQuote: View {
+         .padding()
+         .background(
+             RoundedRectangle(cornerRadius: 12)
+-                .fill(Color(#colorLiteral(red: 0.2549019754, green: 0.2745098174, blue: 0.3019607961, alpha: 1)))
++                .fill(JujobPalette.nightCard)
+         )
+     }
+ }
+diff --git a/Jujob/AppDelegate/JujobTipJar.swift b/Jujob/AppDelegate/JujobTipJar.swift
+index d494676..0988e0e 100644
+--- a/Jujob/AppDelegate/JujobTipJar.swift
++++ b/Jujob/AppDelegate/JujobTipJar.swift
+@@ -77,7 +77,7 @@ struct JujobTipJarRow: View {
+                     HStack {
+                         Image(systemName: "heart.fill")
+                             .font(.system(size: 18))
+-                            .foregroundColor(.orange)
++                            .foregroundColor(JujobPalette.heart)
+                             .frame(width: 28)
+                         Text(LeeoTipText.entry)
+                             .foregroundColor(.white)
+@@ -116,7 +116,7 @@ struct JujobVaultRow: View {
+                 HStack {
+                     Image(systemName: "externaldrive.badge.timemachine")
+                         .font(.system(size: 18))
+-                        .foregroundColor(.green)
++                        .foregroundColor(JujobPalette.fresh)
+                         .frame(width: 28)
+                     Text(LeeoVaultText.entry)
+                         .foregroundColor(.white)
+diff --git a/Jujob/Assets.xcassets/Fresh.colorset/Contents.json b/Jujob/Assets.xcassets/Fresh.colorset/Contents.json
+new file mode 100644
+index 0000000..6cba4dc
+--- /dev/null
++++ b/Jujob/Assets.xcassets/Fresh.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6E",
++          "green": "0xDC",
++          "blue": "0x8A"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA6",
++          "green": "0xEB",
++          "blue": "0xB6"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6E",
++          "green": "0xDC",
++          "blue": "0x8A"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA6",
++          "green": "0xEB",
++          "blue": "0xB6"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/Glow.colorset/Contents.json b/Jujob/Assets.xcassets/Glow.colorset/Contents.json
+new file mode 100644
+index 0000000..89b3918
+--- /dev/null
++++ b/Jujob/Assets.xcassets/Glow.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA8",
++          "blue": "0x67"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xCB",
++          "blue": "0xA3"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA8",
++          "blue": "0x67"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xCB",
++          "blue": "0xA3"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/Heart.colorset/Contents.json b/Jujob/Assets.xcassets/Heart.colorset/Contents.json
+new file mode 100644
+index 0000000..1b42d28
+--- /dev/null
++++ b/Jujob/Assets.xcassets/Heart.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9A",
++          "blue": "0xAF"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC2",
++          "blue": "0xCF"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9A",
++          "blue": "0xAF"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC2",
++          "blue": "0xCF"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/Night.colorset/Contents.json b/Jujob/Assets.xcassets/Night.colorset/Contents.json
+new file mode 100644
+index 0000000..532b409
+--- /dev/null
++++ b/Jujob/Assets.xcassets/Night.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x23",
++          "green": "0x23",
++          "blue": "0x23"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x14",
++          "green": "0x14",
++          "blue": "0x14"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x23",
++          "green": "0x23",
++          "blue": "0x23"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x14",
++          "green": "0x14",
++          "blue": "0x14"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/NightCard.colorset/Contents.json b/Jujob/Assets.xcassets/NightCard.colorset/Contents.json
+new file mode 100644
+index 0000000..261f243
+--- /dev/null
++++ b/Jujob/Assets.xcassets/NightCard.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x41",
++          "green": "0x46",
++          "blue": "0x4D"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2E",
++          "green": "0x32",
++          "blue": "0x38"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x41",
++          "green": "0x46",
++          "blue": "0x4D"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2E",
++          "green": "0x32",
++          "blue": "0x38"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/NightTile.colorset/Contents.json b/Jujob/Assets.xcassets/NightTile.colorset/Contents.json
+new file mode 100644
+index 0000000..4c646d1
+--- /dev/null
++++ b/Jujob/Assets.xcassets/NightTile.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x31",
++          "blue": "0x35"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1F",
++          "green": "0x22",
++          "blue": "0x26"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2D",
++          "green": "0x31",
++          "blue": "0x35"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1F",
++          "green": "0x22",
++          "blue": "0x26"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/OnHeart.colorset/Contents.json b/Jujob/Assets.xcassets/OnHeart.colorset/Contents.json
+new file mode 100644
+index 0000000..a73e9fc
+--- /dev/null
++++ b/Jujob/Assets.xcassets/OnHeart.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2A",
++          "green": "0x07",
++          "blue": "0x10"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2A",
++          "green": "0x07",
++          "blue": "0x10"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2A",
++          "green": "0x07",
++          "blue": "0x10"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2A",
++          "green": "0x07",
++          "blue": "0x10"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/Star.colorset/Contents.json b/Jujob/Assets.xcassets/Star.colorset/Contents.json
+new file mode 100644
+index 0000000..6d4e055
+--- /dev/null
++++ b/Jujob/Assets.xcassets/Star.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD3",
++          "blue": "0x5C"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xE5",
++          "blue": "0x9E"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD3",
++          "blue": "0x5C"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xE5",
++          "blue": "0x9E"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Jujob/Assets.xcassets/Whisper.colorset/Contents.json b/Jujob/Assets.xcassets/Whisper.colorset/Contents.json
+new file mode 100644
+index 0000000..9ba5fe9
+--- /dev/null
++++ b/Jujob/Assets.xcassets/Whisper.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB4",
++          "green": "0xB8",
++          "blue": "0xBF"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD3",
++          "green": "0xD6",
++          "blue": "0xDB"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB4",
++          "green": "0xB8",
++          "blue": "0xBF"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD3",
++          "green": "0xD6",
++          "blue": "0xDB"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file

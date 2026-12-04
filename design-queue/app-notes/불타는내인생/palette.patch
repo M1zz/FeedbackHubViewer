@@ -1,0 +1,582 @@
+diff --git a/BurningParchment/Assets.xcassets/AccentColor.colorset/Contents.json b/BurningParchment/Assets.xcassets/AccentColor.colorset/Contents.json
+index 983b44b..271f67a 100644
+--- a/BurningParchment/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/BurningParchment/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,38 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.075",
+-          "green" : "0.302",
+-          "red" : "0.678"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.612",
++          "green": "0.263",
++          "blue": "0.063",
++          "alpha": "1.000"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     },
+     {
+-      "appearances" : [
++      "appearances": [
+         {
+-          "appearance" : "luminosity",
+-          "value" : "dark"
++          "appearance": "contrast",
++          "value": "high"
+         }
+       ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.200",
+-          "green" : "0.500",
+-          "red" : "1.000"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.443",
++          "green": "0.188",
++          "blue": "0.039",
++          "alpha": "1.000"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "0.502",
++          "blue": "0.200",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "0.502",
++          "blue": "0.200",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/BurningParchment/Assets.xcassets/FlameEmber.colorset/Contents.json b/BurningParchment/Assets.xcassets/FlameEmber.colorset/Contents.json
+new file mode 100644
+index 0000000..7f25c7e
+--- /dev/null
++++ b/BurningParchment/Assets.xcassets/FlameEmber.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.612",
++          "green": "0.263",
++          "blue": "0.063",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.443",
++          "green": "0.188",
++          "blue": "0.039",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "0.502",
++          "blue": "0.200",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "0.651",
++          "blue": "0.420",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BurningParchment/Assets.xcassets/FlameOnEmber.colorset/Contents.json b/BurningParchment/Assets.xcassets/FlameOnEmber.colorset/Contents.json
+new file mode 100644
+index 0000000..a255298
+--- /dev/null
++++ b/BurningParchment/Assets.xcassets/FlameOnEmber.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "0.984",
++          "blue": "0.961",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "1.000",
++          "blue": "1.000",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.000",
++          "green": "0.000",
++          "blue": "0.000",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.000",
++          "green": "0.000",
++          "blue": "0.000",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BurningParchment/Assets.xcassets/FlameScorch.colorset/Contents.json b/BurningParchment/Assets.xcassets/FlameScorch.colorset/Contents.json
+new file mode 100644
+index 0000000..d25470f
+--- /dev/null
++++ b/BurningParchment/Assets.xcassets/FlameScorch.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.690",
++          "green": "0.133",
++          "blue": "0.180",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.494",
++          "green": "0.078",
++          "blue": "0.125",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "0.431",
++          "blue": "0.478",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "1.000",
++          "green": "0.639",
++          "blue": "0.671",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BurningParchment/Assets.xcassets/FlameSprout.colorset/Contents.json b/BurningParchment/Assets.xcassets/FlameSprout.colorset/Contents.json
+new file mode 100644
+index 0000000..194ab78
+--- /dev/null
++++ b/BurningParchment/Assets.xcassets/FlameSprout.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.090",
++          "green": "0.400",
++          "blue": "0.184",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.055",
++          "green": "0.290",
++          "blue": "0.129",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.302",
++          "green": "0.780",
++          "blue": "0.420",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0.545",
++          "green": "0.878",
++          "blue": "0.624",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BurningParchment/Theme/Theme.swift b/BurningParchment/Theme/Theme.swift
+index cb8f4be..dfde6a2 100644
+--- a/BurningParchment/Theme/Theme.swift
++++ b/BurningParchment/Theme/Theme.swift
+@@ -119,23 +119,15 @@ extension Color {
+ 
+     // MARK: 강조 (불씨)
+ 
+-    /// 예전의 `.orange` 자리. 다크에서는 SwiftUI 의 orange 를 그대로 되돌려 주므로
+-    /// 기존 화면과 완전히 같다. 라이트에서는 미색 위에서 읽히도록 태운 주황으로 낮춘다.
+-    /// 대비 증가에서는 다크는 더 밝게, 라이트는 더 짙게 태운다.
+-    static let ember = Color(UIColor { t in
+-        let high = t.accessibilityContrast == .high
+-        if t.userInterfaceStyle == .dark {
+-            return high ? rgb(1.0, 0.72, 0.38) : UIColor(Color.orange).resolvedColor(with: t)
+-        }
+-        return high ? rgb(0.52, 0.20, 0.02) : rgb(0.678, 0.302, 0.075)
+-    })
++    // 글자로 쓰는 색은 에셋(Flame*.colorset)에 네 모양(라이트 · 다크 · 각 대비 증가)으로 둔다.
++    // 미색 · 검정 · 그 위 카드 어디서나 4.5:1, 대비 증가에서 7:1 을 넘는다.
+ 
+-    /// 경고·만료처럼 붉은 강조. (불꽃 그라디언트의 빨강과는 다른 용도다)
+-    static let emberDeep = Color(UIColor { t in
+-        t.userInterfaceStyle == .dark
+-            ? UIColor(Color.red).resolvedColor(with: t)
+-            : rgb(0.604, 0.169, 0.078)
+-    })
++    /// 불씨 — 앱 색. 글자 · 아이콘 · 선택 테두리. AccentColor 와 같은 값이다.
++    static let ember = Color("FlameEmber")
++
++    /// 그을음 — 경고 · 만료처럼 붉은 강조. 불씨(주황)와 밝기가 같고 색만 다홍이다.
++    /// (불꽃 그라디언트의 빨강과는 다른 용도다)
++    static let emberDeep = Color("FlameScorch")
+ 
+     /// 배경에 깔리는 은은한 불빛. 라이트에서는 알파를 크게 낮춰 둔다 —
+     /// 미색 바탕에 주황을 진하게 얹으면 화면이 탁해진다. 호출부의
+@@ -155,17 +147,12 @@ extension Color {
+ 
+     /// 강조색 위에 얹는 글자 (선택된 캡슐 안의 글자 등).
+     /// 다크에서는 검정이었고, 라이트에서도 태운 주황 위라면 여전히 밝은 쪽이 낫다.
+-    static let onEmber = dynamic(
+-        light: rgb(0.988, 0.973, 0.945),
+-        dark:  rgb(0, 0, 0)
+-    )
++    /// 불씨를 꽉 채운 바탕 위의 글자는 흰색 대신 늘 이 색을 쓴다 (다크 불씨 위 흰 글자는 2.6:1 이었다).
++    static let onEmber = Color("FlameOnEmber")
+ 
+-    /// 저장 완료 같은 긍정 신호. 미색 바탕에서는 밝은 초록이 거의 안 보이므로
++    /// 새싹 — 저장 완료 같은 긍정 신호. 미색 바탕에서는 밝은 초록이 거의 안 보이므로
+     /// 라이트 쪽을 훨씬 짙게 잡는다.
+-    static let successInk = dynamic(
+-        light: rgb(0.106, 0.451, 0.216),
+-        dark:  rgb(0.30, 0.78, 0.42)
+-    )
++    static let successInk = Color("FlameSprout")
+ 
+     /// 떠 있는 요소의 그림자. 라이트에서는 훨씬 옅어야 한다.
+     static let appShadow = dynamic(
+diff --git a/BurningParchment/Views/PaywallArt.swift b/BurningParchment/Views/PaywallArt.swift
+index d05d9b3..cf8e89f 100644
+--- a/BurningParchment/Views/PaywallArt.swift
++++ b/BurningParchment/Views/PaywallArt.swift
+@@ -43,7 +43,7 @@ private struct ArtBadge: View {
+                 Text(verbatim: text).font(.headline.weight(.heavy))
+             }
+         }
+-        .foregroundStyle(.white)
++        .foregroundStyle(Color.onEmber)
+         .frame(minWidth: 44, minHeight: 44)
+         .padding(.horizontal, symbol == nil && text.count > 1 ? 6 : 0)
+         .background(Color.ember, in: Capsule())
+@@ -143,7 +143,7 @@ struct FreeTimeArt: View {
+         .overlay(alignment: .topTrailing) {
+             Image(systemName: "flame.fill")
+                 .font(.title2)
+-                .foregroundStyle(.white)
++                .foregroundStyle(Color.onEmber)
+                 .frame(width: 44, height: 44)
+                 .background(Color.ember, in: Circle())
+                 .offset(x: 12, y: -12)
+@@ -328,7 +328,7 @@ struct PlusAllArt: View {
+                         .background(ArtPaper(corner: 14))
+                 }
+             }
+-            Image(systemName: "checkmark.seal.fill").font(.title).foregroundStyle(.green)
++            Image(systemName: "checkmark.seal.fill").font(.title).foregroundStyle(Color.successInk)
+         }
+         .padding(16)
+     }
+diff --git a/BurningParchment/Views/ReflectionInputView.swift b/BurningParchment/Views/ReflectionInputView.swift
+index aeb6759..38e79d8 100644
+--- a/BurningParchment/Views/ReflectionInputView.swift
++++ b/BurningParchment/Views/ReflectionInputView.swift
+@@ -291,7 +291,7 @@ struct ReflectionInputView: View {
+                 Image(systemName: "checkmark")
+                     .scaledFont(size: 11, weight: .semibold)
+             }
+-            .foregroundColor(.white)
++            .foregroundColor(.onEmber)
+             .padding(.horizontal, 14)
+             .padding(.vertical, 7)
+             .background(
+diff --git a/BurningParchment/Views/ReflectionUrnView.swift b/BurningParchment/Views/ReflectionUrnView.swift
+index f9956d7..17072ec 100644
+--- a/BurningParchment/Views/ReflectionUrnView.swift
++++ b/BurningParchment/Views/ReflectionUrnView.swift
+@@ -483,12 +483,12 @@ struct ReflectionUrnView: View {
+                 Button { showInput = true } label: {
+                     Image(systemName: "square.and.pencil")
+                         .scaledFont(size: 20, weight: .semibold)
+-                        .foregroundColor(.white)
++                        .foregroundColor(.onEmber)
+                         .frame(width: 56, height: 56)
+                         .background(
+                             Circle()
+                                 .fill(LinearGradient(
+-                                    colors: [Color.ember, Color(red: 0.85, green: 0.40, blue: 0.20)],
++                                    colors: [Color.ember, Color.ember.opacity(0.85)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing
+                                 ))
+                         )
+diff --git a/BurningParchment/Views/UrnVisuals.swift b/BurningParchment/Views/UrnVisuals.swift
+index 801588f..b18b5cc 100644
+--- a/BurningParchment/Views/UrnVisuals.swift
++++ b/BurningParchment/Views/UrnVisuals.swift
+@@ -261,7 +261,7 @@ struct AshUrnButton: View {
+                 if count > 0 {
+                     Text("\(count)")
+                         .scaledFont(size: 9, weight: .bold)
+-                        .foregroundColor(.white)
++                        .foregroundColor(.onEmber)
+                         .padding(.horizontal, 4)
+                         .padding(.vertical, 1)
+                         .background(Capsule().fill(Color.ember))

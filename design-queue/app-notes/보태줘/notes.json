@@ -1,0 +1,81 @@
+{
+ "app": "보내죠",
+ "screens": [
+  "home",
+  "album"
+ ],
+ "palette": [
+  {
+   "role": "Lagoon",
+   "use": "아이콘 위쪽의 깊은 청록(호수빛). 앱 색 전체 — 사진 보내기 단추, 초대 링크 단추, 여운에 남기기 링크, 위쪽 단추 아이콘. 에셋 이름은 AccentColor 그대로",
+   "light": "#14606E",
+   "lightHC": "#0E4752",
+   "dark": "#3FB3C6",
+   "darkHC": "#7FD3E0",
+   "contrast": {
+    "light": 5.69,
+    "lightHC": 7.9,
+    "dark": 5.62,
+    "darkHC": 8.16
+   }
+  },
+  {
+   "role": "OnLagoon",
+   "use": "청록 꽉 찬 단추 위 글자(사진 보내기 · 앨범 만들기 · 참여하기 · 사진·동영상 고르기 · 온보딩 다음). 라이트는 흰 글자, 다크는 밝은 청록 위라 어두운 글자",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#04191D",
+   "darkHC": "#000000",
+   "contrast": {
+    "light": 7.17,
+    "lightHC": 10.29,
+    "dark": 7.29,
+    "darkHC": 12.3
+   }
+  },
+  {
+   "role": "Sunset",
+   "use": "아이콘 아래쪽 노을 산호색. 앨범 만들기 · 참여 실패 문구, 보내기 실패 표시",
+   "light": "#B3461C",
+   "lightHC": "#8A3412",
+   "dark": "#F59A70",
+   "darkHC": "#FFBE9E",
+   "contrast": {
+    "light": 4.94,
+    "lightHC": 7.29,
+    "dark": 6.46,
+    "darkHC": 8.7
+   }
+  },
+  {
+   "role": "Delivered",
+   "use": "보낸 사진에 붙는 \"잘 갔어요\" 체크 표시",
+   "light": "#1F7A4D",
+   "lightHC": "#155C39",
+   "dark": "#4CC98A",
+   "darkHC": "#8BE0B4",
+   "contrast": {
+    "light": 4.77,
+    "lightHC": 7.18,
+    "dark": 6.66,
+    "darkHC": 8.91
+   }
+  }
+ ],
+ "changes": [
+  "AccentColor 를 한 모양에서 4 모양(기본 · 고대비 · 다크 · 다크 고대비)으로 — 본 앱과 App Clip 둘 다",
+  "앱 맨 위에 .tint(Color(\"AccentColor\")) 한 줄 — 지금은 에셋의 청록이 화면에 닿지 않고 시스템 파랑으로 나온다(전후 사진 비교)",
+  "청록 꽉 찬 단추 5곳 글자 → OnLagoon (다크에서 밝은 청록 위 흰 글자는 대비가 모자라 어두운 글자로)",
+  "빨간 오류 문구 2곳(앨범 만들기 · 참여) → Sunset",
+  "보낸 사진의 실패 표시 빨강 → Sunset, 완료 표시 초록 → Delivered",
+  "새 색 묶음 OnLagoon · Sunset · Delivered 를 본 앱과 App Clip 에셋에 추가"
+ ],
+ "concerns": [
+  "지금 앱은 청록 AccentColor 가 설정돼 있는데도 단추가 시스템 파랑으로 나온다. 원인은 찾지 못했고 맨 위 .tint 로 덮었다. 승인하면 원인을 한 번 더 보는 것이 좋다",
+  "메인(이벤트 목록)은 iOS 26 유리 툴바라 아이콘이 흑백이고 앱 색이 거의 안 보인다. 색이 보이는 앨범 화면(QR · 사진 보내기)을 함께 찍었다",
+  "App Clip 화면은 찍지 않았다(에셋만 같이 바꿈). Clip 은 .tint 를 따로 두지 않아 같은 파랑 문제가 있으면 남는다",
+  "찍을 때 알림 허락 창을 피하려고 사진 피드(CloudKit) 키를 뺀 빌드로 찍었다 — 화면 구성은 같다",
+  "사진 보관함 권한은 시뮬레이터 권한 DB를 직접 고쳐 넘겼다",
+  "보낸 사진 체크 · 실패 표시는 사진 위 아이콘이라 대비 계산은 일반 바탕 기준"
+ ]
+}

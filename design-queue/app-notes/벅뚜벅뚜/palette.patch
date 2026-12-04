@@ -1,0 +1,810 @@
+diff --git a/FootprintDiary/Assets.xcassets/AccentColor.colorset/Contents.json b/FootprintDiary/Assets.xcassets/AccentColor.colorset/Contents.json
+index 878e313..994bc94 100644
+--- a/FootprintDiary/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/FootprintDiary/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.400",
+-          "green" : "0.600",
+-          "red" : "0.950"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA8",
++          "green": "0x2A",
++          "blue": "0x18"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x76",
++          "green": "0x1C",
++          "blue": "0x10"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x7A",
++          "blue": "0x5F"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA8",
++          "blue": "0x96"
++        }
++      },
++      "idiom": "universal"
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/FootprintDiary/Assets.xcassets/FindOchre.colorset/Contents.json b/FootprintDiary/Assets.xcassets/FindOchre.colorset/Contents.json
+new file mode 100644
+index 0000000..ab051bd
+--- /dev/null
++++ b/FootprintDiary/Assets.xcassets/FindOchre.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x90",
++          "green": "0x44",
++          "blue": "0x08"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x68",
++          "green": "0x30",
++          "blue": "0x06"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF0",
++          "green": "0xA0",
++          "blue": "0x57"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF7",
++          "green": "0xC4",
++          "blue": "0x93"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FootprintDiary/Assets.xcassets/GiltStar.colorset/Contents.json b/FootprintDiary/Assets.xcassets/GiltStar.colorset/Contents.json
+new file mode 100644
+index 0000000..74eec3b
+--- /dev/null
++++ b/FootprintDiary/Assets.xcassets/GiltStar.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x71",
++          "green": "0x56",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4F",
++          "green": "0x3D",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xE8",
++          "green": "0xBF",
++          "blue": "0x3A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF2",
++          "green": "0xD7",
++          "blue": "0x7A"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FootprintDiary/Assets.xcassets/PineGreen.colorset/Contents.json b/FootprintDiary/Assets.xcassets/PineGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..9a6a94d
+--- /dev/null
++++ b/FootprintDiary/Assets.xcassets/PineGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x29",
++          "green": "0x65",
++          "blue": "0x36"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x17",
++          "green": "0x42",
++          "blue": "0x1F"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6C",
++          "green": "0xCB",
++          "blue": "0x84"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x9B",
++          "green": "0xDD",
++          "blue": "0xAB"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FootprintDiary/AtlasPeriod.swift b/FootprintDiary/AtlasPeriod.swift
+index 1c684e9..06095bb 100644
+--- a/FootprintDiary/AtlasPeriod.swift
++++ b/FootprintDiary/AtlasPeriod.swift
+@@ -192,7 +192,7 @@ struct AtlasPeriodPicker: View {
+             } else {
+                 Image(systemName: "checkmark")
+                     .font(.body.weight(.semibold))
+-                    .foregroundStyle(Color(InkStyle.sealRed))
++                    .foregroundStyle(Color(InkStyle.sealText))
+                     .opacity(isSelected ? 1 : 0)
+             }
+         }
+diff --git a/FootprintDiary/AtlasScreen.swift b/FootprintDiary/AtlasScreen.swift
+index 24afde9..5ea38b3 100644
+--- a/FootprintDiary/AtlasScreen.swift
++++ b/FootprintDiary/AtlasScreen.swift
+@@ -723,7 +723,7 @@ struct AtlasScreen: View {
+         } label: {
+             Image(systemName: isPeeking ? "map.fill" : "map")
+                 .font(.title3)
+-                .foregroundStyle(isPeeking ? Color(InkStyle.sealRed) : .secondary)
++                .foregroundStyle(isPeeking ? Color(InkStyle.sealText) : .secondary)
+                 .frame(width: 44, height: 44)
+                 .background(.ultraThinMaterial, in: Circle())
+         }
+@@ -794,7 +794,7 @@ struct AtlasScreen: View {
+         } label: {
+             Image(systemName: "seal.fill")
+                 .font(.title3)
+-                .foregroundStyle(Color(InkStyle.sealRed))
++                .foregroundStyle(Color(InkStyle.sealText))
+                 .frame(width: 44, height: 44)
+                 .background(.ultraThinMaterial, in: Circle())
+         }
+@@ -838,7 +838,7 @@ struct AtlasScreen: View {
+         HStack(alignment: .top, spacing: 10) {
+             Image(systemName: symbol)
+                 .font(.footnote)
+-                .foregroundStyle(Color(InkStyle.sealRed))
++                .foregroundStyle(Color(InkStyle.sealText))
+                 .frame(width: 18)
+             Text(.init(text))
+                 .font(.footnote)
+diff --git a/FootprintDiary/AtlasStampAnnotation.swift b/FootprintDiary/AtlasStampAnnotation.swift
+index e56d034..52b2432 100644
+--- a/FootprintDiary/AtlasStampAnnotation.swift
++++ b/FootprintDiary/AtlasStampAnnotation.swift
+@@ -219,7 +219,7 @@ enum StampSeal {
+             }
+ 
+             let configuration = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+-            let tint = unvisited ? InkStyle.sealRed.withAlphaComponent(0.85) : .white
++            let tint = unvisited ? InkStyle.sealText.withAlphaComponent(0.85) : .white
+             if let glyph = UIImage(systemName: kind.symbolName, withConfiguration: configuration)?
+                 .withTintColor(tint, renderingMode: .alwaysOriginal) {
+                 glyph.draw(in: CGRect(
+diff --git a/FootprintDiary/CollectionScreen.swift b/FootprintDiary/CollectionScreen.swift
+index 74f600c..a55d831 100644
+--- a/FootprintDiary/CollectionScreen.swift
++++ b/FootprintDiary/CollectionScreen.swift
+@@ -175,7 +175,7 @@ struct CollectionScreen: View {
+ 
+     private func summaryGrid(_ stats: CollectionStats) -> some View {
+         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
+-            statCard(value: "\(stats.discoveredCount)", label: "발견한 곳", symbol: "sparkles", tint: .orange)
++            statCard(value: "\(stats.discoveredCount)", label: "발견한 곳", symbol: "sparkles", tint: .findOchre)
+             statCard(value: "\(stats.districtCount)", label: "밟은 시·군·구", symbol: "map.fill", tint: .blue)
+             statCard(value: areaText(stats.clearedAreaKm2), label: "밝힌 땅", symbol: "cloud.fog.fill", tint: .purple)
+             statCard(value: distanceText(stats.walkedDistance), label: "걸은 거리", symbol: "figure.walk", tint: .pink)
+@@ -308,7 +308,7 @@ struct CollectionScreen: View {
+             } else {
+                 Image(systemName: spot.symbolName)
+                     .font(.title)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(.findOchre)
+                     .frame(width: 132, height: 100)
+             }
+             Text(spot.name)
+@@ -335,7 +335,7 @@ struct CollectionScreen: View {
+                         HStack(spacing: 12) {
+                             Text("#\(visit.discoveryIndex)")
+                                 .font(.caption.bold())
+-                                .foregroundStyle(.orange)
++                                .foregroundStyle(.findOchre)
+                                 .frame(width: 44, alignment: .leading)
+                             VStack(alignment: .leading, spacing: 2) {
+                                 Text(visit.displayName)
+@@ -346,7 +346,7 @@ struct CollectionScreen: View {
+                             }
+                             Spacer()
+                             Image(systemName: "sparkles")
+-                                .foregroundStyle(.yellow)
++                                .foregroundStyle(.giltStar)
+                         }
+                         .padding(.vertical, 10)
+                         .padding(.horizontal, 14)
+@@ -372,7 +372,7 @@ struct CollectionScreen: View {
+                     ForEach(Array(stats.favorites.prefix(5))) { place in
+                         HStack(spacing: 12) {
+                             Image(systemName: "star.fill")
+-                                .foregroundStyle(.yellow)
++                                .foregroundStyle(.giltStar)
+                             Text(place.name ?? "이름 없는 자리")
+                                 .lineLimit(1)
+                             Spacer()
+diff --git a/FootprintDiary/DayTimelineScreen.swift b/FootprintDiary/DayTimelineScreen.swift
+index 068fd06..967d2b9 100644
+--- a/FootprintDiary/DayTimelineScreen.swift
++++ b/FootprintDiary/DayTimelineScreen.swift
+@@ -229,7 +229,7 @@ struct DayTimelineScreen: View {
+                 Label("다녀오신 게 맞는지 \(pendingCount)곳 여쭤볼게요",
+                       systemImage: "questionmark.circle")
+                     .font(.caption)
+-                    .foregroundStyle(Color(InkStyle.sealRed))
++                    .foregroundStyle(Color(InkStyle.sealText))
+                     .padding(.top, 2)
+             }
+         }
+diff --git a/FootprintDiary/ExplorerCompassScreen.swift b/FootprintDiary/ExplorerCompassScreen.swift
+index 8a53763..3064bf5 100644
+--- a/FootprintDiary/ExplorerCompassScreen.swift
++++ b/FootprintDiary/ExplorerCompassScreen.swift
+@@ -108,7 +108,7 @@ struct ExplorerCompassScreen: View {
+             if let thin = reading.thinnest {
+                 Text("\(thin.name)쪽이 가장 얕습니다")
+                     .font(.title3.weight(.semibold))
+-                    .foregroundStyle(Color(InkStyle.sealRed))
++                    .foregroundStyle(Color(InkStyle.sealText))
+ 
+                 Text(reachSentence(thin))
+                     .font(.subheadline)
+@@ -181,7 +181,7 @@ struct ExplorerCompassScreen: View {
+                     Text(sector.name)
+                         .font(.subheadline.weight(isThinnest ? .semibold : .regular))
+                         .foregroundStyle(
+-                            isThinnest ? Color(InkStyle.sealRed) : Color(InkStyle.ink)
++                            isThinnest ? Color(InkStyle.sealText) : Color(InkStyle.ink)
+                         )
+                         .lineLimit(1)
+                         .minimumScaleFactor(0.7)
+diff --git a/FootprintDiary/MapScreen.swift b/FootprintDiary/MapScreen.swift
+index f5cafdf..9f26d33 100644
+--- a/FootprintDiary/MapScreen.swift
++++ b/FootprintDiary/MapScreen.swift
+@@ -293,10 +293,10 @@ struct PlaceDetailSheet: View {
+                 if place.isDiscovered {
+                     Text("\(place.discoveryIndex)번째 발견")
+                         .font(.caption.bold())
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(.findOchre)
+                         .padding(.horizontal, 10)
+                         .padding(.vertical, 4)
+-                        .background(Capsule().fill(Color.orange.opacity(0.15)))
++                        .background(Capsule().fill(Color.findOchre.opacity(0.15)))
+                 }
+ 
+                 HStack(spacing: 24) {
+@@ -313,7 +313,7 @@ struct PlaceDetailSheet: View {
+                 if place.isFavorite {
+                     Label("단골로 등록된 자리예요", systemImage: "star.fill")
+                         .font(.caption)
+-                        .foregroundStyle(.yellow)
++                        .foregroundStyle(.giltStar)
+                 }
+ 
+                 Spacer()
+diff --git a/FootprintDiary/PaywallView.swift b/FootprintDiary/PaywallView.swift
+index bbd5dea..9b5eb85 100644
+--- a/FootprintDiary/PaywallView.swift
++++ b/FootprintDiary/PaywallView.swift
+@@ -42,7 +42,7 @@ struct PaywallView: View {
+                     PlanComparisonTable()
+                     if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(.findOchre)
+                     }
+                     legal
+                 }
+@@ -146,7 +146,7 @@ struct PaywallView: View {
+     private func featureRow(systemImage: String, title: String, note: String?, highlighted: Bool = false) -> some View {
+         HStack(alignment: .firstTextBaseline, spacing: 12) {
+             Image(systemName: systemImage)
+-                .foregroundStyle(highlighted ? Color(InkStyle.sealRed) : .secondary)
++                .foregroundStyle(highlighted ? Color(InkStyle.sealText) : .secondary)
+                 .frame(width: 24)
+                 .accessibilityHidden(true)
+             VStack(alignment: .leading, spacing: 2) {
+@@ -421,7 +421,7 @@ struct PlanComparisonTable: View {
+         case .yes:
+             Image(systemName: "checkmark")
+                 .font(.body.weight(.bold))
+-                .foregroundStyle(.green)
++                .foregroundStyle(.pineGreen)
+         case .no:
+             Text(verbatim: "–").foregroundStyle(.secondary)
+         case .text(let value):
+@@ -473,7 +473,7 @@ struct SeventhDayNudge: View {
+         HStack(alignment: .top, spacing: 12) {
+             Image(systemName: "shoeprints.fill")
+                 .font(.title3)
+-                .foregroundStyle(Color(InkStyle.sealRed))
++                .foregroundStyle(Color(InkStyle.sealText))
+                 .accessibilityHidden(true)
+             VStack(alignment: .leading, spacing: 6) {
+                 Text("지금까지 그린 길 \(DayTimeline.distanceText(atlasMeters))")
+diff --git a/FootprintDiary/PlaceNamingView.swift b/FootprintDiary/PlaceNamingView.swift
+index 535e39d..79687f0 100644
+--- a/FootprintDiary/PlaceNamingView.swift
++++ b/FootprintDiary/PlaceNamingView.swift
+@@ -107,7 +107,7 @@ struct DiscoveryReviewView: View {
+                 }
+                 Text("\(visit.discoveryIndex)번째 발견")
+                     .font(.title2.bold())
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(.findOchre)
+                 Text("처음 밟아 본 자리예요")
+                     .font(.subheadline)
+                     .foregroundStyle(.secondary)
+@@ -205,7 +205,7 @@ struct DiscoveryReviewView: View {
+         VStack(spacing: 12) {
+             Image(systemName: "checkmark.seal.fill")
+                 .font(.system(size: 52))
+-                .foregroundStyle(.green)
++                .foregroundStyle(.pineGreen)
+             Text(namedCount > 0 ? "\(namedCount)곳에 이름을 붙였어요" : "모든 장소를 확인했어요!")
+                 .font(.headline)
+             Text("도감에서 지금까지 모은 발자국을 볼 수 있어요")
+diff --git a/FootprintDiary/SpotARScreen.swift b/FootprintDiary/SpotARScreen.swift
+index 313b807..2945cc5 100644
+--- a/FootprintDiary/SpotARScreen.swift
++++ b/FootprintDiary/SpotARScreen.swift
+@@ -122,7 +122,7 @@ struct SpotARScreen: View {
+                     .font(.headline)
+                 Text(distanceText)
+                     .font(.subheadline)
+-                    .foregroundStyle(canCapture ? .green : .secondary)
++                    .foregroundStyle(canCapture ? .pineGreen : .secondary)
+                 Label(fogText, systemImage: "cloud.fog.fill")
+                     .font(.caption)
+                     .foregroundStyle(.secondary)
+@@ -197,7 +197,7 @@ struct SpotARScreen: View {
+ 
+             Label("\(spot.name) 수집 완료", systemImage: "checkmark.seal.fill")
+                 .font(.headline)
+-                .foregroundStyle(.green)
++                .foregroundStyle(.pineGreen)
+             Text("오늘 일기에 사진이 담겼어요")
+                 .font(.caption)
+                 .foregroundStyle(.secondary)
+@@ -264,7 +264,7 @@ struct SpotGuideFallbackView: View {
+             VStack(spacing: 16) {
+                 Image(systemName: spot.symbolName)
+                     .font(.system(size: 56))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(.findOchre)
+                 Text(spot.name)
+                     .font(.title3.bold())
+                     .foregroundStyle(.white)
+diff --git a/FootprintDiary/SpotViews.swift b/FootprintDiary/SpotViews.swift
+index 1aa18ea..b893d70 100644
+--- a/FootprintDiary/SpotViews.swift
++++ b/FootprintDiary/SpotViews.swift
+@@ -37,7 +37,7 @@ struct SpotMarker: View {
+ 
+             Circle()
+                 .strokeBorder(
+-                    spot.isCollected ? Color.green : Color.orange,
++                    spot.isCollected ? Color.pineGreen : Color.findOchre,
+                     style: StrokeStyle(
+                         lineWidth: 2,
+                         dash: spot.isCollected ? [] : [3, 3]
+@@ -47,7 +47,7 @@ struct SpotMarker: View {
+ 
+             Image(systemName: spot.isCollected ? "checkmark" : spot.symbolName)
+                 .font(.system(size: 14, weight: .bold))
+-                .foregroundStyle(spot.isCollected ? .white : .orange)
++                .foregroundStyle(spot.isCollected ? .white : .findOchre)
+         }
+     }
+ }
+@@ -80,7 +80,7 @@ struct SpotDetailSheet: View {
+                 } else {
+                     Image(systemName: spot.symbolName)
+                         .font(.system(size: 46))
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(.findOchre)
+                         .frame(height: 100)
+                 }
+ 
+@@ -95,7 +95,7 @@ struct SpotDetailSheet: View {
+ 
+                 if spot.isCollected {
+                     Label("수집한 스팟", systemImage: "checkmark.seal.fill")
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(.pineGreen)
+                 } else {
+                     Button {
+                         showAR = true
+diff --git a/FootprintDiary/StampListScreen.swift b/FootprintDiary/StampListScreen.swift
+index 64d678a..8d2211d 100644
+--- a/FootprintDiary/StampListScreen.swift
++++ b/FootprintDiary/StampListScreen.swift
+@@ -340,7 +340,7 @@ private struct StampRow: View {
+                     if stamp.isUnvisited {
+                         Text("가볼 곳")
+                             .font(.caption2.weight(.semibold))
+-                            .foregroundStyle(Color(InkStyle.sealRed))
++                            .foregroundStyle(Color(InkStyle.sealText))
+                             .padding(.horizontal, 6)
+                             .padding(.vertical, 2)
+                             .overlay(
+@@ -355,7 +355,7 @@ private struct StampRow: View {
+                     if stamp.visitCount > 1 {
+                         Text("\(stamp.visitCount)번")
+                             .font(.caption2.weight(.semibold))
+-                            .foregroundStyle(Color(InkStyle.sealRed))
++                            .foregroundStyle(Color(InkStyle.sealText))
+                             .padding(.horizontal, 6)
+                             .padding(.vertical, 2)
+                             .background(Capsule().fill(Color(InkStyle.sealRed).opacity(0.12)))
+@@ -472,7 +472,7 @@ private struct TodayTimeline: View {
+             HStack(spacing: 8) {
+                 Image(systemName: "clock.badge.questionmark")
+                     .font(.footnote.weight(.semibold))
+-                    .foregroundStyle(Color(InkStyle.sealRed))
++                    .foregroundStyle(Color(InkStyle.sealText))
+                 Text("여기 \(StayPrompt.stayText(visit)) 머무셨어요")
+                     .font(.subheadline.weight(.semibold))
+                 Spacer(minLength: 0)
+diff --git a/FootprintDiary/StampPicker.swift b/FootprintDiary/StampPicker.swift
+index 58cb8f8..728422a 100644
+--- a/FootprintDiary/StampPicker.swift
++++ b/FootprintDiary/StampPicker.swift
+@@ -90,7 +90,7 @@ struct StampPicker: View {
+     private var plannedNotice: some View {
+         HStack(spacing: 8) {
+             Image(systemName: "signpost.right.and.left")
+-                .foregroundStyle(Color(InkStyle.sealRed))
++                .foregroundStyle(Color(InkStyle.sealText))
+             Text("아직 가보지 않은 자리예요. ‘가볼 곳’으로 남고, 그 자리에 닿으면 다녀온 곳이 됩니다.")
+                 .font(.caption)
+                 .foregroundStyle(.secondary)
+@@ -448,7 +448,7 @@ struct StampEditor: View {
+                 LabeledContent("아직") {
+                     Text("가보지 않은 곳")
+                         .font(.body.weight(.semibold))
+-                        .foregroundStyle(Color(InkStyle.sealRed))
++                        .foregroundStyle(Color(InkStyle.sealText))
+                 }
+                 LabeledContent("찍어 둔 날") {
+                     Text(visitDayText(stamp.createdAt))
+diff --git a/FootprintDiary/StampSymbolBadge.swift b/FootprintDiary/StampSymbolBadge.swift
+index 94348bc..ca16d8b 100644
+--- a/FootprintDiary/StampSymbolBadge.swift
++++ b/FootprintDiary/StampSymbolBadge.swift
+@@ -40,7 +40,7 @@ struct StampSymbolBadge: View {
+             // 꽉 찬 도장으로 나오면, 지도에서 흐리게 보던 자리를 같은 곳으로 알아보지 못한다.
+             Image(systemName: stamp.kind.symbolName)
+                 .font(.system(size: side * 0.47, weight: .semibold))
+-                .foregroundStyle(Color(InkStyle.sealRed).opacity(0.85))
++                .foregroundStyle(Color(InkStyle.sealText).opacity(0.85))
+                 .frame(width: side, height: side)
+                 .background(
+                     RoundedRectangle(cornerRadius: corner)
+diff --git a/FootprintDiary/TrackingDiagnosticsView.swift b/FootprintDiary/TrackingDiagnosticsView.swift
+index c64cb13..1c6db7c 100644
+--- a/FootprintDiary/TrackingDiagnosticsView.swift
++++ b/FootprintDiary/TrackingDiagnosticsView.swift
+@@ -127,7 +127,7 @@ struct TrackingDiagnosticsView: View {
+             Text(title)
+             Spacer()
+             Text(value)
+-                .foregroundStyle(warn ? Color.orange : .secondary)
++                .foregroundStyle(warn ? Color.findOchre : .secondary)
+                 .multilineTextAlignment(.trailing)
+         }
+     }
+diff --git a/FootprintDiary/WhatsNew.swift b/FootprintDiary/WhatsNew.swift
+index b984c5b..18a5086 100644
+--- a/FootprintDiary/WhatsNew.swift
++++ b/FootprintDiary/WhatsNew.swift
+@@ -101,7 +101,7 @@ struct WhatsNewView: View {
+                                     HStack(spacing: 12) {
+                                         Image(systemName: destination.symbol)
+                                             .frame(width: 24)
+-                                            .foregroundStyle(Color(InkStyle.sealRed))
++                                            .foregroundStyle(Color(InkStyle.sealText))
+                                         VStack(alignment: .leading, spacing: 2) {
+                                             Text(destination.title)
+                                                 .font(.subheadline.weight(.semibold))
+@@ -148,7 +148,7 @@ struct WhatsNewView: View {
+         HStack(alignment: .top, spacing: 14) {
+             Image(systemName: symbol)
+                 .font(.title2)
+-                .foregroundStyle(Color(InkStyle.sealRed))
++                .foregroundStyle(Color(InkStyle.sealText))
+                 .frame(width: 32)
+             VStack(alignment: .leading, spacing: 3) {
+                 Text(title)
+diff --git a/FootprintWidget/TodayWalkWidget.swift b/FootprintWidget/TodayWalkWidget.swift
+index 5768779..56b46dd 100644
+--- a/FootprintWidget/TodayWalkWidget.swift
++++ b/FootprintWidget/TodayWalkWidget.swift
+@@ -171,7 +171,7 @@ struct WidgetLockedView: View {
+                 VStack(spacing: 6) {
+                     Image(systemName: "lock.fill")
+                         .font(.title3)
+-                        .foregroundStyle(Color(InkStyle.sealRed))
++                        .foregroundStyle(Color(InkStyle.sealText))
+                     Text("Pro로 열기")
+                         .font(.headline)
+                         .foregroundStyle(Color(InkStyle.ink))
+diff --git a/Shared/InkStyle.swift b/Shared/InkStyle.swift
+index 3b27d72..518e78c 100644
+--- a/Shared/InkStyle.swift
++++ b/Shared/InkStyle.swift
+@@ -35,11 +35,8 @@ enum InkStyle {
+ 
+     /// 오늘 지난 자리는 주묵(붉은 먹)으로 찍는다.
+     /// 옛 지도가 길을 붉은 선으로 표시하던 것과 같고, 오늘 무엇을 더했는지 바로 보인다.
+-    static let vermilion = UIColor { traits in
+-        traits.userInterfaceStyle == .dark
+-        ? UIColor(red: 1.0, green: 0.45, blue: 0.35, alpha: 1)
+-        : UIColor(red: 0.78, green: 0.20, blue: 0.13, alpha: 1)
+-    }
++    /// 고대비에서는 한 단 짙게(어두운 화면에선 한 단 밝게) 찍어 종이에서 더 또렷이 떠오른다.
++    static let vermilion = inked(light: 0xC7331F, lightHC: 0x931F12, dark: 0xFF7359, darkHC: 0xFFA896)
+ 
+     /// 물빛. 종이에 미리 인쇄돼 있는 무늬라 먹보다 한참 옅다.
+     /// 걸어서 채울 수 없는 곳이므로 눈에 먼저 들어오면 안 되고, 그저 뭍의 테두리를 잡아 준다.
+@@ -96,9 +93,21 @@ enum InkStyle {
+     }
+ 
+     /// 낙관을 찍는 인주 빛. 주묵보다 짙어 점과 도장이 섞이지 않는다.
+-    static let sealRed = UIColor { traits in
+-        traits.userInterfaceStyle == .dark
+-        ? UIColor(red: 0.86, green: 0.30, blue: 0.24, alpha: 1)
+-        : UIColor(red: 0.66, green: 0.14, blue: 0.11, alpha: 1)
++    /// 도장·단추처럼 '칠하는' 자리에 쓴다 — 그 위의 흰 글자·흰 그림이 4.5:1(고대비 7:1)을 넘게 둔다.
++    static let sealRed = inked(light: 0xA8241C, lightHC: 0x8A1C15, dark: 0xB83428, darkHC: 0x9E2A20)
++
++    /// 인주 빛 글자. 종이·카드 위에 붉게 쓰는 말과 표시(가볼 곳, 강조 숫자)에 쓴다.
++    /// 어두운 화면에서는 칠하는 인주보다 밝게 올려 검은 바탕에서도 4.5:1(고대비 7:1)을 넘는다.
++    static let sealText = inked(light: 0xA8241C, lightHC: 0x761812, dark: 0xF0705F, darkHC: 0xFAB2A8)
++
++    /// 밝음·어둠 × 보통·고대비 네 모양을 한 빛깔로 묶는다
++    private static func inked(light: UInt32, lightHC: UInt32, dark: UInt32, darkHC: UInt32) -> UIColor {
++        UIColor { traits in
++            let high = traits.accessibilityContrast == .high
++            let hex = traits.userInterfaceStyle == .dark ? (high ? darkHC : dark) : (high ? lightHC : light)
++            return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255,
++                           green: CGFloat(hex >> 8 & 0xFF) / 255,
++                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
++        }
+     }
+ }

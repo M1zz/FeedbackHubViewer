@@ -1,0 +1,127 @@
+{
+ "app": "골드위크",
+ "screens": [
+  "home",
+  "recommend"
+ ],
+ "palette": [
+  {
+   "role": "금빛 (AccentColor)",
+   "use": "앱 색 · 보너스 연차 · 안내 카드 단추 · 진행 점",
+   "light": "#A85600",
+   "lightHC": "#7A3E00",
+   "dark": "#FFA32E",
+   "darkHC": "#FFC266",
+   "contrast": {
+    "light": 4.71,
+    "lightHC": 7.48,
+    "dark": 6.99,
+    "darkHC": 8.73
+   }
+  },
+  {
+   "role": "금빛 위 글자 (OnGold)",
+   "use": "금빛 단추 위 글자",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#241200",
+   "darkHC": "#1A0D00",
+   "contrast": {
+    "light": 5.26,
+    "lightHC": 8.34,
+    "dark": 9.07,
+    "darkHC": 11.95
+   }
+  },
+  {
+   "role": "불씨 (Ember)",
+   "use": "경고 · 번아웃 · 휴가 페이스 · 오류 안내 글자",
+   "light": "#C2410C",
+   "lightHC": "#8F2F08",
+   "dark": "#FF8A65",
+   "darkHC": "#FFB49C",
+   "contrast": {
+    "light": 4.64,
+    "lightHC": 7.3,
+    "dark": 6.02,
+    "darkHC": 8.14
+   }
+  },
+  {
+   "role": "잎새 (Leaf)",
+   "use": "연차 날 · 남은 연차 · 휴식 일수 · 성공 표시",
+   "light": "#23793A",
+   "lightHC": "#185A2A",
+   "dark": "#5CD176",
+   "darkHC": "#8EE6A0",
+   "contrast": {
+    "light": 4.87,
+    "lightHC": 7.42,
+    "dark": 7.19,
+    "darkHC": 9.28
+   }
+  },
+  {
+   "role": "잎새 위 글자 (OnLeaf)",
+   "use": "초록 단추 위 글자",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#0B2410",
+   "darkHC": "#06180A",
+   "contrast": {
+    "light": 5.43,
+    "lightHC": 8.28,
+    "dark": 8.51,
+    "darkHC": 12.23
+   }
+  },
+  {
+   "role": "왕관 (Crown)",
+   "use": "Pro 배지 바탕 · 추천 별",
+   "light": "#846200",
+   "lightHC": "#664B00",
+   "dark": "#FFD23F",
+   "darkHC": "#FFE27A",
+   "contrast": {
+    "light": 5.05,
+    "lightHC": 7.32,
+    "dark": 9.65,
+    "darkHC": 10.89
+   }
+  },
+  {
+   "role": "왕관 위 글자 (OnCrown)",
+   "use": "Pro 배지 글자",
+   "light": "#FFFFFF",
+   "lightHC": "#FFFFFF",
+   "dark": "#2B2000",
+   "darkHC": "#1F1700",
+   "contrast": {
+    "light": 5.63,
+    "lightHC": 8.17,
+    "dark": 11.11,
+    "darkHC": 13.9
+   }
+  }
+ ],
+ "changes": [
+  "시스템 주황 글자·아이콘·테두리 44곳 → 불씨(Ember)",
+  "시스템 초록 39곳(휴가·성공·남은 연차) → 잎새(Leaf)",
+  "시스템 노랑 21곳(Pro 배지·별) → 왕관(Crown), Pro 배지 글자는 왕관 위 글자로",
+  "주황 토글 3곳(설정 ▸ 현황) → 금빛, 초록 토글 1곳 → 잎새",
+  "보너스 연차 주황(bonus) → 금빛 하나로 합침 (보너스가 곧 금)",
+  "앱 안의 성공·경고·휴가 색(success·warning·leave)도 같은 잎새·불씨로",
+  "홈 공휴일 안내 카드: 주황 바탕 흰 글자 단추 → 금빛 바탕 + 금빛 위 글자",
+  "금빛·초록 바탕 위 흰 글자 18곳 → 바탕에 맞는 위 글자 색(어두운 모드에서 짙은 글자)",
+  "금빛 AccentColor 를 4 모양(기본·고대비·어두운·어두운 고대비)으로, 위젯 AccentColor 도 같은 값",
+  "앱 금빛(brand)을 에셋에서 직접 읽게 함 — 전엔 탭 파랑에 덮여 앱 금빛이 파랗게 나왔다"
+ ],
+ "concerns": [
+  "앱 전체가 파란 tint(ContentView 의 .tint(0,0.4,0.9))라 단추·링크는 여전히 파랑이다. 일정에 추가하기·알겠어요 같은 단추까지 금빛으로 갈지 정해야 한다(이번엔 화면 구성 바꿈 없이 두었다).",
+  "brand 를 에셋에서 직접 읽게 바꾸면서, 전엔 파랗게 보이던 brand 자리(빈 홈 카드 단추, 카드 테두리 등 88곳)가 금빛으로 바뀐다. 의도에 맞지만 눈에 띄는 변화다.",
+  "주황 옅은 바탕(opacity 0.06~0.15) 위 같은 색 글자는 바탕이 살짝 어두워져 대비가 표의 값보다 조금 낮다(경계선 근처면 확인 필요).",
+  "예정 숫자의 어두운 모드 .cyan, 막대의 cyan 은 연차(파랑) 계열이라 이번 범위에서 뺐다.",
+  "특별휴가(special)·연차 유형 색은 휴가 종류 구분 색이라 그대로 두었다.",
+  "세일 배너(블랙 프라이데이)가 홈을 가려 leeo.sale.snoozedUntil 을 시뮬레이터 기본값에 넣어 넘겼다."
+ ]
+}

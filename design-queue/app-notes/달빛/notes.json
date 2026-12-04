@@ -1,0 +1,128 @@
+{
+ "app": "달빛",
+ "screens": [
+  "home",
+  "player",
+  "library",
+  "settings"
+ ],
+ "palette": [
+  {
+   "role": "달빛(Moonlight)",
+   "use": "포인트 글자 · 아이콘 · 슬라이더 · 숫자(1.0초, 70%)",
+   "light": "#5F5ACF",
+   "lightHC": "#3F38B8",
+   "dark": "#A8A4F2",
+   "darkHC": "#C9C6FA",
+   "contrast": {
+    "light": 4.6,
+    "lightHC": 7.18,
+    "dark": 6.29,
+    "darkHC": 8.79
+   }
+  },
+  {
+   "role": "달빛 채움 위(MoonFillTop)",
+   "use": "흰 글자가 올라가는 단추 · 고른 소리 칸 윗부분",
+   "light": "#6A64DA",
+   "lightHC": "#4A43C4",
+   "dark": "#6A5FE0",
+   "darkHC": "#4B40C2",
+   "contrast": {
+    "light": 4.72,
+    "lightHC": 7.26,
+    "dark": 4.85,
+    "darkHC": 7.47
+   }
+  },
+  {
+   "role": "달빛 채움 아래(MoonFillBottom)",
+   "use": "흰 글자가 올라가는 단추 · 고른 소리 칸",
+   "light": "#5751C4",
+   "lightHC": "#3C35AE",
+   "dark": "#5B4FD0",
+   "darkHC": "#3F35AE",
+   "contrast": {
+    "light": 6.21,
+    "lightHC": 9.08,
+    "dark": 6.04,
+    "darkHC": 9.01
+   }
+  },
+  {
+   "role": "등불(Lamplight)",
+   "use": "프리미엄 왕관 · 즐겨찾기 · 집중 소리 묶음",
+   "light": "#A4521C",
+   "lightHC": "#7A3C12",
+   "dark": "#E9A77C",
+   "darkHC": "#F5CBA9",
+   "contrast": {
+    "light": 4.66,
+    "lightHC": 7.14,
+    "dark": 6.99,
+    "darkHC": 9.51
+   }
+  },
+  {
+   "role": "새잎(Leaf)",
+   "use": "새소리 · 명상 소리 묶음 · 잘 됐어요 표시",
+   "light": "#22774F",
+   "lightHC": "#145234",
+   "dark": "#6FD3A6",
+   "darkHC": "#A3E8C6",
+   "contrast": {
+    "light": 4.64,
+    "lightHC": 7.75,
+    "dark": 7.84,
+    "darkHC": 10.14
+   }
+  },
+  {
+   "role": "새벽안개(Mist)",
+   "use": "빗소리 묶음 색",
+   "light": "#1B6E8C",
+   "lightHC": "#13536A",
+   "dark": "#7CC8E8",
+   "darkHC": "#ADDDF2",
+   "contrast": {
+    "light": 4.85,
+    "lightHC": 7.17,
+    "dark": 7.67,
+    "darkHC": 9.79
+   }
+  },
+  {
+   "role": "불씨(Ember)",
+   "use": "지우기 휴지통 · 잘못된 코드 안내",
+   "light": "#C0392F",
+   "lightHC": "#86261F",
+   "dark": "#F08A82",
+   "darkHC": "#F8B4AD",
+   "contrast": {
+    "light": 4.58,
+    "lightHC": 7.67,
+    "dark": 5.89,
+    "darkHC": 8.24
+   }
+  }
+ ],
+ "changes": [
+  "앱 포인트색(DS.Colors.accent) → 달빛 colorset, 대비 증가 때 더 밝은 라벤더(#C9C6FA)로 — 설정 아이콘 · 슬라이더 · 숫자 전부에 적용",
+  "흰 글자 단추 채움(accentFillTop/Bottom) → 달빛 채움 colorset, 대비 증가 때 흰 글자 7:1 이상으로 짙어짐",
+  "따뜻한 살구(DS.Colors.warm) → 등불 colorset (설정 맨 위 '달빛 프리미엄' 왕관 포함 6곳)",
+  "성공 초록(DS.Colors.success) → 새잎, 위험 빨강(DS.Colors.danger) → 불씨",
+  "명상 · 새소리 카테고리 시스템 초록 3곳(PresetSound 명상, CustomSound 새, 썸네일 새) → 새잎",
+  "빗소리 카테고리 시스템 청록(.cyan) 2곳 → 새벽안개(Mist), 집중 프리셋 시스템 주황 → 등불, 수면 프리셋 옛 PrimaryPurple → 달빛",
+  "요금제 화면 잘못된 코드 안내 시스템 빨강 → 불씨"
+ ],
+ "concerns": [
+  "앱 전체가 다크로 고정(MainTabView .preferredColorScheme(.dark))이라 라이트 · 라이트 고대비 사진은 다크와 거의 같다. 라이트 값은 맥 · 나중을 위해 대비만 맞춰 두었다.",
+  "첫 화면(달)은 색 글자가 거의 없어 전후 차이가 거의 없다. 바뀐 색은 소리 플레이어 · 설정에서 보인다.",
+  "소리 플레이어 화면은 '공간감' 슬라이더 하나만 있고 거리 · 각도 슬라이더는 이 화면에 없다(부드러운 빗소리 다듬기 판을 연 상태로 찍음).",
+  "옛 colorset 28개 중 13개(CircularSliderLine, CircularSliderBackground, SearchBarText, TimerMyListBackground, TextFieldUnderLine, TabBarIconColor, ChevronBack, ListenListCellUnderLine, SoundPlayerBottom, SearchBarBackground, UnselectedPage, TimerMyListText, SelectedPage)는 CustomColor 열거형에만 있고 화면에서 안 쓴다 — 지우지 않음.",
+  "PrimaryPurple · Text · TitleText · DefaultBackground 는 ListenListView.emptyStateView 에서만 쓰는데 그 함수는 불리지 않는다(죽은 코드) — 손대지 않음.",
+  "소리 그림 바탕 파스텔 10개(8BBBE7 … FDD0A8, FCEFAD · A399E0 은 다크 없음)는 글자가 아닌 그림 바탕이라 이번엔 그대로 둠.",
+  "CustomSound.themeColor 는 지금 아무 데서도 안 쓰지만 같은 규칙으로 바꿔 두었다.",
+  "카테고리 색 중 물방울 .blue · 싱잉볼 .purple · 앰비언트 .indigo · ASMR .pink 는 시스템색 그대로(아이콘 색이고 다크 바탕 대비는 충분)."
+ ]
+}

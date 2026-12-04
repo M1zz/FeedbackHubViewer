@@ -1,0 +1,793 @@
+diff --git a/StaffSinger/Assets.xcassets/AccentColor.colorset/Contents.json b/StaffSinger/Assets.xcassets/AccentColor.colorset/Contents.json
+index 536e5bd..eaf7ea1 100644
+--- a/StaffSinger/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/StaffSinger/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1 +1,78 @@
+-{ "colors" : [ { "idiom" : "universal", "color" : { "color-space" : "srgb", "components" : { "red" : "0.20", "green" : "0.45", "blue" : "0.85", "alpha" : "1.000" } } } ], "info" : { "author" : "xcode", "version" : 1 } }
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1D",
++          "green": "0x54",
++          "blue": "0xB5",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x13",
++          "green": "0x37",
++          "blue": "0x77",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x78",
++          "green": "0xA2",
++          "blue": "0xEA",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC8",
++          "green": "0xD9",
++          "blue": "0xF6",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/StaffSinger/Assets.xcassets/Check.colorset/Contents.json b/StaffSinger/Assets.xcassets/Check.colorset/Contents.json
+new file mode 100644
+index 0000000..eff4454
+--- /dev/null
++++ b/StaffSinger/Assets.xcassets/Check.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB0",
++          "green": "0x4A",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x88",
++          "green": "0x39",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x95",
++          "blue": "0x30",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xB5",
++          "blue": "0x74",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/StaffSinger/Assets.xcassets/Go.colorset/Contents.json b/StaffSinger/Assets.xcassets/Go.colorset/Contents.json
+new file mode 100644
+index 0000000..cadc25a
+--- /dev/null
++++ b/StaffSinger/Assets.xcassets/Go.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1B",
++          "green": "0x7A",
++          "blue": "0x3A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x13",
++          "green": "0x5A",
++          "blue": "0x2A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1B",
++          "green": "0x7A",
++          "blue": "0x3A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x13",
++          "green": "0x5A",
++          "blue": "0x2A",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/StaffSinger/Assets.xcassets/OnInk.colorset/Contents.json b/StaffSinger/Assets.xcassets/OnInk.colorset/Contents.json
+new file mode 100644
+index 0000000..07bf7b1
+--- /dev/null
++++ b/StaffSinger/Assets.xcassets/OnInk.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0A",
++          "green": "0x1A",
++          "blue": "0x33",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0A",
++          "green": "0x1A",
++          "blue": "0x33",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/StaffSinger/Assets.xcassets/Stop.colorset/Contents.json b/StaffSinger/Assets.xcassets/Stop.colorset/Contents.json
+new file mode 100644
+index 0000000..76ca4b3
+--- /dev/null
++++ b/StaffSinger/Assets.xcassets/Stop.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA7",
++          "green": "0x25",
++          "blue": "0x1D",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6F",
++          "green": "0x18",
++          "blue": "0x13",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x71",
++          "blue": "0x66",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xCC",
++          "blue": "0xC8",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/StaffSinger/Assets.xcassets/StopFill.colorset/Contents.json b/StaffSinger/Assets.xcassets/StopFill.colorset/Contents.json
+new file mode 100644
+index 0000000..6c94c8b
+--- /dev/null
++++ b/StaffSinger/Assets.xcassets/StopFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC4",
++          "green": "0x2B",
++          "blue": "0x22",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x95",
++          "green": "0x1E",
++          "blue": "0x17",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC4",
++          "green": "0x2B",
++          "blue": "0x22",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x95",
++          "green": "0x1E",
++          "blue": "0x17",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/StaffSinger/Notation/StaffView.swift b/StaffSinger/Notation/StaffView.swift
+index 4fb5f50..b170efa 100644
+--- a/StaffSinger/Notation/StaffView.swift
++++ b/StaffSinger/Notation/StaffView.swift
+@@ -10,6 +10,21 @@
+ import SwiftUI
+ import UIKit
+ 
++/// 초견의 색. 잉크 파랑은 AccentColor, 나머지는 같은 에셋의 colorset 이다.
++/// 모두 라이트 · 다크 · 고대비 네 모양이 있고, 글자 색은 바탕 대비 4.5:1(고대비 7:1) 이상이다.
++extension Color {
++    /// 잉크 파랑 위에 올리는 글자 · 아이콘 (라이트 흰색, 다크 짙은 남색).
++    static let onInk = Color("OnInk")
++    /// 확인할 음 · 지금 울리는 음 · 경고 (주황).
++    static let check = Color("Check")
++    /// 지우기 · 녹음 중 같은 빨간 글자 · 아이콘.
++    static let stop = Color("Stop")
++    /// 재생 단추 바탕 (흰 아이콘).
++    static let go = Color("Go")
++    /// 정지 단추 · 박자 넘침 표시 바탕 (흰 글자).
++    static let stopFill = Color("StopFill")
++}
++
+ /// Distinct color per voice / layer (0 = melody). Shared by the staff and the
+ /// toolbar's layer picker so a note's color always matches its voice button.
+ func noteLayerColor(_ layer: Int) -> Color {
+@@ -279,7 +294,7 @@ struct StaffView: View {
+ 
+                 // Closing barline of the overfilled measure, in red.
+                 Rectangle()
+-                    .fill(Color.red)
++                    .fill(Color.stopFill)
+                     .frame(width: 2.5, height: 4 * layout.lineSpacing)
+                     .position(x: x1, y: midY)
+ 
+@@ -287,7 +302,7 @@ struct StaffView: View {
+                 Text("⚠︎ \(beatText(load))/\(beatText(cap))박")
+                     .font(.caption2.weight(.bold))
+                     .padding(.horizontal, 7).padding(.vertical, 3)
+-                    .background(Capsule().fill(Color.red))
++                    .background(Capsule().fill(Color.stopFill))
+                     .foregroundColor(.white)
+                     .position(x: (x0 + x1) / 2, y: layout.topLineY - 18)
+             }
+@@ -799,7 +814,7 @@ private struct NoteEditorPopover: View {
+                 Text("\u{2022}")
+                     .font(.system(size: 34, weight: .black))
+                     .frame(width: 36, height: 46)
+-                    .foregroundColor(note.dotted ? .white : .accentColor)
++                    .foregroundColor(note.dotted ? .onInk : .accentColor)
+                     .background(RoundedRectangle(cornerRadius: 10)
+                         .fill(note.dotted ? Color.accentColor : Color.accentColor.opacity(0.12)))
+             }
+@@ -812,8 +827,8 @@ private struct NoteEditorPopover: View {
+                 Image(systemName: "trash.fill")
+                     .font(.system(size: 18))
+                     .frame(width: 42, height: 46)
+-                    .foregroundColor(.red)
+-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.red.opacity(0.12)))
++                    .foregroundColor(.stop)
++                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.stop.opacity(0.12)))
+             }
+             .accessibilityLabel("삭제")
+         }
+@@ -882,7 +897,7 @@ private struct GhostPreview: View {
+                 .monospacedDigit()
+                 .padding(.horizontal, 9).padding(.vertical, 4)
+                 .background(Capsule().fill(Color.accentColor))
+-                .foregroundColor(.white)
++                .foregroundColor(.onInk)
+                 .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                 .position(x: landingX, y: pitchY - 30)
+         }
+@@ -1024,7 +1039,7 @@ private struct NoteGlyph: View {
+             // Unsure: a dashed ring asking to be checked (shape, not just color).
+             if isUnsure && !(isSelected || isActive) {
+                 Circle()
+-                    .stroke(Color.orange, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
++                    .stroke(Color.check, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
+                     .frame(width: radius * 3.4, height: radius * 3.4)
+                     .position(x: x, y: note.isRest ? midY : y)
+             }
+@@ -1032,7 +1047,7 @@ private struct NoteGlyph: View {
+             // Selection ring / active highlight.
+             if isSelected || isActive {
+                 Circle()
+-                    .stroke(isActive ? Color.orange : Color.blue,
++                    .stroke(isActive ? Color.check : Color.accentColor,
+                             lineWidth: isActive ? 3 : 2)
+                     .frame(width: radius * 3.4, height: radius * 3.4)
+                     .position(x: x, y: note.isRest ? midY : y)
+@@ -1086,7 +1101,7 @@ private struct NoteGlyph: View {
+     }
+ 
+     private var color: Color {
+-        isActive ? .orange : (isSelected ? .blue : noteLayerColor(note.layer))
++        isActive ? .check : (isSelected ? .accentColor : noteLayerColor(note.layer))
+     }
+ 
+     @ViewBuilder
+diff --git a/StaffSinger/Pro/ProPaywallView.swift b/StaffSinger/Pro/ProPaywallView.swift
+index d220e7b..7a1cf1d 100644
+--- a/StaffSinger/Pro/ProPaywallView.swift
++++ b/StaffSinger/Pro/ProPaywallView.swift
+@@ -47,7 +47,7 @@ struct ProPaywallView: View {
+                     if let message = pro.failureMessage, !pro.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Color.check)
+                             .fixedSize(horizontal: false, vertical: true)
+                     }
+                     legal
+@@ -230,12 +230,13 @@ struct ProPaywallView: View {
+         } label: {
+             Group {
+                 if pro.isWorking {
+-                    ProgressView().tint(.white)
++                    ProgressView().tint(.onInk)
+                 } else {
+                     Text(buyTitle).font(.headline)
+                 }
+             }
+             .frame(maxWidth: .infinity, minHeight: 32)
++            .foregroundStyle(Color.onInk)
+         }
+         .buttonStyle(.borderedProminent)
+         .controlSize(.large)
+diff --git a/StaffSinger/Views/ContentView.swift b/StaffSinger/Views/ContentView.swift
+index 5b1d035..311c54c 100644
+--- a/StaffSinger/Views/ContentView.swift
++++ b/StaffSinger/Views/ContentView.swift
+@@ -247,7 +247,7 @@ struct ContentView: View {
+     }
+ 
+     #if DEBUG
+-    /// App Store screenshots: `-screenshotScene piano|staff|playback|dictation|paywall|settings`
++    /// App Store screenshots: `-screenshotScene piano|staff|playback|dictation|paywall|settings|review`
+     /// opens the app on that screen with a short sample melody already written.
+     /// Debug builds only — never compiled into what ships.
+     private func applyScreenshotScene() {
+@@ -257,8 +257,11 @@ struct ContentView: View {
+            let window = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+             window.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
+         }
+-        vm.importNotes(ScoreTextFormat.parse(
+-            "G4:4 E4:8 E4:8 F4:4 D4:8 D4:8 C4:8 D4:8 E4:8 F4:8 G4:4 G4:4"))
++        let sample = ScoreTextFormat.parse(
++            "G4:4 E4:8 E4:8 F4:4 D4:8 D4:8 C4:8 D4:8 E4:8 F4:8 G4:4 G4:4")
++        // review: 사진에서 읽은 뒤처럼 확신 없는 음 몇 개를 표시해 '확인할 음' 칩을 띄운다.
++        vm.importNotes(sample, unsure: scene == "review"
++            ? Set([1, 5, 9].compactMap { sample.indices.contains($0) ? sample[$0].id : nil }) : [])
+         switch scene {
+         case "piano": showKeyboard = true
+         case "playback":
+@@ -355,7 +358,7 @@ struct ContentView: View {
+             } label: {
+                 Image(systemName: "delete.left")
+                     .font(.system(size: 19, weight: .semibold))
+-                    .foregroundColor(vm.canDeleteLast ? .red : .secondary)
++                    .foregroundColor(vm.canDeleteLast ? .stop : .secondary)
+             }
+             .disabled(!vm.canDeleteLast)
+             .accessibilityLabel("마지막 음 지우기")
+@@ -572,7 +575,7 @@ struct ContentView: View {
+                     .font(.title3)
+                     .dynamicTypeSize(...Self.circleIconMaxType)
+                     .frame(width: 48, height: 48)
+-                    .background(audio.isPlaying ? Color.red : Self.playGreen)
++                    .background(audio.isPlaying ? Color.stopFill : Color.go)
+                     .foregroundColor(.white)
+                     .clipShape(Circle())
+                     .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
+@@ -610,19 +613,16 @@ struct ContentView: View {
+             Label(onUnsure ? String(localized: "맞아요") : String(localized: "확인할 음 \(count)개", locale: .app),
+                   systemImage: onUnsure ? "checkmark" : "questionmark.circle")
+                 .font(.subheadline.weight(.semibold))
+-                .foregroundColor(.orange)
++                .foregroundColor(.check)
+                 .padding(.horizontal, 14)
+                 .frame(height: 40)
+                 .background(.ultraThinMaterial, in: Capsule())
+-                .overlay(Capsule().stroke(Color.orange.opacity(0.6), lineWidth: 1.5))
++                .overlay(Capsule().stroke(Color.check.opacity(0.6), lineWidth: 1.5))
+         }
+         .accessibilityValue(onUnsure ? String(localized: "확인할 음 \(count)개", locale: .app) : "")
+         .transition(.scale.combined(with: .opacity))
+     }
+ 
+-    /// 흰 재생 아이콘이 또렷한 진한 초록(기본 초록은 흰색과 대비가 모자라다).
+-    private static let playGreen = Color(red: 0.11, green: 0.55, blue: 0.25)
+-
+     /// Metronome mute toggle. On = accent metronome; off = greyed with a
+     /// diagonal slash so it clearly reads as "no click". The slash sits in a
+     /// background-colored gap (like a native SF `.slash`) so it doesn't blur
+diff --git a/StaffSinger/Views/DictationSheet.swift b/StaffSinger/Views/DictationSheet.swift
+index e7ac352..4687d06 100644
+--- a/StaffSinger/Views/DictationSheet.swift
++++ b/StaffSinger/Views/DictationSheet.swift
+@@ -92,7 +92,7 @@ struct DictationSheet: View {
+             VStack(spacing: 8) {
+                 Image(systemName: "waveform")
+                     .font(.system(size: 48, weight: .semibold))
+-                    .foregroundColor(.red)
++                    .foregroundColor(.stop)
+                     .symbolEffect(.variableColor.iterative, options: .repeating, isActive: !reduceMotion)
+                     .accessibilityHidden(true)
+                 Text(dictation.grid == .spoken
+@@ -105,7 +105,7 @@ struct DictationSheet: View {
+         case let .done(count):
+             VStack(spacing: 6) {
+                 Image(systemName: "checkmark.circle.fill")
+-                    .font(.system(size: 44)).foregroundColor(.green)
++                    .font(.system(size: 44)).foregroundColor(.go)
+                     .accessibilityHidden(true)
+                 Text("\(count)개 음표를 받아썼습니다")
+                     .font(.headline)
+@@ -115,7 +115,7 @@ struct DictationSheet: View {
+         case let .failed(message):
+             VStack(spacing: 6) {
+                 Image(systemName: "exclamationmark.triangle.fill")
+-                    .font(.system(size: 34)).foregroundColor(.orange)
++                    .font(.system(size: 34)).foregroundColor(.check)
+                     .accessibilityHidden(true)
+                 Text(message)
+                     .font(.footnote)
+@@ -167,8 +167,8 @@ struct DictationSheet: View {
+                 .font(.headline)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 14)
+-                .background(dictation.isBusy ? Color.red : Color.accentColor)
+-                .foregroundColor(.white)
++                .background(dictation.isBusy ? Color.stopFill : Color.accentColor)
++                .foregroundColor(dictation.isBusy ? .white : .onInk)
+                 .clipShape(RoundedRectangle(cornerRadius: 14))
+         }
+         .buttonStyle(.plain)
+diff --git a/StaffSinger/Views/EditorToolbar.swift b/StaffSinger/Views/EditorToolbar.swift
+index e14be48..c80e384 100644
+--- a/StaffSinger/Views/EditorToolbar.swift
++++ b/StaffSinger/Views/EditorToolbar.swift
+@@ -68,8 +68,8 @@ struct EditorToolbar: View {
+                 Button(role: .destructive) { vm.deleteSelected() } label: {
+                     Image(systemName: "trash")
+                         .frame(width: 38, height: 38)
+-                        .background(Color.red.opacity(0.12))
+-                        .foregroundColor(.red).cornerRadius(10)
++                        .background(Color.stop.opacity(0.12))
++                        .foregroundColor(.stop).cornerRadius(10)
+                 }
+                 .accessibilityLabel("삭제")
+                 .disabled(vm.selectedNoteID == nil)
+diff --git a/StaffSinger/Views/HumButton.swift b/StaffSinger/Views/HumButton.swift
+index b6fdc25..b54d26c 100644
+--- a/StaffSinger/Views/HumButton.swift
++++ b/StaffSinger/Views/HumButton.swift
+@@ -27,11 +27,11 @@ struct HumButton: View {
+             if let midi = listener.heardMidi {
+                 Text(Pitch(midi: midi, prefersFlat: keySignature < 0).name)
+                     .font(.system(size: 17, weight: .heavy, design: .rounded))
+-                    .foregroundColor(.white)
++                    .foregroundColor(.onInk)
+             } else {
+                 Image(systemName: listener.isListening ? "waveform" : "mic.fill")
+                     .font(.system(size: 18, weight: .semibold))
+-                    .foregroundColor(listener.isListening ? .white : .accentColor)
++                    .foregroundColor(listener.isListening ? .onInk : .accentColor)
+             }
+         }
+         .contentShape(Rectangle())
+diff --git a/StaffSinger/Views/TransportBar.swift b/StaffSinger/Views/TransportBar.swift
+index 22ed4ef..4131518 100644
+--- a/StaffSinger/Views/TransportBar.swift
++++ b/StaffSinger/Views/TransportBar.swift
+@@ -23,7 +23,7 @@ struct TransportBar: View {
+                 Image(systemName: audio.isPlaying ? "stop.fill" : "play.fill")
+                     .font(.title2)
+                     .frame(width: 52, height: 52)
+-                    .background(audio.isPlaying ? Color.red : Color.green)
++                    .background(audio.isPlaying ? Color.stopFill : Color.go)
+                     .foregroundColor(.white)
+                     .clipShape(Circle())
+             }

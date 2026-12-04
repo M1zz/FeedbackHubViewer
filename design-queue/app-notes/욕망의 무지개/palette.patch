@@ -1,0 +1,1336 @@
+diff --git a/ScheduleDensityApp/Assets.xcassets/AccentColor.colorset/Contents.json b/ScheduleDensityApp/Assets.xcassets/AccentColor.colorset/Contents.json
+new file mode 100644
+index 0000000..2f3a9c8
+--- /dev/null
++++ b/ScheduleDensityApp/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x60",
++          "blue": "0xC7",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x43",
++          "blue": "0x8F",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5A",
++          "green": "0xA9",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8C",
++          "green": "0xC4",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ScheduleDensityApp/Assets.xcassets/MeadowGreen.colorset/Contents.json b/ScheduleDensityApp/Assets.xcassets/MeadowGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..555e388
+--- /dev/null
++++ b/ScheduleDensityApp/Assets.xcassets/MeadowGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1C",
++          "green": "0x74",
++          "blue": "0x31",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x12",
++          "green": "0x52",
++          "blue": "0x1F",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4F",
++          "green": "0xD0",
++          "blue": "0x72",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8B",
++          "green": "0xE3",
++          "blue": "0xA3",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ScheduleDensityApp/Assets.xcassets/PrismFill.colorset/Contents.json b/ScheduleDensityApp/Assets.xcassets/PrismFill.colorset/Contents.json
+new file mode 100644
+index 0000000..d237939
+--- /dev/null
++++ b/ScheduleDensityApp/Assets.xcassets/PrismFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x60",
++          "blue": "0xC7",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x43",
++          "blue": "0x8F",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0A",
++          "green": "0x6B",
++          "blue": "0xD6",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x52",
++          "blue": "0xAD",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ScheduleDensityApp/Assets.xcassets/SunsetOrange.colorset/Contents.json b/ScheduleDensityApp/Assets.xcassets/SunsetOrange.colorset/Contents.json
+new file mode 100644
+index 0000000..a936fcc
+--- /dev/null
++++ b/ScheduleDensityApp/Assets.xcassets/SunsetOrange.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xAA",
++          "green": "0x44",
++          "blue": "0x07",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7C",
++          "green": "0x2F",
++          "blue": "0x04",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xA5",
++          "blue": "0x52",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0x8A",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/ScheduleDensityApp/IPadScreenshotDemo.swift b/ScheduleDensityApp/IPadScreenshotDemo.swift
+index 9badbd0..da7ec5a 100644
+--- a/ScheduleDensityApp/IPadScreenshotDemo.swift
++++ b/ScheduleDensityApp/IPadScreenshotDemo.swift
+@@ -32,8 +32,12 @@ enum IPadScreenshotDemo {
+         let moving = BacklogItem(title: String(localized: "이사 준비하기"), durationHours: 3, sortIndex: 1)
+         let taxes = BacklogItem(title: String(localized: "세금 서류 챙기기"), durationHours: 1, sortIndex: 2)
+         [slides, moving, taxes].forEach(todos.insert)
+-        todos.insert(TodoTree.makeStep(under: slides, title: String(localized: "목차 정하기"), sortIndex: 0))
+-        todos.insert(TodoTree.makeStep(under: slides, title: String(localized: "그림 고르기"), sortIndex: 1, durationHours: 1))
++        let outline = TodoTree.makeStep(under: slides, title: String(localized: "목차 정하기"), sortIndex: 0)
++        let pictures = TodoTree.makeStep(under: slides, title: String(localized: "그림 고르기"), sortIndex: 1, durationHours: 1)
++        // 두 단계는 '조각'(틈에 집는 일)으로 둔다 — 하루 화면 아래 '빈 시간에 집을 조각'이 찍히게.
++        outline.fragmentPick = FragmentPick(start: true, closing: true)
++        pictures.fragmentPick = FragmentPick(start: true, closing: true)
++        [outline, pictures].forEach(todos.insert)
+         try? todos.save()
+     }
+ }
+diff --git a/ScheduleDensityApp/ScheduleDensityApp.swift b/ScheduleDensityApp/ScheduleDensityApp.swift
+index 143255c..d3115bc 100644
+--- a/ScheduleDensityApp/ScheduleDensityApp.swift
++++ b/ScheduleDensityApp/ScheduleDensityApp.swift
+@@ -574,6 +574,7 @@ struct ScheduleDensityApp: App {
+             .task {
+                 IPadScreenshotDemo.seed(events: sharedModelContainer.mainContext, todos: todoContainer.mainContext)
+                 if IPadScreenshotDemo.startsOnRainbow { selectedTab = .rainbow }
++                if UserDefaults.standard.string(forKey: "iPadDemoTab") == "day" { selectedTab = .day }
+             }
+             #endif
+             .leeoSatisfactionCheck(ScheduleDensityAppSpec.self)
+diff --git a/ScheduleDensityApp/Views/AddEventView.swift b/ScheduleDensityApp/Views/AddEventView.swift
+index 1585b6c..6d5f93d 100644
+--- a/ScheduleDensityApp/Views/AddEventView.swift
++++ b/ScheduleDensityApp/Views/AddEventView.swift
+@@ -151,9 +151,11 @@ struct AddEventView: View {
+                             if let next = step.next {
+                                 Button("다음") { advanceGuide(to: next, proxy: proxy) }
+                                     .buttonStyle(.borderedProminent)
++                                    .tint(.prismFill)
+                             } else {
+                                 Button("알겠어요") { withAnimation { guideStep = nil } }
+                                     .buttonStyle(.borderedProminent)
++                                    .tint(.prismFill)
+                             }
+                         }
+                     }
+@@ -395,7 +397,7 @@ struct AddEventView: View {
+                     ForEach(futureExceptions, id: \.self) { date in
+                         HStack {
+                             Image(systemName: "calendar.badge.minus")
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.sunsetOrange)
+                             Text(formatDateShort(date))
+                                 .font(.subheadline)
+                             Spacer()
+@@ -497,7 +499,7 @@ struct AddEventView: View {
+                         Spacer()
+                         if showRecommendations {
+                             Image(systemName: "checkmark.circle.fill")
+-                                .foregroundColor(.green)
++                                .foregroundColor(.meadowGreen)
+                         }
+                     }
+                 }
+@@ -575,7 +577,7 @@ struct AddEventView: View {
+                     if let busiestDate = analysis.busiestDate {
+                         HStack {
+                             Image(systemName: "exclamationmark.triangle.fill")
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.sunsetOrange)
+                             Text("가장 바쁜 날")
+                             Spacer()
+                             VStack(alignment: .trailing, spacing: 2) {
+@@ -618,10 +620,10 @@ struct AddEventView: View {
+                     } else if analysis.maxOverlappingEvents >= 3 {
+                         HStack(alignment: .top, spacing: 8) {
+                             Image(systemName: "exclamationmark.circle.fill")
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.sunsetOrange)
+                             Text("3개 이상의 일정이 겹치는 날이 있습니다.")
+                                 .font(.caption)
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.sunsetOrange)
+                         }
+                         .padding(.top, 4)
+                     }
+@@ -697,7 +699,7 @@ struct AddEventView: View {
+ 
+                 HStack {
+                     Image(systemName: "clock.badge.checkmark")
+-                        .foregroundColor(.orange)
++                        .foregroundColor(.sunsetOrange)
+                     Text("실제로 시간 쓰는 날")
+                     Spacer()
+                     Text("\(activeDayCount)일")
+@@ -971,7 +973,7 @@ struct AddEventView: View {
+                     .foregroundColor(.red)
+             case .medium:
+                 Image(systemName: "exclamationmark.2")
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.sunsetOrange)
+             case .low:
+                 Image(systemName: "exclamationmark")
+                     .foregroundColor(.blue)
+@@ -994,9 +996,9 @@ struct AddEventView: View {
+     // 넣고 난 뒤의 가동률에 따른 색상. 80% 선이 기준이다 (→ LoadLevel).
+     private func utilizationColor(_ rate: Double) -> Color {
+         switch LoadLevel(rate: rate) {
+-        case .easy:   return .green
++        case .easy:   return .meadowGreen
+         case .normal: return .blue
+-        case .tight:  return .orange
++        case .tight:  return .sunsetOrange
+         case .over:   return .red
+         }
+     }
+@@ -1004,9 +1006,9 @@ struct AddEventView: View {
+     // 추천 점수에 따른 색상
+     private func scoreColor(_ score: Double) -> Color {
+         if score >= 100 {
+-            return .green
++            return .meadowGreen
+         } else if score >= 50 {
+-            return .orange
++            return .sunsetOrange
+         } else {
+             return .red
+         }
+diff --git a/ScheduleDensityApp/Views/CalendarImportView.swift b/ScheduleDensityApp/Views/CalendarImportView.swift
+index bbee750..dcb9fed 100644
+--- a/ScheduleDensityApp/Views/CalendarImportView.swift
++++ b/ScheduleDensityApp/Views/CalendarImportView.swift
+@@ -160,7 +160,7 @@ struct CalendarImportView: View {
+ 
+             Image(systemName: "calendar.badge.exclamationmark")
+                 .font(.system(size: 64))
+-                .foregroundColor(.orange)
++                .foregroundColor(.sunsetOrange)
+ 
+             VStack(spacing: 12) {
+                 Text("캘린더가 없습니다")
+@@ -339,7 +339,7 @@ struct CalendarImportView: View {
+                 Section {
+                     HStack(spacing: 8) {
+                         Image(systemName: "checkmark.circle.fill")
+-                            .foregroundColor(.green)
++                            .foregroundColor(.meadowGreen)
+                             .font(.title3)
+                         Text("향후 3개월간 \(transformedEvents.count)개 일정을 찾았습니다")
+                             .font(.subheadline)
+@@ -407,7 +407,7 @@ struct CalendarImportView: View {
+                 Spacer()
+ 
+                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+-                    .foregroundColor(isSelected ? .green : .gray)
++                    .foregroundColor(isSelected ? .meadowGreen : .gray)
+             }
+         }
+         .contentShape(Rectangle())
+diff --git a/ScheduleDensityApp/Views/DayTimelineView.swift b/ScheduleDensityApp/Views/DayTimelineView.swift
+index 8e729d4..8732ae3 100644
+--- a/ScheduleDensityApp/Views/DayTimelineView.swift
++++ b/ScheduleDensityApp/Views/DayTimelineView.swift
+@@ -76,6 +76,7 @@ struct DayTimeAnalysisView: View {
+                         if !day.unplaced.isEmpty { overflow }
+                         // 점선 알약이 선 날에만 그 뜻을 적는다.
+                         if day.isAvailable, day.segments.contains(where: { $0.isFlexible }) { footnote }
++                        Color.clear.frame(height: 1).id("dayEnd")   // 스크린샷 인자 -dayScrollEnd YES 가 여기로 내린다
+                     }
+                     .padding(.horizontal, 16)
+                     .padding(.top, 10)
+@@ -89,6 +90,11 @@ struct DayTimeAnalysisView: View {
+                     drawn = true
+                     guard isToday else { return }
+                     try? await Task.sleep(for: .milliseconds(320))
++                    #if DEBUG
++                    if UserDefaults.standard.bool(forKey: "dayScrollEnd") {
++                        proxy.scrollTo("dayEnd", anchor: .bottom); return
++                    }
++                    #endif
+                     withAnimation { proxy.scrollTo(Self.nowID, anchor: .center) }
+                 }
+                 .onChange(of: hideSleep) { _, _ in
+@@ -178,7 +184,7 @@ struct DayTimeAnalysisView: View {
+             // 차 있는 시간 · 가동률은 이 숫자를 뒤집어 말한 것이라 알약은 이것 하나만 둔다.
+             statPill(icon: day.isOverbooked ? "exclamationmark.circle.fill" : "hourglass",
+                      label: String(localized: "남는 시간"), value: formatHours(day.freeHours),
+-                     tint: day.isOverbooked ? .red : (day.freeHours < 1 ? .orange : .accentColor))
++                     tint: day.isOverbooked ? .red : (day.freeHours < 1 ? .sunsetOrange : .accentColor))
+         }
+     }
+ 
+@@ -526,7 +532,7 @@ struct DayTimeAnalysisView: View {
+                     if fits > 0 {
+                         Label("조각 \(fits)개", systemImage: "bolt.fill")
+                             .labelStyle(.titleAndIcon)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(.sunsetOrange)
+                     }
+                 }
+                 .font(.system(size: 11, weight: .medium, design: .rounded))
+@@ -687,7 +693,7 @@ struct DayTimeAnalysisView: View {
+ 
+     /// "D-9". 가까울수록 급한 색 — 사흘 안이면 주황, 내일·오늘이면 빨강.
+     private func dDayPill(_ days: Int) -> some View {
+-        let tint: Color = days <= 1 ? .red : (days <= 3 ? .orange : .secondary)
++        let tint: Color = days <= 1 ? .red : (days <= 3 ? .sunsetOrange : .secondary)
+         return Text(verbatim: days <= 0 ? "D-day" : "D-\(days)")
+             .scaledFont(size: 12, weight: .bold, design: .rounded)
+             .monospacedDigit()
+@@ -712,7 +718,7 @@ struct DayTimeAnalysisView: View {
+                     .scaledFont(size: 13, weight: .bold, design: .rounded)
+                 Spacer()
+             }
+-            .foregroundStyle(.orange)
++            .foregroundStyle(.sunsetOrange)
+ 
+             ForEach(shown) { item in
+                 HStack(spacing: 10) {
+@@ -750,7 +756,7 @@ struct DayTimeAnalysisView: View {
+         .padding(14)
+         .background(
+             RoundedRectangle(cornerRadius: 20, style: .continuous)
+-                .fill(Color.orange.opacity(0.08))
++                .fill(Color.sunsetOrange.opacity(0.08))
+         )
+     }
+ 
+diff --git a/ScheduleDensityApp/Views/DoneTodosView.swift b/ScheduleDensityApp/Views/DoneTodosView.swift
+index d1f2e12..e0e195c 100644
+--- a/ScheduleDensityApp/Views/DoneTodosView.swift
++++ b/ScheduleDensityApp/Views/DoneTodosView.swift
+@@ -64,7 +64,7 @@ struct DoneTodosView: View {
+             HStack(spacing: 12) {
+                 Image(systemName: "checkmark.circle.fill")
+                     .scaledFont(size: 22)
+-                    .foregroundStyle(.green.opacity(0.7))
++                    .foregroundStyle(.meadowGreen.opacity(0.7))
+                 VStack(alignment: .leading, spacing: 2) {
+                     Text(item.title)
+                         .foregroundStyle(.secondary)
+diff --git a/ScheduleDensityApp/Views/EventManagementView.swift b/ScheduleDensityApp/Views/EventManagementView.swift
+index d4c2bd5..b0c5bcc 100644
+--- a/ScheduleDensityApp/Views/EventManagementView.swift
++++ b/ScheduleDensityApp/Views/EventManagementView.swift
+@@ -282,7 +282,7 @@ struct EventManagementRow: View {
+                         Text(String(format: String(localized: "%.1f시간/일"), event.hoursPerDay))
+                             .scaledFont(size: 13)
+                     }
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.sunsetOrange)
+ 
+                     // 선택된 요일 (있는 경우)
+                     if let weekdays = event.selectedWeekdays, !weekdays.isEmpty {
+diff --git a/ScheduleDensityApp/Views/FirstRunStart.swift b/ScheduleDensityApp/Views/FirstRunStart.swift
+index 054591b..b7ad18f 100644
+--- a/ScheduleDensityApp/Views/FirstRunStart.swift
++++ b/ScheduleDensityApp/Views/FirstRunStart.swift
+@@ -143,6 +143,7 @@ struct WelcomeTutorialView: View {
+                     .contentTransition(.opacity)
+             }
+             .buttonStyle(.borderedProminent)
++            .tint(.prismFill)
+             .controlSize(.large)
+             .padding(.horizontal, 24)
+             .padding(.bottom, 16)
+@@ -209,8 +210,8 @@ private struct MockRow: View {
+         HStack(spacing: 12) {
+             ZStack {
+                 Circle()
+-                    .strokeBorder(done ? Color.green : Color.secondary.opacity(0.5), lineWidth: 2)
+-                    .background(Circle().fill(done ? Color.green : .clear))
++                    .strokeBorder(done ? Color.meadowGreen : Color.secondary.opacity(0.5), lineWidth: 2)
++                    .background(Circle().fill(done ? Color.meadowGreen : .clear))
+                 if done {
+                     Image(systemName: "checkmark")
+                         .font(.body.weight(.bold))
+@@ -373,7 +374,7 @@ private struct UnlockScene: View {
+     }
+ 
+     private var features: [Feature] {[
+-        Feature(id: 0, symbol: "rainbow", label: String(localized: "무지개"), tint: .orange),
++        Feature(id: 0, symbol: "rainbow", label: String(localized: "무지개"), tint: .sunsetOrange),
+         Feature(id: 1, symbol: "calendar.day.timeline.left", label: String(localized: "하루"), tint: .blue),
+         Feature(id: 2, symbol: "timer", label: String(localized: "타이머"), tint: .purple),
+     ]}
+@@ -472,6 +473,7 @@ struct FocusEmptyState: View {
+                     .padding(.vertical, 4)
+             }
+             .buttonStyle(.borderedProminent)
++            .tint(.prismFill)
+             .controlSize(.large)
+             .accessibilityInputLabels([Text("할 일 적기"), Text("할 일 추가"), Text("추가")])
+         }
+@@ -512,6 +514,7 @@ struct FocusUnlockRow: View {
+                     .frame(maxWidth: .infinity)
+             }
+             .buttonStyle(.borderedProminent)
++            .tint(.prismFill)
+         }
+         .padding(.vertical, 8)
+         .onAppear {
+diff --git a/ScheduleDensityApp/Views/FragmentMark.swift b/ScheduleDensityApp/Views/FragmentMark.swift
+index 940d2a9..73ce0b0 100644
+--- a/ScheduleDensityApp/Views/FragmentMark.swift
++++ b/ScheduleDensityApp/Views/FragmentMark.swift
+@@ -163,7 +163,7 @@ struct StepDonut: View {
+         let isDone = index < done
+         let isCurrent = index == done
+         // 지금 차례(주황) > 끝낸 것(파랑) > 조각(연두) > 아직 안 온 것(회색).
+-        let color: Color = isCurrent ? .orange
++        let color: Color = isCurrent ? .sunsetOrange
+             : (isDone ? Color.accentColor
+                : (fragments.contains(index) ? StepDonut.fragmentGreen
+                   : Color.secondary.opacity(0.28)))
+diff --git a/ScheduleDensityApp/Views/MacCompanionView.swift b/ScheduleDensityApp/Views/MacCompanionView.swift
+index e76f859..6046a8d 100644
+--- a/ScheduleDensityApp/Views/MacCompanionView.swift
++++ b/ScheduleDensityApp/Views/MacCompanionView.swift
+@@ -138,6 +138,7 @@ struct MacCompanionView: View {
+                     .padding(.vertical, 14)
+             }
+             .buttonStyle(.borderedProminent)
++            .tint(.prismFill)
+             .buttonBorderShape(.roundedRectangle(radius: 14))
+             .tint(Self.accent)
+ 
+diff --git a/ScheduleDensityApp/Views/MeaningPage.swift b/ScheduleDensityApp/Views/MeaningPage.swift
+index 8e1dcce..6c61f77 100644
+--- a/ScheduleDensityApp/Views/MeaningPage.swift
++++ b/ScheduleDensityApp/Views/MeaningPage.swift
+@@ -120,6 +120,7 @@ struct MeaningPage<Diagram: View>: View {
+                         .padding(.vertical, 15)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .tint(.prismFill)
+                 .buttonBorderShape(.roundedRectangle(radius: 14))
+                 .tint(accent)
+             }
+diff --git a/ScheduleDensityApp/Views/PaywallView.swift b/ScheduleDensityApp/Views/PaywallView.swift
+index 3ec3e8d..7545779 100644
+--- a/ScheduleDensityApp/Views/PaywallView.swift
++++ b/ScheduleDensityApp/Views/PaywallView.swift
+@@ -114,7 +114,7 @@ struct PaywallView: View {
+                 if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                     Label(message, systemImage: "exclamationmark.triangle")
+                         .font(.callout)
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(.sunsetOrange)
+                 }
+                 legal
+             }
+diff --git a/ScheduleDensityApp/Views/RainbowOnboardingView.swift b/ScheduleDensityApp/Views/RainbowOnboardingView.swift
+index 2b80c9b..0d14dd0 100644
+--- a/ScheduleDensityApp/Views/RainbowOnboardingView.swift
++++ b/ScheduleDensityApp/Views/RainbowOnboardingView.swift
+@@ -220,6 +220,7 @@ struct RainbowOnboardingOverlay: View {
+                     .buttonStyle(.bordered)
+                 Button("해볼게요", action: onStart)
+                     .buttonStyle(.borderedProminent)
++                    .tint(.prismFill)
+             case .pressStart, .pressEnd:
+                 Spacer()
+                 Button("건너뛰기", action: onSkip)
+diff --git a/ScheduleDensityApp/Views/ScheduleShareView.swift b/ScheduleDensityApp/Views/ScheduleShareView.swift
+index 43e88f8..ba654e2 100644
+--- a/ScheduleDensityApp/Views/ScheduleShareView.swift
++++ b/ScheduleDensityApp/Views/ScheduleShareView.swift
+@@ -78,7 +78,7 @@ struct ScheduleShareView: View {
+             if store.isSharing {
+                 HStack {
+                     Label("공유 중", systemImage: "person.crop.circle.badge.checkmark")
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(.meadowGreen)
+                     Spacer()
+                     Text("일정 \(store.publishedCount)개")
+                         .foregroundStyle(.secondary)
+diff --git a/ScheduleDensityApp/Views/SettingsView.swift b/ScheduleDensityApp/Views/SettingsView.swift
+index 54e7bbe..08ddb24 100644
+--- a/ScheduleDensityApp/Views/SettingsView.swift
++++ b/ScheduleDensityApp/Views/SettingsView.swift
+@@ -166,7 +166,7 @@ struct SettingsView: View {
+                     HStack(spacing: 12) {
+                         Image(systemName: purchases.tier > .free ? "checkmark.seal.fill" : "lock.fill")
+                             .font(.title3)
+-                            .foregroundStyle(purchases.tier > .free ? Color.green : Color.secondary)
++                            .foregroundStyle(purchases.tier > .free ? Color.meadowGreen : Color.secondary)
+                             .frame(width: 24)
+                         VStack(alignment: .leading, spacing: 4) {
+                             Text(entitlementTitle)
+@@ -409,7 +409,7 @@ struct SettingsView: View {
+                     }) {
+                         HStack {
+                             Image(systemName: "calendar")
+-                                .foregroundColor(.green)
++                                .foregroundColor(.meadowGreen)
+                                 .frame(width: 24)
+                             VStack(alignment: .leading, spacing: 4) {
+                                 Text("캘린더 연동")
+@@ -433,7 +433,7 @@ struct SettingsView: View {
+                     }) {
+                         HStack {
+                             Image(systemName: "calendar.badge.plus")
+-                                .foregroundColor(.green)
++                                .foregroundColor(.meadowGreen)
+                                 .frame(width: 24)
+                             VStack(alignment: .leading, spacing: 4) {
+                                 Text("캘린더에서 가져오기")
+@@ -595,7 +595,7 @@ struct SettingsView: View {
+                             VStack(alignment: .leading, spacing: 8) {
+                                 HStack {
+                                     Image(systemName: "lightbulb.fill")
+-                                        .foregroundColor(.yellow)
++                                        .foregroundColor(.sunsetOrange)
+                                     Text("\(balanceSuggestions.count)개 일정 이동 제안")
+                                         .font(.subheadline)
+                                         .fontWeight(.medium)
+@@ -618,7 +618,7 @@ struct SettingsView: View {
+                                                         .font(.caption2)
+                                                     Text(formatDateShort(newDate))
+                                                         .font(.caption2)
+-                                                        .foregroundColor(.green)
++                                                        .foregroundColor(.meadowGreen)
+                                                 }
+                                                 .foregroundColor(.secondary)
+                                             }
+@@ -801,7 +801,7 @@ struct SettingsView: View {
+                     Button(action: { showingUsageStats = true }) {
+                         HStack {
+                             Image(systemName: "flame")
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.sunsetOrange)
+                                 .frame(width: 24)
+                             VStack(alignment: .leading, spacing: 4) {
+                                 Text("사용 통계")
+@@ -946,7 +946,7 @@ struct SettingsView: View {
+                                     .contentShape(Rectangle())
+                                 }
+                                 .buttonStyle(.plain)
+-                                .foregroundColor(.green)
++                                .foregroundColor(.meadowGreen)
+                                 .disabled(isSyncing)
+ 
+                                 Divider()
+@@ -974,7 +974,7 @@ struct SettingsView: View {
+                         } else {
+                             Text("iCloud를 사용하려면 설정에서 Apple ID로 로그인해주세요.")
+                                 .font(.caption)
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.sunsetOrange)
+                         }
+                     }
+                     .padding(.vertical, 4)
+@@ -1126,7 +1126,7 @@ struct SettingsView: View {
+                     }) {
+                         HStack {
+                             Image(systemName: "tray.and.arrow.down.fill")
+-                                .foregroundColor(.orange)
++                                .foregroundColor(.sunsetOrange)
+                                 .frame(width: 24)
+                             Text("샘플 데이터 추가")
+                                 .font(.headline)
+@@ -1639,7 +1639,7 @@ extension SettingsView {
+                 }
+             } else {
+                 // 한 번도 안 돈 것과 실패한 것은 다르다. 섞어 적지 않는다.
+-                Text("아직 안 돌았음").foregroundColor(.orange)
++                Text("아직 안 돌았음").foregroundColor(.sunsetOrange)
+             }
+         }
+     }
+diff --git a/ScheduleDensityApp/Views/StatisticsView.swift b/ScheduleDensityApp/Views/StatisticsView.swift
+index a2ea6f7..1e9ea1e 100644
+--- a/ScheduleDensityApp/Views/StatisticsView.swift
++++ b/ScheduleDensityApp/Views/StatisticsView.swift
+@@ -83,7 +83,7 @@ struct StatisticsView: View {
+                     icon: "play.circle.fill",
+                     title: String(localized: "진행 중"),
+                     value: "\(statistics.activeEvents)",
+-                    color: .green
++                    color: .meadowGreen
+                 )
+ 
+                 StatCard(
+@@ -368,7 +368,7 @@ struct StatisticsView: View {
+                         Spacer()
+                         Text("\(durationDays(shortest))일")
+                             .fontWeight(.bold)
+-                            .foregroundColor(.green)
++                            .foregroundColor(.meadowGreen)
+                     }
+                 }
+             }
+@@ -502,7 +502,7 @@ struct ImportanceRow: View {
+                     .foregroundColor(.red)
+             case .medium:
+                 Image(systemName: "exclamationmark.2")
+-                    .foregroundColor(.orange)
++                    .foregroundColor(.sunsetOrange)
+             case .low:
+                 Image(systemName: "exclamationmark")
+                     .foregroundColor(.blue)
+@@ -514,7 +514,7 @@ struct ImportanceRow: View {
+     private var importanceColor: Color {
+         switch importance {
+         case .high: return .red.opacity(0.7)
+-        case .medium: return .orange.opacity(0.7)
++        case .medium: return .sunsetOrange.opacity(0.7)
+         case .low: return .blue.opacity(0.7)
+         }
+     }
+diff --git a/ScheduleDensityApp/Views/TimelineDensityView.swift b/ScheduleDensityApp/Views/TimelineDensityView.swift
+index 94362c9..0faf40d 100644
+--- a/ScheduleDensityApp/Views/TimelineDensityView.swift
++++ b/ScheduleDensityApp/Views/TimelineDensityView.swift
+@@ -693,6 +693,7 @@ struct TimelineDensityView: View {
+                 todoToSplit = item
+             }
+             .buttonStyle(.borderedProminent)
++            .tint(.prismFill)
+             .buttonBorderShape(.capsule)
+             .font(.subheadline)
+ 
+@@ -1952,9 +1953,9 @@ struct TodayInsightCard: View {
+     /// 색의 기준은 '얼마나 찼나'가 아니라 '80% 선을 넘었나'다 (→ LoadLevel).
+     private var densityColor: Color {
+         switch insight.level {
+-        case .easy:   return .green
++        case .easy:   return .meadowGreen
+         case .normal: return .blue
+-        case .tight:  return .orange
++        case .tight:  return .sunsetOrange
+         case .over:   return .red
+         }
+     }
+@@ -2012,9 +2013,9 @@ struct TomorrowInsightCard: View {
+     /// 색의 기준은 '얼마나 찼나'가 아니라 '80% 선을 넘었나'다 (→ LoadLevel).
+     private var densityColor: Color {
+         switch insight.level {
+-        case .easy:   return .green
++        case .easy:   return .meadowGreen
+         case .normal: return .blue
+-        case .tight:  return .orange
++        case .tight:  return .sunsetOrange
+         case .over:   return .red
+         }
+     }
+@@ -2028,7 +2029,7 @@ struct FreestDayCard: View {
+         VStack(alignment: .leading, spacing: 8) {
+             HStack {
+                 Image(systemName: "leaf.fill")
+-                    .foregroundColor(.green)
++                    .foregroundColor(.meadowGreen)
+                     .font(.caption)
+                 Spacer()
+                 Text("😌")
+@@ -2058,13 +2059,13 @@ struct FreestDayCard: View {
+         }
+         .padding()
+         .frame(width: 160)
+-        .background(Color.green.opacity(0.1))
++        .background(Color.meadowGreen.opacity(0.1))
+         .cornerRadius(12)
+         .overlay(
+             RoundedRectangle(cornerRadius: 12)
+-                .stroke(Color.green.opacity(0.3), lineWidth: 1)
++                .stroke(Color.meadowGreen.opacity(0.3), lineWidth: 1)
+         )
+-        .shadow(color: .green.opacity(0.1), radius: 4, x: 0, y: 2)
++        .shadow(color: .meadowGreen.opacity(0.1), radius: 4, x: 0, y: 2)
+     }
+ 
+     private var dateString: String {
+diff --git a/ScheduleDensityApp/Views/TodoDetailView.swift b/ScheduleDensityApp/Views/TodoDetailView.swift
+index 638c916..31ed5c4 100644
+--- a/ScheduleDensityApp/Views/TodoDetailView.swift
++++ b/ScheduleDensityApp/Views/TodoDetailView.swift
+@@ -141,6 +141,7 @@ struct TodoDetailView: View {
+                                 .buttonStyle(.bordered)
+                             Button("해볼게요") { advanceGuide(to: .writeStep, proxy: proxy) }
+                                 .buttonStyle(.borderedProminent)
++                                .tint(.prismFill)
+                         default:
+                             Spacer()
+                             Button("그만 볼래요") { endGuide(showMeaning: false) }
+@@ -148,9 +149,11 @@ struct TodoDetailView: View {
+                             if let next = step.next {
+                                 Button("다음") { advanceGuide(to: next, proxy: proxy) }
+                                     .buttonStyle(.borderedProminent)
++                                    .tint(.prismFill)
+                             } else {
+                                 Button("다 됐어요") { endGuide(showMeaning: true) }
+                                     .buttonStyle(.borderedProminent)
++                                    .tint(.prismFill)
+                             }
+                         }
+                     }
+@@ -328,14 +331,14 @@ struct TodoDetailView: View {
+                     Text("\(doneCount)/\(stepCount)")
+                         .scaledFont(size: 30, weight: .semibold, design: .rounded)
+                         .monospacedDigit()
+-                        .foregroundStyle(doneCount == stepCount ? Color.green : Color.accentColor)
++                        .foregroundStyle(doneCount == stepCount ? Color.meadowGreen : Color.accentColor)
+                     Text("단계")
+                         .font(.subheadline)
+                         .foregroundStyle(.secondary)
+                     Spacer()
+                 }
+                 ProgressView(value: tree.progress(of: root))
+-                    .tint(doneCount == stepCount ? .green : .accentColor)
++                    .tint(doneCount == stepCount ? .meadowGreen : .accentColor)
+             }
+ 
+             // ⚠️ `currentStep`은 자식이 없으면 **자기 자신**을 돌려준다. 안 쪼갠 일에서
+@@ -348,10 +351,10 @@ struct TodoDetailView: View {
+                 VStack(alignment: .leading, spacing: 6) {
+                     Text(root.stepOrder == .free ? "지금 집을 것" : "지금 단계")
+                         .font(.caption.weight(.semibold))
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(.sunsetOrange)
+                         .padding(.horizontal, 7)
+                         .padding(.vertical, 2)
+-                        .background(Capsule().fill(Color.orange.opacity(0.15)))
++                        .background(Capsule().fill(Color.sunsetOrange.opacity(0.15)))
+ 
+                     Text(step.title)
+                         .font(.body.weight(.semibold))
+@@ -361,7 +364,7 @@ struct TodoDetailView: View {
+             } else if tree.hasChildren(root) {
+                 Label("모든 단계를 마쳤습니다", systemImage: "checkmark.circle.fill")
+                     .font(.callout)
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(.meadowGreen)
+             }
+ 
+             if isBlank(stepCount: stepCount) {
+@@ -488,7 +491,7 @@ struct TodoDetailView: View {
+                 HStack(spacing: 10) {
+                     Image(systemName: step.isCompleted ? "checkmark.circle.fill" : "circle")
+                         .font(.system(size: 18))
+-                        .foregroundStyle(step.isCompleted ? Color.green : Color.secondary)
++                        .foregroundStyle(step.isCompleted ? Color.meadowGreen : Color.secondary)
+                         .accessibilityHidden(true)
+                     Text(step.title)
+                         .strikethrough(step.isCompleted)
+@@ -819,7 +822,7 @@ struct TodoDetailView: View {
+                 HStack(spacing: 12) {
+                     Image(systemName: "lightbulb")
+                         .scaledFont(size: 16)
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(.sunsetOrange)
+                         .frame(width: 22)
+                     VStack(alignment: .leading, spacing: 2) {
+                         Text("쪼개기 도우미")
+@@ -1299,7 +1302,7 @@ private struct StepRow: View {
+             Button(action: onToggle) {
+                 Image(systemName: item.isCompleted ? "checkmark.circle.fill" : (isCurrent ? "arrowtriangle.right.circle.fill" : "circle"))
+                     .font(.system(size: 22))
+-                    .foregroundStyle(item.isCompleted ? .green : (isCurrent ? .orange : Color.secondary))
++                    .foregroundStyle(item.isCompleted ? .meadowGreen : (isCurrent ? .sunsetOrange : Color.secondary))
+             }
+             .buttonStyle(.plain)
+             // 동그라미 · 화살표는 그림이라 소리로 안 읽힌다. 무엇을 하는 단추인지 말로 적는다.
+@@ -1316,7 +1319,7 @@ private struct StepRow: View {
+ 
+                 if hasChildren {
+                     ProgressView(value: progress)
+-                        .tint(progress >= 1 ? .green : .accentColor)
++                        .tint(progress >= 1 ? .meadowGreen : .accentColor)
+                         .frame(maxWidth: 160)
+                 } else if let advice {
+                     // 표식은 한 자리에만. 예전처럼 모든 줄에 이름표를 붙이면
+@@ -1343,7 +1346,7 @@ private struct StepRow: View {
+             }
+         }
+         .padding(.vertical, 4)
+-        .listRowBackground(isCurrent ? Color.orange.opacity(0.08) : nil)
++        .listRowBackground(isCurrent ? Color.sunsetOrange.opacity(0.08) : nil)
+     }
+ }
+ 
+diff --git a/ScheduleDensityApp/Views/TodoView.swift b/ScheduleDensityApp/Views/TodoView.swift
+index 0658251..3dd916c 100644
+--- a/ScheduleDensityApp/Views/TodoView.swift
++++ b/ScheduleDensityApp/Views/TodoView.swift
+@@ -555,7 +555,7 @@ struct TodoView: View {
+             HStack(spacing: 8) {
+                 Image(systemName: "checkmark.circle.fill")
+                     .scaledFont(size: 16)
+-                    .foregroundStyle(.green.opacity(0.7))
++                    .foregroundStyle(.meadowGreen.opacity(0.7))
+                 Text("완료한 것 \(count)개")
+                     .foregroundStyle(.secondary)
+             }
+@@ -1103,7 +1103,7 @@ struct TodoView: View {
+             Text(days <= 0 ? "오늘까지" : "D-\(days)")
+                 .font(.caption.weight(.semibold))
+                 .monospacedDigit()
+-                .foregroundStyle(days <= 3 ? Color.orange : Color.secondary)
++                .foregroundStyle(days <= 3 ? Color.sunsetOrange : Color.secondary)
+         }
+         .padding(.vertical, 2)
+         .contentShape(Rectangle())
+@@ -1539,7 +1539,7 @@ struct TodoRow: View {
+         if item.isCompleted {
+             Image(systemName: "checkmark.circle.fill")
+                 .font(.system(size: 22))
+-                .foregroundStyle(.green)
++                .foregroundStyle(.meadowGreen)
+         } else if hasSteps, advice.isFragment {
+             // 조각인 단계를 하고 있는 중 — 도넛 안에 번개를 넣어 둘 다 말한다.
+             // (어디까지 왔나 + 지금 것은 그냥 집어도 되나)
+@@ -1677,7 +1677,7 @@ struct TodoRow: View {
+         // 지난 날짜는 여기서 세지 않는다 — 그건 '밀림' 배지가 이미 말했다.
+         let text = days <= 0 ? String(localized: "오늘까지") : "D-\(days)"
+         // 사흘 안쪽이면 색으로 먼저 말한다.
+-        let tint: Color = days <= 0 ? .red : (days <= 3 ? .orange : .secondary)
++        let tint: Color = days <= 0 ? .red : (days <= 3 ? .sunsetOrange : .secondary)
+         return Text(text)
+             .font(.caption.weight(.semibold))
+             .monospacedDigit()
+@@ -1691,7 +1691,7 @@ struct TodoRow: View {
+     /// 날짜가 말하는 것 한 마디 — '오늘'이거나 '밀림'이거나. 나머지는 아무 말도 안 붙는다
+     /// (→ `TodoWhen.badge`). 이번 주 일에까지 배지를 달면 모든 줄에 배지가 생긴다.
+     private func whenBadge(_ text: String) -> some View {
+-        let tint: Color = when == .overdue ? .red : .orange
++        let tint: Color = when == .overdue ? .red : .sunsetOrange
+         return Text(text)
+             .font(.subheadline.weight(.semibold))
+             .foregroundStyle(tint)
+@@ -1755,7 +1755,7 @@ private struct FamilyTodoRow: View {
+             } label: {
+                 Image(systemName: todo.isCompleted ? "checkmark.circle.fill" : "circle")
+                     .font(.system(size: 22))
+-                    .foregroundStyle(todo.isCompleted ? .green : Color.secondary)
++                    .foregroundStyle(todo.isCompleted ? .meadowGreen : Color.secondary)
+             }
+             .buttonStyle(.plain)
+             .accessibilityLabel(todo.isCompleted ? "\(todo.title) 되돌리기" : "\(todo.title) 끝내기")
+diff --git a/ScheduleDensityApp/Views/WeekLedgerView.swift b/ScheduleDensityApp/Views/WeekLedgerView.swift
+index 97d4e5b..0e309d0 100644
+--- a/ScheduleDensityApp/Views/WeekLedgerView.swift
++++ b/ScheduleDensityApp/Views/WeekLedgerView.swift
+@@ -175,7 +175,7 @@ struct WeekLedgerView: View {
+                     HStack(spacing: 10) {
+                         Image(systemName: kind.symbol)
+                             .scaledFont(size: 13, weight: .semibold)
+-                            .foregroundStyle(kind == .block ? Color.indigo : Color.green)
++                            .foregroundStyle(kind == .block ? Color.indigo : Color.meadowGreen)
+                             .frame(width: 22)
+                         Text(kind.name)
+                             .font(.body.weight(.medium))
+diff --git a/ScheduleDensityApp/Views/WhatsNewView.swift b/ScheduleDensityApp/Views/WhatsNewView.swift
+index 3e16055..ab5039d 100644
+--- a/ScheduleDensityApp/Views/WhatsNewView.swift
++++ b/ScheduleDensityApp/Views/WhatsNewView.swift
+@@ -113,6 +113,7 @@ struct WhatsNewView: View {
+                     .frame(maxWidth: .infinity)
+             }
+             .buttonStyle(.borderedProminent)
++            .tint(.prismFill)
+             .controlSize(.large)
+             .padding(.horizontal, 24)
+             .padding(.vertical, 16)
+diff --git a/Shared/Theme.swift b/Shared/Theme.swift
+index 90a7f84..9d11eda 100644
+--- a/Shared/Theme.swift
++++ b/Shared/Theme.swift
+@@ -24,6 +24,13 @@ enum Rainbow {
+     ]
+ }
+ 
++// MARK: - 글자 색 (프리즘 팔레트)
++//
++// 무지개 일정 색(`Rainbow`)은 칸을 채우는 색이라 그대로 둔다. 글자 · 아이콘으로 쓰는 경고 · 완료 색은
++// 에셋 colorset(기본 · 고대비 · 다크 · 다크 고대비)에서 읽어, 어느 바탕에서도 4.5:1(고대비 7:1)을 넘긴다.
++// 이름은 Xcode 가 에셋에서 만들어 준다: `.sunsetOrange`(노을 주황 — 마감 · 경고 · 복구 안 됨 · 조각),
++// `.meadowGreen`(풀밭 초록 — 끝냄 · 되살림 · Pro), 아이폰의 `.prismFill`(흰 글자가 올라가는 꽉 찬 단추 바탕).
++
+ // MARK: - 모델 색상 헬퍼
+ 
+ extension Routine {
+@@ -76,9 +83,9 @@ let routineColorOptions: [(name: String, color: Color)] =
+ func densityColor(_ level: Int) -> Color {
+     switch level {
+     case ..<1:  return Color(hex: "#8E8E93") ?? .gray   // systemGray
+-    case 1:     return Color(hex: Rainbow.green) ?? .green
++    case 1:     return Color(hex: Rainbow.green) ?? .meadowGreen
+     case 2:     return Color(hex: Rainbow.blue) ?? .blue
+-    case 3:     return Color(hex: Rainbow.orange) ?? .orange
++    case 3:     return Color(hex: Rainbow.orange) ?? .sunsetOrange
+     default:    return Color(hex: Rainbow.red) ?? .red
+     }
+ }
+diff --git a/Shared/VaultViews.swift b/Shared/VaultViews.swift
+index 2a17a47..e7e3849 100644
+--- a/Shared/VaultViews.swift
++++ b/Shared/VaultViews.swift
+@@ -30,7 +30,7 @@ struct VaultRecoverySheet: View {
+             } icon: {
+                 Image(systemName: restoredCount == nil ? "exclamationmark.arrow.triangle.2.circlepath"
+                                                        : "checkmark.circle.fill")
+-                    .foregroundStyle(restoredCount == nil ? .orange : .green)
++                    .foregroundStyle(restoredCount == nil ? .sunsetOrange : .meadowGreen)
+             }
+ 
+             if let restoredCount {
+@@ -50,7 +50,7 @@ struct VaultRecoverySheet: View {
+                     Label("업데이트하지 않은 기기가 있습니다. 그 기기에서 일부러 지운 것이라면 그대로 두세요.",
+                           systemImage: "exclamationmark.triangle")
+                         .font(.callout)
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(.sunsetOrange)
+                         .fixedSize(horizontal: false, vertical: true)
+                 }
+ 
+@@ -173,7 +173,7 @@ struct VaultSettingsSection: View {
+ 
+             LabeledContent("iCloud Drive") {
+                 if let iCloudError {
+-                    Text(iCloudError).font(.body).foregroundStyle(.orange)
++                    Text(iCloudError).font(.body).foregroundStyle(.sunsetOrange)
+                 } else if let iCloudLast {
+                     Text(iCloudLast.formatted(date: .abbreviated, time: .shortened)).font(.body)
+                 } else {
+diff --git a/macOS/WeekBlocks/Assets.xcassets/MeadowGreen.colorset/Contents.json b/macOS/WeekBlocks/Assets.xcassets/MeadowGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..555e388
+--- /dev/null
++++ b/macOS/WeekBlocks/Assets.xcassets/MeadowGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1C",
++          "green": "0x74",
++          "blue": "0x31",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x12",
++          "green": "0x52",
++          "blue": "0x1F",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4F",
++          "green": "0xD0",
++          "blue": "0x72",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8B",
++          "green": "0xE3",
++          "blue": "0xA3",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/macOS/WeekBlocks/Assets.xcassets/SunsetOrange.colorset/Contents.json b/macOS/WeekBlocks/Assets.xcassets/SunsetOrange.colorset/Contents.json
+new file mode 100644
+index 0000000..a936fcc
+--- /dev/null
++++ b/macOS/WeekBlocks/Assets.xcassets/SunsetOrange.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xAA",
++          "green": "0x44",
++          "blue": "0x07",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7C",
++          "green": "0x2F",
++          "blue": "0x04",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xA5",
++          "blue": "0x52",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0x8A",
++          "alpha": "1.000"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file

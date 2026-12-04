@@ -1,0 +1,883 @@
+diff --git a/KoreaNavi/Assets.xcassets/AccentColor.colorset/Contents.json b/KoreaNavi/Assets.xcassets/AccentColor.colorset/Contents.json
+index 8550f91..45f01aa 100644
+--- a/KoreaNavi/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/KoreaNavi/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -6,33 +6,73 @@
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.804",
+-          "green": "0.180",
+-          "blue": "0.227"
++          "red": "0xB8",
++          "green": "0x25",
++          "blue": "0x36"
+         }
+       }
+     },
+     {
+       "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x86",
++          "green": "0x16",
++          "blue": "0x1F"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
+       "color": {
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.898",
+-          "green": "0.314",
+-          "blue": "0.357"
++          "red": "0xF0",
++          "green": "0x64",
++          "blue": "0x6E"
+         }
+-      },
++      }
++    },
++    {
++      "idiom": "universal",
+       "appearances": [
+         {
+           "appearance": "luminosity",
+           "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
+         }
+-      ]
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9A",
++          "blue": "0xA1"
++        }
++      }
+     }
+   ],
+   "info": {
+     "author": "xcode",
+     "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/KoreaNavi/Assets.xcassets/KoreaNaviAccent.colorset/Contents.json b/KoreaNavi/Assets.xcassets/KoreaNaviAccent.colorset/Contents.json
+index 8b394eb..45f01aa 100644
+--- a/KoreaNavi/Assets.xcassets/KoreaNaviAccent.colorset/Contents.json
++++ b/KoreaNavi/Assets.xcassets/KoreaNaviAccent.colorset/Contents.json
+@@ -6,59 +6,50 @@
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.804",
+-          "green": "0.180",
+-          "blue": "0.227"
++          "red": "0xB8",
++          "green": "0x25",
++          "blue": "0x36"
+         }
+       }
+     },
+     {
+       "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
+       "color": {
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.898",
+-          "green": "0.314",
+-          "blue": "0.357"
++          "red": "0x86",
++          "green": "0x16",
++          "blue": "0x1F"
+         }
+-      },
++      }
++    },
++    {
++      "idiom": "universal",
+       "appearances": [
+         {
+           "appearance": "luminosity",
+           "value": "dark"
+         }
+-      ]
+-    },
+-    {
+-      "idiom": "universal",
++      ],
+       "color": {
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.647",
+-          "green": "0.118",
+-          "blue": "0.165"
++          "red": "0xF0",
++          "green": "0x64",
++          "blue": "0x6E"
+         }
+-      },
+-      "appearances": [
+-        {
+-          "appearance": "contrast",
+-          "value": "high"
+-        }
+-      ]
++      }
+     },
+     {
+       "idiom": "universal",
+-      "color": {
+-        "color-space": "srgb",
+-        "components": {
+-          "alpha": "1.000",
+-          "red": "1.000",
+-          "green": "0.541",
+-          "blue": "0.573"
+-        }
+-      },
+       "appearances": [
+         {
+           "appearance": "luminosity",
+@@ -68,11 +59,20 @@
+           "appearance": "contrast",
+           "value": "high"
+         }
+-      ]
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9A",
++          "blue": "0xA1"
++        }
++      }
+     }
+   ],
+   "info": {
+     "author": "xcode",
+     "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/KoreaNavi/Assets.xcassets/KoreaNaviAccentText.colorset/Contents.json b/KoreaNavi/Assets.xcassets/KoreaNaviAccentText.colorset/Contents.json
+index f2c8c8c..1ea5432 100644
+--- a/KoreaNavi/Assets.xcassets/KoreaNaviAccentText.colorset/Contents.json
++++ b/KoreaNavi/Assets.xcassets/KoreaNaviAccentText.colorset/Contents.json
+@@ -6,59 +6,50 @@
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.722",
+-          "green": "0.137",
+-          "blue": "0.184"
++          "red": "0xB8",
++          "green": "0x23",
++          "blue": "0x2F"
+         }
+       }
+     },
+     {
+       "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
+       "color": {
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.949",
+-          "green": "0.467",
+-          "blue": "0.502"
++          "red": "0x80",
++          "green": "0x14",
++          "blue": "0x1D"
+         }
+-      },
++      }
++    },
++    {
++      "idiom": "universal",
+       "appearances": [
+         {
+           "appearance": "luminosity",
+           "value": "dark"
+         }
+-      ]
+-    },
+-    {
+-      "idiom": "universal",
++      ],
+       "color": {
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "red": "0.557",
+-          "green": "0.094",
+-          "blue": "0.133"
++          "red": "0xF2",
++          "green": "0x77",
++          "blue": "0x80"
+         }
+-      },
+-      "appearances": [
+-        {
+-          "appearance": "contrast",
+-          "value": "high"
+-        }
+-      ]
++      }
+     },
+     {
+       "idiom": "universal",
+-      "color": {
+-        "color-space": "srgb",
+-        "components": {
+-          "alpha": "1.000",
+-          "red": "1.000",
+-          "green": "0.639",
+-          "blue": "0.667"
+-        }
+-      },
+       "appearances": [
+         {
+           "appearance": "luminosity",
+@@ -68,11 +59,20 @@
+           "appearance": "contrast",
+           "value": "high"
+         }
+-      ]
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA3",
++          "blue": "0xAA"
++        }
++      }
+     }
+   ],
+   "info": {
+     "author": "xcode",
+     "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/KoreaNavi/Assets.xcassets/KoreaNaviGo.colorset/Contents.json b/KoreaNavi/Assets.xcassets/KoreaNaviGo.colorset/Contents.json
+new file mode 100644
+index 0000000..14ba554
+--- /dev/null
++++ b/KoreaNavi/Assets.xcassets/KoreaNaviGo.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x6E",
++          "blue": "0x34"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x11",
++          "green": "0x4E",
++          "blue": "0x25"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4F",
++          "green": "0xD0",
++          "blue": "0x7A"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8B",
++          "green": "0xE3",
++          "blue": "0xA8"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/KoreaNavi/Assets.xcassets/KoreaNaviJaju.colorset/Contents.json b/KoreaNavi/Assets.xcassets/KoreaNaviJaju.colorset/Contents.json
+new file mode 100644
+index 0000000..b3434ce
+--- /dev/null
++++ b/KoreaNavi/Assets.xcassets/KoreaNaviJaju.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0x3F",
++          "blue": "0xB8"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x5C",
++          "green": "0x26",
++          "blue": "0x7E"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xD4",
++          "green": "0x9B",
++          "blue": "0xF5"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xE6",
++          "green": "0xC2",
++          "blue": "0xFA"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/KoreaNavi/Assets.xcassets/KoreaNaviOnAccent.colorset/Contents.json b/KoreaNavi/Assets.xcassets/KoreaNaviOnAccent.colorset/Contents.json
+new file mode 100644
+index 0000000..90d7398
+--- /dev/null
++++ b/KoreaNavi/Assets.xcassets/KoreaNaviOnAccent.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1D",
++          "green": "0x07",
++          "blue": "0x08"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1D",
++          "green": "0x07",
++          "blue": "0x08"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/KoreaNavi/Assets.xcassets/KoreaNaviWarn.colorset/Contents.json b/KoreaNavi/Assets.xcassets/KoreaNaviWarn.colorset/Contents.json
+new file mode 100644
+index 0000000..0b9740c
+--- /dev/null
++++ b/KoreaNavi/Assets.xcassets/KoreaNaviWarn.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x99",
++          "green": "0x45",
++          "blue": "0x00"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6B",
++          "green": "0x30",
++          "blue": "0x00"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xA2",
++          "blue": "0x4A"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC4",
++          "blue": "0x8A"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/KoreaNavi/Sources/Common/Theme/KoreaNaviTheme.swift b/KoreaNavi/Sources/Common/Theme/KoreaNaviTheme.swift
+index 2564f5c..bba3b1b 100644
+--- a/KoreaNavi/Sources/Common/Theme/KoreaNaviTheme.swift
++++ b/KoreaNavi/Sources/Common/Theme/KoreaNaviTheme.swift
+@@ -5,7 +5,17 @@ import SwiftUI
+ enum KoreaNaviTheme {
+ 
+     // MARK: Colors
+-    static let accent        = Color("KoreaNaviAccent")       // #CD2E3A 태극 빨강 (아이콘 바탕과 같다)
++    // 단청 팔레트 — 모든 색은 라이트 · 다크 · 고대비 네 모양. 글자는 바탕 대비 4.5:1(고대비 7:1) 이상.
++    /// 단청 빨강 — 앱 색. 꽉 찬 단추 바탕이자 강조 글자.
++    static let accent        = Color("KoreaNaviAccent")
++    /// 단청 빨강 위 글자 — 라이트는 흰색, 다크는 먹색(밝아진 빨강 위에서 흰 글자는 4.5:1 이 안 된다).
++    static let onAccent      = Color("KoreaNaviOnAccent")
++    /// 황토 — 주의(내릴 준비 · 위치 확인 · 막차 임박). 시스템 주황 대신.
++    static let warn          = Color("KoreaNaviWarn")
++    /// 솔 — 내려요 · 맞는 방향. 시스템 초록 대신.
++    static let go            = Color("KoreaNaviGo")
++    /// 자주 — 실시간 도착 정보 배지. 시스템 보라 대신.
++    static let jaju          = Color("KoreaNaviJaju")
+     static let accentLight   = Color("KoreaNaviAccentLight")  // #FBE8EA
+     static let accentDark    = Color("KoreaNaviAccentDark")   // #9E1C28
+     /// 작은 글자용 빨강 — 흰 바탕 · 검은 바탕 모두 4.5:1 이상 (고대비에서는 더 진하게).
+diff --git a/KoreaNavi/Sources/Features/Subway/KoreaNaviAttractions.swift b/KoreaNavi/Sources/Features/Subway/KoreaNaviAttractions.swift
+index abf5c3c..4ae1f04 100644
+--- a/KoreaNavi/Sources/Features/Subway/KoreaNaviAttractions.swift
++++ b/KoreaNavi/Sources/Features/Subway/KoreaNaviAttractions.swift
+@@ -124,7 +124,7 @@ struct AttractionCard: View {
+             HStack(spacing: 10) {
+                 Image(systemName: attraction.category.symbol)
+                     .font(.footnote).fontWeight(.semibold)
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(KoreaNaviTheme.onAccent)
+                     .frame(width: 28, height: 28)
+                     .background(KoreaNaviTheme.accent, in: Circle())
+                     .accessibilityHidden(true)
+diff --git a/KoreaNavi/Sources/Features/Subway/KoreaNaviLastTrain.swift b/KoreaNavi/Sources/Features/Subway/KoreaNaviLastTrain.swift
+index 29dfa3c..0d10272 100644
+--- a/KoreaNavi/Sources/Features/Subway/KoreaNaviLastTrain.swift
++++ b/KoreaNavi/Sources/Features/Subway/KoreaNaviLastTrain.swift
+@@ -216,7 +216,7 @@ struct LastTrainCard: View {
+     private func card(_ deadline: LastTrainService.Deadline, minutesLeft: Double) -> some View {
+         let gone = minutesLeft < 0
+         let soon = !gone && minutesLeft <= 30
+-        let tint: Color = gone ? .red : (soon ? .orange : KoreaNaviTheme.accent)
++        let tint: Color = gone ? KoreaNaviTheme.accentText : (soon ? KoreaNaviTheme.warn : KoreaNaviTheme.accent)
+         let station = MetroLineData.displayName(for: deadline.station, language: lang)
+ 
+         return VStack(alignment: .leading, spacing: 10) {
+diff --git a/KoreaNavi/Sources/Features/Subway/KoreaNaviPaywallView.swift b/KoreaNavi/Sources/Features/Subway/KoreaNaviPaywallView.swift
+index 6a782aa..89dc027 100644
+--- a/KoreaNavi/Sources/Features/Subway/KoreaNaviPaywallView.swift
++++ b/KoreaNavi/Sources/Features/Subway/KoreaNaviPaywallView.swift
+@@ -122,7 +122,7 @@ struct KoreaNaviPaywallView: View {
+                 if let error = store.lastError {
+                     Text(error)
+                         .font(.footnote)
+-                        .foregroundStyle(.red)
++                        .foregroundStyle(KoreaNaviTheme.accentText)
+                         .multilineTextAlignment(.center)
+                 }
+             }
+@@ -156,7 +156,7 @@ struct KoreaNaviPaywallView: View {
+     private func buyLabel(price: String) -> some View {
+         Group {
+             if store.purchasingProductID != nil {
+-                ProgressView().tint(.white)
++                ProgressView().tint(KoreaNaviTheme.onAccent)
+             } else {
+                 Text(NavLoc.proUnlockPrice.fill(lang, price))
+                     .font(.headline)
+@@ -165,7 +165,7 @@ struct KoreaNaviPaywallView: View {
+         .frame(maxWidth: .infinity)
+         .padding(.vertical, 16)
+         .background(KoreaNaviTheme.accent, in: RoundedRectangle(cornerRadius: KoreaNaviTheme.radiusLG))
+-        .foregroundStyle(.white)
++        .foregroundStyle(KoreaNaviTheme.onAccent)
+     }
+ 
+     /// DEBUG 스크린샷 전용 가격: `-KoreaNaviShotPrice '$6.99'`.
+diff --git a/KoreaNavi/Sources/Features/Subway/KoreaNaviStationMapView.swift b/KoreaNavi/Sources/Features/Subway/KoreaNaviStationMapView.swift
+index 7340178..56951c5 100644
+--- a/KoreaNavi/Sources/Features/Subway/KoreaNaviStationMapView.swift
++++ b/KoreaNavi/Sources/Features/Subway/KoreaNaviStationMapView.swift
+@@ -152,7 +152,7 @@ struct StationMapPicker: View {
+         } label: {
+             Image(systemName: attraction.category.symbol)
+                 .font(.caption).fontWeight(.bold)
+-                .foregroundStyle(.white)
++                .foregroundStyle(KoreaNaviTheme.onAccent)
+                 .frame(width: selected ? 34 : 26, height: selected ? 34 : 26)
+                 .background(KoreaNaviTheme.accent, in: Circle())
+                 .overlay(Circle().stroke(Color.white, lineWidth: 2))
+@@ -209,7 +209,7 @@ struct StationMapPicker: View {
+             Button { onPick(name) } label: {
+                 Text(NavLoc.chooseThisStation.resolved(lang))
+                     .font(.body).fontWeight(.semibold)
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(KoreaNaviTheme.onAccent)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 13)
+                     .background(KoreaNaviTheme.accent, in: RoundedRectangle(cornerRadius: KoreaNaviTheme.radiusMD))
+diff --git a/KoreaNavi/Sources/Features/Subway/SubwayNavigatorView.swift b/KoreaNavi/Sources/Features/Subway/SubwayNavigatorView.swift
+index 6b4564b..0cc59b4 100644
+--- a/KoreaNavi/Sources/Features/Subway/SubwayNavigatorView.swift
++++ b/KoreaNavi/Sources/Features/Subway/SubwayNavigatorView.swift
+@@ -1075,13 +1075,13 @@ struct SubwayNavigatorView: View {
+                     if uncertainVisible {
+                         RoundedRectangle(cornerRadius: 18)
+                             .trim(from: 0, to: uncertainBorderTrim)
+-                            .stroke(.orange, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
++                            .stroke(KoreaNaviTheme.warn, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                             .padding(1.25)
+                     }
+                 }
+                 .background(
+                     uncertainVisible
+-                        ? Color.orange.opacity(0.10 * Double(uncertainBorderTrim))
++                        ? KoreaNaviTheme.warn.opacity(0.10 * Double(uncertainBorderTrim))
+                         : Color.clear,
+                     in: RoundedRectangle(cornerRadius: 18)
+                 )
+@@ -1095,7 +1095,7 @@ struct SubwayNavigatorView: View {
+                         Text(NavLoc.heardFromAnnouncement.resolved(displayLanguage))
+                             .font(.footnote).fontWeight(.bold)
+                     }
+-                    .foregroundStyle(.pink)
++                    .foregroundStyle(KoreaNaviTheme.accentText)
+                     .frame(maxWidth: .infinity, alignment: .leading)
+                     .transition(.opacity.combined(with: .move(edge: .top)))
+                 }
+@@ -1125,7 +1125,7 @@ struct SubwayNavigatorView: View {
+                         Text(NavLoc.approachingNext.resolved(displayLanguage))
+                             .font(.footnote).fontWeight(.bold)
+                     }
+-                    .foregroundStyle(.purple)
++                    .foregroundStyle(KoreaNaviTheme.jaju)
+                     .frame(maxWidth: .infinity, alignment: .leading)
+                     .transition(.opacity.combined(with: .move(edge: .top)))
+                 }
+@@ -1140,7 +1140,7 @@ struct SubwayNavigatorView: View {
+                             Text(NavLoc.positionUncertain.resolved(displayLanguage))
+                                 .font(.caption).fontWeight(.semibold)
+                         }
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(KoreaNaviTheme.warn)
+                         .frame(maxWidth: .infinity, alignment: .leading)
+                     }
+                     .buttonStyle(.plain)
+@@ -1487,7 +1487,7 @@ struct SubwayNavigatorView: View {
+                         Text(NavLoc.alightPositionConfirmed.resolved(displayLanguage))
+                             .font(.subheadline).fontWeight(.semibold)
+                     }
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(KoreaNaviTheme.go)
+                 } else {
+                     // Unconfirmed estimate near the destination — do NOT command;
+                     // tell the rider to match the station name / announcement.
+@@ -1498,7 +1498,7 @@ struct SubwayNavigatorView: View {
+                             Text(NavLoc.verifyStationNameAlight.resolved(displayLanguage))
+                                 .font(.subheadline).fontWeight(.bold)
+                         }
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(KoreaNaviTheme.warn)
+                         Text(NavLoc.alightPositionUnconfirmed.resolved(displayLanguage))
+                             .font(.caption2).fontWeight(.medium)
+                             .foregroundStyle(KoreaNaviTheme.labelSecondary)
+@@ -1693,7 +1693,7 @@ struct SubwayNavigatorView: View {
+             if isTrainHere {
+                 Image(systemName: "tram.fill")
+                     .font(.title3)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(KoreaNaviTheme.warn)
+                     .symbolEffect(.pulse)
+             } else if isBoarding {
+                 Image(systemName: "mappin.and.ellipse")
+@@ -1704,7 +1704,7 @@ struct SubwayNavigatorView: View {
+             }
+         } marker: {
+             Circle()
+-                .fill(isBoarding ? lineColor : (isTrainHere ? Color.orange : Color.gray.opacity(0.5)))
++                .fill(isBoarding ? lineColor : (isTrainHere ? KoreaNaviTheme.warn : Color.gray.opacity(0.5)))
+                 .frame(width: isBoarding ? 18 : 12,
+                        height: isBoarding ? 18 : 12)
+                 .overlay(
+@@ -2545,18 +2545,18 @@ struct SubwayNavigatorView: View {
+         var accent: Color {
+             switch self {
+             case .calm:     return KoreaNaviTheme.labelSecondary
+-            case .prepare:  return .orange
+-            case .imminent: return .red
+-            case .now:      return .green
++            case .prepare:  return KoreaNaviTheme.warn
++            case .imminent: return KoreaNaviTheme.accentText
++            case .now:      return KoreaNaviTheme.go
+             }
+         }
+ 
+         var bgColor: Color {
+             switch self {
+             case .calm:     return Color.clear
+-            case .prepare:  return Color.orange.opacity(0.12)
+-            case .imminent: return Color.red.opacity(0.14)
+-            case .now:      return Color.green.opacity(0.18)
++            case .prepare:  return KoreaNaviTheme.warn.opacity(0.12)
++            case .imminent: return KoreaNaviTheme.accent.opacity(0.14)
++            case .now:      return KoreaNaviTheme.go.opacity(0.18)
+             }
+         }
+ 
+@@ -2693,7 +2693,7 @@ struct SubwayNavigatorView: View {
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 16)
+                         .background(KoreaNaviTheme.accent)
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(KoreaNaviTheme.onAccent)
+                         .clipShape(RoundedRectangle(cornerRadius: 14))
+                     }
+                     .buttonStyle(.plain)
+@@ -2889,7 +2889,7 @@ struct SubwayNavigatorView: View {
+             } label: {
+                 Text(NavLoc.pickAnotherDestination.resolved(displayLanguage))
+                     .font(.body).fontWeight(.semibold)
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(KoreaNaviTheme.onAccent)
+                     .padding(.horizontal, 18)
+                     .padding(.vertical, 10)
+                     .background(KoreaNaviTheme.accent)
+@@ -3249,7 +3249,7 @@ struct StationSearchSheet: View {
+         } label: {
+             Text(cat.displayName(displayLanguage))
+                 .font(.subheadline).fontWeight(isSelected ? .bold : .medium)
+-                .foregroundStyle(isSelected ? .white : KoreaNaviTheme.labelSecondary)
++                .foregroundStyle(isSelected ? KoreaNaviTheme.onAccent : KoreaNaviTheme.labelSecondary)
+                 .padding(.horizontal, 12)
+                 .padding(.vertical, 6)
+                 .background(isSelected ? KoreaNaviTheme.accent : Color(.secondarySystemBackground))

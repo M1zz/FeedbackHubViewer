@@ -1,0 +1,809 @@
+diff --git a/MoonlitOrder/Assets.xcassets/LanternOrange.colorset/Contents.json b/MoonlitOrder/Assets.xcassets/LanternOrange.colorset/Contents.json
+new file mode 100644
+index 0000000..075d8c3
+--- /dev/null
++++ b/MoonlitOrder/Assets.xcassets/LanternOrange.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9F",
++          "blue": "0x43"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xB8",
++          "blue": "0x70"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x9F",
++          "blue": "0x43"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xB8",
++          "blue": "0x70"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoonlitOrder/Assets.xcassets/MoonBlue.colorset/Contents.json b/MoonlitOrder/Assets.xcassets/MoonBlue.colorset/Contents.json
+new file mode 100644
+index 0000000..a36dd11
+--- /dev/null
++++ b/MoonlitOrder/Assets.xcassets/MoonBlue.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x73",
++          "green": "0xBF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC2",
++          "green": "0xE4",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x73",
++          "green": "0xBF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xC2",
++          "green": "0xE4",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoonlitOrder/Assets.xcassets/MoonGold.colorset/Contents.json b/MoonlitOrder/Assets.xcassets/MoonGold.colorset/Contents.json
+new file mode 100644
+index 0000000..5e11277
+--- /dev/null
++++ b/MoonlitOrder/Assets.xcassets/MoonGold.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF2",
++          "green": "0xC7",
++          "blue": "0x59"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xE7",
++          "blue": "0xA8"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF2",
++          "green": "0xC7",
++          "blue": "0x59"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xE7",
++          "blue": "0xA8"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoonlitOrder/Assets.xcassets/RightGreen.colorset/Contents.json b/MoonlitOrder/Assets.xcassets/RightGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..2102252
+--- /dev/null
++++ b/MoonlitOrder/Assets.xcassets/RightGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x5E",
++          "green": "0xDC",
++          "blue": "0x8A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB5",
++          "green": "0xF4",
++          "blue": "0xC9"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x5E",
++          "green": "0xDC",
++          "blue": "0x8A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB5",
++          "green": "0xF4",
++          "blue": "0xC9"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoonlitOrder/Assets.xcassets/ShadowRed.colorset/Contents.json b/MoonlitOrder/Assets.xcassets/ShadowRed.colorset/Contents.json
+new file mode 100644
+index 0000000..62927fd
+--- /dev/null
++++ b/MoonlitOrder/Assets.xcassets/ShadowRed.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x98"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD0",
++          "blue": "0xD6"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x98"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD0",
++          "blue": "0xD6"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoonlitOrder/Assets.xcassets/StudioMint.colorset/Contents.json b/MoonlitOrder/Assets.xcassets/StudioMint.colorset/Contents.json
+new file mode 100644
+index 0000000..244acdb
+--- /dev/null
++++ b/MoonlitOrder/Assets.xcassets/StudioMint.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x59",
++          "green": "0xD1",
++          "blue": "0xB8"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB0",
++          "green": "0xF0",
++          "blue": "0xE2"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x59",
++          "green": "0xD1",
++          "blue": "0xB8"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xB0",
++          "green": "0xF0",
++          "blue": "0xE2"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoonlitOrder/Views/EndgameViews.swift b/MoonlitOrder/Views/EndgameViews.swift
+index f199699..8566f12 100644
+--- a/MoonlitOrder/Views/EndgameViews.swift
++++ b/MoonlitOrder/Views/EndgameViews.swift
+@@ -77,7 +77,7 @@ struct AssassinationView: View {
+                 } label: {
+                     Text("암살 실행")
+                 }
+-                .buttonStyle(BigButtonStyle(color: Theme.shadow, textColor: .white))
++                .buttonStyle(BigButtonStyle(color: Theme.shadow, textColor: .black))
+                 .disabled(target == nil)
+                 .opacity(target == nil ? 0.5 : 1)
+                 .padding(.horizontal, 24)
+diff --git a/MoonlitOrder/Views/GameView.swift b/MoonlitOrder/Views/GameView.swift
+index 68edfed..a4d217d 100644
+--- a/MoonlitOrder/Views/GameView.swift
++++ b/MoonlitOrder/Views/GameView.swift
+@@ -155,7 +155,7 @@ struct GameView: View {
+                             .font(.subheadline.bold())
+                             .padding(.vertical, 10)
+                             .padding(.horizontal, 18)
+-                            .background(Capsule().fill(Theme.gold.opacity(0.25)))
++                            .background(Capsule().fill(Theme.gold.opacity(0.12)))
+                             .foregroundColor(Theme.gold)
+                     }
+                 }
+@@ -302,7 +302,7 @@ struct RoleCard: View {
+             Text("\(info.role.team.displayName) 진영")
+                 .font(.subheadline.bold())
+                 .padding(.horizontal, 12).padding(.vertical, 4)
+-                .background(Capsule().fill(Theme.teamColor(info.role.team).opacity(0.2)))
++                .background(Capsule().fill(Theme.teamColor(info.role.team).opacity(0.12)))
+                 .foregroundColor(Theme.teamColor(info.role.team))
+ 
+             Text(info.role.summary)
+diff --git a/MoonlitOrder/Views/HomeView.swift b/MoonlitOrder/Views/HomeView.swift
+index f4438c6..a27decb 100644
+--- a/MoonlitOrder/Views/HomeView.swift
++++ b/MoonlitOrder/Views/HomeView.swift
+@@ -129,7 +129,7 @@ struct HomeView: View {
+                 } label: {
+                     Label("주변의 모든 방 찾기", systemImage: "antenna.radiowaves.left.and.right")
+                         .font(.footnote)
+-                        .foregroundColor(.white.opacity(0.7))
++                        .foregroundColor(Theme.moonlit)
+                 }
+                 .padding(.top, 8)
+             }
+@@ -258,9 +258,8 @@ struct GameMenuView: View {
+                         Label("방 만들기 (호스트)", systemImage: pro.canHost(kind) ? "house.fill" : "lock.fill")
+                     }
+                     .accessibilityHint(pro.canHost(kind) ? Text(verbatim: "") : Text("Pro 방장이 열 수 있어요"))
+-                    // 밝은 하늘색(라이어) 위의 흰 글씨는 대비가 모자라 검은 글씨로 쓴다
+-                    .buttonStyle(BigButtonStyle(color: color,
+-                                                textColor: kind == .wolf ? .white : .black))
++                    // 게임 색은 모두 밝아서 검은 글씨로 쓴다
++                    .buttonStyle(BigButtonStyle(color: color, textColor: .black))
+ 
+                     Button {
+                         dismiss()
+diff --git a/MoonlitOrder/Views/LiarViews.swift b/MoonlitOrder/Views/LiarViews.swift
+index 2360bc5..b9ca258 100644
+--- a/MoonlitOrder/Views/LiarViews.swift
++++ b/MoonlitOrder/Views/LiarViews.swift
+@@ -49,7 +49,7 @@ struct LiarGameView: View {
+                         .font(.subheadline.bold())
+                         .padding(.vertical, 10)
+                         .padding(.horizontal, 18)
+-                        .background(Capsule().fill(Theme.gold.opacity(0.25)))
++                        .background(Capsule().fill(Theme.gold.opacity(0.12)))
+                         .foregroundColor(Theme.gold)
+                 }
+             }
+@@ -241,7 +241,7 @@ struct LiarWordRevealView: View {
+                 if iConfirmed {
+                     Label("확인 완료! 다른 플레이어를 기다리는 중…", systemImage: "checkmark.seal.fill")
+                         .font(.subheadline)
+-                        .foregroundColor(.green)
++                        .foregroundColor(Theme.right)
+                 } else {
+                     Button {
+                         game.performLiar(.confirmWord)
+@@ -310,13 +310,13 @@ struct LiarDescribingView: View {
+                                     Text("나")
+                                         .font(.caption2).bold()
+                                         .padding(.horizontal, 6).padding(.vertical, 2)
+-                                        .background(Capsule().fill(Theme.gold.opacity(0.25)))
++                                        .background(Capsule().fill(Theme.gold.opacity(0.12)))
+                                         .foregroundColor(Theme.gold)
+                                 }
+                                 Spacer()
+                                 if i < state.speakerIndex {
+                                     Image(systemName: "checkmark.circle.fill")
+-                                        .foregroundColor(.green)
++                                        .foregroundColor(Theme.right)
+                                         .accessibilityLabel("발언 완료")
+                                 } else if i == state.speakerIndex {
+                                     Text("발언 중")
+@@ -389,7 +389,7 @@ struct LiarVotingView: View {
+             if iVoted {
+                 Label("투표 완료! 개표를 기다리는 중…", systemImage: "checkmark.seal.fill")
+                     .font(.subheadline)
+-                    .foregroundColor(.green)
++                    .foregroundColor(Theme.right)
+             }
+             Text("투표 \(votedCount)/\(state.players.count)")
+                 .font(.caption)
+diff --git a/MoonlitOrder/Views/PhaseViews.swift b/MoonlitOrder/Views/PhaseViews.swift
+index 14c3a41..5ee2fa6 100644
+--- a/MoonlitOrder/Views/PhaseViews.swift
++++ b/MoonlitOrder/Views/PhaseViews.swift
+@@ -78,7 +78,7 @@ struct RoleRevealView: View {
+             Image(systemName: "checkmark.seal.fill")
+                 .font(.system(size: 44))
+                 .accessibilityHidden(true)
+-                .foregroundColor(.green)
++                .foregroundColor(Theme.right)
+             Text("확인 완료!\n다른 플레이어를 기다리는 중…")
+                 .multilineTextAlignment(.center)
+                 .foregroundColor(.white.opacity(0.85))
+@@ -204,7 +204,7 @@ struct VotingView: View {
+                     Image(systemName: "checkmark.circle.fill")
+                         .font(.system(size: 40))
+                         .accessibilityHidden(true)
+-                        .foregroundColor(.green)
++                        .foregroundColor(Theme.right)
+                     Text("투표 완료 — 결과를 기다리는 중 (\(votedCount)/\(state.players.count))")
+                         .font(.subheadline)
+                         .foregroundColor(.white.opacity(0.75))
+diff --git a/MoonlitOrder/Views/SketchViews.swift b/MoonlitOrder/Views/SketchViews.swift
+index a34b86c..8029841 100644
+--- a/MoonlitOrder/Views/SketchViews.swift
++++ b/MoonlitOrder/Views/SketchViews.swift
+@@ -188,7 +188,7 @@ struct SketchGameView: View {
+                     Label("다음", systemImage: TextDirection.nextSymbol)
+                         .font(.subheadline.bold())
+                         .padding(.vertical, 10).padding(.horizontal, 18)
+-                        .background(Capsule().fill(Theme.gold.opacity(0.25)))
++                        .background(Capsule().fill(Theme.gold.opacity(0.12)))
+                         .foregroundColor(Theme.gold)
+                 }
+             }
+@@ -364,7 +364,7 @@ struct SketchDrawingView: View {
+                 HStack(spacing: 6) {
+                     Text(state.category).font(.caption.bold())
+                         .padding(.horizontal, 8).padding(.vertical, 3)
+-                        .background(Capsule().fill(Theme.mint.opacity(0.2)))
++                        .background(Capsule().fill(Theme.mint.opacity(0.12)))
+                         .foregroundColor(Theme.mint)
+                     Text(String(repeating: "○ ", count: max(state.wordLength, 0)))
+                         .font(.headline).foregroundColor(.white.opacity(0.85))
+@@ -376,7 +376,7 @@ struct SketchDrawingView: View {
+             Spacer()
+             Label("\(solvedCount)/\(state.guesserCount) 정답",
+                   systemImage: "checkmark.seal.fill")
+-                .font(.caption).foregroundColor(.green)
++                .font(.caption).foregroundColor(Theme.right)
+         }
+         .padding(.horizontal, 18)
+     }
+@@ -391,10 +391,10 @@ struct SketchDrawingView: View {
+                         HStack(spacing: 6) {
+                             Text(line.name)
+                                 .font(.caption.bold())
+-                                .foregroundColor(line.correct ? .green : Theme.mint)
++                                .foregroundColor(line.correct ? Theme.right : Theme.mint)
+                             Text(line.text)
+                                 .font(.caption)
+-                                .foregroundColor(line.correct ? .green : .white.opacity(0.85))
++                                .foregroundColor(line.correct ? Theme.right : .white.opacity(0.85))
+                             Spacer(minLength: 0)
+                         }
+                         .accessibilityElement(children: .combine)
+@@ -495,7 +495,7 @@ struct SketchDrawingView: View {
+     private var guessBar: some View {
+         if iSolved {
+             Label("정답! 다른 사람을 기다리는 중…", systemImage: "checkmark.seal.fill")
+-                .font(.subheadline).foregroundColor(.green)
++                .font(.subheadline).foregroundColor(Theme.right)
+                 .padding(.bottom, 4)
+         } else {
+             HStack(spacing: 10) {
+diff --git a/MoonlitOrder/Views/Theme.swift b/MoonlitOrder/Views/Theme.swift
+index d99e393..c640b01 100644
+--- a/MoonlitOrder/Views/Theme.swift
++++ b/MoonlitOrder/Views/Theme.swift
+@@ -10,10 +10,13 @@ enum Theme {
+     static let card = Color.white.opacity(0.07)
+     static let cardStroke = Color.white.opacity(0.12)
+ 
+-    static let moonlit = Color(red: 0.45, green: 0.75, blue: 1.0)   // 달빛(선) — 청색
+-    static let shadow  = Color(red: 0.95, green: 0.35, blue: 0.42)  // 그림자(악) — 적색
+-    static let gold    = Color(red: 0.95, green: 0.78, blue: 0.35)
+-    static let mint    = Color(red: 0.35, green: 0.82, blue: 0.72)   // 달빛 화실 — 민트
++    // 색은 Assets 의 colorset — 고대비에서 더 밝아진다. 앱은 늘 다크라 기본 칸도 다크 값과 같다.
++    static let moonlit = Color("MoonBlue")       // 달빛(선) — 청색
++    static let shadow  = Color("ShadowRed")      // 그림자(악) — 적색
++    static let gold    = Color("MoonGold")
++    static let mint    = Color("StudioMint")     // 달빛 화실 — 민트
++    static let right   = Color("RightGreen")     // 정답 · 생존 · 연결됨
++    static let lantern = Color("LanternOrange")  // 기다림 띠 (검은 글자)
+ 
+     static func teamColor(_ team: Team) -> Color {
+         team == .moonlit ? moonlit : shadow
+@@ -70,7 +73,7 @@ struct PlayerRow: View {
+     var body: some View {
+         HStack(spacing: 10) {
+             Circle()
+-                .fill(player.isConnected ? Color.green : Color.red)
++                .fill(player.isConnected ? Theme.right : Theme.shadow)
+                 .frame(width: 9, height: 9)
+                 .accessibilityHidden(true)   // 끊기면 '연결 끊김' 글자가 함께 뜬다
+ 
+@@ -94,7 +97,7 @@ struct PlayerRow: View {
+                 Text("나")
+                     .font(.caption2).bold()
+                     .padding(.horizontal, 6).padding(.vertical, 2)
+-                    .background(Capsule().fill(Theme.gold.opacity(0.25)))
++                    .background(Capsule().fill(Theme.gold.opacity(0.12)))
+                     .foregroundColor(Theme.gold)
+             }
+ 
+@@ -106,23 +109,23 @@ struct PlayerRow: View {
+                     .foregroundColor(.white.opacity(0.9))
+             } else if showActed {
+                 Image(systemName: player.hasActed ? "checkmark.circle.fill" : "hourglass")
+-                    .foregroundColor(player.hasActed ? .green : .white.opacity(0.6))
++                    .foregroundColor(player.hasActed ? Theme.right : .white.opacity(0.6))
+                     .accessibilityLabel(player.hasActed ? String(localized: "완료") : String(localized: "기다리는 중"))
+             }
+ 
+             if !player.isConnected {
+                 Text("연결 끊김")
+                     .font(.caption2)
+-                    .foregroundColor(.red.opacity(0.9))
++                    .foregroundColor(Theme.shadow)
+             }
+ 
+             if let onKick {
+                 Button(action: onKick) {
+                     Image(systemName: "person.fill.xmark")
+                         .font(.caption)
+-                        .foregroundColor(.red.opacity(0.9))
++                        .foregroundColor(Theme.shadow)
+                         .padding(6)
+-                        .background(Circle().fill(Color.red.opacity(0.15)))
++                        .background(Circle().fill(Theme.shadow.opacity(0.15)))
+                 }
+                 .buttonStyle(.plain)
+                 .accessibilityLabel(String(localized: "\(player.name) 내보내기"))
+@@ -171,7 +174,7 @@ struct ReconnectWaitBanner: View {
+         }
+         .padding(.vertical, 10)
+         .padding(.horizontal, 16)
+-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.orange.opacity(0.9)))
++        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.lantern))
+         .padding(.top, 4)
+         .padding(.horizontal, 16)
+         .confirmationDialog(kickTarget.map { String(localized: "\($0.name) 님을 내보낼까요?") } ?? "",
+diff --git a/MoonlitOrder/Views/WolfViews.swift b/MoonlitOrder/Views/WolfViews.swift
+index 028c6d8..a492941 100644
+--- a/MoonlitOrder/Views/WolfViews.swift
++++ b/MoonlitOrder/Views/WolfViews.swift
+@@ -47,7 +47,7 @@ struct WolfGameView: View {
+                         .font(.subheadline.bold())
+                         .padding(.vertical, 10)
+                         .padding(.horizontal, 18)
+-                        .background(Capsule().fill(Theme.gold.opacity(0.25)))
++                        .background(Capsule().fill(Theme.gold.opacity(0.12)))
+                         .foregroundColor(Theme.gold)
+                 }
+             }
+@@ -253,7 +253,7 @@ struct WolfNightView: View {
+                             Label("행동 완료! 다른 플레이어를 기다리는 중… \(actedCount)/\(state.players.count)",
+                                   systemImage: "checkmark.seal.fill")
+                                 .font(.subheadline)
+-                                .foregroundColor(.green)
++                                .foregroundColor(Theme.right)
+                         } else {
+                             nightActionArea(info: info)
+                         }
+@@ -518,7 +518,7 @@ struct WolfVotingView: View {
+             if iVoted {
+                 Label("투표 완료! 개표를 기다리는 중…", systemImage: "checkmark.seal.fill")
+                     .font(.subheadline)
+-                    .foregroundColor(.green)
++                    .foregroundColor(Theme.right)
+             }
+             Text("투표 \(votedCount)/\(state.players.count)")
+                 .font(.caption)
+@@ -636,7 +636,7 @@ struct WolfGameOverView: View {
+                 Text("나")
+                     .font(.caption2).bold()
+                     .padding(.horizontal, 6).padding(.vertical, 2)
+-                    .background(Capsule().fill(Theme.gold.opacity(0.25)))
++                    .background(Capsule().fill(Theme.gold.opacity(0.12)))
+                     .foregroundColor(Theme.gold)
+             }
+             Spacer()

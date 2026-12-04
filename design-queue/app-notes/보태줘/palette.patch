@@ -1,0 +1,791 @@
+diff --git a/Moa/Assets.xcassets/AccentColor.colorset/Contents.json b/Moa/Assets.xcassets/AccentColor.colorset/Contents.json
+index 55e1b20..4843efa 100644
+--- a/Moa/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/Moa/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,16 +1,74 @@
+ {
+   "colors": [
+     {
++      "idiom": "universal",
+       "color": {
+         "color-space": "srgb",
+         "components": {
+-          "alpha": "1.000",
+-          "red": "0.078",
+-          "green": "0.376",
+-          "blue": "0.431"
++          "red": "0x14",
++          "green": "0x60",
++          "blue": "0x6E",
++          "alpha": "1.000"
+         }
+-      },
+-      "idiom": "universal"
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0E",
++          "green": "0x47",
++          "blue": "0x52",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3F",
++          "green": "0xB3",
++          "blue": "0xC6",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7F",
++          "green": "0xD3",
++          "blue": "0xE0",
++          "alpha": "1.000"
++        }
++      }
+     }
+   ],
+   "info": {
+diff --git a/Moa/Assets.xcassets/Delivered.colorset/Contents.json b/Moa/Assets.xcassets/Delivered.colorset/Contents.json
+new file mode 100644
+index 0000000..0de641b
+--- /dev/null
++++ b/Moa/Assets.xcassets/Delivered.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x7A",
++          "blue": "0x4D",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x15",
++          "green": "0x5C",
++          "blue": "0x39",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4C",
++          "green": "0xC9",
++          "blue": "0x8A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8B",
++          "green": "0xE0",
++          "blue": "0xB4",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Moa/Assets.xcassets/OnLagoon.colorset/Contents.json b/Moa/Assets.xcassets/OnLagoon.colorset/Contents.json
+new file mode 100644
+index 0000000..c1a9170
+--- /dev/null
++++ b/Moa/Assets.xcassets/OnLagoon.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x04",
++          "green": "0x19",
++          "blue": "0x1D",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x00",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Moa/Assets.xcassets/Sunset.colorset/Contents.json b/Moa/Assets.xcassets/Sunset.colorset/Contents.json
+new file mode 100644
+index 0000000..2319488
+--- /dev/null
++++ b/Moa/Assets.xcassets/Sunset.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB3",
++          "green": "0x46",
++          "blue": "0x1C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8A",
++          "green": "0x34",
++          "blue": "0x12",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF5",
++          "green": "0x9A",
++          "blue": "0x70",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xBE",
++          "blue": "0x9E",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Moa/MoaApp.swift b/Moa/MoaApp.swift
+index f6a8fe1..97943bd 100644
+--- a/Moa/MoaApp.swift
++++ b/Moa/MoaApp.swift
+@@ -25,6 +25,8 @@ struct MoaApp: App {
+     var body: some Scene {
+         WindowGroup {
+             WidePadPanes { EventListView() }
++                // 에셋의 AccentColor 가 화면에 닿지 않고 시스템 파랑으로 나와, 앱 색(Lagoon)을 직접 입힌다.
++                .tint(Color("AccentColor"))
+                 // 개발자가 보낸 의견에 답장하면, 앱이 앞으로 올 때 답장을 시트로 보여 준다 (LeeoKit).
+                 .leeoFeedbackReplyNotice(MoaSpec.self)
+                 // 모든 사용자가 한 번은 감사를 받는다 (LeeoKit 3.46)
+diff --git a/Moa/Views/CreateEventView.swift b/Moa/Views/CreateEventView.swift
+index d1e301f..e688192 100644
+--- a/Moa/Views/CreateEventView.swift
++++ b/Moa/Views/CreateEventView.swift
+@@ -47,7 +47,7 @@ struct CreateEventView: View {
+                 if let errorMessage {
+                     Section {
+                         Text(errorMessage)
+-                            .foregroundStyle(.red)
++                            .foregroundStyle(Color("Sunset"))
+                     }
+                 }
+             }
+diff --git a/Moa/Views/EventDetailView.swift b/Moa/Views/EventDetailView.swift
+index 37d6665..3dbb867 100644
+--- a/Moa/Views/EventDetailView.swift
++++ b/Moa/Views/EventDetailView.swift
+@@ -100,6 +100,7 @@ struct EventDetailView: View {
+                         .frame(maxWidth: 360)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnLagoon"))
+                 .controlSize(.large)
+ 
+                 MembersView(names: members(of: event))
+diff --git a/Moa/Views/EventListView.swift b/Moa/Views/EventListView.swift
+index c141175..af2c8f9 100644
+--- a/Moa/Views/EventListView.swift
++++ b/Moa/Views/EventListView.swift
+@@ -39,6 +39,7 @@ struct EventListView: View {
+                     } actions: {
+                         Button("앨범 만들기") { isCreating = true }
+                             .buttonStyle(.borderedProminent)
++                            .foregroundStyle(Color("OnLagoon"))
+                         // 초대받은 사람으로 설치했을 때
+                         Button("받은 앨범에 참여") { isJoining = true }
+                             .buttonStyle(.bordered)
+diff --git a/Moa/Views/JoinAlbumView.swift b/Moa/Views/JoinAlbumView.swift
+index 70d8fb7..caa971a 100644
+--- a/Moa/Views/JoinAlbumView.swift
++++ b/Moa/Views/JoinAlbumView.swift
+@@ -81,7 +81,7 @@ struct JoinAlbumView: View {
+                 Text("멤버들에게 보일 이름")
+             }
+             if let errorMessage {
+-                Section { Text(errorMessage).foregroundStyle(.red) }
++                Section { Text(errorMessage).foregroundStyle(Color("Sunset")) }
+             }
+             Section {
+                 Button {
+@@ -96,6 +96,7 @@ struct JoinAlbumView: View {
+                     }
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnLagoon"))
+                 .controlSize(.large)
+                 .disabled(isJoining)
+                 .listRowInsets(EdgeInsets())
+diff --git a/Moa/Views/OnboardingView.swift b/Moa/Views/OnboardingView.swift
+index 44bb29a..949dd45 100644
+--- a/Moa/Views/OnboardingView.swift
++++ b/Moa/Views/OnboardingView.swift
+@@ -52,6 +52,7 @@ struct OnboardingView: View {
+                     .frame(maxWidth: .infinity)
+             }
+             .buttonStyle(.borderedProminent)
++            .foregroundStyle(Color("OnLagoon"))
+             .controlSize(.large)
+             .padding(.horizontal, 24)
+             .padding(.bottom, 32)
+diff --git a/MoaClip/Assets.xcassets/AccentColor.colorset/Contents.json b/MoaClip/Assets.xcassets/AccentColor.colorset/Contents.json
+index 55e1b20..4843efa 100644
+--- a/MoaClip/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/MoaClip/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,16 +1,74 @@
+ {
+   "colors": [
+     {
++      "idiom": "universal",
+       "color": {
+         "color-space": "srgb",
+         "components": {
+-          "alpha": "1.000",
+-          "red": "0.078",
+-          "green": "0.376",
+-          "blue": "0.431"
++          "red": "0x14",
++          "green": "0x60",
++          "blue": "0x6E",
++          "alpha": "1.000"
+         }
+-      },
+-      "idiom": "universal"
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0E",
++          "green": "0x47",
++          "blue": "0x52",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x3F",
++          "green": "0xB3",
++          "blue": "0xC6",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7F",
++          "green": "0xD3",
++          "blue": "0xE0",
++          "alpha": "1.000"
++        }
++      }
+     }
+   ],
+   "info": {
+diff --git a/MoaClip/Assets.xcassets/Delivered.colorset/Contents.json b/MoaClip/Assets.xcassets/Delivered.colorset/Contents.json
+new file mode 100644
+index 0000000..0de641b
+--- /dev/null
++++ b/MoaClip/Assets.xcassets/Delivered.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x7A",
++          "blue": "0x4D",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x15",
++          "green": "0x5C",
++          "blue": "0x39",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4C",
++          "green": "0xC9",
++          "blue": "0x8A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8B",
++          "green": "0xE0",
++          "blue": "0xB4",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoaClip/Assets.xcassets/OnLagoon.colorset/Contents.json b/MoaClip/Assets.xcassets/OnLagoon.colorset/Contents.json
+new file mode 100644
+index 0000000..c1a9170
+--- /dev/null
++++ b/MoaClip/Assets.xcassets/OnLagoon.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x04",
++          "green": "0x19",
++          "blue": "0x1D",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x00",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/MoaClip/Assets.xcassets/Sunset.colorset/Contents.json b/MoaClip/Assets.xcassets/Sunset.colorset/Contents.json
+new file mode 100644
+index 0000000..2319488
+--- /dev/null
++++ b/MoaClip/Assets.xcassets/Sunset.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB3",
++          "green": "0x46",
++          "blue": "0x1C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8A",
++          "green": "0x34",
++          "blue": "0x12",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF5",
++          "green": "0x9A",
++          "blue": "0x70",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xBE",
++          "blue": "0x9E",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Shared/Sending/SentPhotosView.swift b/Shared/Sending/SentPhotosView.swift
+index 161b00f..16cf0e8 100644
+--- a/Shared/Sending/SentPhotosView.swift
++++ b/Shared/Sending/SentPhotosView.swift
+@@ -97,9 +97,9 @@ private struct StatusBadge: View {
+                 .controlSize(.small)
+                 .tint(.white)
+         case .done(let remote):
+-            badge(remote ? "checkmark.icloud.fill" : "checkmark.circle.fill", .green)
++            badge(remote ? "checkmark.icloud.fill" : "checkmark.circle.fill", Color("Delivered"))
+         case .failed:
+-            badge("exclamationmark.circle.fill", .red)
++            badge("exclamationmark.circle.fill", Color("Sunset"))
+         }
+     }
+ 
+diff --git a/Shared/Sending/UploadView.swift b/Shared/Sending/UploadView.swift
+index 095d104..ad01de4 100644
+--- a/Shared/Sending/UploadView.swift
++++ b/Shared/Sending/UploadView.swift
+@@ -41,6 +41,7 @@ struct UploadView: View {
+                         .frame(maxWidth: .infinity)
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(Color("OnLagoon"))
+                 .controlSize(.large)
+                 .listRowInsets(EdgeInsets())
+                 .listRowBackground(Color.clear)

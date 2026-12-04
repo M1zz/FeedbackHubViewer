@@ -1,0 +1,611 @@
+diff --git a/BookmarkShot/App/BookmarkShotSupportView.swift b/BookmarkShot/App/BookmarkShotSupportView.swift
+index e2d3a41..408e289 100644
+--- a/BookmarkShot/App/BookmarkShotSupportView.swift
++++ b/BookmarkShot/App/BookmarkShotSupportView.swift
+@@ -65,7 +65,7 @@ struct BookmarkShotSupportView: View {
+                 Label {
+                     Text(String(localized: "\(BookmarkShotTier.pro.title) 사용 중"))
+                 } icon: {
+-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
++                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.sage)
+                 }
+             } else {
+                 Button {
+diff --git a/BookmarkShot/Assets.xcassets/AccentColor.colorset/Contents.json b/BookmarkShot/Assets.xcassets/AccentColor.colorset/Contents.json
+index 62f0aa0..392236d 100644
+--- a/BookmarkShot/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/BookmarkShot/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,78 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.180",
+-          "green" : "0.520",
+-          "red" : "0.850"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8F",
++          "green": "0x4C",
++          "blue": "0x14"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     },
+     {
+-      "appearances" : [
++      "appearances": [
+         {
+-          "appearance" : "luminosity",
+-          "value" : "dark"
++          "appearance": "contrast",
++          "value": "high"
+         }
+       ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.290",
+-          "green" : "0.640",
+-          "red" : "0.950"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x5E",
++          "green": "0x30",
++          "blue": "0x0A"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     },
+     {
+-      "appearances" : [
++      "appearances": [
+         {
+-          "appearance" : "contrast",
+-          "value" : "high"
++          "appearance": "luminosity",
++          "value": "dark"
+         }
+       ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.080",
+-          "green" : "0.380",
+-          "red" : "0.700"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF2",
++          "green": "0xA3",
++          "blue": "0x4A"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     },
+     {
+-      "appearances" : [
++      "appearances": [
+         {
+-          "appearance" : "luminosity",
+-          "value" : "dark"
++          "appearance": "luminosity",
++          "value": "dark"
+         },
+         {
+-          "appearance" : "contrast",
+-          "value" : "high"
++          "appearance": "contrast",
++          "value": "high"
+         }
+       ],
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.100",
+-          "green" : "0.450",
+-          "red" : "0.800"
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xCF",
++          "blue": "0x94"
+         }
+       },
+-      "idiom" : "universal"
++      "idiom": "universal"
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/BookmarkShot/Assets.xcassets/Marker.colorset/Contents.json b/BookmarkShot/Assets.xcassets/Marker.colorset/Contents.json
+new file mode 100644
+index 0000000..a778391
+--- /dev/null
++++ b/BookmarkShot/Assets.xcassets/Marker.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD4",
++          "blue": "0x3B"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC8",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xE0",
++          "green": "0xB0",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xF2",
++          "green": "0xC4",
++          "blue": "0x00"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BookmarkShot/Assets.xcassets/OnPencil.colorset/Contents.json b/BookmarkShot/Assets.xcassets/OnPencil.colorset/Contents.json
+new file mode 100644
+index 0000000..4ecf7fa
+--- /dev/null
++++ b/BookmarkShot/Assets.xcassets/OnPencil.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1E",
++          "green": "0x12",
++          "blue": "0x05"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1E",
++          "green": "0x12",
++          "blue": "0x05"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BookmarkShot/Assets.xcassets/RedPen.colorset/Contents.json b/BookmarkShot/Assets.xcassets/RedPen.colorset/Contents.json
+new file mode 100644
+index 0000000..091e3e4
+--- /dev/null
++++ b/BookmarkShot/Assets.xcassets/RedPen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA3",
++          "green": "0x3A",
++          "blue": "0x10"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x7A",
++          "green": "0x2A",
++          "blue": "0x0A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x8F",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xC2",
++          "blue": "0xAA"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BookmarkShot/Assets.xcassets/Sage.colorset/Contents.json b/BookmarkShot/Assets.xcassets/Sage.colorset/Contents.json
+new file mode 100644
+index 0000000..c2bb23b
+--- /dev/null
++++ b/BookmarkShot/Assets.xcassets/Sage.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x2A",
++          "green": "0x6E",
++          "blue": "0x38"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1C",
++          "green": "0x4F",
++          "blue": "0x27"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x6F",
++          "green": "0xCF",
++          "blue": "0x7F"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xA8",
++          "green": "0xEB",
++          "blue": "0xB2"
++        }
++      },
++      "idiom": "universal"
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/BookmarkShot/Support/DesignSystem.swift b/BookmarkShot/Support/DesignSystem.swift
+index 9d9ebdb..c99cf14 100644
+--- a/BookmarkShot/Support/DesignSystem.swift
++++ b/BookmarkShot/Support/DesignSystem.swift
+@@ -23,6 +23,11 @@ enum Theme {
+     static let ink = Color(red: 0.10, green: 0.16, blue: 0.26)
+ }
+ 
++// MARK: - 색
++// Assets 의 colorset(라이트 · 다크 · 고대비 네 모양)을 Xcode 가 만든 이름으로 쓴다:
++// 연필 = AccentColor(앱 강조색), .onPencil(연필색 바탕 위 글자), .marker(형광펜 칠 — 글자 색 아님),
++// .redPen(빨간 교정펜 — 경고 글자), .sage(완료 표시). 글자 색은 모두 바탕 대비 4.5:1, 고대비 7:1 이상.
++
+ // MARK: - Button Styles
+ 
+ /// 채워진 강조 버튼(주 행동). 넓게 펴지는 pill 형태 + 눌림 피드백.
+@@ -34,7 +39,7 @@ struct BrandPrimaryButtonStyle: ButtonStyle {
+     func makeBody(configuration: Configuration) -> some View {
+         configuration.label
+             .font(.headline)
+-            .foregroundStyle(.white)
++            .foregroundStyle(Color.onPencil)
+             .frame(maxWidth: .infinity)
+             .padding(.vertical, Theme.buttonVPadding)
+             .background(
+diff --git a/BookmarkShot/Views/Capture/HighlightSelectionView.swift b/BookmarkShot/Views/Capture/HighlightSelectionView.swift
+index 8c148e7..a3b14bf 100644
+--- a/BookmarkShot/Views/Capture/HighlightSelectionView.swift
++++ b/BookmarkShot/Views/Capture/HighlightSelectionView.swift
+@@ -53,7 +53,7 @@ struct HighlightSelectionView: View {
+                                 .insetBy(dx: -3, dy: -2)
+                             context.fill(
+                                 Path(roundedRect: rect, cornerRadius: 4),
+-                                with: .color(.yellow.opacity(0.45))
++                                with: .color(Color.marker.opacity(0.45))
+                             )
+                         }
+                         if strokePoints.count > 1 {
+@@ -64,7 +64,7 @@ struct HighlightSelectionView: View {
+                             }
+                             context.stroke(
+                                 path,
+-                                with: .color(eraseMode ? .red.opacity(0.35) : .orange.opacity(0.35)),
++                                with: .color(eraseMode ? .red.opacity(0.35) : Color.accentColor.opacity(0.35)),
+                                 style: StrokeStyle(lineWidth: 24 / scale, lineCap: .round, lineJoin: .round)
+                             )
+                         }
+diff --git a/BookmarkShot/Views/Capture/RegionSelectionView.swift b/BookmarkShot/Views/Capture/RegionSelectionView.swift
+index 3248b4d..cf16571 100644
+--- a/BookmarkShot/Views/Capture/RegionSelectionView.swift
++++ b/BookmarkShot/Views/Capture/RegionSelectionView.swift
+@@ -30,7 +30,7 @@ struct RegionSelectionView: View {
+                     var outside = Path(CGRect(origin: .zero, size: size))
+                     outside.addPath(quad)
+                     context.fill(outside, with: .color(.black.opacity(0.5)), style: FillStyle(eoFill: true))
+-                    context.stroke(quad, with: .color(.yellow), lineWidth: 2)
++                    context.stroke(quad, with: .color(Color.marker), lineWidth: 2)
+                 }
+                 .allowsHitTesting(false)
+ 
+@@ -52,7 +52,7 @@ struct RegionSelectionView: View {
+         let position = point(corners[keyPath: keyPath], fitted: fitted)
+         return Circle()
+             .fill(Color.white)
+-            .overlay(Circle().stroke(Color.yellow, lineWidth: 2))
++            .overlay(Circle().stroke(Color.marker, lineWidth: 2))
+             .frame(width: handleSize, height: handleSize)
+             .contentShape(Rectangle().inset(by: -handleSize))
+             .position(position)
+diff --git a/BookmarkShot/Views/Capture/SentenceListView.swift b/BookmarkShot/Views/Capture/SentenceListView.swift
+index 26b7527..56595ee 100644
+--- a/BookmarkShot/Views/Capture/SentenceListView.swift
++++ b/BookmarkShot/Views/Capture/SentenceListView.swift
+@@ -42,7 +42,7 @@ struct SentenceListView: View {
+                 }
+                 .padding(.vertical, 4)
+             }
+-            .listRowBackground(isOn ? Color.yellow.opacity(0.18) : nil)
++            .listRowBackground(isOn ? Color.marker.opacity(0.18) : nil)
+             .accessibilityAddTraits(isOn ? .isSelected : [])
+             .accessibilityHint(Text("두 번 탭하면 밑줄을 긋거나 지웁니다."))
+         }
+diff --git a/BookmarkShot/Views/Library/LibraryView.swift b/BookmarkShot/Views/Library/LibraryView.swift
+index 09b5d71..b1c5817 100644
+--- a/BookmarkShot/Views/Library/LibraryView.swift
++++ b/BookmarkShot/Views/Library/LibraryView.swift
+@@ -113,11 +113,10 @@ struct BookCoverCell: View {
+         VStack(alignment: .leading, spacing: 6) {
+             ThumbnailImage(data: book.coverImageData, id: book.persistentModelID, maxPixel: 154 * 3) {
+                     ZStack {
+-                        LinearGradient(colors: [.orange.opacity(0.7), .yellow.opacity(0.5)],
+-                                       startPoint: .topLeading, endPoint: .bottomTrailing)
++                        Color.accentColor
+                         Text(book.title.prefix(12))
+                             .font(.caption.weight(.semibold))
+-                            .foregroundStyle(.white)
++                            .foregroundStyle(Color.onPencil)
+                             .multilineTextAlignment(.center)
+                             .padding(6)
+                     }
+diff --git a/BookmarkShot/Views/Paywall/PaywallView.swift b/BookmarkShot/Views/Paywall/PaywallView.swift
+index d3d639e..2783d73 100644
+--- a/BookmarkShot/Views/Paywall/PaywallView.swift
++++ b/BookmarkShot/Views/Paywall/PaywallView.swift
+@@ -41,7 +41,7 @@ struct PaywallView: View {
+                     PlanComparisonTable()
+                     if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Color.redPen)
+                     }
+                     legal
+                 }
+diff --git a/BookmarkShot/Views/Quotes/TagEditor.swift b/BookmarkShot/Views/Quotes/TagEditor.swift
+index e28b78a..76f24b3 100644
+--- a/BookmarkShot/Views/Quotes/TagEditor.swift
++++ b/BookmarkShot/Views/Quotes/TagEditor.swift
+@@ -57,7 +57,7 @@ struct TagChips: View {
+                         .padding(.horizontal, 10)
+                         .padding(.vertical, 5)
+                         .background(isOn ? Color.accentColor : Color.accentColor.opacity(0.12), in: Capsule())
+-                        .foregroundStyle(isOn ? Color.white : Color.accentColor)
++                        .foregroundStyle(isOn ? Color.onPencil : Color.accentColor)
+                 }
+                 .buttonStyle(.plain)
+                 .accessibilityAddTraits(isOn ? .isSelected : [])

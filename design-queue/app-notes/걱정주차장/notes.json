@@ -1,0 +1,133 @@
+{
+ "app": "걱정주차장",
+ "screens": [
+  "lot",
+  "log",
+  "gate"
+ ],
+ "palette": [
+  {
+   "role": "노란 주차선 (LaneYellow)",
+   "use": "앱 색 · 주차 칸 번호 · 강조 숫자 · 꽉 찬 단추 바탕(글자는 잉크)",
+   "light": "#FFCC38",
+   "lightHC": "#FFD966",
+   "dark": "#FFCC38",
+   "darkHC": "#FFD966",
+   "contrast": {
+    "light": 9.37,
+    "lightHC": 11.06,
+    "dark": 9.37,
+    "darkHC": 11.06
+   }
+  },
+  {
+   "role": "주차선 위 잉크 (Ink)",
+   "use": "노란 단추 · 주차권 종이 위 글자",
+   "light": "#21212A",
+   "lightHC": "#0E0F12",
+   "dark": "#21212A",
+   "darkHC": "#0E0F12",
+   "contrast": {
+    "light": 10.6,
+    "lightHC": 14.03,
+    "dark": 10.6,
+    "darkHC": 14.03
+   }
+  },
+  {
+   "role": "출차 초록 (ReadyGreen)",
+   "use": "출차 준비 완료 · 일어나지 않았어요",
+   "light": "#4FD18B",
+   "lightHC": "#8AE3B2",
+   "dark": "#4FD18B",
+   "darkHC": "#8AE3B2",
+   "contrast": {
+    "light": 7.28,
+    "lightHC": 9.86,
+    "dark": 7.28,
+    "darkHC": 9.86
+   }
+  },
+  {
+   "role": "러버콘 주황 (Cone)",
+   "use": "일부만 일어났어요 · 결제 오류 안내",
+   "light": "#FF9548",
+   "lightHC": "#FFBC8A",
+   "dark": "#FF9548",
+   "darkHC": "#FFBC8A",
+   "contrast": {
+    "light": 6.48,
+    "lightHC": 9.22,
+    "dark": 6.48,
+    "darkHC": 9.22
+   }
+  },
+  {
+   "role": "브레이크등 빨강 (BrakeLight)",
+   "use": "일어났어요 · 더 무거워졌어요",
+   "light": "#FF7A6E",
+   "lightHC": "#FFAEA6",
+   "dark": "#FF7A6E",
+   "darkHC": "#FFAEA6",
+   "contrast": {
+    "light": 5.55,
+    "lightHC": 8.53,
+    "dark": 5.55,
+    "darkHC": 8.53
+   }
+  },
+  {
+   "role": "파란 P 표지판 (SignBlue)",
+   "use": "P 표지 · 떠나보내기 꼬리표 · 졸업 단추(흰 글자)",
+   "light": "#2563D0",
+   "lightHC": "#1A4CA8",
+   "dark": "#2563D0",
+   "darkHC": "#1A4CA8",
+   "contrast": {
+    "light": 5.56,
+    "lightHC": 7.95,
+    "dark": 5.56,
+    "darkHC": 7.95
+   }
+  },
+  {
+   "role": "주차권 종이 (TicketPaper)",
+   "use": "주차권 바탕(잉크 글자)",
+   "light": "#FAF5E6",
+   "lightHC": "#FFFBF0",
+   "dark": "#FAF5E6",
+   "darkHC": "#FFFBF0",
+   "contrast": {
+    "light": 14.65,
+    "lightHC": 18.53,
+    "dark": 14.65,
+    "darkHC": 18.53
+   }
+  },
+  {
+   "role": "아스팔트 (Asphalt · AsphaltRaised)",
+   "use": "바닥 · 카드 바탕",
+   "light": "#1A1C21 / #292B33",
+   "lightHC": "#111216 / #24262D",
+   "dark": "#1A1C21 / #292B33",
+   "darkHC": "#111216 / #24262D",
+   "contrast": {}
+  }
+ ],
+ "changes": [
+  "테마 색 9개(아스팔트 2 · 노란 선 · 잉크 · 종이 · 파란 표지 · 초록 · 주황 · 빨강)를 하드코딩 Color(red:) 에서 에셋 colorset(보통 · 고대비 4 모양)으로 옮김",
+  "'일부만' 상태의 시스템 주황(.orange) → 러버콘 주황(Cone)",
+  "'일어났어요' · '더 무거워짐' 의 손으로 적은 빨강 2곳 → 브레이크등 빨강(BrakeLight) 하나로",
+  "결제 화면 오류 안내 주황 글자 1곳 → 러버콘 주황",
+  "앱 색(AccentColor) 1 모양 → 노란 주차선 4 모양",
+  "고대비를 켜면 노란 선 · 초록 · 주황 · 빨강이 더 밝아지고 아스팔트는 더 어두워진다(모든 글자 7:1 이상)"
+ ],
+ "concerns": [
+  "앱이 늘 다크로 뜬다(preferredColorScheme(.dark)) — 아스팔트 소재 그대로 두었다. 그래서 라이트 · 라이트 고대비 사진은 다크 · 다크 고대비와 같고, 에셋의 라이트 칸에도 다크 값을 넣었다.",
+  "메인 화면은 원래 색(노란 선 #FFCC38 · 파란 P)이 이미 기준을 넘어 보통 모드에서 거의 달라 보이지 않는다. 차이는 출차 기록의 상태 색과 고대비 모드에서 보인다.",
+  "출차 기록 그래프에서 막대 이름(일어났어요 · 일부만 …)이 막대와 겹쳐 보인다 — 원래부터 있던 배치 문제라 손대지 않았다.",
+  "'아직 모르겠어요' 는 시스템 회색 그대로(그래프 막대만, 글자 아님).",
+  "앱 전체 .tint(Theme.lineYellow) 가 있다 — 노란 선이 앱 색이라 의도대로다.",
+  "출차 준비 완료 차 그림은 깜빡이는 효과 중에 찍혀 어둡게 보일 수 있다."
+ ]
+}

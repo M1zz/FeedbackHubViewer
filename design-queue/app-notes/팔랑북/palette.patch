@@ -1,0 +1,653 @@
+diff --git a/RotoscopeiPad.xcodeproj/project.pbxproj b/RotoscopeiPad.xcodeproj/project.pbxproj
+index e579777..c7d519d 100644
+--- a/RotoscopeiPad.xcodeproj/project.pbxproj
++++ b/RotoscopeiPad.xcodeproj/project.pbxproj
+@@ -438,6 +438,7 @@
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+ 				CODE_SIGN_ENTITLEMENTS = RotoscopeiPad/RotoscopeiPad.entitlements;
+ 				CODE_SIGN_STYLE = Automatic;
+ 				CURRENT_PROJECT_VERSION = 11;
+@@ -461,6 +462,7 @@
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+ 				CODE_SIGN_ENTITLEMENTS = RotoscopeiPad/RotoscopeiPad.entitlements;
+ 				CODE_SIGN_STYLE = Automatic;
+ 				CURRENT_PROJECT_VERSION = 11;
+diff --git a/RotoscopeiPad/Assets.xcassets/AccentColor.colorset/Contents.json b/RotoscopeiPad/Assets.xcassets/AccentColor.colorset/Contents.json
+new file mode 100644
+index 0000000..8ea5764
+--- /dev/null
++++ b/RotoscopeiPad/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x34",
++          "green": "0x34",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x23",
++          "green": "0x23",
++          "blue": "0x60",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA3",
++          "green": "0xA3",
++          "blue": "0xF5",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC4",
++          "green": "0xC4",
++          "blue": "0xFA",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RotoscopeiPad/Assets.xcassets/OnFill.colorset/Contents.json b/RotoscopeiPad/Assets.xcassets/OnFill.colorset/Contents.json
+new file mode 100644
+index 0000000..6c4f725
+--- /dev/null
++++ b/RotoscopeiPad/Assets.xcassets/OnFill.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x14",
++          "green": "0x14",
++          "blue": "0x2B",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0A",
++          "green": "0x0A",
++          "blue": "0x18",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RotoscopeiPad/Assets.xcassets/Pencil.colorset/Contents.json b/RotoscopeiPad/Assets.xcassets/Pencil.colorset/Contents.json
+new file mode 100644
+index 0000000..86b3151
+--- /dev/null
++++ b/RotoscopeiPad/Assets.xcassets/Pencil.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xAE",
++          "green": "0x54",
++          "blue": "0x0C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x81",
++          "green": "0x3E",
++          "blue": "0x09",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF2",
++          "green": "0x8A",
++          "blue": "0x2E",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF9",
++          "green": "0xB1",
++          "blue": "0x71",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RotoscopeiPad/Assets.xcassets/Save.colorset/Contents.json b/RotoscopeiPad/Assets.xcassets/Save.colorset/Contents.json
+new file mode 100644
+index 0000000..7d0abf1
+--- /dev/null
++++ b/RotoscopeiPad/Assets.xcassets/Save.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x26",
++          "green": "0x7F",
++          "blue": "0x36",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1C",
++          "green": "0x5D",
++          "blue": "0x28",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4C",
++          "green": "0xC7",
++          "blue": "0x64",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7A",
++          "green": "0xDB",
++          "blue": "0x8C",
++          "alpha": "1.000"
++        }
++      },
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RotoscopeiPad/Views/ContentView.swift b/RotoscopeiPad/Views/ContentView.swift
+index b9561e8..2f51781 100644
+--- a/RotoscopeiPad/Views/ContentView.swift
++++ b/RotoscopeiPad/Views/ContentView.swift
+@@ -315,9 +315,9 @@ struct ContentView: View {
+     /// so a kid sees which size belongs to which tool.
+     private func tint(_ tool: ToolMode) -> Color {
+         switch tool {
+-        case .erase: return .orange
++        case .erase: return PalangPalette.pencil
+         case .stamp: return .purple
+-        case .move: return .green
++        case .move: return PalangPalette.save
+         case .brush, .polygon: return .blue
+         }
+     }
+@@ -492,7 +492,7 @@ struct ContentView: View {
+             Image(systemName: project.isPlaying ? "pause.fill" : "play.fill")
+                 .modifier(ToolIcon())
+         }
+-        .buttonStyle(ToolStyle(fill: .accentColor))
++        .buttonStyle(ToolStyle(fill: PalangPalette.ink, ink: PalangPalette.onFill))
+         .keyboardShortcut(.space, modifiers: [])
+         .accessibilityLabel(project.isPlaying ? Text("일시정지") : Text("재생"))
+         .accessibilityShowsLargeContentViewer()
+@@ -518,7 +518,7 @@ struct ContentView: View {
+             Image(systemName: "square.and.arrow.down.fill")
+                 .modifier(ToolIcon())
+         }
+-        .buttonStyle(ToolStyle(fill: .green))
++        .buttonStyle(ToolStyle(fill: PalangPalette.save, ink: PalangPalette.onFill))
+         .disabled(project.isExporting)
+         .accessibilityLabel(Text("사진 앱에 저장"))
+         .accessibilityInputLabels([Text("저장"), Text("사진 앱에 저장")])
+@@ -655,9 +655,10 @@ struct ContentView: View {
+                 }
+                 .font(.system(size: isCompact ? 22 : 26))
+                 .frame(width: isCompact ? 72 : 96, height: isCompact ? 44 : 52)
++                .foregroundStyle(PalangPalette.onFill)
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(.orange)
++            .tint(PalangPalette.pencil)
+             .disabled(project.currentFrame >= project.frameCount - 1)
+             .accessibilityLabel(Text("다음 그림 그리기"))
+             .accessibilityInputLabels([Text("다음"), Text("다음 그림 그리기")])
+@@ -732,13 +733,13 @@ struct ContentView: View {
+                     ProgressView(value: project.exportProgress)
+                         .frame(width: 280)
+                         .scaleEffect(y: 2)
+-                        .tint(.green)
++                        .tint(PalangPalette.save)
+                 }
+             }
+         } else if showDone {
+             Image(systemName: "checkmark.circle.fill")
+                 .font(.system(size: 140))
+-                .foregroundStyle(.green)
++                .foregroundStyle(PalangPalette.save)
+                 .shadow(radius: 8)
+                 .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
+                 .accessibilityHidden(true)
+@@ -836,3 +837,16 @@ private struct ToolStyle: ButtonStyle {
+             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+     }
+ }
++
++/// 팔랑북의 색 — 아이콘의 남색 잉크, 따라 그리기 연필의 주황, 사진 앱에 넣는 초록.
++/// 모두 Assets 의 colorset(라이트 · 다크 · 고대비)이라 글자 대비가 늘 4.5:1(고대비 7:1) 이상이다.
++enum PalangPalette {
++    /// 앱 색: 재생 · 고른 것 표시 · 집 단추 (AccentColor)
++    static let ink = Color.accentColor
++    /// "다음 그림 그리기" · 따라 그리기 연필 · 유료 표시
++    static let pencil = Color("Pencil")
++    /// 저장 · 다 됐다
++    static let save = Color("Save")
++    /// 꽉 찬 단추 위의 그림 · 글자 (라이트는 흰색, 다크는 짙은 남색)
++    static let onFill = Color("OnFill")
++}
+diff --git a/RotoscopeiPad/Views/FirstRunOnboarding.swift b/RotoscopeiPad/Views/FirstRunOnboarding.swift
+index 8e167ec..cf032ad 100644
+--- a/RotoscopeiPad/Views/FirstRunOnboarding.swift
++++ b/RotoscopeiPad/Views/FirstRunOnboarding.swift
+@@ -15,17 +15,17 @@ struct FirstRunOnboardingView: View {
+     }
+ 
+     private let steps: [Step] = [
+-        Step(symbols: [("video.fill", .green),
++        Step(symbols: [("video.fill", PalangPalette.save),
+                        ("pencil.and.outline", .gray),
+-                       ("pencil.tip.crop.circle.badge.plus", .orange)],
++                       ("pencil.tip.crop.circle.badge.plus", PalangPalette.pencil)],
+              caption: "동영상, 빈 종이, 따라 그리기 중에서 골라 시작해요"),
+         Step(symbols: [("paintbrush.pointed.fill", .accentColor),
+-                       ("pencil.and.outline", .orange),
+-                       ("arrow.right", .orange)],
++                       ("pencil.and.outline", PalangPalette.pencil),
++                       ("arrow.right", PalangPalette.pencil)],
+              caption: "한 장을 그리고 주황 버튼을 누르면 다음 장을 그려요"),
+         Step(symbols: [("play.fill", .accentColor),
+                        ("mic.fill", .purple),
+-                       ("square.and.arrow.down.fill", .green)],
++                       ("square.and.arrow.down.fill", PalangPalette.save)],
+              caption: "재생하면 그림이 팔랑팔랑 움직여요. 목소리를 넣고 사진 앱에 저장해요")
+     ]
+ 
+@@ -60,9 +60,10 @@ struct FirstRunOnboardingView: View {
+                 Image(systemName: page < steps.count - 1 ? "arrow.forward" : "checkmark")
+                     .font(.system(size: 30, weight: .bold))
+                     .frame(width: 160, height: 64)
++                    .foregroundStyle(PalangPalette.onFill)
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(page < steps.count - 1 ? .accentColor : .green)
++            .tint(page < steps.count - 1 ? PalangPalette.ink : PalangPalette.save)
+             .accessibilityLabel(page < steps.count - 1 ? Text("다음") : Text("시작하기"))
+         }
+         .padding(32)
+diff --git a/RotoscopeiPad/Views/HomeView.swift b/RotoscopeiPad/Views/HomeView.swift
+index ec9c00e..5acb59b 100644
+--- a/RotoscopeiPad/Views/HomeView.swift
++++ b/RotoscopeiPad/Views/HomeView.swift
+@@ -156,7 +156,8 @@ struct HomeView: View {
+                 startVideo { project.showCameraPicker = true }
+             }
+         case .video:
+-            createCell("video.fill", tint: .green, label: "사진에서 동영상 가져오기",
++            createCell("video.fill", tint: PalangPalette.save, ink: PalangPalette.onFill,
++                       label: "사진에서 동영상 가져오기",
+                        locked: !videoAllowed) {
+                 startVideo { project.showPhotoPicker = true }
+             }
+@@ -242,7 +243,8 @@ struct HomeView: View {
+         (PresetLibrary.all.firstIndex { $0.id == preset.id } ?? 0) + 1
+     }
+ 
+-    private func createCell(_ symbol: String, tint: Color, label: LocalizedStringKey,
++    private func createCell(_ symbol: String, tint: Color, ink: Color = .white,
++                            label: LocalizedStringKey,
+                             locked: Bool = false,
+                             action: @escaping () -> Void) -> some View {
+         Button(action: action) {
+@@ -252,6 +254,7 @@ struct HomeView: View {
+                 Image(systemName: "plus")
+                     .font(.system(size: 28, weight: .bold))
+             }
++            .foregroundStyle(ink)
+             .frame(maxWidth: .infinity, maxHeight: .infinity)
+         }
+         .buttonStyle(.borderedProminent)
+@@ -310,15 +313,17 @@ struct HomeView: View {
+             } else {
+                 Image(systemName: "pencil.tip.crop.circle.badge.plus")
+                     .font(.system(size: 26))
+-                    .foregroundStyle(.white, .orange)
++                    .foregroundStyle(.white, PalangPalette.pencil)
+                     .padding(8)
+             }
+         }
+         .frame(maxWidth: .infinity, maxHeight: .infinity)
+         .clipShape(RoundedRectangle(cornerRadius: 16))
+         .overlay(RoundedRectangle(cornerRadius: 16)
+-            .strokeBorder(Color.orange.opacity(0.6),
++            .strokeBorder(PalangPalette.pencil.opacity(0.6),
+                           style: StrokeStyle(lineWidth: 2, dash: [7, 5])))
++        // 종이는 다크 모드에서도 흰 종이 — 연필 색도 밝은 종이 위의 값을 쓴다.
++        .environment(\.colorScheme, .light)
+     }
+ 
+     /// A grown-up's picture, the way it will lie on the page, with the
+diff --git a/RotoscopeiPad/Views/PaywallShowcases.swift b/RotoscopeiPad/Views/PaywallShowcases.swift
+index 47f471e..d78577d 100644
+--- a/RotoscopeiPad/Views/PaywallShowcases.swift
++++ b/RotoscopeiPad/Views/PaywallShowcases.swift
+@@ -83,10 +83,10 @@ private struct InfinityBadge: View {
+     var body: some View {
+         Image(systemName: "infinity")
+             .font(.title2.weight(.bold))
+-            .foregroundStyle(.white)
++            .foregroundStyle(PalangPalette.onFill)
+             .frame(width: 48, height: 48)
+-            .background(Color.orange, in: Circle())
+-            .shadow(color: .orange.opacity(0.4), radius: 6, y: 2)
++            .background(PalangPalette.pencil, in: Circle())
++            .shadow(color: PalangPalette.pencil.opacity(0.4), radius: 6, y: 2)
+             .padding(12)
+     }
+ }
+@@ -145,7 +145,7 @@ private struct VideoArt: View {
+                 .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
+             Image(systemName: "arrow.forward")
+                 .font(.title2.weight(.bold))
+-                .foregroundStyle(.orange)
++                .foregroundStyle(PalangPalette.pencil)
+             RoundedRectangle(cornerRadius: 12, style: .continuous)
+                 .fill(.white)
+                 .frame(width: 160, height: 120)
+@@ -173,12 +173,12 @@ private struct RecordingArt: View {
+         HStack(spacing: 20) {
+             Image(systemName: "mic.fill")
+                 .font(.system(size: 40))
+-                .foregroundStyle(.white)
++                .foregroundStyle(PalangPalette.onFill)
+                 .frame(width: 84, height: 84)
+-                .background(Color.orange, in: Circle())
++                .background(PalangPalette.pencil, in: Circle())
+             HStack(spacing: 5) {
+                 ForEach(levels.indices, id: \.self) { i in
+-                    Capsule().fill(Color.orange.opacity(0.75)).frame(width: 7, height: 90 * levels[i])
++                    Capsule().fill(PalangPalette.pencil.opacity(0.75)).frame(width: 7, height: 90 * levels[i])
+                 }
+             }
+         }
+diff --git a/RotoscopeiPad/Views/RotoscopeiPadSupportView.swift b/RotoscopeiPad/Views/RotoscopeiPadSupportView.swift
+index e700627..9c0216e 100644
+--- a/RotoscopeiPad/Views/RotoscopeiPadSupportView.swift
++++ b/RotoscopeiPad/Views/RotoscopeiPadSupportView.swift
+@@ -68,7 +68,7 @@ struct RotoscopeiPadSupportView: View {
+         Section {
+             if store.hasPro {
+                 Label("모든 기능이 열려 있어요", systemImage: "checkmark.seal.fill")
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(PalangPalette.save)
+             } else {
+                 Button { showUnlock = true } label: {
+                     Label("평생 이용권", systemImage: "star.fill")
+diff --git a/RotoscopeiPad/Views/StampPicker.swift b/RotoscopeiPad/Views/StampPicker.swift
+index 1860dc5..8e4601f 100644
+--- a/RotoscopeiPad/Views/StampPicker.swift
++++ b/RotoscopeiPad/Views/StampPicker.swift
+@@ -31,7 +31,7 @@ struct StampPickerView: View {
+             ToolbarItem(placement: .primaryAction) {
+                 Text(verbatim: ltrIsolated("\(picked.count) / \(StampShape.limit)"))
+                     .monospacedDigit()
+-                    .foregroundStyle(isFull ? .orange : .secondary)
++                    .foregroundStyle(isFull ? PalangPalette.pencil : .secondary)
+             }
+         }
+     }
+diff --git a/RotoscopeiPad/Views/UnlockSheet.swift b/RotoscopeiPad/Views/UnlockSheet.swift
+index 7784796..61d9154 100644
+--- a/RotoscopeiPad/Views/UnlockSheet.swift
++++ b/RotoscopeiPad/Views/UnlockSheet.swift
+@@ -72,9 +72,9 @@ struct ParentGateView: View {
+             ZStack(alignment: .bottomTrailing) {
+                 Image(systemName: icon)
+                     .font(.system(size: 72))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(PalangPalette.pencil)
+                     .padding(28)
+-                    .background(Circle().fill(Color.orange.opacity(0.12)))
++                    .background(Circle().fill(PalangPalette.pencil.opacity(0.12)))
+                 Image(systemName: "lock.fill")
+                     .font(.system(size: 34))
+                     .foregroundStyle(.white)
+@@ -129,7 +129,7 @@ struct ParentGateView: View {
+                             .frame(width: 88, height: 64)
+                         }
+                         .buttonStyle(.bordered)
+-                        .tint(key == "✓" ? .green : .primary)
++                        .tint(key == "✓" ? PalangPalette.save : .primary)
+                     }
+                 }
+             }
+@@ -191,7 +191,7 @@ private struct PurchaseView: View {
+         } details: {
+             fineprint
+         }
+-        .leeoStyle(LeeoStyle(accent: .orange))
++        .leeoStyle(LeeoStyle(accent: PalangPalette.pencil))
+         .task { await store.loadProducts() }
+     }
+ 
+@@ -249,7 +249,7 @@ private struct PurchaseView: View {
+             Button(action: buy) {
+                 Group {
+                     if store.purchasingProductID != nil {
+-                        ProgressView().tint(.white)
++                        ProgressView().tint(PalangPalette.onFill)
+                     } else {
+                         Text("\(price) · 한 번 결제로 평생")
+                             .font(.title3.bold())
+@@ -257,8 +257,8 @@ private struct PurchaseView: View {
+                 }
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 18)
+-                .background(RoundedRectangle(cornerRadius: 18).fill(Color.orange))
+-                .foregroundStyle(.white)
++                .background(RoundedRectangle(cornerRadius: 18).fill(PalangPalette.pencil))
++                .foregroundStyle(PalangPalette.onFill)
+             }
+             .disabled(store.purchasingProductID != nil)
+ 

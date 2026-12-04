@@ -1,0 +1,1872 @@
+diff --git a/Goldweek/Assets.xcassets/AccentColor.colorset/Contents.json b/Goldweek/Assets.xcassets/AccentColor.colorset/Contents.json
+index 8de26b1..930a8d8 100644
+--- a/Goldweek/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/Goldweek/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,34 +1,74 @@
+ {
+   "colors": [
+     {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA8",
++          "green": "0x56",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
+       "color": {
+         "color-space": "srgb",
+         "components": {
+-          "alpha": "1.000",
+-          "red": "0.720",
+-          "green": "0.370",
+-          "blue": "0.000"
++          "red": "0x7A",
++          "green": "0x3E",
++          "blue": "0x00",
++          "alpha": "1.000"
+         }
+-      },
+-      "idiom": "universal"
++      }
+     },
+     {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
+       "color": {
+         "color-space": "srgb",
+         "components": {
+-          "alpha": "1.000",
+-          "red": "1.000",
+-          "green": "0.640",
+-          "blue": "0.180"
++          "red": "0xFF",
++          "green": "0xA3",
++          "blue": "0x2E",
++          "alpha": "1.000"
+         }
+-      },
++      }
++    },
++    {
+       "idiom": "universal",
+       "appearances": [
+         {
+           "appearance": "luminosity",
+           "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC2",
++          "blue": "0x66",
++          "alpha": "1.000"
+         }
+-      ]
++      }
+     }
+   ],
+   "info": {
+diff --git a/Goldweek/Assets.xcassets/Crown.colorset/Contents.json b/Goldweek/Assets.xcassets/Crown.colorset/Contents.json
+new file mode 100644
+index 0000000..3e4d207
+--- /dev/null
++++ b/Goldweek/Assets.xcassets/Crown.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x84",
++          "green": "0x62",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x66",
++          "green": "0x4B",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xD2",
++          "blue": "0x3F",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xE2",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Goldweek/Assets.xcassets/Ember.colorset/Contents.json b/Goldweek/Assets.xcassets/Ember.colorset/Contents.json
+new file mode 100644
+index 0000000..00d842c
+--- /dev/null
++++ b/Goldweek/Assets.xcassets/Ember.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xC2",
++          "green": "0x41",
++          "blue": "0x0C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8F",
++          "green": "0x2F",
++          "blue": "0x08",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x65",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xB4",
++          "blue": "0x9C",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Goldweek/Assets.xcassets/Leaf.colorset/Contents.json b/Goldweek/Assets.xcassets/Leaf.colorset/Contents.json
+new file mode 100644
+index 0000000..c555d63
+--- /dev/null
++++ b/Goldweek/Assets.xcassets/Leaf.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x23",
++          "green": "0x79",
++          "blue": "0x3A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x18",
++          "green": "0x5A",
++          "blue": "0x2A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x5C",
++          "green": "0xD1",
++          "blue": "0x76",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8E",
++          "green": "0xE6",
++          "blue": "0xA0",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Goldweek/Assets.xcassets/OnCrown.colorset/Contents.json b/Goldweek/Assets.xcassets/OnCrown.colorset/Contents.json
+new file mode 100644
+index 0000000..c677f89
+--- /dev/null
++++ b/Goldweek/Assets.xcassets/OnCrown.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2B",
++          "green": "0x20",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x17",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Goldweek/Assets.xcassets/OnGold.colorset/Contents.json b/Goldweek/Assets.xcassets/OnGold.colorset/Contents.json
+new file mode 100644
+index 0000000..eb4bcad
+--- /dev/null
++++ b/Goldweek/Assets.xcassets/OnGold.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x24",
++          "green": "0x12",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1A",
++          "green": "0x0D",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Goldweek/Assets.xcassets/OnLeaf.colorset/Contents.json b/Goldweek/Assets.xcassets/OnLeaf.colorset/Contents.json
+new file mode 100644
+index 0000000..fe5946c
+--- /dev/null
++++ b/Goldweek/Assets.xcassets/OnLeaf.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x0B",
++          "green": "0x24",
++          "blue": "0x10",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x06",
++          "green": "0x18",
++          "blue": "0x0A",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/Goldweek/Theme/AppTheme.swift b/Goldweek/Theme/AppTheme.swift
+index 0d37420..034feef 100644
+--- a/Goldweek/Theme/AppTheme.swift
++++ b/Goldweek/Theme/AppTheme.swift
+@@ -14,7 +14,17 @@ struct AppTheme {
+     struct Colors {
+         // 브랜드 컬러
+         // 브랜드 컬러 — 아이콘의 금빛. 값은 AccentColor 한 곳에 있다.
+-        static var brand: Color { Color.accentColor }
++        static var brand: Color { Color("AccentColor") }  // 탭 tint(파랑)에 덮이지 않게 에셋을 직접
++        /// 금빛 바탕 위 글자 — 밝은 모드 흰색, 어두운 모드 짙은 갈색
++        static let onBrand = Color("OnGold")
++        /// 경고 · 번아웃 — 금빛과 갈리게 붉은 쪽 주황
++        static let ember = Color("Ember")
++        /// 휴가 · 남은 연차 · 성공
++        static let leaf = Color("Leaf")
++        static let onLeaf = Color("OnLeaf")
++        /// Pro 배지 · 추천 별
++        static let crown = Color("Crown")
++        static let onCrown = Color("OnCrown")
+ 
+         // 연차 유형별 컬러
+         static var annual: Color {
+@@ -55,13 +65,11 @@ struct AppTheme {
+ 
+         // 상태 컬러
+         static var success: Color {
+-            Color(light: Color(red: 0.15, green: 0.68, blue: 0.38),
+-                  dark: Color(red: 0.3, green: 0.8, blue: 0.5))
++            leaf
+         }
+ 
+         static var warning: Color {
+-            Color(light: Color(red: 0.95, green: 0.5, blue: 0.0),
+-                  dark: Color(red: 1.0, green: 0.6, blue: 0.2))
++            ember
+         }
+ 
+         static var error: Color {
+@@ -76,8 +84,7 @@ struct AppTheme {
+         }
+ 
+         static var leave: Color {
+-            Color(light: Color(red: 0.15, green: 0.68, blue: 0.38),
+-                  dark: Color(red: 0.3, green: 0.8, blue: 0.5))
++            leaf
+         }
+ 
+         static var weekend: Color {
+@@ -85,10 +92,9 @@ struct AppTheme {
+                   dark: Color(red: 0.4, green: 0.65, blue: 1.0))
+         }
+ 
+-        // 보너스 연차 전용 시맨틱 컬러 (모든 탭 통일)
++        // 보너스 연차 — 금빛 하나로 (보너스가 곧 금)
+         static var bonus: Color {
+-            Color(light: Color(red: 1.0, green: 0.45, blue: 0.0),
+-                  dark: Color(red: 1.0, green: 0.62, blue: 0.22))
++            brand
+         }
+     }
+ }
+diff --git a/Goldweek/Views/AddLeaveView.swift b/Goldweek/Views/AddLeaveView.swift
+index c430651..daba3a5 100644
+--- a/Goldweek/Views/AddLeaveView.swift
++++ b/Goldweek/Views/AddLeaveView.swift
+@@ -444,7 +444,7 @@ struct LeaveRegistrationView: View {
+                             HStack(spacing: 12) {
+                                 Image(systemName: bonus.type.icon)
+                                     .font(.title3)
+-                                    .foregroundStyle(selectedBonusLeave?.id == bonus.id ? .white : AppTheme.Colors.bonus)
++                                    .foregroundStyle(selectedBonusLeave?.id == bonus.id ? AppTheme.Colors.onBrand : AppTheme.Colors.bonus)
+                                     .frame(width: 32)
+                                     .voDecorative()
+ 
+@@ -466,7 +466,7 @@ struct LeaveRegistrationView: View {
+                                     if let exp = bonus.expirationDate {
+                                         Text(Strings.expiresBy(exp.appMonthDay))
+                                             .font(.body)
+-                                            .foregroundStyle(selectedBonusLeave?.id == bonus.id ? .white.opacity(0.7) : AppTheme.Colors.bonus)
++                                            .foregroundStyle(selectedBonusLeave?.id == bonus.id ? AppTheme.Colors.onBrand.opacity(0.8) : AppTheme.Colors.bonus)
+                                     }
+                                 }
+ 
+@@ -711,7 +711,7 @@ struct LeaveRegistrationView: View {
+                 if let note = allowanceNote {
+                     Label(note.text, systemImage: note.isOver ? "exclamationmark.triangle.fill" : "gauge.with.dots.needle.33percent")
+                         .font(.body)
+-                        .foregroundStyle(note.isOver ? .orange : AppTheme.Colors.brand)
++                        .foregroundStyle(note.isOver ? AppTheme.Colors.ember : AppTheme.Colors.brand)
+                         .fixedSize(horizontal: false, vertical: true)
+                 }
+ 
+@@ -719,7 +719,7 @@ struct LeaveRegistrationView: View {
+                 if let warning = blockedWarning {
+                     Label(warning, systemImage: "exclamationmark.triangle.fill")
+                         .font(.body)
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(AppTheme.Colors.ember)
+                         .fixedSize(horizontal: false, vertical: true)
+                 }
+ 
+@@ -734,7 +734,7 @@ struct LeaveRegistrationView: View {
+                 if startDate < Calendar.app.startOfDay(for: Date()) {
+                     HStack(spacing: 6) {
+                         Image(systemName: "checkmark.circle.fill")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(AppTheme.Colors.leaf)
+                             .font(.body)
+                         Text(Strings.pastLeaveAutoUsed)
+                             .font(.body)
+@@ -777,7 +777,7 @@ struct LeaveRegistrationView: View {
+                 if let reason = addDisabledReason {
+                     HStack(spacing: 4) {
+                         Image(systemName: "exclamationmark.circle.fill")
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(AppTheme.Colors.ember)
+                             .voDecorative()
+                         Text(reason)
+                     }
+@@ -955,7 +955,7 @@ struct BonusLeaveView: View {
+                 } label: {
+                     HStack {
+                         Image(systemName: isPro ? "plus.circle.fill" : "lock.fill")
+-                            .foregroundStyle(isPro ? .green : .secondary)
++                            .foregroundStyle(isPro ? AppTheme.Colors.leaf : .secondary)
+                         Text(Strings.addBonusLeave)
+                             .foregroundStyle(.primary)
+                         Spacer()
+@@ -963,10 +963,10 @@ struct BonusLeaveView: View {
+                             Text("Pro")
+                                 .font(.body)
+                                 .fontWeight(.bold)
+-                                .foregroundStyle(.white)
++                                .foregroundStyle(AppTheme.Colors.onCrown)
+                                 .padding(.horizontal, 8)
+                                 .padding(.vertical, 3)
+-                                .background(Color.yellow.opacity(0.85))
++                                .background(AppTheme.Colors.crown)
+                                 .clipShape(Capsule())
+                         } else {
+                             Image(systemName: "chevron.forward")
+@@ -1755,11 +1755,11 @@ struct QuickAddLeaveSheet: View {
+             if leaveDays > 0, !isLeisure, leaveDays > available {
+                 Label(Strings.insufficientLeave, systemImage: "exclamationmark.circle.fill")
+                     .font(.body)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+             } else if let warning = blockedWarning {
+                 Label(warning, systemImage: "exclamationmark.triangle.fill")
+                     .font(.body)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+                     .fixedSize(horizontal: false, vertical: true)
+             } else if start < calendar.startOfDay(for: Date()) {
+                 Label(Strings.pastLeaveAutoUsed, systemImage: "checkmark.circle.fill")
+@@ -2147,7 +2147,6 @@ private struct QuickAddMonthGrid: View {
+ /// 골드위크의 금색 — 연휴 · 효율 색 · 자석 제안
+ private extension AppTheme.Colors {
+     static var gold: Color {
+-        Color(light: Color(red: 0.85, green: 0.6, blue: 0.0),
+-              dark: Color(red: 1.0, green: 0.76, blue: 0.2))
++        brand
+     }
+ }
+diff --git a/Goldweek/Views/CalendarView.swift b/Goldweek/Views/CalendarView.swift
+index 0eb5ea9..a89fa1d 100644
+--- a/Goldweek/Views/CalendarView.swift
++++ b/Goldweek/Views/CalendarView.swift
+@@ -493,7 +493,7 @@ struct HolidayDataNoticeBanner: View {
+     var body: some View {
+         HStack(spacing: 8) {
+             Image(systemName: "exclamationmark.triangle.fill")
+-                .foregroundStyle(.orange)
++                .foregroundStyle(AppTheme.Colors.ember)
+                 .voDecorative()
+             Text(Strings.holidayDataMayBeInaccurate(year))
+                 .font(.body)
+@@ -502,7 +502,7 @@ struct HolidayDataNoticeBanner: View {
+         }
+         .frame(maxWidth: .infinity, alignment: .leading)
+         .padding(12)
+-        .background(Color.orange.opacity(0.08))
++        .background(AppTheme.Colors.ember.opacity(0.08))
+         .clipShape(RoundedRectangle(cornerRadius: 12))
+         .accessibilityElement(children: .combine)
+     }
+@@ -931,7 +931,7 @@ struct DayCell: View {
+             // 추천: 최적 플랜이 제안하는 연차일 — 노란 배경으로 강조
+             if isRecommended && !isSelected {
+                 Circle()
+-                    .fill(Color.yellow.opacity(0.3))
++                    .fill(AppTheme.Colors.crown.opacity(0.3))
+                     .frame(width: circleSize, height: circleSize)
+             }
+ 
+@@ -986,7 +986,7 @@ struct DayCell: View {
+             if differentiateWithoutColor && isRecommended && !isSelected {
+                 Image(systemName: "star.fill")
+                     .font(.system(size: markFontSize * (isWide ? 1.1 : 0.8)))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+                     .offset(x: -markOffset, y: markOffset)
+             }
+ 
+@@ -1052,7 +1052,7 @@ struct LegendView: View {
+             }
+             LegendItem(color: AppTheme.Colors.weekend, text: Strings.weekend)
+             if showsRecommendation {
+-                LegendItem(color: .yellow, text: Strings.tabRecommendations,
++                LegendItem(color: AppTheme.Colors.crown, text: Strings.tabRecommendations,
+                            symbol: differentiateWithoutColor ? "star.fill" : nil)
+             }
+             if showsWarning {
+@@ -1090,7 +1090,7 @@ struct LegendItem: View {
+             if let symbol {
+                 Image(systemName: symbol)
+                     .font(.caption2)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+                     .voDecorative()
+             } else if hollow {
+                 Circle()
+@@ -1260,7 +1260,7 @@ struct SelectedDateInfo: View {
+             if DayOffCalendar.shared.isLeaveBlocked(date) {
+                 HStack {
+                     Image(systemName: "nosign")
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(AppTheme.Colors.ember)
+                         .voDecorative()
+                     if let period = DayOffCalendar.shared.blackoutPeriodName(on: date) {
+                         Text(Strings.blackoutPeriodDayLabel(period))
+diff --git a/Goldweek/Views/CrashReportsView.swift b/Goldweek/Views/CrashReportsView.swift
+index b27b663..9676298 100644
+--- a/Goldweek/Views/CrashReportsView.swift
++++ b/Goldweek/Views/CrashReportsView.swift
+@@ -95,7 +95,7 @@ struct CrashReportsView: View {
+                     Spacer()
+                     Text(verbatim: "\(row.count)건")
+                         .font(.body.monospacedDigit())
+-                        .foregroundStyle(row.count > 0 ? .orange : .secondary)
++                        .foregroundStyle(row.count > 0 ? AppTheme.Colors.ember : .secondary)
+                 }
+                 .accessibilityElement(children: .combine)
+             }
+diff --git a/Goldweek/Views/FamilyAnniversaryView.swift b/Goldweek/Views/FamilyAnniversaryView.swift
+index f83fa34..67141e9 100644
+--- a/Goldweek/Views/FamilyAnniversaryView.swift
++++ b/Goldweek/Views/FamilyAnniversaryView.swift
+@@ -495,7 +495,7 @@ struct UpcomingAnniversariesCard: View {
+                 if hasLeave(on: day) {
+                     Label(Strings.anniversaryLeaveReady, systemImage: "checkmark.circle.fill")
+                         .font(.body)
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(AppTheme.Colors.leaf)
+                 } else if DayOffCalendar.shared.isDayOff(day) {
+                     Text(Strings.anniversaryAlreadyOff)
+                         .font(.body)
+diff --git a/Goldweek/Views/FamilyTogetherView.swift b/Goldweek/Views/FamilyTogetherView.swift
+index e8a5847..3e938d6 100644
+--- a/Goldweek/Views/FamilyTogetherView.swift
++++ b/Goldweek/Views/FamilyTogetherView.swift
+@@ -179,7 +179,7 @@ struct FamilyTogetherView: View {
+                             Spacer()
+                             Text(Strings.togetherDaysInRow(item.days))
+                                 .font(.body.weight(.semibold))
+-                                .foregroundStyle(.green)
++                                .foregroundStyle(AppTheme.Colors.leaf)
+                         }
+                         .accessibilityElement(children: .combine)
+                     }
+@@ -239,7 +239,7 @@ struct FamilyTogetherView: View {
+                                 }
+                                 Text(day.working.isEmpty ? Strings.togetherEveryoneOff : Strings.togetherWorking(day.working.joined(separator: ", ")))
+                                     .font(.body)
+-                                    .foregroundStyle(day.working.isEmpty ? .green : .orange)
++                                    .foregroundStyle(day.working.isEmpty ? AppTheme.Colors.leaf : AppTheme.Colors.ember)
+                                     .fixedSize(horizontal: false, vertical: true)
+                             }
+                             Spacer()
+@@ -368,7 +368,7 @@ struct FamilyTogetherEntry: View {
+             Spacer()
+             if !unlocked {
+                 Image(systemName: "crown.fill")
+-                    .foregroundStyle(.yellow)
++                    .foregroundStyle(AppTheme.Colors.crown)
+                     .voDecorative()
+             }
+         }
+diff --git a/Goldweek/Views/FamilyView.swift b/Goldweek/Views/FamilyView.swift
+index 3cd5a6a..5cea8bd 100644
+--- a/Goldweek/Views/FamilyView.swift
++++ b/Goldweek/Views/FamilyView.swift
+@@ -108,8 +108,8 @@ struct FamilyLeaveRow: View {
+                 .font(.body.weight(.semibold))
+                 .padding(.horizontal, 8)
+                 .padding(.vertical, 3)
+-                .background(Color.green.opacity(0.15))
+-                .foregroundStyle(.green)
++                .background(AppTheme.Colors.leaf.opacity(0.15))
++                .foregroundStyle(AppTheme.Colors.leaf)
+                 .clipShape(Capsule())
+         } else if let days = Calendar.app.dateComponents([.day], from: today, to: start).day, days > 0 {
+             Text(Strings.familyDday(days))
+diff --git a/Goldweek/Views/FoldPanes.swift b/Goldweek/Views/FoldPanes.swift
+index c717014..201bae2 100644
+--- a/Goldweek/Views/FoldPanes.swift
++++ b/Goldweek/Views/FoldPanes.swift
+@@ -70,7 +70,7 @@ private struct FoldPreviewSelectable: ViewModifier {
+                 .overlay {
+                     if isOn {
+                         RoundedRectangle(cornerRadius: 16)
+-                            .strokeBorder(Color.yellow, lineWidth: 2.5)
++                            .strokeBorder(AppTheme.Colors.crown, lineWidth: 2.5)
+                             .allowsHitTesting(false)
+                     }
+                 }
+diff --git a/Goldweek/Views/HolidayManagementView.swift b/Goldweek/Views/HolidayManagementView.swift
+index 1751d3d..9939ad9 100644
+--- a/Goldweek/Views/HolidayManagementView.swift
++++ b/Goldweek/Views/HolidayManagementView.swift
+@@ -327,8 +327,8 @@ struct HolidayManagementView: View {
+                             .font(.body.weight(.semibold))
+                             .padding(.horizontal, 6)
+                             .padding(.vertical, 2)
+-                            .background(Color.yellow)
+-                            .foregroundColor(.black)
++                            .background(AppTheme.Colors.crown)
++                            .foregroundColor(AppTheme.Colors.onCrown)
+                             .cornerRadius(4)
+                     }
+                 }
+@@ -643,7 +643,7 @@ private struct BuiltInHolidayRow: View {
+                     if holiday.isSubstitute {
+                         Text(Strings.holidaySubstitute)
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(AppTheme.Colors.ember)
+                     }
+                 }
+ 
+@@ -728,7 +728,7 @@ private struct SchoolBreakRow: View {
+         switch item.kind {
+         case .mine: return .indigo
+         case .child: return .teal
+-        case .blackout: return .orange
++        case .blackout: return AppTheme.Colors.ember
+         }
+     }
+ 
+@@ -1159,7 +1159,7 @@ struct SchoolCalendarImportSheet: View {
+                     .font(.body)
+                     .foregroundStyle(.secondary)
+                 if let errorMessage {
+-                    Text(errorMessage).font(.body).foregroundStyle(.orange)
++                    Text(errorMessage).font(.body).foregroundStyle(AppTheme.Colors.ember)
+                 }
+             }
+             Section {
+diff --git a/Goldweek/Views/HomeView.swift b/Goldweek/Views/HomeView.swift
+index 0c5a96c..43f9ec4 100644
+--- a/Goldweek/Views/HomeView.swift
++++ b/Goldweek/Views/HomeView.swift
+@@ -651,7 +651,7 @@ struct AutoDetectBanner: View {
+             HStack {
+                 HStack(spacing: 6) {
+                     Image(systemName: "calendar.badge.plus")
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(AppTheme.Colors.leaf)
+                         .voDecorative()
+                     Text(Strings.autoDetectBannerTitle)
+                         .font(.body)
+@@ -684,14 +684,14 @@ struct AutoDetectBanner: View {
+                 .font(.body)
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 8)
+-                .background(Color.green)
+-                .foregroundStyle(.white)
++                .background(AppTheme.Colors.leaf)
++                .foregroundStyle(AppTheme.Colors.onLeaf)
+                 .clipShape(RoundedRectangle(cornerRadius: 10))
+             }
+             .buttonStyle(.plain)
+         }
+         .padding()
+-        .cardSurface(accent: .green)
++        .cardSurface(accent: AppTheme.Colors.leaf)
+     }
+ }
+ 
+@@ -772,7 +772,7 @@ struct HolidayRegionNoticeCard: View {
+             HStack(alignment: .top) {
+                 HStack(alignment: .firstTextBaseline, spacing: 6) {
+                     Image(systemName: notice == .chooseRegion ? "map" : notice == .addCustomHolidays ? "calendar.badge.plus" : "globe")
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(AppTheme.Colors.ember)
+                         .voDecorative()
+                     Text(message)
+                         .font(.body)
+@@ -830,7 +830,7 @@ struct HolidayRegionNoticeCard: View {
+             }
+         }
+         .padding()
+-        .cardSurface(accent: .orange)
++        .cardSurface(accent: AppTheme.Colors.brand)
+     }
+ 
+     private func actionLabel(icon: String, text: String, filled: Bool) -> some View {
+@@ -843,8 +843,8 @@ struct HolidayRegionNoticeCard: View {
+         .font(.body)
+         .frame(maxWidth: .infinity)
+         .padding(.vertical, 8)
+-        .background(filled ? Color.orange : Color.orange.opacity(0.15))
+-        .foregroundStyle(filled ? Color.white : Color.orange)
++        .background(filled ? AppTheme.Colors.brand : AppTheme.Colors.brand.opacity(0.15))
++        .foregroundStyle(filled ? AppTheme.Colors.onBrand : AppTheme.Colors.brand)
+         .clipShape(RoundedRectangle(cornerRadius: 10))
+     }
+ }
+@@ -888,7 +888,7 @@ struct FirstPlanCard: View {
+                     .foregroundStyle(.secondary)
+                     .voDecorative()
+                 Label(Strings.daysOff(plan.totalDaysOff), systemImage: "sun.max.fill")
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(AppTheme.Colors.leaf)
+             }
+             .font(.body.weight(.semibold))
+             .frame(maxWidth: .infinity)
+@@ -899,7 +899,7 @@ struct FirstPlanCard: View {
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 12)
+                     .background(AppTheme.Colors.brand)
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(AppTheme.Colors.onBrand)
+                     .clipShape(RoundedRectangle(cornerRadius: 12))
+             }
+             .buttonStyle(.plain)
+@@ -920,7 +920,7 @@ struct EmptyHomeCard: View {
+         VStack(spacing: 12) {
+             Image(systemName: "sun.max.fill")
+                 .font(.largeTitle)
+-                .foregroundStyle(.yellow)
++                .foregroundStyle(AppTheme.Colors.crown)
+                 .voDecorative()
+ 
+             Text(Strings.emptyHomeTitle)
+@@ -938,7 +938,7 @@ struct EmptyHomeCard: View {
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 12)
+                 .background(AppTheme.Colors.brand)
+-                .foregroundStyle(.white)
++                .foregroundStyle(AppTheme.Colors.onBrand)
+                 .clipShape(RoundedRectangle(cornerRadius: 12))
+             }
+             .buttonStyle(.plain)
+@@ -1006,7 +1006,7 @@ struct FatigueCheckInView: View {
+                             .frame(maxWidth: .infinity)
+                             .padding(.vertical, 15)
+                             .background(AppTheme.Colors.brand)
+-                            .foregroundStyle(.white)
++                            .foregroundStyle(AppTheme.Colors.onBrand)
+                             .clipShape(RoundedRectangle(cornerRadius: 14))
+                     }
+                     Button {
+@@ -1049,7 +1049,7 @@ struct LeaveStatusCard: View {
+         colorScheme == .dark ? .cyan : Color(red: 0.0, green: 0.45, blue: 0.58)
+     }
+     private var remainingNumberColor: Color {
+-        colorScheme == .dark ? .green : Color(red: 0.10, green: 0.48, blue: 0.20)
++        AppTheme.Colors.leaf
+     }
+     @Query private var allBonusLeaves: [BonusLeave]
+     @Query private var allLeaveRecords: [LeaveRecord]
+@@ -1196,7 +1196,7 @@ struct LeaveStatusCard: View {
+                             if remFrac - previewFrac > 0 {
+                                 let remColors: [Color] = isLeisure
+                                     ? [.purple, .pink]
+-                                    : (includeBonusInStatus && remainingBonusLeave > 0 ? [AppTheme.Colors.bonus, Color.yellow] : [.green, .mint])
++                                    : (includeBonusInStatus && remainingBonusLeave > 0 ? [AppTheme.Colors.bonus, AppTheme.Colors.crown] : [AppTheme.Colors.leaf, AppTheme.Colors.leaf.opacity(0.7)])
+                                 LinearGradient(colors: remColors, startPoint: .leading, endPoint: .trailing)
+                                     .frame(width: max(w * (remFrac - previewFrac), 0))
+                             }
+@@ -1414,7 +1414,7 @@ struct SharePlanPreviewSheet: View {
+                               preview: SharePreview(Strings.shareCardTitle, image: Image(uiImage: image))) {
+                         Text(Strings.shareNow)
+                             .font(.body.weight(.semibold))
+-                            .foregroundStyle(.white)
++                            .foregroundStyle(AppTheme.Colors.onBrand)
+                             .frame(maxWidth: .infinity)
+                             .frame(minHeight: 50)
+                             .background(AppTheme.Colors.brand)
+@@ -1783,7 +1783,7 @@ struct PastLeavePromptBanner: View {
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 12)
+                 .background(AppTheme.Colors.brand)
+-                .foregroundStyle(.white)
++                .foregroundStyle(AppTheme.Colors.onBrand)
+                 .clipShape(RoundedRectangle(cornerRadius: 12))
+         }
+         .buttonStyle(.plain)
+@@ -1883,7 +1883,7 @@ struct PlannedLeavePromptCard: View {
+                 .frame(maxWidth: .infinity)
+                 .padding(.vertical, 12)
+                 .background(AppTheme.Colors.brand)
+-                .foregroundStyle(.white)
++                .foregroundStyle(AppTheme.Colors.onBrand)
+                 .clipShape(RoundedRectangle(cornerRadius: 12))
+         }
+         .buttonStyle(.plain)
+@@ -2019,7 +2019,7 @@ struct PastLeaveQuickEntrySheet: View {
+                     HStack {
+                         Text(daysAndHours(enteredMinutes))
+                             .font(.title2.bold())
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(AppTheme.Colors.ember)
+                             .contentTransition(.numericText())
+                         Spacer()
+                     }
+@@ -2086,7 +2086,7 @@ struct PastLeaveQuickEntrySheet: View {
+                     if !existingBulk.isEmpty {
+                         Text(Strings.pastLeaveReplacesExisting)
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(AppTheme.Colors.ember)
+                     }
+                 }
+             }
+diff --git a/Goldweek/Views/LeaveHistoryView.swift b/Goldweek/Views/LeaveHistoryView.swift
+index e3e4fef..f4a9279 100644
+--- a/Goldweek/Views/LeaveHistoryView.swift
++++ b/Goldweek/Views/LeaveHistoryView.swift
+@@ -313,7 +313,7 @@ struct LeaveHistoryView: View {
+                 title: Strings.statUsed,
+                 value: Strings.dayCount(yearStats.used(includingBonus: includeBonusInStatus)),
+                 count: yearStats.annualUsedCount,
+-                color: .green
++                color: AppTheme.Colors.leaf
+             )
+ 
+             StatCard(
+@@ -444,7 +444,7 @@ struct LeaveHistoryView: View {
+     private func statusColor(_ status: LeaveStatus) -> Color {
+         switch status {
+         case .planned: return .blue
+-        case .used: return .green
++        case .used: return AppTheme.Colors.leaf
+         case .cancelled: return .gray
+         }
+     }
+@@ -454,10 +454,10 @@ struct LeaveHistoryView: View {
+         case .annual: return .blue
+         case .half: return .cyan
+         case .quarter: return .teal
+-        case .compensatory: return .orange
++        case .compensatory: return AppTheme.Colors.ember
+         case .official: return .purple
+         case .sick: return .red
+-        case .special: return .yellow
++        case .special: return AppTheme.Colors.crown
+         case .businessTrip: return .brown
+         }
+     }
+@@ -595,7 +595,7 @@ struct HistoryRecordRow: View {
+             if record.isRecommended {
+                 Image(systemName: "sparkles")
+                     .font(.body)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+                     .voDecorative()
+             }
+         }
+@@ -628,7 +628,7 @@ struct HistoryRecordRow: View {
+     private var statusColor: Color {
+         switch record.status {
+         case .planned: return .blue
+-        case .used: return .green
++        case .used: return AppTheme.Colors.leaf
+         case .cancelled: return .gray
+         }
+     }
+@@ -651,7 +651,7 @@ struct StatusBadge: View {
+     private var color: Color {
+         switch status {
+         case .planned: return .blue
+-        case .used: return .green
++        case .used: return AppTheme.Colors.leaf
+         case .cancelled: return .gray
+         }
+     }
+@@ -824,12 +824,12 @@ struct EditLeaveSheet: View {
+                     if leaveDaysDifference != 0 {
+                         HStack {
+                             Image(systemName: leaveDaysDifference > 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+-                                .foregroundStyle(leaveDaysDifference > 0 ? .red : .green)
++                                .foregroundStyle(leaveDaysDifference > 0 ? .red : AppTheme.Colors.leaf)
+                             Text(leaveDaysDifference > 0
+                                  ? Strings.additionalLeaveUsed(String(format: "%.1f", leaveDaysDifference))
+                                  : Strings.leaveRestored(String(format: "%.1f", abs(leaveDaysDifference))))
+                                 .font(.body)
+-                                .foregroundStyle(leaveDaysDifference > 0 ? .red : .green)
++                                .foregroundStyle(leaveDaysDifference > 0 ? .red : AppTheme.Colors.leaf)
+                         }
+                     }
+                 }
+diff --git a/Goldweek/Views/LeaveKindsView.swift b/Goldweek/Views/LeaveKindsView.swift
+index 189ce47..1e20234 100644
+--- a/Goldweek/Views/LeaveKindsView.swift
++++ b/Goldweek/Views/LeaveKindsView.swift
+@@ -287,7 +287,7 @@ struct LeaveKindEditor: View {
+                     Text(Strings.allowanceSection)
+                     if !ProManager.shared.has(.leaveKindAllowance) {
+                         Image(systemName: "crown.fill")
+-                            .foregroundStyle(.yellow)
++                            .foregroundStyle(AppTheme.Colors.crown)
+                             .voDecorative()
+                     }
+                 }
+@@ -552,7 +552,7 @@ private struct LeaveKindStatsRow: View {
+             }
+ 
+             HStack(spacing: 0) {
+-                figure(Strings.statUsed, amount(days: usage.usedDays, minutes: usage.usedMinutes), .green)
++                figure(Strings.statUsed, amount(days: usage.usedDays, minutes: usage.usedMinutes), AppTheme.Colors.leaf)
+                 figure(Strings.statPlanned, amount(days: usage.plannedDays, minutes: usage.plannedMinutes), .blue)
+                 if let counter {
+                     figure(Strings.remaining, counter.text(counter.remaining), counter.isOver ? .red : .primary)
+diff --git a/Goldweek/Views/OnboardingView.swift b/Goldweek/Views/OnboardingView.swift
+index b9f098e..4a8f08b 100644
+--- a/Goldweek/Views/OnboardingView.swift
++++ b/Goldweek/Views/OnboardingView.swift
+@@ -141,7 +141,7 @@ struct OnboardingView: View {
+             } label: {
+                 Text(currentPage == 0 ? Strings.getStarted : Strings.next)
+                     .font(.headline)
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(AppTheme.Colors.onBrand)
+                     .frame(maxWidth: .infinity)
+                     .frame(minHeight: 56)
+                     .background(
+@@ -264,7 +264,7 @@ struct HeroPage: View {
+ 
+                     Image(systemName: "sun.max.fill")
+                         .font(.system(.largeTitle, weight: .medium))
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(AppTheme.Colors.onBrand)
+                         .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
+                         .voDecorative()
+                 }
+@@ -708,7 +708,7 @@ struct ProShowcasePage: View {
+                 Text(title)
+             }
+             .font(.headline)
+-            .foregroundStyle(.white)
++            .foregroundStyle(AppTheme.Colors.onBrand)
+             .frame(maxWidth: .infinity)
+             .frame(minHeight: 56)
+             .background(
+@@ -796,7 +796,7 @@ struct ProShowcasePage: View {
+ 
+                         Image(systemName: "crown.fill")
+                             .font(.system(.largeTitle))
+-                            .foregroundStyle(.white)
++                            .foregroundStyle(AppTheme.Colors.onBrand)
+                             .voDecorative()
+                     }
+ 
+diff --git a/Goldweek/Views/PartTimeDays.swift b/Goldweek/Views/PartTimeDays.swift
+index 8907913..27981e0 100644
+--- a/Goldweek/Views/PartTimeDays.swift
++++ b/Goldweek/Views/PartTimeDays.swift
+@@ -331,7 +331,7 @@ struct ShiftScheduleView: View {
+                     .clipShape(Capsule())
+                     .overlay(alignment: .topTrailing) {
+                         if changed {
+-                            Circle().fill(.orange).frame(width: 8, height: 8).offset(x: 2, y: -2).voDecorative()
++                            Circle().fill(AppTheme.Colors.ember).frame(width: 8, height: 8).offset(x: 2, y: -2).voDecorative()
+                         }
+                     }
+             }
+diff --git a/Goldweek/Views/PaywallShowcaseArt.swift b/Goldweek/Views/PaywallShowcaseArt.swift
+index dcedb5a..de54a6c 100644
+--- a/Goldweek/Views/PaywallShowcaseArt.swift
++++ b/Goldweek/Views/PaywallShowcaseArt.swift
+@@ -216,7 +216,7 @@ private struct RecommendationsArt: View {
+                         Text(Strings.quickAddRestDays(item.rest))
+                             .font(.caption.weight(.bold))
+                             .foregroundStyle(AppTheme.Colors.brand)
+-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
++                        Image(systemName: "checkmark.circle.fill").foregroundStyle(AppTheme.Colors.leaf)
+                     }
+                 }
+             }
+@@ -292,7 +292,7 @@ private struct CalendarExportArt: View {
+ /// 보너스 연차: 대체휴무 · 포상휴가, 남은 날과 만료일
+ private struct BonusLeaveArt: View {
+     private let items: [(symbol: String, color: Color, left: Double, total: Double, month: Int, day: Int)] = [
+-        ("arrow.triangle.2.circlepath", .orange, 1, 2, 3, 31),
++        ("arrow.triangle.2.circlepath", AppTheme.Colors.ember, 1, 2, 3, 31),
+         ("star.fill", .pink, 2, 3, 6, 30),
+         ("cross.case.fill", .teal, 0.5, 1, 12, 31),
+     ]
+@@ -321,7 +321,7 @@ private struct BonusLeaveArt: View {
+ /// 종류별 연간 한도: 종류마다 쓴 만큼 차는 고리
+ private struct AllowanceArt: View {
+     private let items: [(symbol: String, color: Color, used: Int, limit: Int)] = [
+-        ("cross.case.fill", .teal, 2, 5), ("figure.2.and.child.holdinghands", .pink, 3, 3), ("star.fill", .orange, 1, 4),
++        ("cross.case.fill", .teal, 2, 5), ("figure.2.and.child.holdinghands", .pink, 3, 3), ("star.fill", AppTheme.Colors.ember, 1, 4),
+     ]
+     var body: some View {
+         HStack(spacing: 12) {
+@@ -395,7 +395,7 @@ private struct AutoDetectArt: View {
+                     Image(systemName: "briefcase.fill").foregroundStyle(AppTheme.Colors.bonus)
+                     Text(dateRange(month: 8, from: 10, to: 14)).font(.subheadline.weight(.semibold))
+                     Spacer()
+-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
++                    Image(systemName: "checkmark.circle.fill").foregroundStyle(AppTheme.Colors.leaf)
+                 }
+             }
+         }
+@@ -407,7 +407,7 @@ private struct AutoDetectArt: View {
+ private struct TogetherArt: View {
+     /// 사람마다 쉬는 날(일주일 중)
+     private let people: [(color: Color, off: Set<Int>)] = [
+-        (.blue, [0, 3, 4, 5, 6]), (.pink, [0, 1, 4, 5, 6]), (.green, [2, 4, 5, 6]),
++        (.blue, [0, 3, 4, 5, 6]), (.pink, [0, 1, 4, 5, 6]), (AppTheme.Colors.leaf, [2, 4, 5, 6]),
+     ]
+     var body: some View {
+         ArtCard {
+@@ -447,7 +447,7 @@ private struct AnniversaryArt: View {
+             HStack(spacing: 8) {
+                 Image(systemName: "birthday.cake.fill").foregroundStyle(.pink)
+                 Text(dateRange(month: 4, from: 16, to: 16)).font(.subheadline.weight(.bold))
+-                Image(systemName: "bell.badge.fill").foregroundStyle(.orange)
++                Image(systemName: "bell.badge.fill").foregroundStyle(AppTheme.Colors.ember)
+             }
+             .padding(.horizontal, 12).padding(.vertical, 6)
+             .background(Color(.systemBackground), in: Capsule())
+diff --git a/Goldweek/Views/PaywallView.swift b/Goldweek/Views/PaywallView.swift
+index 3b208d9..a583b06 100644
+--- a/Goldweek/Views/PaywallView.swift
++++ b/Goldweek/Views/PaywallView.swift
+@@ -215,16 +215,16 @@ struct PaywallView: View {
+             return [
+                 TrimFeature(icon: "calendar.badge.checkmark", color: AppTheme.Colors.brand, title: Strings.freeFeatTracking),
+                 TrimFeature(icon: "flag.fill", color: .red, title: Strings.freeFeatHolidays),
+-                TrimFeature(icon: "lightbulb", color: .orange, title: Strings.freeFeatRecommendations(ProManager.freeRecommendationAddLimit)),
++                TrimFeature(icon: "lightbulb", color: AppTheme.Colors.ember, title: Strings.freeFeatRecommendations(ProManager.freeRecommendationAddLimit)),
+                 TrimFeature(icon: "bell.badge", color: .purple, title: Strings.freeFeatRest),
+                 TrimFeature(icon: "icloud", color: .blue, title: Strings.freeFeatBackupShare),
+             ]
+         case .plus:
+             return [
+                 TrimFeature(icon: "sparkles", color: AppTheme.Colors.bonus, title: Strings.proFeatureAIAnnualPlanner),
+-                TrimFeature(icon: "lightbulb.fill", color: .orange, title: Strings.featUnlimitedRecs),
++                TrimFeature(icon: "lightbulb.fill", color: AppTheme.Colors.ember, title: Strings.featUnlimitedRecs),
+                 TrimFeature(icon: "calendar", color: .purple, title: Strings.featOtherYears),
+-                TrimFeature(icon: "calendar.badge.plus", color: .green, title: Strings.calendarExportToggle),
++                TrimFeature(icon: "calendar.badge.plus", color: AppTheme.Colors.leaf, title: Strings.calendarExportToggle),
+             ]
+         case .pro:
+             return [
+@@ -487,7 +487,7 @@ struct PaywallView: View {
+             case .yes:
+                 Image(systemName: "checkmark")
+                     .font(.body.weight(.semibold))
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(AppTheme.Colors.leaf)
+                     .accessibilityLabel(Text(Strings.stateOn))
+             case .no:
+                 Text(verbatim: "–")
+@@ -759,7 +759,7 @@ struct ProBannerView: View {
+                         .voDecorative()
+                 } else {
+                     Image(systemName: "crown.fill")
+-                        .foregroundColor(.yellow)
++                        .foregroundColor(AppTheme.Colors.crown)
+                         .font(.body)
+                         .voDecorative()
+                 }
+diff --git a/Goldweek/Views/PhotoImportSheet.swift b/Goldweek/Views/PhotoImportSheet.swift
+index 9b630e7..e020768 100644
+--- a/Goldweek/Views/PhotoImportSheet.swift
++++ b/Goldweek/Views/PhotoImportSheet.swift
+@@ -120,7 +120,7 @@ struct PhotoImportSheet: View {
+             if let errorMessage = scanErrorMessage {
+                 Text(errorMessage)
+                     .font(.body)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+                     .multilineTextAlignment(.center)
+                     .padding(.horizontal, 32)
+             }
+@@ -154,7 +154,7 @@ struct PhotoImportSheet: View {
+         HStack(alignment: .firstTextBaseline, spacing: 12) {
+             Text("\(number)")
+                 .font(.body.weight(.bold))
+-                .foregroundStyle(.white)
++                .foregroundStyle(AppTheme.Colors.onBrand)
+                 .frame(minWidth: 28, minHeight: 28)
+                 .background(Circle().fill(AppTheme.Colors.brand))
+                 .voDecorative()
+diff --git a/Goldweek/Views/ProBenefitsView.swift b/Goldweek/Views/ProBenefitsView.swift
+index dd9582d..bb1c694 100644
+--- a/Goldweek/Views/ProBenefitsView.swift
++++ b/Goldweek/Views/ProBenefitsView.swift
+@@ -96,7 +96,7 @@ struct ProBenefitsView: View {
+                 if recommendationExtra > 0 {
+                     Text(verbatim: "+\(recommendationExtra)")
+                         .font(.subheadline.weight(.semibold).monospacedDigit())
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(AppTheme.Colors.onBrand)
+                         .padding(.horizontal, 10)
+                         .padding(.vertical, 4)
+                         .background(Capsule().fill(AppTheme.Colors.brand))
+@@ -202,7 +202,7 @@ struct ProBenefitsView: View {
+                             .foregroundStyle(Color.primary)
+                     } icon: {
+                         Image(systemName: "crown.fill")
+-                            .foregroundStyle(.yellow)
++                            .foregroundStyle(AppTheme.Colors.crown)
+                     }
+                     Spacer()
+                     Image(systemName: "chevron.forward")
+diff --git a/Goldweek/Views/RecommendationsView.swift b/Goldweek/Views/RecommendationsView.swift
+index 98f6e54..4ca4801 100644
+--- a/Goldweek/Views/RecommendationsView.swift
++++ b/Goldweek/Views/RecommendationsView.swift
+@@ -242,7 +242,7 @@ struct YearPicker: View {
+                     HStack(spacing: 4) {
+                         Image(systemName: "crown.fill")
+                             .font(.body)
+-                            .foregroundColor(.yellow)
++                            .foregroundColor(AppTheme.Colors.crown)
+                             .voDecorative()
+                         Text(Strings.currentYearOnly)
+                             .font(.body)
+@@ -292,7 +292,7 @@ struct RemainingLeaveInfo: View {
+                 HStack(alignment: .firstTextBaseline, spacing: 4) {
+                     Text("\(String(format: "%.1f", available))")
+                         .font(.system(.largeTitle, weight: .bold))
+-                        .foregroundStyle(hasBonus ? AppTheme.Colors.bonus : .green)
++                        .foregroundStyle(hasBonus ? AppTheme.Colors.bonus : AppTheme.Colors.leaf)
+                     Text(Strings.dayUnitSuffix)
+                         .font(.title3)
+                         .foregroundStyle(.secondary)
+@@ -444,7 +444,7 @@ struct UpcomingHolidaysSection: View {
+                 VStack(alignment: .leading, spacing: 2) {
+                     HStack(spacing: 6) {
+                         Image(systemName: "gift.fill")
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(AppTheme.Colors.ember)
+                         Text(Strings.upcomingHolidaysSection)
+                             .font(.headline)
+                     }
+@@ -527,27 +527,27 @@ struct HolidayInfoCard: View {
+             HStack(spacing: 4) {
+                 Image(systemName: "sun.max.fill")
+                     .font(.body)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+                 Text(Strings.daysOff(holiday.totalDaysOff))
+                     .font(.body.bold())
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(AppTheme.Colors.ember)
+             }
+ 
+             Text(Strings.noLeaveRequired)
+                 .font(.body)
+                 .padding(.horizontal, 8)
+                 .padding(.vertical, 3)
+-                .background(Color.orange.opacity(0.12))
+-                .foregroundStyle(.orange)
++                .background(AppTheme.Colors.ember.opacity(0.12))
++                .foregroundStyle(AppTheme.Colors.ember)
+                 .clipShape(Capsule())
+         }
+         .padding(12)
+         .frame(width: 200)
+-        .background(Color.orange.opacity(0.06))
++        .background(AppTheme.Colors.ember.opacity(0.06))
+         .clipShape(RoundedRectangle(cornerRadius: 12))
+         .overlay(
+             RoundedRectangle(cornerRadius: 12)
+-                .stroke(Color.orange.opacity(0.2), lineWidth: 1)
++                .stroke(AppTheme.Colors.ember.opacity(0.2), lineWidth: 1)
+         )
+     }
+ }
+@@ -609,7 +609,7 @@ struct DetailedRecommendationCard: View {
+                 Spacer()
+                 Label(Strings.daysOff(recommendation.totalDaysOff), systemImage: "sun.max.fill")
+                     .font(.body)
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(AppTheme.Colors.leaf)
+                 Spacer()
+             }
+             .padding(.vertical, 8)
+@@ -621,7 +621,7 @@ struct DetailedRecommendationCard: View {
+                     Spacer()
+                     if requiresPro {
+                         Image(systemName: "crown.fill")
+-                            .foregroundStyle(.yellow)
++                            .foregroundStyle(AppTheme.Colors.crown)
+                             .voDecorative()
+                         Text(Strings.addWithPro)
+                             .fontWeight(.semibold)
+@@ -634,8 +634,8 @@ struct DetailedRecommendationCard: View {
+                     Spacer()
+                 }
+                 .padding(.vertical, 12)
+-                .background(requiresPro ? Color.purple.opacity(0.85) : (isAdded ? Color.green : Color.accentColor))
+-                .foregroundStyle(.white)
++                .background(requiresPro ? Color.purple.opacity(0.85) : (isAdded ? AppTheme.Colors.leaf : Color.accentColor))
++                .foregroundStyle(requiresPro ? Color.white : (isAdded ? AppTheme.Colors.onLeaf : Color.white))
+                 .clipShape(RoundedRectangle(cornerRadius: 10))
+             }
+             .disabled(isAdded && !requiresPro)
+@@ -766,7 +766,7 @@ enum DayType {
+ 
+     var color: Color {
+         switch self {
+-        case .leave: return .green
++        case .leave: return AppTheme.Colors.leaf
+         case .saturday, .sunday: return .blue.opacity(0.7)  // 범례와 일치: 주말 = 파랑
+         case .holiday: return .red.opacity(0.7)
+         case .workday: return .gray.opacity(0.5)
+@@ -816,7 +816,7 @@ struct RecommendationDateLegend: View {
+         // 긴 언어(러시아어 등)에서 "Празд-ник"처럼 단어가 끊기지 않게 자리가 모자라면 다음 줄로
+         LeaveFlowLayout(spacing: 12, lineSpacing: 4) {
+             MiniLegend(color: .gray.opacity(0.5), text: Strings.workday)
+-            MiniLegend(color: .green, text: Strings.annualLeave)
++            MiniLegend(color: AppTheme.Colors.leaf, text: Strings.annualLeave)
+             MiniLegend(color: .red.opacity(0.7), text: Strings.holiday)
+             MiniLegend(color: .blue.opacity(0.7), text: Strings.weekend)
+         }
+@@ -893,8 +893,8 @@ struct RecommendationCalendarPreview: View {
+             }
+ 
+             HStack(spacing: 16) {
+-                LegendDot(color: .orange, text: Strings.goldenWeekLegend)
+-                LegendDot(color: .green, text: Strings.bridgeDayLegend)
++                LegendDot(color: AppTheme.Colors.ember, text: Strings.goldenWeekLegend)
++                LegendDot(color: AppTheme.Colors.leaf, text: Strings.bridgeDayLegend)
+                 LegendDot(color: .blue, text: Strings.consecutiveLeaveLegend)
+             }
+             .font(.body)
+@@ -976,9 +976,9 @@ struct MonthPreviewCell: View {
+ 
+     private func colorForRecommendation(_ rec: LeaveRecommendation) -> Color {
+         if rec.tags.contains(Strings.goldenWeek) || rec.title.contains(Strings.goldenWeek) || rec.title.contains("Golden") || rec.title.contains("황금") {
+-            return .orange
++            return AppTheme.Colors.ember
+         } else if rec.tags.contains(Strings.bridgeDay) || rec.title.contains(Strings.bridgeDay) || rec.title.contains("Bridge") || rec.title.contains("징검다리") {
+-            return .green
++            return AppTheme.Colors.leaf
+         } else {
+             return .blue
+         }
+@@ -1509,7 +1509,7 @@ struct MyRealTripPromoCard: View {
+                 Spacer()
+                 Text(Strings.mrtOptInShow)
+                     .font(.body.weight(.semibold))
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(AppTheme.Colors.onBrand)
+                     .padding(.horizontal, 14)
+                     .padding(.vertical, 7)
+                     .background(AppTheme.Colors.bonus)
+@@ -1847,7 +1847,7 @@ struct MRTAccommodationCard: View {
+                                 ForEach(0..<min(star, 5), id: \.self) { _ in
+                                     Image(systemName: "star.fill")
+                                         .font(.body)
+-                                        .foregroundStyle(.yellow)
++                                        .foregroundStyle(AppTheme.Colors.crown)
+                                 }
+                             }
+                         }
+@@ -1968,7 +1968,7 @@ struct MRTLiveTnaCard: View {
+                         HStack(spacing: 3) {
+                             Image(systemName: "star.fill")
+                                 .font(.body)
+-                                .foregroundStyle(.yellow)
++                                .foregroundStyle(AppTheme.Colors.crown)
+                             Text(String(format: "%.2f", score))
+                                 .font(.body.weight(.semibold))
+                             Text("(\(count))")
+@@ -2383,7 +2383,7 @@ struct OptimalLeavePlannerCard: View {
+                 HStack(spacing: 6) {
+                     Image(systemName: "crown.fill")
+                         .font(.body)
+-                        .foregroundStyle(.yellow)
++                        .foregroundStyle(AppTheme.Colors.crown)
+                         .voDecorative()
+                     Text(Strings.optimalPlannerProLockedTitle)
+                         .font(.body.weight(.semibold))
+@@ -2444,8 +2444,8 @@ struct OptimalLeavePlannerCard: View {
+                     }
+                     .font(.body)
+                     .padding(.vertical, 9)
+-                    .background(didBatchAdd ? Color.green : AppTheme.Colors.bonus)
+-                    .foregroundStyle(.white)
++                    .background(didBatchAdd ? AppTheme.Colors.leaf : AppTheme.Colors.bonus)
++                    .foregroundStyle(didBatchAdd ? AppTheme.Colors.onLeaf : AppTheme.Colors.onBrand)
+                     .clipShape(RoundedRectangle(cornerRadius: 10))
+                 }
+                 .disabled(didBatchAdd)
+diff --git a/Goldweek/Views/SettingsView.swift b/Goldweek/Views/SettingsView.swift
+index 272945e..041edc2 100644
+--- a/Goldweek/Views/SettingsView.swift
++++ b/Goldweek/Views/SettingsView.swift
+@@ -217,8 +217,8 @@ struct SettingsView: View {
+                                 .font(.body.weight(.semibold))
+                                 .padding(.horizontal, 10)
+                                 .padding(.vertical, 4)
+-                                .background(Color.green.opacity(0.15))
+-                                .foregroundStyle(.green)
++                                .background(AppTheme.Colors.leaf.opacity(0.15))
++                                .foregroundStyle(AppTheme.Colors.leaf)
+                                 .clipShape(Capsule())
+                         }
+                         .accessibilityElement(children: .combine)
+@@ -232,7 +232,7 @@ struct SettingsView: View {
+                             HStack(spacing: 12) {
+                                 Image(systemName: "star.circle.fill")
+                                     .font(.title2)
+-                                    .foregroundStyle(LinearGradient(colors: [.yellow, .orange],
++                                    .foregroundStyle(LinearGradient(colors: [AppTheme.Colors.crown, AppTheme.Colors.ember],
+                                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                                     .frame(width: 28)
+                                     .voDecorative()
+@@ -272,16 +272,16 @@ struct SettingsView: View {
+                     settingsLink(Strings.countryAndLanguage, icon: "globe", color: .blue,
+                                  value: "\(selectedCountry.flag) \(selectedCountry.displayName)") { regionPage }
+                     settingsLink(isLeisure ? Strings.leisureVacationSettings : Strings.annualLeaveSettings,
+-                                 icon: "calendar", color: .green) { leavePage }
++                                 icon: "calendar", color: AppTheme.Colors.leaf) { leavePage }
+                     if AppSurface.shared.shows(.everything) {
+-                        settingsLink(Strings.vacationStyle, icon: "slider.horizontal.3", color: .orange) { stylePage }
++                        settingsLink(Strings.vacationStyle, icon: "slider.horizontal.3", color: AppTheme.Colors.ember) { stylePage }
+                     }
+                     settingsLink(Strings.dataManagement, icon: "externaldrive", color: .gray) { dataPage }
+                 }
+ 
+                 if AppSurface.shared.shows(.everything) {
+                     Section {
+-                        settingsLink(Strings.holidayMgmtTitle, icon: "calendar.badge.plus", color: .orange) {
++                        settingsLink(Strings.holidayMgmtTitle, icon: "calendar.badge.plus", color: AppTheme.Colors.ember) {
+                             HolidayManagementView(country: profile.country)
+                         }
+                         // 가족 기념일 — 쉬는 날은 아니지만 가족에게는 공휴일 같은 날
+@@ -964,7 +964,7 @@ struct SettingsView: View {
+                 } label: {
+                     HStack {
+                         Image(systemName: ProManager.shared.hasProTier ? "plus.circle.fill" : "crown.fill")
+-                            .foregroundStyle(ProManager.shared.hasProTier ? AppTheme.Colors.bonus : .yellow)
++                            .foregroundStyle(ProManager.shared.hasProTier ? AppTheme.Colors.bonus : AppTheme.Colors.crown)
+                             .voDecorative()
+                         Text(Strings.addBonusLeave)
+                             .foregroundStyle(ProManager.shared.hasProTier ? .primary : .secondary)
+@@ -980,8 +980,8 @@ struct SettingsView: View {
+                                 .fontWeight(.semibold)
+                                 .padding(.horizontal, 6)
+                                 .padding(.vertical, 2)
+-                                .background(Color.yellow)
+-                                .foregroundColor(.black)
++                                .background(AppTheme.Colors.crown)
++                                .foregroundColor(AppTheme.Colors.onCrown)
+                                 .cornerRadius(4)
+                         }
+                     }
+@@ -1068,9 +1068,9 @@ struct SettingsView: View {
+             // 현황에 보일 것 — 현황에서 '볼게요'로 고른 것을 여기서 켜고 끈다(`HomeLayout`)
+             Section(Strings.tabHome) {
+             Toggle(Strings.upcomingLeaves, isOn: homeChoice($upcomingChoice))
+-                .tint(.orange)
++                .tint(AppTheme.Colors.brand)
+             Toggle(Strings.showHolidaysInUpcomingTitle, isOn: homeChoice($holidaysChoice))
+-                .tint(.orange)
++                .tint(AppTheme.Colors.brand)
+             Toggle(isOn: $paceAlways) {
+                 VStack(alignment: .leading, spacing: 2) {
+                     Text(Strings.homePaceAlways)
+@@ -1079,7 +1079,7 @@ struct SettingsView: View {
+                         .foregroundStyle(.secondary)
+                 }
+             }
+-            .tint(.orange)
++            .tint(AppTheme.Colors.brand)
+             }
+         }
+     }
+@@ -1115,7 +1115,7 @@ struct SettingsView: View {
+                 Toggle(isOn: Binding(get: { calendarAutoSync }, set: setCalendarAutoSync)) {
+                     HStack {
+                         Image(systemName: "calendar.badge.checkmark")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(AppTheme.Colors.leaf)
+                             .voDecorative()
+                         VStack(alignment: .leading, spacing: 2) {
+                             Text(Strings.calendarExportToggle)
+@@ -1132,7 +1132,7 @@ struct SettingsView: View {
+                 } label: {
+                     HStack {
+                         Image(systemName: "calendar.badge.plus")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(AppTheme.Colors.leaf)
+                         Text(Strings.importFromCalendar)
+                             .foregroundStyle(.primary)
+                         Spacer()
+@@ -1153,7 +1153,7 @@ struct SettingsView: View {
+                                 .foregroundStyle(.secondary)
+                         }
+                     }
+-                    .tint(.green)
++                    .tint(AppTheme.Colors.leaf)
+                 } else {
+                     Button {
+                         paywallProductID = ProManager.yearlyProductID
+@@ -1173,8 +1173,8 @@ struct SettingsView: View {
+                                 .fontWeight(.semibold)
+                                 .padding(.horizontal, 6)
+                                 .padding(.vertical, 2)
+-                                .background(Color.yellow)
+-                                .foregroundColor(.black)
++                                .background(AppTheme.Colors.crown)
++                                .foregroundColor(AppTheme.Colors.onCrown)
+                                 .cornerRadius(4)
+                         }
+                         .accessibilityElement(children: .combine)
+@@ -1684,7 +1684,7 @@ struct CalendarImportSheet: View {
+                     VStack(spacing: 12) {
+                         Image(systemName: "calendar.badge.exclamationmark")
+                             .font(.largeTitle)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(AppTheme.Colors.ember)
+                             .voDecorative()
+                         Text(errorMessage)
+                             .font(.body)
+diff --git a/Goldweek/Views/ShareScheduleView.swift b/Goldweek/Views/ShareScheduleView.swift
+index 58f9eec..bc91654 100644
+--- a/Goldweek/Views/ShareScheduleView.swift
++++ b/Goldweek/Views/ShareScheduleView.swift
+@@ -39,7 +39,7 @@ struct ShareScheduleView: View {
+             if !service.accountAvailable {
+                 Section {
+                     Label(Strings.shareICloudRequired, systemImage: "exclamationmark.icloud")
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(AppTheme.Colors.ember)
+                         .font(.body)
+                 }
+             }
+@@ -49,7 +49,7 @@ struct ShareScheduleView: View {
+                 if service.isSharingActive {
+                     HStack {
+                         Image(systemName: "checkmark.icloud.fill")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(AppTheme.Colors.leaf)
+                         Text(Strings.shareStatusActive)
+                     }
+ 
+diff --git a/Goldweek/Views/TutorialView.swift b/Goldweek/Views/TutorialView.swift
+index 4920168..c711c1f 100644
+--- a/Goldweek/Views/TutorialView.swift
++++ b/Goldweek/Views/TutorialView.swift
+@@ -45,7 +45,7 @@ struct TutorialView: View {
+             recommend,
+             Page(icon: "gift.fill", tint: AppTheme.Colors.bonus,
+                  title: Strings.tutorialBonusTitle, message: Strings.tutorialBonusMessage),
+-            Page(icon: "person.2.fill", tint: .green,
++            Page(icon: "person.2.fill", tint: AppTheme.Colors.leaf,
+                  title: Strings.tutorialShareTitle, message: Strings.tutorialShareMessage),
+             Page(icon: "square.grid.2x2.fill", tint: .purple,
+                  title: Strings.tutorialWidgetTitle, message: Strings.tutorialWidgetMessage),
+@@ -84,7 +84,7 @@ struct TutorialView: View {
+                 } label: {
+                     Text(currentPage < pages.count - 1 ? Strings.next : Strings.tutorialDone)
+                         .font(.body.weight(.semibold))
+-                        .foregroundStyle(.white)
++                        .foregroundStyle(AppTheme.Colors.onBrand)
+                         .frame(maxWidth: .infinity)
+                         .frame(minHeight: 52)
+                         .background(AppTheme.Colors.brand)
+diff --git a/widget/Assets.xcassets/AccentColor.colorset/Contents.json b/widget/Assets.xcassets/AccentColor.colorset/Contents.json
+index eb87897..930a8d8 100644
+--- a/widget/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/widget/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,11 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "idiom" : "universal"
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xA8",
++          "green": "0x56",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7A",
++          "green": "0x3E",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xA3",
++          "blue": "0x2E",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC2",
++          "blue": "0x66",
++          "alpha": "1.000"
++        }
++      }
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file

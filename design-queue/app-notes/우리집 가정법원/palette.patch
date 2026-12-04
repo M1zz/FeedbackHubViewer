@@ -1,0 +1,816 @@
+diff --git a/FamilyCourt/Assets.xcassets/AccentColor.colorset/Contents.json b/FamilyCourt/Assets.xcassets/AccentColor.colorset/Contents.json
+index 39116cd..fb4d212 100644
+--- a/FamilyCourt/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/FamilyCourt/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,20 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "color" : {
+-        "color-space" : "srgb",
+-        "components" : {
+-          "alpha" : "1.000",
+-          "blue" : "0.153",
+-          "green" : "0.635",
+-          "red" : "0.788"
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x76",
++          "green": "0x59",
++          "blue": "0x0F",
++          "alpha": "1.000"
+         }
+-      },
+-      "idiom" : "universal"
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x4E",
++          "green": "0x3A",
++          "blue": "0x06",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xD9",
++          "green": "0xB4",
++          "blue": "0x4A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xEB",
++          "green": "0xCB",
++          "blue": "0x6E",
++          "alpha": "1.000"
++        }
++      }
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/FamilyCourt/Assets.xcassets/CourtAcquit.colorset/Contents.json b/FamilyCourt/Assets.xcassets/CourtAcquit.colorset/Contents.json
+new file mode 100644
+index 0000000..9d5db7c
+--- /dev/null
++++ b/FamilyCourt/Assets.xcassets/CourtAcquit.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x24",
++          "green": "0x6A",
++          "blue": "0x32",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x17",
++          "green": "0x4D",
++          "blue": "0x23",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6F",
++          "green": "0xD0",
++          "blue": "0x7F",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9B",
++          "green": "0xE3",
++          "blue": "0xA6",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyCourt/Assets.xcassets/CourtCrimson.colorset/Contents.json b/FamilyCourt/Assets.xcassets/CourtCrimson.colorset/Contents.json
+new file mode 100644
+index 0000000..c5c8dc1
+--- /dev/null
++++ b/FamilyCourt/Assets.xcassets/CourtCrimson.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB0",
++          "green": "0x20",
++          "blue": "0x28",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x7C",
++          "green": "0x14",
++          "blue": "0x1A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x80",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC2",
++          "blue": "0xBC",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyCourt/Assets.xcassets/CourtMahogany.colorset/Contents.json b/FamilyCourt/Assets.xcassets/CourtMahogany.colorset/Contents.json
+new file mode 100644
+index 0000000..938f7e4
+--- /dev/null
++++ b/FamilyCourt/Assets.xcassets/CourtMahogany.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x9A",
++          "green": "0x3D",
++          "blue": "0x0C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6B",
++          "green": "0x29",
++          "blue": "0x06",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xF5",
++          "green": "0x9A",
++          "blue": "0x5B",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC9",
++          "blue": "0xA3",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyCourt/Assets.xcassets/CourtOnBrass.colorset/Contents.json b/FamilyCourt/Assets.xcassets/CourtOnBrass.colorset/Contents.json
+new file mode 100644
+index 0000000..49c63f0
+--- /dev/null
++++ b/FamilyCourt/Assets.xcassets/CourtOnBrass.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1E",
++          "green": "0x18",
++          "blue": "0x06",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x00",
++          "green": "0x00",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/FamilyCourt/CaseDetailView.swift b/FamilyCourt/CaseDetailView.swift
+index 9140c24..be34646 100644
+--- a/FamilyCourt/CaseDetailView.swift
++++ b/FamilyCourt/CaseDetailView.swift
+@@ -121,10 +121,10 @@ struct CaseDetailView: View {
+                 StepTrack(current: progress(c))
+                 Text(nextTodo(c))
+                     .font(.footnote.weight(.semibold))
+-                    .foregroundColor(.blue)
++                    .foregroundColor(CourtPalette.brass)
+                     .frame(maxWidth: .infinity, alignment: .leading)
+                     .padding(10)
+-                    .background(Color.blue.opacity(0.12))
++                    .background(CourtPalette.brass.opacity(0.12))
+                     .cornerRadius(10)
+             }
+             .padding(.vertical, 4)
+@@ -214,7 +214,7 @@ struct CaseDetailView: View {
+                         .strikethrough(v.penaltyDone)
+                         .foregroundColor(v.penaltyDone ? .secondary : .primary)
+                 }
+-                .tint(.green)
++                .tint(CourtPalette.acquit)
+             }
+         }
+     }
+@@ -321,10 +321,10 @@ struct TypeBadge: View {
+     var body: some View {
+         Text(verbatim: "\(type.badgeEmoji) \(store.vocab.typeName(type))")
+             .scaledFont(12, weight: .semibold, relativeTo: .caption)
+-            .foregroundColor(type == .criminal ? .red : .blue)
++            .foregroundColor(type == .criminal ? CourtPalette.crimson : CourtPalette.brass)
+             .padding(.horizontal, 9)
+             .padding(.vertical, 3)
+-            .background((type == .criminal ? Color.red : Color.blue).opacity(0.14))
++            .background((type == .criminal ? CourtPalette.crimson : CourtPalette.brass).opacity(0.14))
+             .clipShape(Capsule())
+     }
+ }
+@@ -337,10 +337,10 @@ struct VerdictBadge: View {
+         let result = courtCase.verdict?.result ?? ""
+         let color: Color = {
+             switch result {
+-            case "유죄": return .red
+-            case "무죄", "피고 승소": return .green
+-            case "원고 승소": return .blue
+-            default: return .orange
++            case "유죄": return CourtPalette.crimson
++            case "무죄", "피고 승소": return CourtPalette.acquit
++            case "원고 승소": return CourtPalette.brass
++            default: return CourtPalette.mahogany
+             }
+         }()
+         Text(store.vocab.verdictBadge(result))
+@@ -391,7 +391,8 @@ struct StepTrack: View {
+                 if i < current {
+                     Image(systemName: "checkmark")
+                         .scaledFont(12, weight: .bold, relativeTo: .caption)
+-                        .foregroundColor(.white)
++                        // 다크에서는 밝은 초록 위라 어두운 체크
++                        .foregroundColor(Color(.systemBackground))
+                 } else {
+                     Text(steps[i].emoji).scaledFont(13, relativeTo: .footnote)
+                 }
+@@ -409,20 +410,20 @@ struct StepTrack: View {
+     }
+ 
+     private func dotColor(_ i: Int) -> Color {
+-        if i < current { return .green }
+-        if i == current { return .blue }
++        if i < current { return CourtPalette.acquit }
++        if i == current { return CourtPalette.brass }
+         return Color(.systemFill)
+     }
+ 
+     private func lineColor(_ i: Int) -> Color {
+-        if i < current { return .green }
+-        if i == current { return .blue }
++        if i < current { return CourtPalette.acquit }
++        if i == current { return CourtPalette.brass }
+         return Color(.systemFill)
+     }
+ 
+     private func labelColor(_ i: Int) -> Color {
+-        if i < current { return .green }
+-        if i == current { return .blue }
++        if i < current { return CourtPalette.acquit }
++        if i == current { return CourtPalette.brass }
+         return .secondary
+     }
+ }
+diff --git a/FamilyCourt/FilingView.swift b/FamilyCourt/FilingView.swift
+index 21c2a72..4e230ba 100644
+--- a/FamilyCourt/FilingView.swift
++++ b/FamilyCourt/FilingView.swift
+@@ -29,7 +29,7 @@ struct FilingView: View {
+                         Label("재판을 열려면 가족이 3명 이상 필요해요 (판사도 필요해요!). [가족] 탭에서 먼저 등록해 주세요.",
+                               systemImage: "exclamationmark.triangle.fill")
+                             .font(.footnote)
+-                            .foregroundColor(.orange)
++                            .foregroundColor(CourtPalette.mahogany)
+                     }
+                 }
+ 
+@@ -74,7 +74,7 @@ struct FilingView: View {
+                                 Text("제\(index + 1)조 \(law.title)").foregroundColor(.primary)
+                                 Spacer()
+                                 if pickedLaws.contains(law.id) {
+-                                    Image(systemName: "checkmark").foregroundColor(.blue)
++                                    Image(systemName: "checkmark").foregroundColor(CourtPalette.brass)
+                                 }
+                             }
+                         }
+diff --git a/FamilyCourt/HomeView.swift b/FamilyCourt/HomeView.swift
+index 34b5ec3..91d328c 100644
+--- a/FamilyCourt/HomeView.swift
++++ b/FamilyCourt/HomeView.swift
+@@ -93,30 +93,33 @@ struct HomeView: View {
+                 Button { filingType = .civil } label: {
+                     ActionTile(emoji: "😤", title: store.vocab.civilTileTitle,
+                                subtitle: store.vocab.civilTileSub,
+-                               gradient: [Color(red: 0, green: 0.48, blue: 1), Color(red: 0.35, green: 0.34, blue: 0.84)])
++                               gradient: CourtPalette.docketTile)
+                 }
+                 Button { filingType = .criminal } label: {
+                     ActionTile(emoji: "🚨", title: store.vocab.criminalTileTitle,
+                                subtitle: store.vocab.criminalTileSub,
+-                               gradient: [Color(red: 1, green: 0.23, blue: 0.19), Color(red: 1, green: 0.58, blue: 0)])
++                               gradient: CourtPalette.sirenTile)
+                 }
+             }
+             row {
+                 if !fold.isUnfolded {
+                     NavigationLink(value: HomeDest.summons) {
+                         ActionTile(emoji: "📨", title: store.vocab.summonsTileTitle,
+-                                   subtitle: store.vocab.summonsTileSub(store.openCases.count))
++                                   subtitle: store.vocab.summonsTileSub(store.openCases.count),
++                                   gradient: CourtPalette.summonsTile)
+                     }
+                 }
+                 NavigationLink(value: HomeDest.archive) {
+                     ActionTile(emoji: "📚", title: store.vocab.archiveTileTitle,
+-                               subtitle: store.vocab.archiveTileSub(store.doneCases.count))
++                               subtitle: store.vocab.archiveTileSub(store.doneCases.count),
++                               gradient: CourtPalette.casebookTile)
+                 }
+             }
+             // 셋째 줄은 타일 하나 — 줄 너비를 다 쓴다 (법전은 아래 탭에 있다)
+             NavigationLink(value: HomeDest.learn) {
+                 ActionTile(emoji: "🎓", title: String(localized: "법원 공부하기"),
+-                           subtitle: String(localized: "역할과 재판 순서 배우기"))
++                           subtitle: String(localized: "역할과 재판 순서 배우기"),
++                           gradient: CourtPalette.studyTile)
+             }
+         }
+         .padding(16)
+@@ -204,10 +207,10 @@ struct StatusBadge: View {
+         let color: Color = {
+             switch courtCase.status {
+             case .decided:
+-                if let v = courtCase.verdict, !v.penalty.isEmpty, !v.penaltyDone { return .orange }
+-                return .green
+-            case .inTrial: return .orange
+-            case .waiting: return .blue
++                if let v = courtCase.verdict, !v.penalty.isEmpty, !v.penaltyDone { return CourtPalette.mahogany }
++                return CourtPalette.acquit
++            case .inTrial: return CourtPalette.mahogany
++            case .waiting: return CourtPalette.brass
+             }
+         }()
+         Text(store.vocab.statusText(courtCase))
+@@ -284,3 +287,34 @@ struct EmptyNotice: View {
+         .listRowBackground(Color.clear)
+     }
+ }
++
++// MARK: - 법정 색 (금 저울 · 마호가니 · 무죄 초록 · 유죄 빨강)
++// 글자 색은 라이트 · 다크 · 고대비 네 모양이 Assets 에 있다 (글자 4.5:1, 고대비 7:1 이상).
++
++enum CourtPalette {
++    /// 금 저울 — 앱 색, 지금 단계 · 기다리는 사건 · 민사
++    static let brass = Color.accentColor
++    /// 금색으로 꽉 찬 단추 위 글자 (다크에서는 어두운 글자)
++    static let onBrass = Color("CourtOnBrass")
++    /// 마호가니 — 재판 중 · 벌칙 남음 · 주의
++    static let mahogany = Color("CourtMahogany")
++    /// 무죄 초록 — 끝난 단계 · 판결 완료
++    static let acquit = Color("CourtAcquit")
++    /// 유죄 빨강 — 형사 · 유죄 · 시간 임박 · 멈추기
++    static let crimson = Color("CourtCrimson")
++
++    // 홈 타일 — 흰 글자 5:1 이상이 되는 진한 색만 쓴다 (모양마다 같고, 고대비는 타일이 한 톤 더 눌러 준다)
++    private static func hex(_ v: UInt32) -> Color {
++        Color(red: Double(v >> 16 & 0xFF) / 255, green: Double(v >> 8 & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
++    }
++    /// 접수 — 사건 서류철 남색
++    static let docketTile = [hex(0x2C4A86), hex(0x3A3F8C)]
++    /// 신고 — 사이렌 빨강 → 탄 주황
++    static let sirenTile = [hex(0xB3261E), hex(0xA3450D)]
++    /// 소환 — 마호가니 나무
++    static let summonsTile = [hex(0x7B3F20), hex(0x5E2C16)]
++    /// 기록 — 판례집 초록 가죽
++    static let casebookTile = [hex(0x2F5D46), hex(0x1F4434)]
++    /// 공부 — 금 저울
++    static let studyTile = [hex(0x7D5F11), hex(0x5F480B)]
++}
+diff --git a/FamilyCourt/Onboarding.swift b/FamilyCourt/Onboarding.swift
+index e9128fa..88984a2 100644
+--- a/FamilyCourt/Onboarding.swift
++++ b/FamilyCourt/Onboarding.swift
+@@ -82,6 +82,7 @@ struct FamilyCourtOnboardingView: View {
+                     .font(.headline)
+                     .frame(maxWidth: .infinity)
+                     .padding(.vertical, 6)
++                    .foregroundStyle(CourtPalette.onBrass)
+             }
+             .buttonStyle(.borderedProminent)
+             .padding(.horizontal, 24)
+diff --git a/FamilyCourt/SupportViews.swift b/FamilyCourt/SupportViews.swift
+index f35d0a3..0c3dbcf 100644
+--- a/FamilyCourt/SupportViews.swift
++++ b/FamilyCourt/SupportViews.swift
+@@ -413,10 +413,10 @@ struct LearnView: View {
+                 HStack(alignment: .top, spacing: 10) {
+                     Text(verbatim: "\(index + 1)")
+                         .scaledFont(13, weight: .bold, relativeTo: .footnote)
+-                        .foregroundColor(.white)
++                        .foregroundColor(CourtPalette.onBrass)
+                         .padding(4)
+                         .frame(minWidth: 22, minHeight: 22)
+-                        .background(Color.blue)
++                        .background(CourtPalette.brass)
+                         .clipShape(Circle())
+                     Text(step).scaledFont(15, relativeTo: .subheadline)
+                 }
+diff --git a/FamilyCourt/TrialView.swift b/FamilyCourt/TrialView.swift
+index 264503f..1a0006b 100644
+--- a/FamilyCourt/TrialView.swift
++++ b/FamilyCourt/TrialView.swift
+@@ -148,7 +148,7 @@ struct TrialRunView: View {
+             HStack(spacing: 8) {
+                 ForEach(0..<steps.count, id: \.self) { i in
+                     Circle()
+-                        .fill(i < stepIdx ? Color.green : (i == stepIdx ? Color.blue : Color(.systemFill)))
++                        .fill(i < stepIdx ? CourtPalette.acquit : (i == stepIdx ? CourtPalette.brass : Color(.systemFill)))
+                         .frame(width: 8, height: 8)
+                         .scaleEffect(i == stepIdx ? 1.3 : 1)
+                 }
+@@ -162,10 +162,10 @@ struct TrialRunView: View {
+             // 지금 말할 사람
+             Text(step.role)
+                 .scaledFont(14, weight: .bold, relativeTo: .subheadline)
+-                .foregroundColor(.blue)
++                .foregroundColor(CourtPalette.brass)
+                 .padding(.horizontal, 14)
+                 .padding(.vertical, 6)
+-                .background(Color.blue.opacity(0.14))
++                .background(CourtPalette.brass.opacity(0.14))
+                 .clipShape(Capsule())
+ 
+             Text(verbatim: "\(stepIdx + 1). \(step.title)")
+@@ -211,6 +211,7 @@ struct TrialRunView: View {
+                         if stepIdx == steps.count - 1 { Text("판결 내리러 가기 📜") } else { Text("다음 →") }
+                     }
+                     .frame(maxWidth: .infinity)
++                    .foregroundStyle(CourtPalette.onBrass)
+                 }
+                 .buttonStyle(.borderedProminent)
+                 .accessibilityLabel(stepIdx == steps.count - 1 ? Text("판결 내리러 가기 📜") : Text("다음"))
+@@ -222,6 +223,7 @@ struct TrialRunView: View {
+             } label: {
+                 Text("재판 잠시 멈추기")
+                     .font(.footnote)
++                    .foregroundColor(CourtPalette.crimson)
+             }
+             .padding(.bottom, 8)
+         }
+@@ -245,7 +247,7 @@ struct TrialRunView: View {
+             Text(timeText)
+                 .scaledFont(56, weight: .bold, design: .rounded, relativeTo: .largeTitle)
+                 .monospacedDigit()
+-                .foregroundColor(remaining <= 10 && remaining > 0 && timerOn ? .red : .primary)
++                .foregroundColor(remaining <= 10 && remaining > 0 && timerOn ? CourtPalette.crimson : .primary)
+                 .accessibilityLabel("남은 시간")
+                 .accessibilityValue("\(remaining / 60)분 \(remaining % 60)초")
+             HStack(spacing: 8) {
+@@ -256,6 +258,7 @@ struct TrialRunView: View {
+                     if timerOn { Text("⏸ 멈춤") } else { Text("▶ 시작") }
+                 }
+                 .buttonStyle(.borderedProminent)
++                .foregroundStyle(CourtPalette.onBrass)
+                 .accessibilityLabel(timerOn ? Text("타이머 멈추기") : Text("타이머 시작"))
+                 Button("↺ 다시") {
+                     timerOn = false
+@@ -281,7 +284,7 @@ struct TrialRunView: View {
+                     .scaledFont(40, relativeTo: .largeTitle)
+                     .minimumScaleFactor(0.5)
+                     .frame(width: 88, height: 88)
+-                    .background(Color.blue.opacity(0.14))
++                    .background(CourtPalette.brass.opacity(0.14))
+                     .clipShape(Circle())
+             }
+             .accessibilityLabel("의사봉 두드리기")
+@@ -452,7 +455,7 @@ struct PenaltySuggestionsView: View {
+                                         .multilineTextAlignment(.leading)
+                                     Spacer()
+                                     Image(systemName: "plus.circle.fill")
+-                                        .foregroundColor(.blue)
++                                        .foregroundColor(CourtPalette.brass)
+                                 }
+                             }
+                             .accessibilityHint("이 벌칙을 판결에 넣어요")
+diff --git a/FamilyCourt/UnlockSheet.swift b/FamilyCourt/UnlockSheet.swift
+index 68e532e..717a72b 100644
+--- a/FamilyCourt/UnlockSheet.swift
++++ b/FamilyCourt/UnlockSheet.swift
+@@ -135,7 +135,7 @@ struct ParentGateView: View {
+                             .frame(maxWidth: 96, minHeight: 56)
+                         }
+                         .buttonStyle(.bordered)
+-                        .tint(key == "✓" ? .green : .primary)
++                        .tint(key == "✓" ? CourtPalette.acquit : .primary)
+                     }
+                 }
+             }
+@@ -222,7 +222,7 @@ private struct ProPaywallView: View {
+         VStack(spacing: 10) {
+             Image(systemName: "crown.fill")
+                 .font(.system(size: 44))
+-                .foregroundStyle(.orange)
++                .foregroundStyle(CourtPalette.brass)
+                 .accessibilityHidden(true)
+             Text("억울해요 Pro")
+                 .font(.largeTitle.bold())
+@@ -286,7 +286,7 @@ private struct ProPaywallView: View {
+                 if let error = pro.lastError {
+                     Text(error)
+                         .font(.body)
+-                        .foregroundStyle(.red)
++                        .foregroundStyle(CourtPalette.crimson)
+                         .multilineTextAlignment(.center)
+                 }
+             }
+@@ -344,14 +344,14 @@ private struct ProPaywallView: View {
+         } label: {
+             Group {
+                 if pro.purchasingProductID != nil {
+-                    ProgressView().tint(.white)
++                    ProgressView().tint(CourtPalette.onBrass)
+                 } else {
+                     Text("Pro 열기").font(.title3.bold())
+                 }
+             }
+             .frame(maxWidth: .infinity, minHeight: 56)
+             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.accentColor))
+-            .foregroundStyle(.white)
++            .foregroundStyle(CourtPalette.onBrass)
+         }
+         .buttonStyle(.plain)
+         .disabled(product(plan) == nil || pro.purchasingProductID != nil)
+@@ -460,7 +460,7 @@ private struct ComparisonTable: View {
+                     .gridColumnAlignment(.center)
+                 Text(verbatim: "Pro")
+                     .font(.headline)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(CourtPalette.brass)
+                     .gridColumnAlignment(.center)
+             }
+             .accessibilityHidden(true)
+@@ -484,7 +484,7 @@ private struct ComparisonTable: View {
+     private func cell(_ cell: Cell) -> some View {
+         switch cell {
+         case .yes:
+-            Image(systemName: "checkmark").font(.body.weight(.bold)).foregroundStyle(.green)
++            Image(systemName: "checkmark").font(.body.weight(.bold)).foregroundStyle(CourtPalette.acquit)
+         case .no:
+             Image(systemName: "minus").foregroundStyle(.secondary)
+         case .text(let s):

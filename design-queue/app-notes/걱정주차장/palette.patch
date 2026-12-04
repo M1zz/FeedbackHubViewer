@@ -1,0 +1,912 @@
+diff --git a/WorryParking/Assets.xcassets/AccentColor.colorset/Contents.json b/WorryParking/Assets.xcassets/AccentColor.colorset/Contents.json
+index 46a34ee..f3c5938 100644
+--- a/WorryParking/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/WorryParking/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -5,12 +5,70 @@
+         "color-space": "srgb",
+         "components": {
+           "alpha": "1.000",
+-          "blue": "0.220",
+-          "green": "0.800",
+-          "red": "1.000"
++          "red": "0xFF",
++          "green": "0xCC",
++          "blue": "0x38"
+         }
+       },
+       "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD9",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xCC",
++          "blue": "0x38"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD9",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
+     }
+   ],
+   "info": {
+diff --git a/WorryParking/Assets.xcassets/Asphalt.colorset/Contents.json b/WorryParking/Assets.xcassets/Asphalt.colorset/Contents.json
+new file mode 100644
+index 0000000..8ca8ffb
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/Asphalt.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x1C",
++          "blue": "0x21"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x11",
++          "green": "0x12",
++          "blue": "0x16"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x1C",
++          "blue": "0x21"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x11",
++          "green": "0x12",
++          "blue": "0x16"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/AsphaltRaised.colorset/Contents.json b/WorryParking/Assets.xcassets/AsphaltRaised.colorset/Contents.json
+new file mode 100644
+index 0000000..ab7d883
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/AsphaltRaised.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x29",
++          "green": "0x2B",
++          "blue": "0x33"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x24",
++          "green": "0x26",
++          "blue": "0x2D"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x29",
++          "green": "0x2B",
++          "blue": "0x33"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x24",
++          "green": "0x26",
++          "blue": "0x2D"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/BrakeLight.colorset/Contents.json b/WorryParking/Assets.xcassets/BrakeLight.colorset/Contents.json
+new file mode 100644
+index 0000000..c37f8f1
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/BrakeLight.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x7A",
++          "blue": "0x6E"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xAE",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x7A",
++          "blue": "0x6E"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xAE",
++          "blue": "0xA6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/Cone.colorset/Contents.json b/WorryParking/Assets.xcassets/Cone.colorset/Contents.json
+new file mode 100644
+index 0000000..9927201
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/Cone.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x95",
++          "blue": "0x48"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xBC",
++          "blue": "0x8A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0x95",
++          "blue": "0x48"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xBC",
++          "blue": "0x8A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/Ink.colorset/Contents.json b/WorryParking/Assets.xcassets/Ink.colorset/Contents.json
+new file mode 100644
+index 0000000..f8d962a
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/Ink.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x21",
++          "green": "0x21",
++          "blue": "0x2A"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0E",
++          "green": "0x0F",
++          "blue": "0x12"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x21",
++          "green": "0x21",
++          "blue": "0x2A"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x0E",
++          "green": "0x0F",
++          "blue": "0x12"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/LaneYellow.colorset/Contents.json b/WorryParking/Assets.xcassets/LaneYellow.colorset/Contents.json
+new file mode 100644
+index 0000000..f3c5938
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/LaneYellow.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xCC",
++          "blue": "0x38"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD9",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xCC",
++          "blue": "0x38"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xD9",
++          "blue": "0x66"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/ReadyGreen.colorset/Contents.json b/WorryParking/Assets.xcassets/ReadyGreen.colorset/Contents.json
+new file mode 100644
+index 0000000..20a6434
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/ReadyGreen.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4F",
++          "green": "0xD1",
++          "blue": "0x8B"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0xE3",
++          "blue": "0xB2"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x4F",
++          "green": "0xD1",
++          "blue": "0x8B"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x8A",
++          "green": "0xE3",
++          "blue": "0xB2"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/SignBlue.colorset/Contents.json b/WorryParking/Assets.xcassets/SignBlue.colorset/Contents.json
+new file mode 100644
+index 0000000..a10ee4a
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/SignBlue.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x25",
++          "green": "0x63",
++          "blue": "0xD0"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x4C",
++          "blue": "0xA8"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x25",
++          "green": "0x63",
++          "blue": "0xD0"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0x1A",
++          "green": "0x4C",
++          "blue": "0xA8"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Assets.xcassets/TicketPaper.colorset/Contents.json b/WorryParking/Assets.xcassets/TicketPaper.colorset/Contents.json
+new file mode 100644
+index 0000000..31300b9
+--- /dev/null
++++ b/WorryParking/Assets.xcassets/TicketPaper.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFA",
++          "green": "0xF5",
++          "blue": "0xE6"
++        }
++      },
++      "idiom": "universal"
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFB",
++          "blue": "0xF0"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFA",
++          "green": "0xF5",
++          "blue": "0xE6"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ]
++    },
++    {
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "alpha": "1.000",
++          "red": "0xFF",
++          "green": "0xFB",
++          "blue": "0xF0"
++        }
++      },
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ]
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/WorryParking/Components/Theme.swift b/WorryParking/Components/Theme.swift
+index db520d8..65df5bc 100644
+--- a/WorryParking/Components/Theme.swift
++++ b/WorryParking/Components/Theme.swift
+@@ -1,20 +1,33 @@
+ import SwiftUI
+ 
++/// 주차장 색. 값은 Assets.xcassets 의 colorset(보통 · 고대비)에 있다.
++/// 앱은 늘 다크(아스팔트)라 라이트 칸에도 같은 값이 들어 있다.
+ enum Theme {
+-    static let asphalt = Color(red: 0.10, green: 0.11, blue: 0.13)
+-    static let asphaltLight = Color(red: 0.16, green: 0.17, blue: 0.20)
+-    static let lineYellow = Color(red: 1.00, green: 0.80, blue: 0.22)
+-    static let ticketPaper = Color(red: 0.98, green: 0.96, blue: 0.90)
+-    static let ink = Color(red: 0.13, green: 0.13, blue: 0.16)
+-    static let signBlue = Color(red: 0.15, green: 0.40, blue: 0.85)
+-    static let readyGreen = Color(red: 0.32, green: 0.82, blue: 0.56)
++    /// 바닥 아스팔트
++    static let asphalt = Color("Asphalt")
++    /// 한 칸 올린 아스팔트 (카드 · 단추 바탕)
++    static let asphaltLight = Color("AsphaltRaised")
++    /// 노란 주차선 — 앱 색, 강조 글자, 꽉 찬 단추 바탕
++    static let lineYellow = Color("LaneYellow")
++    /// 주차권 종이
++    static let ticketPaper = Color("TicketPaper")
++    /// 종이 · 노란 선 위 글자
++    static let ink = Color("Ink")
++    /// 파란 P 표지판 (흰 글자 바탕)
++    static let signBlue = Color("SignBlue")
++    /// 출차 준비 · 안 일어남
++    static let readyGreen = Color("ReadyGreen")
++    /// 러버콘 주황 — 일부만 일어남 · 주의 글자
++    static let cone = Color("Cone")
++    /// 브레이크등 빨강 — 일어남 · 더 무거워짐
++    static let brakeLight = Color("BrakeLight")
+ }
+ 
+ extension FearResult {
+     var color: Color {
+         switch self {
+-        case .happened: Color(red: 0.96, green: 0.45, blue: 0.40)
+-        case .partly: Color.orange
++        case .happened: Theme.brakeLight
++        case .partly: Theme.cone
+         case .didNotHappen: Theme.readyGreen
+         case .notYet: Color.gray
+         }
+@@ -26,7 +39,7 @@ extension ExperienceFeeling {
+         switch self {
+         case .lighter: Theme.readyGreen
+         case .same: Color.gray
+-        case .heavier: Color(red: 0.96, green: 0.45, blue: 0.40)
++        case .heavier: Theme.brakeLight
+         }
+     }
+ }
+diff --git a/WorryParking/Views/PaywallView.swift b/WorryParking/Views/PaywallView.swift
+index 368de0d..3399a2a 100644
+--- a/WorryParking/Views/PaywallView.swift
++++ b/WorryParking/Views/PaywallView.swift
+@@ -47,7 +47,7 @@ struct PaywallView: View {
+                     if let message = store.failureMessage, !store.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+                             .font(.body)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Theme.cone)
+                             .fixedSize(horizontal: false, vertical: true)
+                     }
+                     legal

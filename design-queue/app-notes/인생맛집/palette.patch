@@ -1,0 +1,1417 @@
+diff --git a/RestaurantMap/Assets.xcassets/AccentColor.colorset/Contents.json b/RestaurantMap/Assets.xcassets/AccentColor.colorset/Contents.json
+index eb87897..79e39f3 100644
+--- a/RestaurantMap/Assets.xcassets/AccentColor.colorset/Contents.json
++++ b/RestaurantMap/Assets.xcassets/AccentColor.colorset/Contents.json
+@@ -1,11 +1,78 @@
+ {
+-  "colors" : [
++  "colors": [
+     {
+-      "idiom" : "universal"
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB4",
++          "green": "0x44",
++          "blue": "0x0E",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8A",
++          "green": "0x30",
++          "blue": "0x08",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x4C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xAA",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      }
+     }
+   ],
+-  "info" : {
+-    "author" : "xcode",
+-    "version" : 1
++  "info": {
++    "author": "xcode",
++    "version": 1
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/RestaurantMap/Assets.xcassets/Ember.colorset/Contents.json b/RestaurantMap/Assets.xcassets/Ember.colorset/Contents.json
+new file mode 100644
+index 0000000..79e39f3
+--- /dev/null
++++ b/RestaurantMap/Assets.xcassets/Ember.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xB4",
++          "green": "0x44",
++          "blue": "0x0E",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8A",
++          "green": "0x30",
++          "blue": "0x08",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0x8A",
++          "blue": "0x4C",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xAA",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RestaurantMap/Assets.xcassets/Honey.colorset/Contents.json b/RestaurantMap/Assets.xcassets/Honey.colorset/Contents.json
+new file mode 100644
+index 0000000..aae1c7d
+--- /dev/null
++++ b/RestaurantMap/Assets.xcassets/Honey.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x8C",
++          "green": "0x5E",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6B",
++          "green": "0x47",
++          "blue": "0x00",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xC5",
++          "blue": "0x3D",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xD7",
++          "blue": "0x72",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RestaurantMap/Assets.xcassets/OnEmber.colorset/Contents.json b/RestaurantMap/Assets.xcassets/OnEmber.colorset/Contents.json
+new file mode 100644
+index 0000000..eeecb91
+--- /dev/null
++++ b/RestaurantMap/Assets.xcassets/OnEmber.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2A",
++          "green": "0x12",
++          "blue": "0x06",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1E",
++          "green": "0x0C",
++          "blue": "0x03",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RestaurantMap/Assets.xcassets/OnHoney.colorset/Contents.json b/RestaurantMap/Assets.xcassets/OnHoney.colorset/Contents.json
+new file mode 100644
+index 0000000..09c5630
+--- /dev/null
++++ b/RestaurantMap/Assets.xcassets/OnHoney.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0xFF",
++          "green": "0xFF",
++          "blue": "0xFF",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2D",
++          "green": "0x1F",
++          "blue": "0x1A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x14",
++          "blue": "0x0F",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RestaurantMap/Assets.xcassets/Scallion.colorset/Contents.json b/RestaurantMap/Assets.xcassets/Scallion.colorset/Contents.json
+new file mode 100644
+index 0000000..bfc0272
+--- /dev/null
++++ b/RestaurantMap/Assets.xcassets/Scallion.colorset/Contents.json
+@@ -0,0 +1,78 @@
++{
++  "colors": [
++    {
++      "idiom": "universal",
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x2B",
++          "green": "0x7A",
++          "blue": "0x33",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x1F",
++          "green": "0x5C",
++          "blue": "0x26",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x6C",
++          "green": "0xD4",
++          "blue": "0x7A",
++          "alpha": "1.000"
++        }
++      }
++    },
++    {
++      "idiom": "universal",
++      "appearances": [
++        {
++          "appearance": "luminosity",
++          "value": "dark"
++        },
++        {
++          "appearance": "contrast",
++          "value": "high"
++        }
++      ],
++      "color": {
++        "color-space": "srgb",
++        "components": {
++          "red": "0x95",
++          "green": "0xE3",
++          "blue": "0x9F",
++          "alpha": "1.000"
++        }
++      }
++    }
++  ],
++  "info": {
++    "author": "xcode",
++    "version": 1
++  }
++}
+\ No newline at end of file
+diff --git a/RestaurantMap/RestaurantMapApp.swift b/RestaurantMap/RestaurantMapApp.swift
+index afd86c1..f1f19f5 100644
+--- a/RestaurantMap/RestaurantMapApp.swift
++++ b/RestaurantMap/RestaurantMapApp.swift
+@@ -382,7 +382,7 @@ private struct StoreUnavailableView: View {
+         VStack(spacing: 16) {
+             Image(systemName: "externaldrive.badge.exclamationmark")
+                 .font(.system(size: 56))
+-                .foregroundStyle(.orange)
++                .foregroundStyle(Matjip.ember)
+                 .accessibilityHidden(true)
+             Text("기록을 열지 못했어요")
+                 .font(.title2.weight(.semibold))
+diff --git a/RestaurantMap/Views/AddRestaurantView.swift b/RestaurantMap/Views/AddRestaurantView.swift
+index 16a49b4..83c3691 100644
+--- a/RestaurantMap/Views/AddRestaurantView.swift
++++ b/RestaurantMap/Views/AddRestaurantView.swift
+@@ -158,7 +158,7 @@ struct AddRestaurantView: View {
+                             HStack(spacing: 8) {
+                                 ForEach(1..<6) { index in
+                                     Image(systemName: index <= rating ? "star.fill" : "star")
+-                                        .foregroundStyle(index <= rating ? .yellow : .gray)
++                                        .foregroundStyle(index <= rating ? Matjip.honey : .gray)
+                                         .font(.system(size: 24))
+                                         .accessibleStar(index, rating: rating) {
+                                             rating = index
+@@ -314,7 +314,7 @@ struct AddRestaurantView: View {
+             }
+             if pickedNearby == item {
+                 Image(systemName: "checkmark.circle.fill")
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(Matjip.scallion)
+                     .accessibilityHidden(true)
+             }
+         }
+diff --git a/RestaurantMap/Views/AddVisitView.swift b/RestaurantMap/Views/AddVisitView.swift
+index aed2edd..d0a7e47 100644
+--- a/RestaurantMap/Views/AddVisitView.swift
++++ b/RestaurantMap/Views/AddVisitView.swift
+@@ -51,7 +51,7 @@ struct AddVisitView: View {
+                         HStack(spacing: 8) {
+                             ForEach(1...5, id: \.self) { index in
+                                 Image(systemName: index <= rating ? "star.fill" : "star")
+-                                    .foregroundStyle(index <= rating ? .yellow : .gray)
++                                    .foregroundStyle(index <= rating ? Matjip.honey : .gray)
+                                     .font(.system(size: 28))
+                                     .accessibleStar(index, rating: rating) {
+                                         rating = index
+@@ -76,7 +76,7 @@ struct AddVisitView: View {
+                                     Text(menu.name)
+                                     if menu.isSignature {
+                                         Image(systemName: "crown.fill")
+-                                            .foregroundStyle(.yellow)
++                                            .foregroundStyle(Matjip.honey)
+                                     }
+                                 }
+                                 .tag(menu as MenuItem?)
+@@ -299,7 +299,7 @@ struct GourmetInputSection: View {
+                 VStack(alignment: .leading, spacing: 8) {
+                     HStack(spacing: 6) {
+                         Image(systemName: criterion.symbol)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Matjip.ember)
+                             .accessibilityHidden(true)
+                         Text(verbatim: criterion.title)
+                             .font(.subheadline.weight(.semibold))
+@@ -311,12 +311,12 @@ struct GourmetInputSection: View {
+                         ForEach(1...5, id: \.self) { score in
+                             let isOn = score <= (values[criterion] ?? 0)
+                             Circle()
+-                                .fill(isOn ? Color.orange : Color.gray.opacity(0.2))
++                                .fill(isOn ? Matjip.ember : Color.gray.opacity(0.2))
+                                 .frame(width: 30, height: 30)
+                                 .overlay {
+                                     Text(verbatim: "\(score)")
+                                         .font(.caption.weight(.bold))
+-                                        .foregroundStyle(isOn ? .white : .secondary)
++                                        .foregroundStyle(isOn ? Matjip.onEmber : .secondary)
+                                 }
+                                 .contentShape(Rectangle())
+                                 .onTapGesture { set(criterion, score) }
+diff --git a/RestaurantMap/Views/FamousPlacesViews.swift b/RestaurantMap/Views/FamousPlacesViews.swift
+index 3c35ea1..4ae4e56 100644
+--- a/RestaurantMap/Views/FamousPlacesViews.swift
++++ b/RestaurantMap/Views/FamousPlacesViews.swift
+@@ -62,7 +62,7 @@ struct FamousPlaceRow: View {
+         HStack(spacing: 12) {
+             Image(systemName: place.symbol)
+                 .font(.title3)
+-                .foregroundStyle(.orange)
++                .foregroundStyle(Matjip.ember)
+                 .frame(width: 32)
+                 .accessibilityHidden(true)
+             VStack(alignment: .leading, spacing: 2) {
+diff --git a/RestaurantMap/Views/MapView.swift b/RestaurantMap/Views/MapView.swift
+index b86a293..2d74f96 100644
+--- a/RestaurantMap/Views/MapView.swift
++++ b/RestaurantMap/Views/MapView.swift
+@@ -242,7 +242,7 @@ struct MapView: View {
+                     } label: {
+                         Image(systemName: "ellipsis.circle")
+                             .font(.system(size: 20))
+-                            .foregroundStyle(.blue)
++                            .foregroundStyle(Matjip.ember)
+                     }
+                     .accessibilityLabel(Text("더 보기"))
+                 }
+@@ -495,13 +495,13 @@ struct MapView: View {
+         } label: {
+             ZStack {
+                 Circle()
+-                    .fill(.blue)
++                    .fill(Matjip.ember)
+                     .frame(width: 56, height: 56)
+                     .shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 4)
+ 
+                 Image(systemName: "map")
+                     .font(.system(size: 24, weight: .semibold))
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(Matjip.onEmber)
+             }
+         }
+         .accessibilityLabel(Text("주변 식당 보기"))
+@@ -745,7 +745,7 @@ struct TemporaryPinView: View {
+     var body: some View {
+         Image(systemName: "mappin.circle.fill")
+             .font(.system(size: 40))
+-            .foregroundStyle(.orange)
++            .foregroundStyle(Matjip.ember)
+             .shadow(radius: 3)
+             .accessibilityHidden(true)
+     }
+@@ -766,11 +766,11 @@ struct SearchResultPinView: View {
+     var body: some View {
+         ZStack {
+             Circle()
+-                .fill(.blue)
++                .fill(Matjip.ember)
+                 .frame(width: 32, height: 32)
+             Image(systemName: iconName)
+                 .font(.system(size: 16))
+-                .foregroundStyle(.white)
++                .foregroundStyle(Matjip.onEmber)
+         }
+         .shadow(radius: 2)
+         .accessibleTap {
+@@ -842,7 +842,7 @@ struct FloatingButtonView: View {
+     var body: some View {
+         ZStack {
+             Circle()
+-                .fill(.blue)
++                .fill(Matjip.ember)
+                 .frame(width: 56, height: 56)
+                 .shadow(radius: 4)
+             VStack(spacing: 2) {
+@@ -851,7 +851,7 @@ struct FloatingButtonView: View {
+                 Image(systemName: "plus.circle.fill")
+                     .font(.system(size: 16))
+             }
+-            .foregroundStyle(.white)
++            .foregroundStyle(Matjip.onEmber)
+         }
+     }
+ }
+@@ -877,8 +877,8 @@ struct SearchResultsView: View {
+                         }
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 12)
+-                        .background(.blue)
+-                        .foregroundStyle(.white)
++                        .background(Matjip.ember)
++                        .foregroundStyle(Matjip.onEmber)
+                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                     }
+ 
+@@ -921,8 +921,8 @@ struct SearchResultsView: View {
+                                     .font(.caption)
+                                     .padding(.horizontal, 8)
+                                     .padding(.vertical, 2)
+-                                    .background(.blue.opacity(0.1))
+-                                    .foregroundStyle(.blue)
++                                    .background(Matjip.ember.opacity(0.1))
++                                    .foregroundStyle(Matjip.ember)
+                                     .clipShape(Capsule())
+                             }
+                         }
+@@ -972,7 +972,7 @@ struct POIDetailView: View {
+         VStack(spacing: 24) {
+             Image(systemName: "exclamationmark.triangle.fill")
+                 .font(.system(size: 60))
+-                .foregroundStyle(.orange)
++                .foregroundStyle(Matjip.ember)
+ 
+             VStack(spacing: 8) {
+                 Text("정보를 불러올 수 없습니다")
+@@ -1002,8 +1002,8 @@ struct POIDetailView: View {
+                             .font(.subheadline)
+                             .padding(.horizontal, 12)
+                             .padding(.vertical, 4)
+-                            .background(.blue.opacity(0.1))
+-                            .foregroundStyle(.blue)
++                            .background(Matjip.ember.opacity(0.1))
++                            .foregroundStyle(Matjip.ember)
+                             .clipShape(Capsule())
+                     }
+                 }
+@@ -1075,8 +1075,8 @@ struct POIDetailView: View {
+                     }
+                     .frame(maxWidth: .infinity)
+                     .padding()
+-                    .background(.blue)
+-                    .foregroundStyle(.white)
++                    .background(Matjip.ember)
++                    .foregroundStyle(Matjip.onEmber)
+                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                 }
+                 .padding(.horizontal)
+@@ -1104,14 +1104,14 @@ struct KakaoSearchResultPinView: View {
+     var body: some View {
+         VStack(spacing: 2) {
+             ZStack {
+-                // 파란색 외곽 링 (검색 결과 강조)
++                // 숯불색 외곽 링 (검색 결과 강조)
+                 Circle()
+-                    .stroke(.blue, lineWidth: 3)
++                    .stroke(Matjip.ember, lineWidth: 3)
+                     .frame(width: 40, height: 40)
+ 
+                 // 내부 원
+                 Circle()
+-                    .fill(.blue)
++                    .fill(Matjip.ember)
+                     .frame(width: 36, height: 36)
+ 
+                 // 흰색 내부 원
+@@ -1122,9 +1122,10 @@ struct KakaoSearchResultPinView: View {
+                 // 아이콘
+                 Image(systemName: iconName)
+                     .font(.system(size: 18, weight: .bold))
+-                    .foregroundStyle(.blue)
++                    .foregroundStyle(Matjip.ember)
+             }
+-            .shadow(color: .blue.opacity(0.5), radius: 4)
++            .environment(\.colorScheme, .light) // 흰 원 위라 늘 밝은 바탕 값
++            .shadow(color: Matjip.ember.opacity(0.5), radius: 4)
+         }
+         .accessibleTap(onTap)
+         .accessibilityLabel(Text(verbatim: place.placeName))
+@@ -1147,7 +1148,7 @@ struct KakaoPlacePinView: View {
+ 
+     private var iconColor: Color {
+         if place.categoryGroupCode == "FD6" {
+-            return .orange
++            return Matjip.ember
+         } else if place.categoryGroupCode == "CE7" {
+             return .brown
+         }
+@@ -1164,6 +1165,7 @@ struct KakaoPlacePinView: View {
+                     .font(.system(size: 18))
+                     .foregroundStyle(iconColor)
+             }
++            .environment(\.colorScheme, .light) // 흰 원 위라 늘 밝은 바탕 값
+             .shadow(radius: 2)
+         }
+         .accessibleTap(onTap)
+@@ -1272,8 +1274,8 @@ struct KakaoPlaceDetailView: View {
+                         }
+                         .frame(maxWidth: .infinity)
+                         .padding()
+-                        .background(.blue)
+-                        .foregroundStyle(.white)
++                        .background(Matjip.ember)
++                        .foregroundStyle(Matjip.onEmber)
+                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                     }
+                     .padding(.horizontal)
+@@ -1342,8 +1344,8 @@ struct QuickSaveButton: View {
+                     .font(.body.weight(.semibold))
+                     .frame(maxWidth: .infinity)
+                     .padding()
+-                    .foregroundStyle(.green)
+-                    .background(.green.opacity(0.12))
++                    .foregroundStyle(Matjip.scallion)
++                    .background(Matjip.scallion.opacity(0.12))
+                     .clipShape(RoundedRectangle(cornerRadius: 12))
+             } else {
+                 Button {
+@@ -1357,8 +1359,8 @@ struct QuickSaveButton: View {
+                         .font(.body.weight(.semibold))
+                         .frame(maxWidth: .infinity)
+                         .padding()
+-                        .foregroundStyle(.orange)
+-                        .background(.orange.opacity(0.15))
++                        .foregroundStyle(Matjip.ember)
++                        .background(Matjip.ember.opacity(0.15))
+                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                 }
+                 .disabled(name.isEmpty || !coordinate.isMappable)
+diff --git a/RestaurantMap/Views/MenuDetailView.swift b/RestaurantMap/Views/MenuDetailView.swift
+index 3f5e912..2e19565 100644
+--- a/RestaurantMap/Views/MenuDetailView.swift
++++ b/RestaurantMap/Views/MenuDetailView.swift
+@@ -97,7 +97,7 @@ struct MenuDetailView: View {
+                         if menuItem.isSignature {
+                             HStack {
+                                 Image(systemName: "crown.fill")
+-                                    .foregroundStyle(.yellow)
++                                    .foregroundStyle(Matjip.honey)
+                                 Text("대표 메뉴")
+                                     .fontWeight(.medium)
+                             }
+@@ -117,7 +117,7 @@ struct MenuDetailView: View {
+                             HStack(spacing: 4) {
+                                 Image(systemName: "star.fill")
+                                     .font(.caption)
+-                                    .foregroundStyle(.yellow)
++                                    .foregroundStyle(Matjip.honey)
+                                 Text(String(format: "%.1f", menuItem.averageRating))
+                                     .fontWeight(.medium)
+                             }
+@@ -246,7 +246,7 @@ struct MenuVisitRowView: View {
+                 HStack(spacing: 2) {
+                     ForEach(0..<5) { index in
+                         Image(systemName: index < visit.rating ? "star.fill" : "star")
+-                            .foregroundStyle(index < visit.rating ? .yellow : .gray)
++                            .foregroundStyle(index < visit.rating ? Matjip.honey : .gray)
+                             .font(.system(size: 12))
+                     }
+                 }
+@@ -267,7 +267,7 @@ struct MenuVisitRowView: View {
+                     Text("맛 평가됨")
+                         .font(.caption2)
+                 }
+-                .foregroundStyle(.green)
++                .foregroundStyle(Matjip.scallion)
+             }
+         }
+         .padding(.vertical, 4)
+@@ -311,7 +311,7 @@ struct MenuRatingPicker: View {
+         HStack(spacing: 8) {
+             ForEach(1...5, id: \.self) { index in
+                 Image(systemName: index <= rating ? "star.fill" : "star")
+-                    .foregroundStyle(index <= rating ? .yellow : .gray)
++                    .foregroundStyle(index <= rating ? Matjip.honey : .gray)
+                     .font(.system(size: 28))
+                     .accessibleStar(index, rating: rating) {
+                         rating = rating == index ? 0 : index
+@@ -342,7 +342,7 @@ struct ReorderPicker: View {
+                 .padding(.vertical, 6)
+         }
+         .buttonStyle(.bordered)
+-        .tint(selected ? (option ? .green : .orange) : .gray)
++        .tint(selected ? (option ? Matjip.scallion : Matjip.ember) : .gray)
+         .accessibilityAddTraits(selected ? .isSelected : [])
+     }
+ }
+diff --git a/RestaurantMap/Views/MenuListView.swift b/RestaurantMap/Views/MenuListView.swift
+index ab10736..ec94fd1 100644
+--- a/RestaurantMap/Views/MenuListView.swift
++++ b/RestaurantMap/Views/MenuListView.swift
+@@ -144,7 +144,7 @@ struct MenuRowView: View {
+                     if menuItem.isSignature {
+                         Image(systemName: "crown.fill")
+                             .font(.body)
+-                            .foregroundStyle(.yellow)
++                            .foregroundStyle(Matjip.honey)
+                     }
+ 
+                     Spacer()
+@@ -166,7 +166,7 @@ struct MenuRowView: View {
+                     if menuItem.displayRating > 0 {
+                         HStack(spacing: 2) {
+                             Image(systemName: "star.fill")
+-                                .foregroundStyle(.yellow)
++                                .foregroundStyle(Matjip.honey)
+                             Text(String(format: "%.1f", menuItem.displayRating))
+                                 .foregroundStyle(.secondary)
+                         }
+@@ -185,7 +185,7 @@ struct MenuRowView: View {
+                     if let lastOrderDate = menuItem.lastOrderDate {
+                         HStack(spacing: 2) {
+                             Image(systemName: "clock.fill")
+-                                .foregroundStyle(.green)
++                                .foregroundStyle(Matjip.scallion)
+                             Text(lastOrderDate, format: .dateTime.month().day())
+                                 .foregroundStyle(.secondary)
+                         }
+@@ -195,7 +195,7 @@ struct MenuRowView: View {
+ 
+                 if let again = menuItem.wouldOrderAgain {
+                     ReorderLabel(again: again)
+-                        .foregroundStyle(again ? .green : .orange)
++                        .foregroundStyle(again ? Matjip.scallion : Matjip.ember)
+                 }
+             }
+         }
+diff --git a/RestaurantMap/Views/PaywallView.swift b/RestaurantMap/Views/PaywallView.swift
+index 1da6a2d..42c7fea 100644
+--- a/RestaurantMap/Views/PaywallView.swift
++++ b/RestaurantMap/Views/PaywallView.swift
+@@ -41,7 +41,7 @@ struct PaywallView: View {
+                     PlanComparisonTable()
+                     if let message = purchases.failureMessage, !purchases.products.isEmpty {
+                         Label(message, systemImage: "exclamationmark.triangle")
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Matjip.ember)
+                     }
+                     legal
+                 }
+diff --git a/RestaurantMap/Views/PhotoImportView.swift b/RestaurantMap/Views/PhotoImportView.swift
+index 43675a0..b4a48d1 100644
+--- a/RestaurantMap/Views/PhotoImportView.swift
++++ b/RestaurantMap/Views/PhotoImportView.swift
+@@ -201,9 +201,9 @@ struct PhotoImportView: View {
+         HStack(alignment: .top, spacing: 12) {
+             Text(verbatim: "\(number)")
+                 .font(.headline)
+-                .foregroundStyle(.white)
++                .foregroundStyle(Matjip.onEmber)
+                 .frame(width: 28, height: 28)
+-                .background(Color.orange, in: Circle())
++                .background(Matjip.ember, in: Circle())
+             Text(text)
+         }
+     }
+@@ -310,7 +310,7 @@ struct PhotoImportView: View {
+                                 .foregroundStyle(value.chosen == nil ? .secondary : .primary)
+                             if let chosen = value.chosen, existing(for: chosen) != nil {
+                                 Text("이미 저장한 식당 — 방문으로 더해요")
+-                                    .foregroundStyle(.green)
++                                    .foregroundStyle(Matjip.scallion)
+                             }
+                         }
+                         Spacer()
+diff --git a/RestaurantMap/Views/RegularCardView.swift b/RestaurantMap/Views/RegularCardView.swift
+index cf93656..843a1f1 100644
+--- a/RestaurantMap/Views/RegularCardView.swift
++++ b/RestaurantMap/Views/RegularCardView.swift
+@@ -12,7 +12,7 @@ struct RegularCardView: View {
+     /// 그림으로 내보낼 때는 앱 이름을 발치에 넣고, 올린 날은 뺀다.
+     var forExport = false
+ 
+-    private var tint: Color { review.level == .lifetime ? .orange : .pink }
++    private var tint: Color { review.level == .lifetime ? Matjip.ember : .pink }
+ 
+     var body: some View {
+         VStack(alignment: .leading, spacing: 12) {
+@@ -34,7 +34,7 @@ struct RegularCardView: View {
+ 
+                 if review.rating > 0 {
+                     HStack(spacing: 3) {
+-                        Image(systemName: "star.fill").foregroundStyle(.yellow)
++                        Image(systemName: "star.fill").foregroundStyle(Matjip.honey)
+                         Text(verbatim: review.rating.formatted(.number.precision(.fractionLength(1))))
+                     }
+                     .font(.subheadline.weight(.semibold))
+@@ -72,7 +72,7 @@ struct RegularCardView: View {
+                 Label {
+                     Text(verbatim: consistency.title)
+                 } icon: {
+-                    Image(systemName: "equal.circle.fill").foregroundStyle(.orange)
++                    Image(systemName: "equal.circle.fill").foregroundStyle(Matjip.ember)
+                 }
+                 .font(.caption)
+             }
+@@ -90,7 +90,7 @@ struct RegularCardView: View {
+                     Spacer()
+                     Text("인생 맛집")
+                         .font(.caption.weight(.bold))
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(Matjip.ember)
+                 } else {
+                     Text(review.postedAt, format: .relative(presentation: .named))
+                         .font(.caption)
+@@ -111,7 +111,7 @@ struct RegularCardView: View {
+             // 도형으로 그린다 — 그림으로 내보낼 때(ImageRenderer) 시스템 진행 막대는 그려지지 않는다
+             ZStack(alignment: .leading) {
+                 Capsule().fill(.gray.opacity(0.25))
+-                Capsule().fill(.orange).frame(width: 44 * min(max(value, 0), 5) / 5)
++                Capsule().fill(Matjip.ember).frame(width: 44 * min(max(value, 0), 5) / 5)
+             }
+             .frame(width: 44, height: 4)
+             Text(verbatim: value.formatted(.number.precision(.fractionLength(1))))
+diff --git a/RestaurantMap/Views/RestaurantDetailView.swift b/RestaurantMap/Views/RestaurantDetailView.swift
+index c56c755..3f34a82 100644
+--- a/RestaurantMap/Views/RestaurantDetailView.swift
++++ b/RestaurantMap/Views/RestaurantDetailView.swift
+@@ -87,7 +87,7 @@ struct RestaurantDetailView: View {
+                     NavigationLink(destination: MenuListView(restaurant: restaurant)) {
+                         HStack {
+                             Image(systemName: "fork.knife.circle.fill")
+-                                .foregroundStyle(.orange)
++                                .foregroundStyle(Matjip.ember)
+                             Text("메뉴 관리")
+                             Spacer()
+                             if let menuCount = restaurant.menus?.count, menuCount > 0 {
+@@ -104,7 +104,7 @@ struct RestaurantDetailView: View {
+                     if !again.isEmpty {
+                         VStack(alignment: .leading, spacing: 4) {
+                             ReorderLabel(again: true)
+-                                .foregroundStyle(.green)
++                                .foregroundStyle(Matjip.scallion)
+                             Text(again.map(\.name).formatted(.list(type: .and)))
+                                 .font(.body)
+                         }
+@@ -498,7 +498,7 @@ extension RestaurantDetailView {
+             if let rank {
+                 LabeledContent("나의 미슐랭") {
+                     HStack(spacing: 4) {
+-                        Image(systemName: "crown.fill").foregroundStyle(.yellow).accessibilityHidden(true)
++                        Image(systemName: "crown.fill").foregroundStyle(Matjip.honey).accessibilityHidden(true)
+                         Text("\(rank)위")
+                     }
+                 }
+@@ -643,7 +643,7 @@ struct GourmetBar: View {
+             Label(criterion.title, systemImage: criterion.symbol)
+                 .frame(minWidth: 72, alignment: .leading)
+             ProgressView(value: min(max(value, 0), 5), total: 5)
+-                .tint(.orange)
++                .tint(Matjip.ember)
+             Text(verbatim: value.formatted(.number.precision(.fractionLength(1))))
+                 .font(.subheadline.monospacedDigit())
+                 .foregroundStyle(.secondary)
+@@ -674,7 +674,7 @@ struct VisitRowView: View {
+                 HStack(spacing: 2) {
+                     ForEach(0..<5) { index in
+                         Image(systemName: index < visit.rating ? "star.fill" : "star")
+-                            .foregroundStyle(index < visit.rating ? .yellow : .gray)
++                            .foregroundStyle(index < visit.rating ? Matjip.honey : .gray)
+                             .font(.system(size: 12))
+                     }
+                 }
+@@ -692,10 +692,10 @@ struct VisitRowView: View {
+                     if visit.menu?.isSignature == true {
+                         Image(systemName: "crown.fill")
+                             .font(.caption2)
+-                            .foregroundStyle(.yellow)
++                            .foregroundStyle(Matjip.honey)
+                     }
+                 }
+-                .foregroundStyle(.orange)
++                .foregroundStyle(Matjip.ember)
+             }
+ 
+             if !visit.notes.isEmpty {
+@@ -712,7 +712,7 @@ struct VisitRowView: View {
+                     Text("맛 평가됨")
+                         .font(.caption2)
+                 }
+-                .foregroundStyle(.green)
++                .foregroundStyle(Matjip.scallion)
+             }
+         }
+         .padding(.vertical, 4)
+diff --git a/RestaurantMap/Views/RestaurantListView.swift b/RestaurantMap/Views/RestaurantListView.swift
+index 0339b3e..1dd72c8 100644
+--- a/RestaurantMap/Views/RestaurantListView.swift
++++ b/RestaurantMap/Views/RestaurantListView.swift
+@@ -11,7 +11,7 @@ struct FractionalStarRatingView: View {
+     let filledColor: Color
+     let emptyColor: Color
+ 
+-    init(rating: Double, maxRating: Int = 5, starSize: CGFloat = 12, filledColor: Color = .yellow, emptyColor: Color = .gray) {
++    init(rating: Double, maxRating: Int = 5, starSize: CGFloat = 12, filledColor: Color = Matjip.honey, emptyColor: Color = .gray) {
+         self.rating = rating
+         self.maxRating = maxRating
+         self.starSize = starSize
+@@ -193,7 +193,7 @@ struct RestaurantListView: View {
+                     } header: {
+                         HStack {
+                             Image(systemName: "signature")
+-                                .foregroundStyle(.orange)
++                                .foregroundStyle(Matjip.ember)
+                                 .accessibilityHidden(true)
+                             Text(verbatim: SignatureList.title(signatureName))
+                             Spacer()
+@@ -221,7 +221,7 @@ struct RestaurantListView: View {
+                             rows(michelin, ranks: ranks)
+                         }
+                     } header: {
+-                        sectionHeader("나의 미슐랭", symbol: "crown.fill", tint: .yellow, count: michelin.count)
++                        sectionHeader("나의 미슐랭", symbol: "crown.fill", tint: Matjip.honey, count: michelin.count)
+                     } footer: {
+                         // 단골집이 올라오면 줄이 규칙을 보여 준다
+                         if michelin.isEmpty {
+@@ -237,7 +237,7 @@ struct RestaurantListView: View {
+                             rows(visited, ranks: ranks)
+                         }
+                     } header: {
+-                        sectionHeader("가본 곳", symbol: "checkmark.circle.fill", tint: .green, count: visited.count)
++                        sectionHeader("가본 곳", symbol: "checkmark.circle.fill", tint: Matjip.scallion, count: visited.count)
+                     }
+ 
+                     Section {
+@@ -247,7 +247,7 @@ struct RestaurantListView: View {
+                             rows(wishlist, ranks: ranks)
+                         }
+                     } header: {
+-                        sectionHeader("가볼 곳", symbol: "star.circle.fill", tint: .orange, count: wishlist.count)
++                        sectionHeader("가볼 곳", symbol: "star.circle.fill", tint: Matjip.ember, count: wishlist.count)
+                     }
+                 }
+             }
+@@ -446,7 +446,7 @@ struct RegularBadge: View {
+     private var tint: Color {
+         if regular.isLapsed { return .secondary }
+         switch regular.level {
+-        case .lifetime: return .orange
++        case .lifetime: return Matjip.ember
+         case .regular: return .pink
+         default: return .teal
+         }
+@@ -629,7 +629,7 @@ struct ErrorSheetView: View {
+             VStack(spacing: 20) {
+                 Image(systemName: "exclamationmark.triangle.fill")
+                     .font(.system(size: 60))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(Matjip.ember)
+ 
+                 Text("데이터를 불러올 수 없습니다")
+                     .font(.headline)
+diff --git a/RestaurantMap/Views/ScoreViews.swift b/RestaurantMap/Views/ScoreViews.swift
+index 2842f33..7f42940 100644
+--- a/RestaurantMap/Views/ScoreViews.swift
++++ b/RestaurantMap/Views/ScoreViews.swift
+@@ -25,7 +25,7 @@ struct VisitScoreSection: View {
+                         .contentTransition(.numericText())
+                     Text(verbatim: VisitScore.meaning(value))
+                         .font(.headline)
+-                        .foregroundStyle(.orange)
++                        .foregroundStyle(Matjip.ember)
+                     Spacer()
+                     Button("지우기", role: .destructive) { score = nil }
+                         .buttonStyle(.borderless)
+@@ -98,7 +98,7 @@ struct ScoreSection: View {
+                         Text("\(signatureRank)위")
+                     } label: {
+                         Label { Text(verbatim: signatureTitle) } icon: {
+-                            Image(systemName: "signature").foregroundStyle(.orange)
++                            Image(systemName: "signature").foregroundStyle(Matjip.ember)
+                         }
+                     }
+                 }
+@@ -123,7 +123,7 @@ struct ScoreSection: View {
+ 
+     private func color(_ direction: ScoreTrend.Direction) -> Color {
+         switch direction {
+-        case .rising: .green
++        case .rising: Matjip.scallion
+         case .steady: .blue
+         case .falling: .red
+         }
+@@ -144,9 +144,9 @@ struct ScoreTrendChart: View {
+             ForEach(trend.points) { point in
+                 LineMark(x: .value(Text("방문 날짜"), point.date), y: .value(Text("점수"), point.score))
+                     .interpolationMethod(.monotone)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(Matjip.ember)
+                 PointMark(x: .value(Text("방문 날짜"), point.date), y: .value(Text("점수"), point.score))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(Matjip.ember)
+             }
+         }
+         .chartYScale(domain: floor...100)
+@@ -179,7 +179,7 @@ struct TasteShiftSection: View {
+                                 .fontWeight(shift.isNoticeable ? .semibold : .regular)
+                         }
+                         Text(verbatim: shift.isNoticeable ? shift.sentence : String(localized: "처음과 비슷해요"))
+-                            .foregroundStyle(shift.isNoticeable ? .orange : .secondary)
++                            .foregroundStyle(shift.isNoticeable ? Matjip.ember : .secondary)
+                     }
+                     .accessibilityElement(children: .combine)
+                 }
+@@ -223,9 +223,9 @@ struct SignatureRow: View {
+             HStack(spacing: 12) {
+                 Text(verbatim: "\(rank)")
+                     .font(.headline.monospacedDigit())
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(rank <= 3 ? Matjip.onEmber : .white)
+                     .frame(width: 34, height: 34)
+-                    .background(rank <= 3 ? Color.orange : Color.gray, in: Circle())
++                    .background(rank <= 3 ? Matjip.ember : Color.gray, in: Circle())
+                 VStack(alignment: .leading, spacing: 2) {
+                     Text(verbatim: restaurant.name).font(.headline)
+                     Text(verbatim: restaurant.foodCategory.localizedName)
+@@ -245,3 +245,17 @@ struct SignatureRow: View {
+         }
+     }
+ }
++
++/// 인생맛집 색. 모든 글자 색은 바탕 대비 4.5:1, 고대비에선 7:1 이상 (Assets.xcassets 의 colorset).
++enum Matjip {
++    /// 숯불 — 앱 색 · 점수 · 순위 · 인생 맛집
++    static let ember = Color("Ember")
++    /// 숯불 바탕 위 글자
++    static let onEmber = Color("OnEmber")
++    /// 꿀 — 별점 · 나의 미슐랭 · 순위 도장
++    static let honey = Color("Honey")
++    /// 꿀 바탕 위 글자 (다크에선 아이콘의 간장색)
++    static let onHoney = Color("OnHoney")
++    /// 파 — 다녀옴 · 다시 갈래 · 저장됨
++    static let scallion = Color("Scallion")
++}
+diff --git a/RestaurantMap/Views/SettingsView.swift b/RestaurantMap/Views/SettingsView.swift
+index 8498db5..8fa689a 100644
+--- a/RestaurantMap/Views/SettingsView.swift
++++ b/RestaurantMap/Views/SettingsView.swift
+@@ -267,7 +267,7 @@ struct SettingsView: View {
+                 Label {
+                     Text(String(localized: "\(RestaurantTier.pro.title) 사용 중"))
+                 } icon: {
+-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
++                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Matjip.scallion)
+                 }
+             } else {
+                 Button {
+diff --git a/RestaurantMap/Views/VisitDetailView.swift b/RestaurantMap/Views/VisitDetailView.swift
+index 19baeab..77562d3 100644
+--- a/RestaurantMap/Views/VisitDetailView.swift
++++ b/RestaurantMap/Views/VisitDetailView.swift
+@@ -71,7 +71,7 @@ struct VisitDetailView: View {
+                                         Text(menu.name)
+                                         if menu.isSignature {
+                                             Image(systemName: "crown.fill")
+-                                                .foregroundStyle(.yellow)
++                                                .foregroundStyle(Matjip.honey)
+                                         }
+                                     }
+                                     .tag(menu as MenuItem?)
+@@ -91,7 +91,7 @@ struct VisitDetailView: View {
+                             HStack(spacing: 8) {
+                                 ForEach(1...5, id: \.self) { index in
+                                     Image(systemName: index <= visit.rating ? "star.fill" : "star")
+-                                        .foregroundStyle(index <= visit.rating ? .yellow : .gray)
++                                        .foregroundStyle(index <= visit.rating ? Matjip.honey : .gray)
+                                         .font(.system(size: 28))
+                                         .accessibleStar(index, rating: visit.rating) {
+                                             visit.rating = index
+@@ -114,10 +114,10 @@ struct VisitDetailView: View {
+                                     if visit.menu?.isSignature == true {
+                                         Image(systemName: "crown.fill")
+                                             .font(.caption2)
+-                                            .foregroundStyle(.yellow)
++                                            .foregroundStyle(Matjip.honey)
+                                     }
+                                 }
+-                                .foregroundStyle(.orange)
++                                .foregroundStyle(Matjip.ember)
+                             }
+                         }
+ 
+@@ -125,7 +125,7 @@ struct VisitDetailView: View {
+                             HStack(spacing: 2) {
+                                 ForEach(0..<5) { index in
+                                     Image(systemName: index < visit.rating ? "star.fill" : "star")
+-                                        .foregroundStyle(index < visit.rating ? .yellow : .gray)
++                                        .foregroundStyle(index < visit.rating ? Matjip.honey : .gray)
+                                         .font(.system(size: 14))
+                                 }
+                             }
+diff --git a/RestaurantMap/Views/VisitStamp.swift b/RestaurantMap/Views/VisitStamp.swift
+index 52a10e2..0d83c19 100644
+--- a/RestaurantMap/Views/VisitStamp.swift
++++ b/RestaurantMap/Views/VisitStamp.swift
+@@ -25,21 +25,21 @@ struct VisitStamp: View {
+ 
+     private var fill: AnyShapeStyle {
+         if isLapsed { return AnyShapeStyle(Color.gray.gradient) }
+-        return level == .lifetime ? AnyShapeStyle(Color.orange.gradient) : AnyShapeStyle(Color.pink.gradient)
++        return level == .lifetime ? AnyShapeStyle(Matjip.ember.gradient) : AnyShapeStyle(Color.pink.gradient)
+     }
+ 
+     var body: some View {
+         ZStack {
+             if isWishlist {
+-                Circle().fill(.orange.opacity(0.15))
++                Circle().fill(Matjip.ember.opacity(0.15))
+                 Image(systemName: "bookmark.fill")
+                     .font(.system(size: size * 0.42))
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(Matjip.ember)
+             } else if level >= .regular {
+                 Circle().fill(fill)
+                 Image(systemName: level == .lifetime && !isLapsed ? "crown.fill" : "heart.fill")
+                     .font(.system(size: size * 0.44))
+-                    .foregroundStyle(.white)
++                    .foregroundStyle(level == .lifetime && !isLapsed ? Matjip.onEmber : .white)
+             } else {
+                 // 도장판: 네 번이면 단골. 빈 테두리 위에 다녀온 만큼만 칠한다.
+                 Circle().fill(.pink.opacity(0.08))
+@@ -59,9 +59,9 @@ struct VisitStamp: View {
+             if let rank {
+                 Text(verbatim: "\(rank)")
+                     .font(.system(size: size * 0.3, weight: .heavy, design: .rounded))
+-                    .foregroundStyle(.black)
++                    .foregroundStyle(Matjip.onHoney)
+                     .frame(width: size * 0.44, height: size * 0.44)
+-                    .background(.yellow, in: Circle())
++                    .background(Matjip.honey, in: Circle())
+                     .overlay(Circle().stroke(.background, lineWidth: 1.5))
+                     .offset(x: size * 0.14, y: -size * 0.14)
+             }
+diff --git a/RestaurantMap/Views/WelcomeView.swift b/RestaurantMap/Views/WelcomeView.swift
+index 898e5cf..8fe3bf7 100644
+--- a/RestaurantMap/Views/WelcomeView.swift
++++ b/RestaurantMap/Views/WelcomeView.swift
+@@ -121,7 +121,7 @@ private struct WelcomeWatch: View {
+                 Text("다음").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(.orange)
++            .tint(Matjip.ember)
+             .padding(.horizontal, 24)
+             .padding(.bottom, 24)
+             .opacity(done ? 1 : 0)
+@@ -227,7 +227,7 @@ private struct WelcomePractice: View {
+                 Text("시작하기").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+             }
+             .buttonStyle(.borderedProminent)
+-            .tint(.orange)
++            .tint(Matjip.ember)
+             .padding(.horizontal, 24)
+             .padding(.bottom, 24)
+             .opacity(me == nil ? 0 : 1)
+@@ -300,13 +300,13 @@ private struct ToyTasteMap: View {
+ 
+                 if let me, !others.isEmpty {
+                     Circle()
+-                        .fill(.orange.opacity(0.10))
++                        .fill(Matjip.ember.opacity(0.10))
+                         .frame(width: size.width * 0.5, height: size.width * 0.5)
+                         .position(place(me))
+                         .transition(.scale.combined(with: .opacity))
+                 }
+                 ForEach(Array(dots.enumerated()), id: \.offset) { _, dot in
+-                    Circle().fill(.orange.opacity(0.55)).frame(width: 12, height: 12)
++                    Circle().fill(Matjip.ember.opacity(0.55)).frame(width: 12, height: 12)
+                         .position(place(dot))
+                         .transition(.scale(scale: 2.2).combined(with: .opacity))
+                 }
+@@ -329,7 +329,7 @@ private struct ToyTasteMap: View {
+                 if let me {
+                     Image(systemName: "person.crop.circle.fill")
+                         .font(.title)
+-                        .foregroundStyle(.white, .orange)
++                        .foregroundStyle(Matjip.onEmber, Matjip.ember)
+                         .position(place(me))
+                         .transition(.scale(scale: 0.3).combined(with: .opacity))
+                 }
+@@ -383,17 +383,17 @@ private struct TapNudge: View {
+         VStack(spacing: 6) {
+             ZStack {
+                 Circle()
+-                    .stroke(.orange.opacity(pulse ? 0 : 0.6), lineWidth: 2)
++                    .stroke(Matjip.ember.opacity(pulse ? 0 : 0.6), lineWidth: 2)
+                     .frame(width: 44, height: 44)
+                     .scaleEffect(pulse ? 1.8 : 0.8)
+                 Image(systemName: "hand.tap.fill")
+                     .font(.title)
+-                    .foregroundStyle(.orange)
++                    .foregroundStyle(Matjip.ember)
+                     .scaleEffect(pulse ? 0.9 : 1.05)
+             }
+             Text("눌러 보세요", comment: "Nudge on the onboarding taste map: tap to mark your taste")
+                 .font(.caption.weight(.semibold))
+-                .foregroundStyle(.orange)
++                .foregroundStyle(Matjip.ember)
+         }
+         .allowsHitTesting(false)
+         .onAppear {
+@@ -416,8 +416,8 @@ private struct ToyRestaurantCard: View {
+         switch level {
+         case .none: .secondary
+         case .returned: .blue
+-        case .regular: .orange
+-        case .lifetime: .yellow
++        case .regular: Matjip.ember
++        case .lifetime: Matjip.honey
+         }
+     }
+ 
+@@ -425,9 +425,9 @@ private struct ToyRestaurantCard: View {
+         HStack(spacing: 12) {
+             Image(systemName: "fork.knife")
+                 .font(.title3)
+-                .foregroundStyle(.white)
++                .foregroundStyle(Matjip.onEmber)
+                 .frame(width: 40, height: 40)
+-                .background(Circle().fill(.orange.gradient))
++                .background(Circle().fill(Matjip.ember.gradient))
+             VStack(alignment: .leading, spacing: 4) {
+                 Text("회사 앞 김밥집").font(.headline)
+                 // 노란 글씨는 밝은 바탕에서 안 읽힌다 — 색은 아이콘에만.
+@@ -446,7 +446,7 @@ private struct ToyRestaurantCard: View {
+                     if index < dates.count {
+                         Image(systemName: "checkmark.seal.fill")
+                             .font(.title3)
+-                            .foregroundStyle(.orange)
++                            .foregroundStyle(Matjip.ember)
+                             .transition(.scale(scale: 1.8).combined(with: .opacity))
+                     } else {
+                         Circle()
