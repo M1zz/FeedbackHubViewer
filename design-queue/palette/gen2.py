@@ -190,11 +190,11 @@ for bid, bapp in (('b1', '골드위크'), ('b2', '아이일정'), ('b3', '코칭
 t = re.sub(r'<h2>B\. 화면 다시 짜기</h2>\s*<p class="lead">.*?</p>', '', t, flags=re.S)
 t = t.replace('는 B를 승인받은 뒤 같은 모양으로 다음 묶음을 올립니다.', '는 골드위크 · 아이일정 · 코칭일지의 제안 2를 승인받은 뒤 같은 모양으로 올립니다.')
 t = t.replace('</style>', '.p2{margin:22px 0 4px;font-size:17px;color:var(--mark)}.app>.p2:first-of-type{margin-top:8px}.app .prop{border:0;padding:0;margin:0;background:none}\n.wrap,.phone{word-break:keep-all;overflow-wrap:anywhere}.phone .row>*{min-width:0}\n</style>', 1)
-for mapp, mfile in (('골드위크', 'mood_goldweek.html'), ('마이파이', 'mood_mypi.html'), ('인생맛집', 'mood_matjip.html'), ('이어생각', 'mood_thinkflow.html'), ('팔랑북', 'mood_palang.html'), ('말문', 'mood_malmun.html'), ('아이일정', 'mood_kid.html'), ('오늘의 주접', 'mood_jujob.html'), ('우리집 가정법원', 'mood_court.html'), ('돈꼬마트', 'mood_mart.html'), ('음력날짜계산기', 'mood_lunar.html')):
+for mapp, mfile in (('골드위크', 'mood_goldweek.html'), ('마이파이', 'mood_mypi.html'), ('인생맛집', 'mood_matjip.html'), ('이어생각', 'mood_thinkflow.html'), ('팔랑북', 'mood_palang.html'), ('말문', 'mood_malmun.html'), ('아이일정', 'mood_kid.html'), ('오늘의 주접', 'mood_jujob.html'), ('우리집 가정법원', 'mood_court.html'), ('돈꼬마트', 'mood_mart.html'), ('음력날짜계산기', 'mood_lunar.html'), ('장표스냅', 'mood_slide.html')):
     mood = open(f'{SCR}/palette/{mfile}').read().replace('<p id="mb-msg" class="ap-msg"', '<p class="ap-msg mb-msg"')
     k = t.index('<section class="app" id="%s">' % SLUG[mapp]); k = t.index('</h3>', k) + 5
     t = t[:k] + mood + t[k:]
-    if mapp in ('마이파이', '인생맛집', '이어생각', '팔랑북', '말문', '아이일정', '오늘의 주접', '우리집 가정법원', '돈꼬마트', '음력날짜계산기'):
+    if mapp in ('마이파이', '인생맛집', '이어생각', '팔랑북', '말문', '아이일정', '오늘의 주접', '우리집 가정법원', '돈꼬마트', '음력날짜계산기', '장표스냅'):
         t = t[:k] + t[k:].replace('<div class="screen">', '<h4 class="p2">참고 · 앞서 만든 안</h4><div class="screen">', 1)
 t = t.replace('</style>', """.mbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .mb{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px}
