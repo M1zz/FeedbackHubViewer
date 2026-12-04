@@ -244,10 +244,11 @@ struct WorldSnapshot<Overlay: View>: View {
         #if os(macOS)
         options.appearance = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)
         #else
-        options.traitCollection = UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light),
-            UITraitCollection(displayScale: 2),
-        ])
+        let style: UIUserInterfaceStyle = colorScheme == .dark ? .dark : .light
+        options.traitCollection = UITraitCollection { traits in
+            traits.userInterfaceStyle = style
+            traits.displayScale = 2
+        }
         #endif
         guard let snapshot = try? await MKMapSnapshotter(options: options).start() else { return nil }
         #if os(macOS)

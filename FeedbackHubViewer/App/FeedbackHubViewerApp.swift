@@ -189,8 +189,8 @@ struct FeedbackHubViewerApp: App {
         #if os(iOS)
         .backgroundTask(.appRefresh(AlertWatcher.refreshTaskID)) {
             await watcher.backgroundCheck(store: store, purchases: purchases)
-            news.start(store: store, keywords: keywords, charts: charts, purchases: purchases)
-            news.collect()
+            await news.start(store: store, keywords: keywords, charts: charts, purchases: purchases)
+            await news.collect()
         }
         #endif
         #if os(macOS)
