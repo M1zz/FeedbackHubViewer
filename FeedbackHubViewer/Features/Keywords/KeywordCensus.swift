@@ -22,6 +22,10 @@ enum KeywordCensus {
     static func run(store: FeedbackStore, keywords: KeywordStore, charts: ChartStore) async {
         await store.awaitStartup()
         await keywords.awaitRestore()
+        // 레포 키워드는 켠 뒤 따로 읽힌다 — 기다리지 않으면 이미 새로 짠 앱까지 "다시 짤 때" 로 나온다.
+        for _ in 0..<40 where keywords.repoFolder != nil && keywords.repoKeywords.isEmpty {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
         let projects = store.allProjectKeys.filter { $0 != Feedback.unclassifiedProject && !store.isExcluded($0) }
         let due = keywords.refreshDue(projects: projects)
         let prompt = KeywordRefreshPrompt.make(due.map { entry in
@@ -31,6 +35,7 @@ enum KeywordCensus {
         let report: [String: Any] = [
             "generatedAt": ISO8601DateFormatter().string(from: Date()),
             "repoFolderLinked": keywords.repoFolder != nil,
+            "repoLines": keywords.repoKeywords.count,
             "due": due.map { ["project": $0.project, "name": store.displayName(for: $0.project), "days": $0.days] as [String: Any] },
             "waiting": keywords.awaitingRelease(projects: projects).map(store.displayName(for:)),
             "prompt": due.isEmpty ? "" : prompt,

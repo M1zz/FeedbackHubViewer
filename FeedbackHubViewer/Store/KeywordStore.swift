@@ -214,6 +214,9 @@ final class KeywordStore: ObservableObject {
             if let saved = CacheFile.read([String: [KeywordFieldSnapshot]].self,
                                           at: CacheFile.url(Self.fieldLogFile)) {
                 self.fieldLog = saved
+                // 레포 키워드는 칸 기록에 있는 앱만 찾는다 — 켤 때(`startRepoKeywords`)는 기록이 아직 비어
+                // 한 줄도 못 읽었고, 그동안 이미 새로 짠 앱까지 "다시 짤 때" 로 서 있었다.
+                self.reloadRepoKeywords()
             }
             guard let restored = await KeywordCache.shared.load() else {
                 await self.cloud.pull()
