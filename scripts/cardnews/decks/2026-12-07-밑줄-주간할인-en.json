@@ -1,0 +1,45 @@
+{
+ "name": "Bookmark Shot",
+ "icon": "/Users/hyunholee/Documents/workspace/Auto/밑줄/BookmarkShot/Assets.xcassets/AppIcon.appiconset/icon_1024.png",
+ "accent": "E0A526",
+ "kicker": "This week's pick · Bookmark Shot",
+ "cover": "Love a line in a\npaper book but hate\nwriting in it?",
+ "coverScreens": ["/Users/hyunholee/Documents/workspace/Auto/밑줄/docs/screenshots/raw/en/01-highlight.png", "/Users/hyunholee/Documents/workspace/Auto/밑줄/docs/screenshots/raw/en/03-library.png", "/Users/hyunholee/Documents/workspace/Auto/밑줄/docs/screenshots/raw/en/04-quotes.png"],
+ "features": [
+  {
+   "label": "Who it's for",
+   "headline": "Readers who keep\ntheir books clean",
+   "text": "Library books, borrowed books, or the\nones you just can't bring a pen to.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/밑줄/docs/screenshots/raw/en/03-library.png",
+   "top": 0.0
+  },
+  {
+   "label": "When it helps",
+   "headline": "The moment a\nsentence stops you",
+   "text": "Snap the page and swipe a finger over\nthe line. Only that line becomes text.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/밑줄/docs/screenshots/raw/en/01-highlight.png",
+   "top": 0.0
+  },
+  {
+   "label": "Later",
+   "headline": "Find it again\nin seconds",
+   "text": "Every quote sits under its book. Search\nby sentence, note or book title.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/밑줄/docs/screenshots/raw/en/04-quotes.png",
+   "top": 0.0
+  },
+  {
+   "label": "This week",
+   "headline": "Plus for life,\n$3.59 not $17.99",
+   "text": "80% off the one-time Plus unlock,\nuntil December 13. No subscription.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/밑줄/docs/screenshots/raw/en/05-daily.png",
+   "top": 0.0
+  }
+ ],
+ "outro": "Underline without\na pen, this week\nat 80% off",
+ "points": [
+  "One-time Plus: $3.59 until Dec 13",
+  "A cover photo adds the book for you",
+  "Free to start on iPhone"
+ ],
+ "search": "Search “Bookmark Shot” on the App Store"
+}
