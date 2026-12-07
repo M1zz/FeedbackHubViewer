@@ -60,7 +60,8 @@
   "note": "그날 뜨는 달 · 홈, 날 넣기, 위젯 새로 짬"
  },
  "장표스냅": {
-  "stage": "proposed"
+  "stage": "working",
+  "note": "밀착 인화지와 초록 모서리 (승인, 스위치 뒤에 구현 중)"
  },
  "욕망의 무지개": {
   "stage": "proposed"
