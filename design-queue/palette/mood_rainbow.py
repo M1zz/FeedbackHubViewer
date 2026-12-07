@@ -40,6 +40,15 @@ def wall():
         g+=f'<span style="grid-column:1;grid-row:{r+1}">{daylab(d,wd,r==0)}</span><span style="grid-column:9;grid-row:{r+1};display:grid">{hrs(h,h>=5)}</span>'
         for c in range(7):
             if (c,r) not in taken: g+=f'<i style="grid-column:{c+2};grid-row:{r+1};border-radius:5px;background:{C[COLS[c]]}"></i>'
+    # 빈 날이 이어지면 그 사이를 가는 줄로 잇는다 (비어 있는 기간이 한눈에)
+    for c in range(7):
+        r=0
+        while r<len(days):
+            if (c,r) in taken: r+=1; continue
+            e=r
+            while e+1<len(days) and (c,e+1) not in taken: e+=1
+            if e>r: g+=f'<i style="grid-column:{c+2};grid-row:{r+1}/span {e-r+1};justify-self:center;width:4px;border-radius:2px;background:{C[COLS[c]]}"></i>'
+            r=e+1
     for c,r0,pat in tasks:
         inner=''.join(f'<i style="display:block;flex:1;border-radius:5px;{"background:"+TAKEN if ch=="x" else ""}"></i>' for ch in pat)
         g+=f'<span style="grid-column:{c+2};grid-row:{r0+1}/span {len(pat)};border-radius:5px;background:{HATCH};display:flex;flex-direction:column;gap:6px">{inner}</span>'
@@ -100,7 +109,7 @@ out=f'''<h4 class="p2">디자인 시안 · 무지개는 빈자리에 뜬다</h4>
 <article class="mb"><h4>아이콘 · 지금 모양 그대로</h4><div class="mp-icons"><img src="{NOW}" alt="지금 아이콘" style="width:100%;border-radius:22%"></div><p class="mb-note">무지개색 벽돌이 줄지어 쌓인 모양. 화면이 이 아이콘을 따라가므로 바꾸지 않습니다.</p><p class="mb-note">걸리는 점: <b>색의 뜻이 지금과 정반대</b>가 됩니다(지금은 색이 많으면 바쁜 날). 쓰던 분에게 첫 화면에서 한 번 알려 줘야 합니다. 한 날에 <b>칸(붙잡는 일)과 시간(빈 시간) 두 가지</b>가 함께 보여서, 칸은 꽉 찼는데 시간은 남는 날이 생깁니다. 걸려 있는 일이 많은 날입니다. 빈 시간은 일에 걸리는 시간을 적어 둬야 맞고, 적지 않은 일은 어림값을 씁니다. "무엇을 할까"와 "오늘 놓아 둔 일"은 디자인이 아니라 <b>새 기능</b>입니다. 맥 화면은 따로 맞춰야 합니다.</p><button class="mb-pick" data-mood="go" data-name="무지개는 빈자리에 뜬다">이 안으로 할게요</button></article></div>
 <h4 class="p2" style="font-size:15px">화면 · 지금과 바꾼 뒤</h4>
 <div class="mbs" style="grid-template-columns:1fr">
-{pair('무지개','app15-before-rainbow-light.jpg',wall(),['<b>오늘부터 7일</b>을 봅니다. 월~일로 자르면 지난 날이 자리만 차지합니다. 맨 위는 오늘 빈 시간을 먼저, 그다음 가장 한가한 날을 말합니다.','오른쪽 숫자는 칸 수가 아니라 <b>빈 시간</b>입니다. 30분짜리 일과 종일 걸리는 일이 똑같은 한 칸이라, 칸만 세면 여유를 잘못 말합니다. 앱이 이미 계산하는 값입니다.','<b>빈자리에만 무지개색</b>, 찬 자리는 회색입니다. 같은 일은 세로로 이어진 한 기둥이고, 기둥 안에서 짙은 칸은 하는 날, 빗금은 걸려 있는 날입니다.','<b>가장 한가한 날은 붙잡는 일이 가장 적은 날</b>로 고릅니다. 걸려 있는 날은 시간은 쓰지 않아도 자리를 차지합니다.'])}
+{pair('무지개','app15-before-rainbow-light.jpg',wall(),['<b>오늘부터 7일</b>을 봅니다. 월~일로 자르면 지난 날이 자리만 차지합니다. 맨 위는 오늘 빈 시간을 먼저, 그다음 가장 한가한 날을 말합니다.','오른쪽 숫자는 칸 수가 아니라 <b>빈 시간</b>입니다. 30분짜리 일과 종일 걸리는 일이 똑같은 한 칸이라, 칸만 세면 여유를 잘못 말합니다. 앱이 이미 계산하는 값입니다.','<b>빈자리에만 무지개색</b>, 찬 자리는 회색입니다. 빈 날이 이어지면 <b>가는 줄로 이어</b> 며칠 동안 비는지가 보입니다. 같은 일은 세로로 이어진 한 기둥이고, 기둥 안에서 짙은 칸은 하는 날, 빗금은 걸려 있는 날입니다.','<b>가장 한가한 날은 붙잡는 일이 가장 적은 날</b>로 고릅니다. 걸려 있는 날은 시간은 쓰지 않아도 자리를 차지합니다.'])}
 {pair_new('여유 있는 날 쓰기',plan(),['단추나 아무 날의 빈자리를 누르면 <b>"목요일에 무엇을 할까요?"</b>가 뜹니다.','시간을 떼어 둬야 하는 일(덩어리)만 <b>마감이 가까운 순</b>으로 나오고, 그날 빈 시간에 <b>들어가지 않는 일은 흐리게</b> 보입니다. 고를 것은 "놓기" 하나입니다.','놓으면 그날 빈 시간이 줄고, 그날이 오면 할 일 맨 위에 섭니다.'])}
 {pair('할 일','app15-now-list.jpg',todo(),['맨 위에 <b>오늘 놓아 둔 일</b>이 섭니다. 무지개에서 세운 계획을 그날 다시 만나는 자리입니다. 지금은 계획과 목록이 이어지지 않습니다.','그 아래가 <b>5분이 나면</b>(노란 조각), 그 아래가 <b>시간을 떼어 둘 일</b>입니다. 아직 날을 못 정한 일은 "날 정하기 ›"로 무지개의 그 화면에 갑니다.','초록 바탕 · 초록 번개 · 파란 "오늘" · 주황 점 · 날짜 딱지와 아래 숫자 줄을 없앱니다.'])}
 {pair('물음 둘','app15-now-ask.jpg',ask(),['물음마다 붙어 있던 설명과 출처 글을 빼고 <b>물음과 예 · 아니오</b>만 남깁니다(설명은 물음을 누르면 나옵니다).','결과를 초록 상자 글 대신 <b>벽돌 모양</b>으로 보여 줍니다: 짧은 노란 벽돌은 조각, 긴 테두리 벽돌은 덩어리.','"앱 판정으로 되돌리기" 파란 글 대신, 앱이 먼저 답해 둔다는 한 줄만 아래에 둡니다.'])}
