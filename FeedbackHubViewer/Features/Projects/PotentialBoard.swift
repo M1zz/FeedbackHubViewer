@@ -6,6 +6,7 @@
 //
 //  위에서 아래로:
 //   1. 결론 한 줄 — 고치면 오를 앱 · 방치해도 받는 앱 · 정리 후보가 몇 개인가.
+//   1-1. 한 표 — 앱별 받기 · 유료 · 전환 · 수익, 그리고 전환을 고칠 앱 셋(`PotentialTable`).
 //   2. 목표에서 거꾸로 — 한 달 목표와 값을 넣으면 유료 몇 명, 다운로드 몇 건이 필요한지.
 //   3. 앱마다 한 장 — 판정 한 줄 · 지금 할 일 · 깔때기 세 단계를 업계 평균과 견준 막대 ·
 //      이 앱의 유입으로 목표에 닿는지. 고치면 가장 많이 오를 앱부터.
@@ -52,6 +53,10 @@ struct PotentialBoard: View {
                        "노출 · 페이지 조회 · 다운로드 · 결제를 App Store Connect 에서 읽습니다. 설정에서 키를 넣어 주세요.")
             }
             conclusion(ranked)
+            // 앱별 다운로드 · 매출 한 표와, 전환을 고칠 앱 셋 (→ PotentialTable).
+            PotentialTable(ranked: ranked) { app in
+                store.open(project: app.input.project, section: section(for: app))
+            }
             goalCard
             filterBar(ranked)
             if loading > 0 {
