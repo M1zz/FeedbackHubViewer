@@ -253,13 +253,20 @@ enum ReleaseHealth {
             return Double(activeInstalls - unstableInstalls) / Double(activeInstalls)
         }
 
+        /// 이 버전에 버그나 크래시의 증거가 있는가 — 크래시 보고, 처음 본 진단, 버그 피드백.
+        /// 핵심 행동이 줄거나 끊긴 것은 이것이 있을 때만 문제로 본다. 없으면 못 쓴 것이 아니라
+        /// 안 쓴 것일 수 있고, 그건 릴리즈가 나빠진 것이 아니다.
+        var hasFault: Bool {
+            crashReports > 0 || !newSignatures.isEmpty || (bugFeedback ?? 0) > 0
+        }
+
         /// 활성 설치 한 대당 크래시 보고. 설치 ID 가 없어 비율이 아니라 밀도다.
         var crashDensity: Double? {
             activeInstalls > 0 ? Double(crashReports) / Double(activeInstalls) : nil
         }
     }
 
-    /// 이 버전을 쓴 설치를 겹치지 않게 가른 것 — 곤란을 겪음 · 핵심 행동까지 못 감 · 문제없이 씀.
+    /// 이 버전을 쓴 설치를 겹치지 않게 가른 것 — 곤란을 겪음 · 핵심 행동까지 안 감 · 문제없이 씀.
     /// 한 설치는 한 칸에만 들어간다. 불안정 이벤트를 보냈으면 핵심 행동을 했어도 곤란 쪽이다.
     struct People: Equatable {
         /// 크래시 · 실행 실패 같은 불안정 이벤트를 보낸 설치. 모르면 nil.
@@ -535,7 +542,7 @@ enum ReleaseHealth {
                       coverageStart: coverageStart.flatMap { $0 > windowStart ? $0 : nil })
     }
 
-    /// 설치를 곤란 · 막힘 · 괜찮음으로 겹치지 않게 가른다.
+    /// 설치를 곤란 · 핵심 행동까지 안 감 · 괜찮음으로 겹치지 않게 가른다.
     static func people(installs: Set<String>, unstable: Set<String>?, core: Set<String>?) -> People? {
         guard unstable != nil || core != nil, !installs.isEmpty else { return nil }
         let troubled = unstable.map { $0.intersection(installs) } ?? []
@@ -553,7 +560,9 @@ enum ReleaseHealth {
     ///  - 최신 버전에서 처음 본 크래시 지문이 보고 2건 이상 (설치 수와 무관하다. 크래시는 크래시다)
     ///  - 크래시 없는 설치 비율이 문턱 아래 — 앞 버전도 그만큼 낮았으면 노랑이다(이번 버전 탓이 아니다)
     ///  - 핵심 행동률이 앞 버전보다 `coreActionDropMax` 넘게(상대값) 떨어졌고, 그 차이가 우연으로
-    ///    설명되지 않음 (`dropIsSignificant`). 문턱만 넘고 표본이 작으면 판단할 수 없음이다
+    ///    설명되지 않음 (`dropIsSignificant`). 문턱만 넘고 표본이 작으면 판단할 수 없음이다.
+    ///    단, 핵심 행동률은 이 버전에 버그나 크래시의 증거(`hasFault`)가 있을 때만 이유가 된다.
+    ///    증거가 없으면 얼마나 떨어졌든 빨강 · 노랑 · 판단할 수 없음의 이유로 올리지 않는다
     /// 판단할 수 없음 (빨강 · 노랑 이유가 하나도 없을 때만)
     ///  - 최신 버전 활성 설치가 `minInstallsForVerdict` 미만 (비율 판정은 건너뛴다)
     ///  - 견줄 앞 버전이 없음
@@ -624,7 +633,11 @@ enum ReleaseHealth {
 
             // 핵심 행동
             if let now = latest.coreActionRate {
-                if let previous, let before = previous.coreActionRate, previousEnough, before > 0 {
+                if let previous, let before = previous.coreActionRate, previousEnough, before > 0,
+                   !latest.hasFault, (before - now) / before > thresholds.coreActionDropMax / 2 {
+                    // 떨어졌지만 버그도 크래시도 없다 — 못 쓴 것이 아니라 안 쓴 것일 수 있어 문제로 올리지 않는다.
+                    green.append("핵심 행동률 \(percent(before)) → \(percent(now)) (크래시 · 버그 보고가 없어 문제로 보지 않음)")
+                } else if let previous, let before = previous.coreActionRate, previousEnough, before > 0 {
                     let drop = (before - now) / before
                     // 상대 하락률만 보면 표본 스물셋의 22% 와 여든여덟의 33% 가 "34% 떨어짐" 빨강이 된다.
                     // 그 차이는 같은 사람들에게서도 우연히 나는 폭이라, 우연으로 설명되지 않을 때만 빨강이다.

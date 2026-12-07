@@ -155,7 +155,7 @@ struct ReleaseHealthCard: View {
                 lines.append("- 앞 버전에 없던 불안정 갈래: \(fresh.joined(separator: ", ")). 앱이 이 갈래를 새로 보내기 시작했다면 두 버전의 크래시 없는 설치는 같은 잣대가 아닙니다.")
             }
         }
-        lines.append("- 크래시 없는 설치 \(ReleaseHealth.percent(thresholds.crashFreeInstallsMin)) 미만이면 빨강, 핵심 행동률이 앞 버전보다 \(ReleaseHealth.percent(thresholds.coreActionDropMax)) 넘게 떨어지고 그 차이가 우연으로 설명되지 않으면 빨강(표본이 작아 흔들림 안이면 노랑), 활성 설치 \(thresholds.minInstallsForVerdict)대 미만이면 비율로 판정하지 않습니다.")
+        lines.append("- 크래시 없는 설치 \(ReleaseHealth.percent(thresholds.crashFreeInstallsMin)) 미만이면 빨강, 핵심 행동률은 이 버전에 크래시 보고 · 처음 본 진단 · 버그 피드백이 있을 때만 봅니다 — 그때 앞 버전보다 \(ReleaseHealth.percent(thresholds.coreActionDropMax)) 넘게 떨어지고 그 차이가 우연으로 설명되지 않으면 빨강(표본이 작아 흔들림 안이면 판단할 수 없음), 활성 설치 \(thresholds.minInstallsForVerdict)대 미만이면 비율로 판정하지 않습니다.")
         if !report.hasReleaseSpec {
             lines.append("- 앱 리포의 docs/usage-spec.json 에 release 절이 없어 기본값으로 판정했습니다.")
         }
@@ -532,8 +532,10 @@ private struct PeopleByVersion: View {
     /// 버전 하나. 곤란 비율을 함께 적어 누르기 전에도 버전끼리 견줄 수 있게 한다.
     private func chip(_ metrics: ReleaseHealth.VersionMetrics, isOn: Bool) -> some View {
         let people = metrics.people!
-        let troubled = (people.troubled ?? 0) + (people.stuck ?? 0)
-        let rate = people.total > 0 ? "\(Int((100 * Double(troubled) / Double(people.total)).rounded()))%" : "—"
+        // 핵심 기능까지 안 간 사람은 곤란에 넣지 않는다 — 안 쓴 것이지 못 쓴 것이 아닐 수 있다.
+        let rate = people.troubled.map { troubled in
+            people.total > 0 ? "\(Int((100 * Double(troubled) / Double(people.total)).rounded()))%" : "—"
+        } ?? "—"
         let isFirst = metrics.version == versions.first?.version
         return Button {
             chosen = metrics.version
@@ -555,7 +557,9 @@ private struct PeopleByVersion: View {
     }
 }
 
-/// 최신 버전 사용자를 곤란 · 막힘 · 괜찮음으로 가른 도넛. 판정 글보다 먼저 "몇 명이 힘든가"를
+/// 최신 버전 사용자를 곤란 · 핵심 기능까지 안 감 · 괜찮음으로 가른 도넛. 곤란은 크래시 · 실행 실패뿐이다 —
+/// 핵심 기능까지 안 간 사람은 수만 회색으로 보이고 곤란으로 세지 않는다.
+///  판정 글보다 먼저 "몇 명이 힘든가"를
 /// 한눈에 보이려고 둔다. 조각마다 아이콘 · 이름 · 수를 범례에 적어 색만으로 읽지 않게 한다.
 private struct PeoplePie: View {
     let version: String
@@ -577,14 +581,22 @@ private struct PeoplePie: View {
                              tint: .red, count: troubled))
         }
         if let stuck = people.stuck {
-            all.append(Slice(id: "stuck", label: "핵심 기능까지 못 감", symbol: "exclamationmark.triangle.fill",
-                             tint: .orange, count: stuck))
+            all.append(Slice(id: "stuck", label: "핵심 기능까지 안 감", symbol: "minus.circle.fill",
+                             tint: .gray, count: stuck))
         }
         all.append(Slice(id: "fine", label: "문제없이 씀", symbol: "checkmark.circle.fill", tint: .green, count: people.fine))
         return all
     }
 
-    private var troubledTotal: Int { (people.troubled ?? 0) + (people.stuck ?? 0) }
+    /// 크래시 · 실행 실패를 겪은 사람. 불안정 이벤트를 믿을 수 없는 버전이면 nil.
+    private var troubledTotal: Int? { people.troubled }
+
+    private var headline: String {
+        guard let troubledTotal else { return "\(version) 사용자 \(people.total)명 — 크래시 · 실행 실패는 아직 셀 수 없어요" }
+        return troubledTotal == 0
+            ? "\(version) 사용자 \(people.total)명 중 곤란을 겪는 사람이 없어요"
+            : "\(version) 사용자 \(people.total)명 중 \(troubledTotal)명이 곤란을 겪고 있어요"
+    }
 
     private func percent(_ count: Int) -> String {
         people.total > 0 ? "\(Int((100 * Double(count) / Double(people.total)).rounded()))%" : "—"
@@ -618,17 +630,17 @@ private struct PeoplePie: View {
                         Text(percent(selected.count)).font(.title2.monospacedDigit().weight(.bold))
                         Text("\(selected.count)명").font(.hubCaption).foregroundStyle(.secondary)
                     } else {
-                        Text(percent(troubledTotal)).font(.title2.monospacedDigit().weight(.bold))
+                        Text(troubledTotal.map(percent) ?? "—").font(.title2.monospacedDigit().weight(.bold))
                         Text("곤란을 겪음").font(.hubCaption).foregroundStyle(.secondary)
                     }
                 }
             }
             .frame(width: 150, height: 150)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(version) 사용자 \(people.total)명 중 곤란을 겪는 사람 \(troubledTotal)명, \(percent(troubledTotal))")
+            .accessibilityLabel(headline)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(version) 사용자 \(people.total)명 중 \(troubledTotal)명이 곤란을 겪고 있어요")
+                Text(headline)
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(slices) { slice in

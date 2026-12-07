@@ -23,6 +23,7 @@
 //             좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 실패 1개 이상 · 주의 빌드 못 함  허브 기준
 //    핵심 기능 (25010 기능 적합성)   가장 새 버전에서도 핵심 행동이 오는가(릴리즈 건강의 핵심 행동률)
 //             나쁨 앞 버전에선 오던 것이 0명 — 우연일 확률 5% 미만  ·  주의 앞 버전보다 문턱(기본 20%) 넘게 줄었다
+//             둘 다 그 버전에 크래시 보고 · 처음 본 진단 · 버그 피드백이 있을 때만. 없으면 좋음(안 쓴 것은 문제가 아니다)
 //             허브 기준(릴리즈 건강과 같은 문턱)
 //    온보딩   (25010 사용 품질)      지난 30일 새 설치 중 온보딩을 끝내거나 건너뛰고 들어온 몫
 //             좋음 ≥ 80% · 나쁨 < 50%  공인 기준 없음 — 허브 기준
@@ -218,7 +219,7 @@ struct AppQuality: Identifiable {
             case .hang: return "시간당 좋음 1초 아래 · 나쁨 5초 이상 (허브 기준, Apple 은 문턱 미공개)"
             case .rating: return "좋음 4.5 이상 · 나쁨 4.0 아래 (업계 관례)"
             case .support: return "좋음 90% 이상 · 나쁨 50% 아래 (허브 기준)"
-            case .core: return "앞 버전에선 오던 핵심 행동이 0명이면 나쁨 · 문턱 넘게 줄면 주의 (허브 기준)"
+            case .core: return "그 버전에 크래시나 버그 보고가 있을 때만 — 앞 버전에선 오던 핵심 행동이 0명이면 나쁨 · 문턱 넘게 줄면 주의 (허브 기준)"
             case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준)"
             case .deviceTest: return "플랫폼마다 따로 — 좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 테스트 실패 · 주의 그 플랫폼용 빌드 못 함 (허브 기준)"
             case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나 고쳤지만 다시 매기지 않음 (허브 기준)"
@@ -415,17 +416,28 @@ struct AppQuality: Identifiable {
     /// 핵심 기능이 아직 도는가. 가장 새 버전에서 핵심 행동이 0명이고, 앞 버전의 비율로는
     /// 그럴 확률이 5% 미만이면 "동작 안 함 의심". 아니면 판정할 만큼 설치가 모인 가장 새 버전을
     /// 그 앞 버전과 견준다 — 문턱 넘게 줄면 주의. 비율의 높낮이는 묻지 않는다(쓰임새는 앱마다 다르다).
+    ///
+    /// 나쁨 · 주의는 그 버전에 버그나 크래시의 증거(`VersionMetrics.hasFault`)가 있을 때만 준다.
+    /// 증거가 없으면 못 쓴 것이 아니라 안 쓴 것일 수 있어, 수는 그대로 적고 좋음으로 둔다.
     private static func coreScore(_ core: Core) -> Score {
         let versions = core.versions.filter { $0.coreActionInstalls != nil }
         guard let newest = versions.first else {
             return pending(.core, value: "기록 안 옴", hint: "\(core.label) — 기록을 실은 버전이 나가면 잽니다")
         }
+        /// 줄거나 끊긴 것을 그 버전에 버그 · 크래시의 증거가 있을 때만 문제로 올린다.
+        func flagged(_ grade: Grade, value: String, alarm: String = "", basis: String,
+                     in version: ReleaseHealth.VersionMetrics) -> Score {
+            version.hasFault
+                ? Score(dimension: .core, grade: grade, value: value + alarm, basis: basis)
+                : Score(dimension: .core, grade: .good, value: value, basis: "\(basis) · 크래시 · 버그 보고 없음")
+        }
         if newest.coreActionInstalls == 0, newest.activeInstalls > 0,
            let before = versions.dropFirst().first(where: { ($0.coreActionRate ?? 0) > 0 }),
            let rate = before.coreActionRate,
            pow(1 - rate, Double(newest.activeInstalls)) < Standard.coreSilenceChance {
-            return Score(dimension: .core, grade: .bad, value: "0명 · 동작 안 함 의심",
-                         basis: "\(newest.version) 설치 \(newest.activeInstalls)대 · \(before.version) 은 \(percent(rate))")
+            return flagged(.bad, value: "0명", alarm: " · 동작 안 함 의심",
+                           basis: "\(newest.version) 설치 \(newest.activeInstalls)대 · \(before.version) 은 \(percent(rate))",
+                           in: newest)
         }
         let enough = versions.filter { $0.activeInstalls >= core.minInstalls }
         guard let current = enough.first, let rate = current.coreActionRate else {
@@ -433,13 +445,14 @@ struct AppQuality: Identifiable {
                            hint: "\(newest.version) · \(core.label) · \(core.minInstalls)대부터 판정")
         }
         if rate == 0 {
-            return Score(dimension: .core, grade: .warning, value: "0명",
-                         basis: "\(current.version) — \(core.label) 이벤트가 오는지 확인")
+            return flagged(.warning, value: "0명",
+                           basis: current.hasFault ? "\(current.version) — \(core.label) 이벤트가 오는지 확인" : current.version,
+                           in: current)
         }
         if let before = enough.dropFirst().first, let previous = before.coreActionRate, previous > 0,
            rate < previous * (1 - core.dropMax) {
-            return Score(dimension: .core, grade: .warning, value: percent(rate),
-                         basis: "\(current.version) · \(before.version) 은 \(percent(previous))")
+            return flagged(.warning, value: percent(rate),
+                           basis: "\(current.version) · \(before.version) 은 \(percent(previous))", in: current)
         }
         return Score(dimension: .core, grade: .good, value: percent(rate),
                      basis: "\(current.version) · \(core.label)")
