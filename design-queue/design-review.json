@@ -70,7 +70,8 @@
   "stage": "proposed"
  },
  "펀칭": {
-  "stage": "proposed"
+  "stage": "working",
+  "note": "색 시안 + 수집함: 문구점 스티커 걸이 (승인, 구현 중)"
  },
  "질문노트": {
   "stage": "proposed"
