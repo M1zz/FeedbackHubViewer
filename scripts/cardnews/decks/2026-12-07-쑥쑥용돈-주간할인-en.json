@@ -1,0 +1,49 @@
+{
+ "name": "SukSuk Pocket Money",
+ "icon": "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/FamilyBank/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+ "accent": "269E66",
+ "kicker": "This week's pick · SukSuk Pocket Money",
+ "cover": "Pocket money\ngone the day\nthey get it?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/docs/screenshots/raw/en/02-child.png",
+  "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/docs/screenshots/raw/en/01-dashboard.png",
+  "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/docs/screenshots/raw/en/03-savings.png"
+ ],
+ "features": [
+  {
+   "label": "Who it's for",
+   "headline": "Parents teaching\nkids about money",
+   "text": "You are the family bank. Name your own\ncurrency, like Beans, Stars or Coins.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/docs/screenshots/raw/en/01-dashboard.png",
+   "top": 0.0
+  },
+  {
+   "label": "When it helps",
+   "headline": "When \"save it\"\nstops working",
+   "text": "Kids pay, save and invest with pocket\nmoney, and learn by doing it themselves.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/docs/screenshots/raw/en/02-child.png",
+   "top": 0.0
+  },
+  {
+   "label": "What they see",
+   "headline": "Savings that\ngrow with interest",
+   "text": "Parents set the rate. Money left in\nsavings grows, right on the screen.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/docs/screenshots/raw/en/03-savings.png",
+   "top": 0.0
+  },
+  {
+   "label": "This week",
+   "headline": "Plus for life,\n$3.59 not $17.99",
+   "text": "80% off the one-time unlock, or the first\nmonth of monthly Plus free. Until Dec 13.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/쑥쑥용돈/docs/screenshots/raw/en/04-market.png",
+   "top": 0.0
+  }
+ ],
+ "outro": "Let them watch\nit grow, this week\nat 80% off",
+ "points": [
+  "One-time Plus: $3.59 until Dec 13",
+  "Monthly Plus: first month free",
+  "Giving money is locked behind a parent PIN"
+ ],
+ "search": "Search “SukSuk Pocket Money” on the App Store"
+}

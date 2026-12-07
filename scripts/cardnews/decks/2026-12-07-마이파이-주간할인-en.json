@@ -1,0 +1,77 @@
+{
+ "name": "MyFi",
+ "icon": "/Users/hyunholee/Documents/workspace/Auto/마이파이/WifiSnap/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+ "accent": "1E90FF",
+ "accent2": "14B8A6",
+ "kicker": "This week's pick · MyFi",
+ "cover": "Guests keep\nasking for your\nWi-Fi password?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/마이파이/docs/screenshots/raw/en/03-poster-card.png",
+ "coverTop": 0.12,
+ "coverCallout": {
+  "symbol": "qrcode",
+  "text": "Point, scan, connected",
+  "x": 0.62,
+  "y": 0.42
+ },
+ "features": [
+  {
+   "label": "Who it's for",
+   "headline": "Cafes, shops\nand busy hosts",
+   "text": "Anyone who spells out the Wi-Fi\npassword for every single guest.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/마이파이/docs/screenshots/raw/en/05-saved.png",
+   "top": 0.0,
+   "callout": {
+    "symbol": "ellipsis.bubble.fill",
+    "text": "What was it again?",
+    "x": 0.62,
+    "y": 0.3
+   }
+  },
+  {
+   "label": "When it helps",
+   "headline": "The moment a\nguest asks",
+   "text": "Point them at the sign. They scan the\nQR code and they are connected.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/마이파이/docs/screenshots/raw/en/02-qr.png",
+   "top": 0.25,
+   "callout": {
+    "symbol": "printer.fill",
+    "text": "Print or share a guest sign",
+    "x": 0.6,
+    "y": 0.55
+   }
+  },
+  {
+   "label": "Make it yours",
+   "headline": "7 themes,\nyour shop name",
+   "text": "Add your logo and a line like opening hours.\nCard size or an A4 poster.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/마이파이/docs/screenshots/raw/en/04-poster-a4.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "paintpalette.fill",
+    "text": "Midnight, Sunset, Mint…",
+    "x": 0.6,
+    "y": 0.6
+   }
+  },
+  {
+   "label": "This week",
+   "headline": "Plus for life,\n$3.59 not $17.99",
+   "text": "80% off the one-time unlock, or the first\nmonth of monthly Plus free. Until Dec 13.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/마이파이/docs/screenshots/raw/en/03-poster-card.png",
+   "top": 0.3,
+   "callout": {
+    "symbol": "tag.fill",
+    "text": "80% off until Dec 13",
+    "x": 0.62,
+    "y": 0.4
+   }
+  }
+ ],
+ "outro": "Stop spelling it out,\nthis week at 80% off",
+ "points": [
+  "One-time Plus: $3.59 until Dec 13",
+  "Monthly Plus: first month free",
+  "Wi-Fi details stay on your device"
+ ],
+ "search": "Search “MyFi” on the App Store"
+}

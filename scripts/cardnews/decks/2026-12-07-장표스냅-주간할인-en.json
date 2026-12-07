@@ -1,0 +1,51 @@
+{
+ "name": "CatchSlide",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/장표스냅-1024.png",
+ "accent": "2F6BEA",
+ "kicker": "This week's pick · CatchSlide",
+ "cover": "Lecture slides\nlost in your\ncamera roll?",
+ "features": [
+  {
+   "label": "Who it's for",
+   "headline": "Students and\nconference goers",
+   "text": "Anyone who photographs slides in class\nand never finds them again.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/02-list.png",
+   "top": 0.0
+  },
+  {
+   "label": "When it helps",
+   "headline": "From any seat,\nthe slide is flat",
+   "text": "Shoot from the side. It finds the four\ncorners and straightens the slide.",
+   "before": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/before.jpg",
+   "after": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/장표스냅-화면/after-en.jpg",
+   "beforeTag": "As shot",
+   "afterTag": "CatchSlide"
+  },
+  {
+   "label": "Later",
+   "headline": "Find a slide\nby its words",
+   "text": "Slides are kept by presentation,\nand you can search what they say.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/05-search.png",
+   "top": 0.0
+  },
+  {
+   "label": "This week",
+   "headline": "Plus for life,\n$2.99 not $14.99",
+   "text": "80% off the one-time unlock, or the first\nmonth of monthly Plus free. Until Dec 13.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/03-slide.png",
+   "top": 0.28
+  }
+ ],
+ "outro": "Keep every slide,\nthis week\nat 80% off",
+ "points": [
+  "One-time Plus: $2.99 until Dec 13",
+  "Monthly Plus: first month free",
+  "No shutter sound, no account"
+ ],
+ "search": "Search “CatchSlide” on the App Store",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/02-list.png",
+  "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/03-slide.png",
+  "/Users/hyunholee/Documents/workspace/Auto/장표스냅/docs/screenshots/raw/en/05-search.png"
+ ]
+}

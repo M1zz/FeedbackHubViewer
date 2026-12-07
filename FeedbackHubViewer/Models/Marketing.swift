@@ -240,7 +240,7 @@ enum MarketingSeed {
     /// 2026-11-12: 10-30 뒤로 시드에만 적고 판을 안 올려 앱에 안 들어간 것들 — 한 기능 깊이형 카드뉴스(클립키보드 템플릿 · 쑥쑥용돈 저축 이자) 올림 등.
     /// 2026-11-13: 첫 영어판 — 클립키보드 Recent 탭(인스타 릴스 · 스레드 카드 6장 · X 영상).
     /// 2026-11-27d: 다음 할인 · 무료 행사 채널(클립키보드) — r/AppHookup · V2EX · 什么值得买 · GetFree 를 "계획" 으로. 한국 채널은 뒤로.
-    static let version = "2026-12-07a"
+    static let version = "2026-12-07b"
     static let fileName = "marketing-seed"
     /// 처음 시드를 만든 날. 시드에서 온 활동의 만든 시각 · 고친 시각이 이것이다.
     static let firstStamp = ISO8601DateFormatter().date(from: "2026-10-22T00:00:00Z") ?? .distantPast
