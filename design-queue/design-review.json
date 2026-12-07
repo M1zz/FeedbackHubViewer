@@ -68,57 +68,75 @@
   "note": "무지개는 빈자리에 뜬다 (승인, 스위치 뒤에 구현 중. 네이티브 탭바 · 일정 제안 · 과부하 경고 · 일정 모달 포함)"
  },
  "벅뚜벅뚜": {
-  "stage": "proposed"
+  "stage": "working",
+  "note": "초록은 처음, 파랑은 다시: 아무것도 요구하지 않는 지도 (승인, 스위치 뒤에 구현 중)"
  },
  "펀칭": {
   "stage": "applied",
   "note": "색 시안(바로 적용) + 수집함: 문구점 스티커 걸이(미리 써 보기 스위치 뒤, 9d3c8e8)"
  },
  "질문노트": {
-  "stage": "working",
-  "note": "코넬 노트 한 장 (승인, 스위치 뒤에 구현 중)"
+  "stage": "applied",
+  "note": "코넬 노트 한 장: iPhone · Mac (미리 써 보기 스위치 뒤, 45a1268). iPad · visionOS 는 지금 화면"
  },
  "초견": {
-  "stage": "proposed"
+  "stage": "working",
+  "note": "흰 종이와 먹색 음표, 지금 울리는 음만 주황 (승인, 스위치 뒤에 구현 중)"
  },
  "조주기능사실기": {
-  "stage": "working",
-  "note": "주문 전표와 채점표 (승인, 스위치 뒤에 구현 중)"
+  "stage": "applied",
+  "note": "주문 전표와 채점표 (미리 써 보기 스위치 뒤, ae7de3e). 합격선은 최근 두 번"
  },
  "링롱": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (d68f000). QR 상세는 지금 코드 유지"
  },
  "달빛": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (6b4f405)"
  },
  "달빛 오락실": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (e4cf8e3)"
  },
  "걱정주차장": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (fbe4595)"
  },
  "한땀": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (789e9eb)"
  },
  "보내죠": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (ec7dc23)"
  },
  "하늘색": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (75bd14e)"
  },
  "일본길찾기": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (3d395da)"
  },
  "한국길찾기": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (7982f7f)"
  },
  "밑줄": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (2fd1a70)"
  },
  "낫마템포": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (dd56ba5)"
  },
  "불타는내인생": {
-  "stage": "proposed"
+  "stage": "applied",
+  "note": "색 시안 적용 (a0987cc)"
+ },
+ "StickyPresenter": {
+  "stage": "applied",
+  "note": "색 시안 적용 (c7cb8af)"
  }
 }
