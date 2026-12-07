@@ -134,6 +134,8 @@ struct FeedbackHubViewerApp: App {
                         await HomeCensus.run(store: store, keywords: keywords, purchases: purchases,
                                              design: designDocs, charts: charts, news: news)
                     }
+                    // 다시 짤 키워드 앱과 맡길 글을 화면 없이 뽑는다: -KeywordCensus YES — `KeywordCensus` 참고.
+                    if KeywordCensus.isRequested { await KeywordCensus.run(store: store, keywords: keywords, charts: charts) }
                     #endif
                 }
                 // 그리고 그 뒤로도. 위의 목록은 캐시가 그려진 순간의 것이고,
