@@ -1,0 +1,63 @@
+{
+  "app": "장표스냅",
+  "design": "밀착 인화지와 초록 모서리",
+  "branch": "design/contact-sheet",
+  "commit": "db41d15",
+  "worktree": "/private/tmp/claude-501/-Users-hyunholee-Documents-workspace-Auto/81ea7f04-6e3a-4443-9fdf-a02958b4de30/scratchpad/wt/장표스냅-b",
+  "switch": "설정 ▸ 앞으로 만들 기능 ▸ 새 디자인 (design.new, 기본 꺼짐). 실행 인자 -leeo.preview.design.new YES",
+  "leeokit": "3.66.1 이 최신이라 올리지 않았다",
+  "screens": ["list", "roll", "study"],
+  "files": [
+    "SlideSnap/ContactSheet.swift (새 파일: 색, 인화지 칸, 강의 한 줄, 셔터, 단추, 초록 꺾쇠)",
+    "SlideSnap/Assets.xcassets/Contact{Ink,Paper,Film,Green,OnGreen,Line}.colorset (새 파일, 각 4 모양)",
+    "SlideSnap/PresentationListView.swift (새 디자인 분기: 목록, 위 줄, 셔터, 검색)",
+    "SlideSnap/PresentationDetailView.swift (새 디자인 분기: 제목 줄, 인화지 칸, 아래 단추. 더 보기 메뉴 내용을 함수로 뽑아 두 화면이 같이 쓴다)",
+    "SlideSnap/StudyView.swift (새 디자인 분기: 카드, 단추, 한 바퀴 끝, 위 줄. '남은 장표' 범위 추가)",
+    "SlideSnap/SlideSnapApp.swift (스위치가 켜지면 앱 전체 다크)",
+    "SlideSnap/SlideSnapRoadmap.swift (LeeoRoadmapItem.newDesign())",
+    "SlideSnap/Localizable.xcstrings (새 문구 4개 x 23개 언어)"
+  ],
+  "palette": [
+    {"role": "암실 검정 (ContactInk)", "use": "새 화면의 바탕", "base": "#0A0A0A", "highContrast": "#000000"},
+    {"role": "스크린 흰색 (ContactPaper)", "use": "글자, 테두리 단추", "base": "#F4F4F0", "highContrast": "#FFFFFF", "contrast": {"base": 17.96, "highContrast": 21.0}},
+    {"role": "필름 회색 (ContactFilm)", "use": "번호, 날짜, 장 수", "base": "#9A9A94", "highContrast": "#C8C8C2", "contrast": {"base": 7.0, "highContrast": 12.5}},
+    {"role": "모서리 초록 (ContactGreen)", "use": "셔터, 꺾쇠, 알았어요, 아는 장표 점, 고른 것", "base": "#22D36B", "highContrast": "#4DEB8C", "contrast": {"base": 9.99, "highContrast": 13.58}},
+    {"role": "초록 위 글자 (ContactOnGreen)", "use": "초록 단추의 글자", "base": "#06140C", "highContrast": "#000000", "contrast": {"base": 9.52, "highContrast": 13.58}},
+    {"role": "줄 (ContactLine)", "use": "구분선, 빈 칸. 글자에는 쓰지 않는다", "base": "#3A3A38", "highContrast": "#8A8A84", "contrast": {"base": 1.74, "highContrast": 6.05}}
+  ],
+  "contrastNote": "대비는 바탕(암실 검정) 기준 WCAG 계산값. 초록 위 글자는 초록 기준. 흰 단추 위 검은 글자는 17.96. 늘 검은 화면이라 라이트와 다크 값이 같다.",
+  "newStrings": ["공부하기 · 남은 %lld장", "알았어요 %lld장", "먼저 떠올려 보세요", "눌러서 메모와 장표 글자 보기"],
+  "differsFromMock": [
+    "목록 제목이 '장표' 가 아니라 앱 이름(장표스냅)이다. 기존 번역 '장표' 는 영어로 'Slide' 한 낱말이라 제목으로 어색했다.",
+    "목록 오른쪽 위가 톱니가 아니라 ⋯ 이다. 설정 말고도 사진에서 가져오기, 빈 발표 만들기, 발표 합치기가 갈 곳이 필요했다.",
+    "공부하기 오른쪽 위가 ✦ 가 아니라 ⋯ 이다. 복습 문제 만들기와 범위(전체, 다시 볼 것) 고르기를 한 메뉴에 모았다.",
+    "공부하기에 장표 문제가 없을 때 질문 자리에 기존 안내 문장('이 장표에서 배운 것을 떠올려 본 뒤 답을 보세요.')을 쓴다. 시안의 질문은 AI 복습 문제가 있을 때만 나온다.",
+    "강의 한 통의 뒤로, ⋯ 단추와 공부하기의 닫기 단추는 시스템 내비게이션 막대(유리 동그라미) 그대로다.",
+    "날짜는 기기 지역 형식을 따른다(한국어: 2026. 9. 24. (목) 14:00). 시안의 2026.09.24 와 점 사이 간격이 다르다.",
+    "새 디자인에서 '공부하기' 는 아직 알았어요가 아닌 장표부터 돈다(단추에 적힌 남은 장 수와 맞추려고). 다 알면 전체.",
+    "스위치를 켜면 설정, 요금제, 장표 크게 보기 같은 손대지 않은 화면도 다크 모드로 보인다(짜임은 지금 그대로)."
+  ],
+  "notDone": [
+    "카메라, 장표 크게 보기, 발표 노트, 설정, 요금제, 온보딩, 공유 확장, 위젯은 새 짜임으로 바꾸지 않았다(다크로만 보인다).",
+    "Mac 과 Vision Pro 는 빌드만 통과시켰고 실행해 화면을 보지 못했다. Mac 은 이 기기의 서명 프로파일이 맞지 않아 서명 없이 컴파일만 했다.",
+    "설정 ▸ 앞으로 만들 기능에 스위치가 실제로 그려지는지, 손으로 켜고 끌 때 화면이 바로 바뀌는지는 화면으로 확인하지 못했다(실행 인자로만 켰다).",
+    "고대비 모드, 큰 글자, 다른 언어, 펼친 아이폰 듀오, 합치기 고르는 중, 빈 목록, 한 바퀴 끝 화면은 찍지 않았다.",
+    "실기기로는 확인하지 않았다(시뮬레이터만)."
+  ],
+  "builds": {
+    "iOS 시뮬레이터 (iPhone 17e, iPad A16)": "성공",
+    "Mac Catalyst": "서명 없이(CODE_SIGNING_ALLOWED=NO) 성공. 서명 빌드는 프로비저닝 프로파일 문제로 실패(코드와 무관)",
+    "visionOS 시뮬레이터": "성공"
+  },
+  "tests": "SlideSnap 스킴 34개 모두 통과, 실패 0 (iPhone 17e 시뮬레이터)",
+  "defaultUnchangedCheck": "같은 시뮬레이터, 같은 데이터로 origin/main 빌드와 스위치 끈 빌드를 찍어 픽셀 비교: 목록 차이 0, 강의 한 통과 검색은 최대 1/255, 공부하기는 위 유리 단추 가장자리 669픽셀만 달랐다(같은 빌드를 두 번 찍어도 달라지는 곳).",
+  "shots": [
+    "after-new-list-light.png", "after-new-list-dark.png",
+    "after-new-roll-light.png", "after-new-roll-dark.png",
+    "after-new-study-light.png", "after-new-study-dark.png",
+    "after-default-list.png", "after-default-roll.png", "after-default-study.png",
+    "ipad-new-list-light.png", "ipad-new-study-light.png", "ipad-default-list.png",
+    "extra-new-search-light.png", "extra-new-settings-light.png", "extra-default-search.png", "extra-default-settings.png",
+    "ref-main-list.png", "ref-main-roll.png", "ref-main-study.png", "ref-main-search.png"
+  ]
+}
