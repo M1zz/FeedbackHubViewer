@@ -2,9 +2,11 @@
 //  QualityBoard.swift
 //  FeedbackHubViewer
 //
-//  홈의 세 번째 얼굴 — "쓰는 사람이 겪는 것이 멀쩡한가". 앱마다 안정성 · 실행 속도 · 멈춤 ·
-//  만족도 · 지원 응답 · 핵심 기능 · 온보딩 · 기기 테스트 · 커버리지를 기준과 견주고,
-//  가장 나쁜 항목이 종합이 된다. 나쁜 앱부터. 종합은 내가 일해서 바꿀 수 있는 칸만 따른다(`decidesGrade`).
+//  홈의 세 번째 얼굴 — 품질을 두 쪽으로 나눠 본다(`AppQuality.Side`).
+//    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩 — 쓰는 사람의 기기에서 온 숫자
+//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 디자인 철학 · 접근성 색 · 커버리지 — 내가 일하면 바뀌는 숫자
+//  두 쪽의 적신호는 성격이 달라 섞어 세지 않는다. 맨 위 두 칸이 쪽마다 나쁨 · 주의를 따로 세고, 고른 쪽의
+//  항목과 등급만 카드에 보인다. 그 쪽에서 가장 나쁜 항목이 카드의 등급이다(`decidesGrade` 가 아닌 칸은 참고).
 //
 //  같은 앱이 여러 애플 플랫폼(iOS · macOS · watchOS · visionOS · tvOS)을 지원하면 **플랫폼마다 카드가
 //  따로**다 — 테스트를 플랫폼마다 따로 하게. 기기 테스트 · 커버리지는 그 플랫폼의 결과, 나머지는 앱 전체.
@@ -26,6 +28,9 @@ struct QualityBoard: View {
     @EnvironmentObject private var keywords: KeywordStore
     @ObservedObject private var icons = StoreIcons.shared
     @State private var filter: AppQuality.Grade?
+    /// 지금 보는 쪽.
+    @AppStorage("quality-side") private var sideName = AppQuality.Side.felt.rawValue
+    private var side: AppQuality.Side { AppQuality.Side(rawValue: sideName) ?? .felt }
     /// nil 이면 모든 플랫폼.
     @State private var platformFilter: String?
     /// 켜면 카드마다 열 항목을 다 적는다. 끄면 손볼 항목만.
@@ -34,9 +39,10 @@ struct QualityBoard: View {
     private var apps: [String] { SectionMetrics.keywordProjects(store) }
 
     var body: some View {
-        let all = QualityInputs(store: store, keywords: keywords).ranked(apps)
+        let side = side
+        let all = AppQuality.rank(QualityInputs(store: store, keywords: keywords).cards(apps), by: side)
         let ranked = platformFilter.map { p in all.filter { $0.input.platform == p } } ?? all
-        let shown = filter.map { grade in ranked.filter { $0.grade == grade } } ?? ranked
+        let shown = filter.map { grade in ranked.filter { $0.grade(side) == grade } } ?? ranked
 
         VStack(alignment: .leading, spacing: 16) {
             conclusion(ranked)
@@ -59,7 +65,7 @@ struct QualityBoard: View {
 
     /// 가장 나쁜 항목을 고칠 칸으로.
     private func section(for app: AppQuality) -> FeedbackStore.ProjectSection {
-        switch app.worst?.dimension {
+        switch app.worst(side)?.dimension {
         case .stability?: return .crashes
         case .rating?: return .reviews
         case .support?: return .feedback
@@ -70,30 +76,56 @@ struct QualityBoard: View {
 
     // MARK: - 결론
 
+    /// 두 쪽을 나란히 — 쪽마다 나쁨 · 주의를 따로 세고 먼저 볼 앱을 적는다. 누르면 그 쪽을 본다.
     private func conclusion(_ ranked: [AppQuality]) -> some View {
-        let counts = Dictionary(grouping: ranked, by: \.grade).mapValues(\.count)
-        let parts = [AppQuality.Grade.bad, .warning, .good].compactMap { grade in
-            counts[grade].map { "\(grade.label) \($0)개" }
-        }
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(parts.isEmpty ? "아직 품질을 잴 만한 숫자가 모이지 않았습니다." : parts.joined(separator: " · ") + " (앱 · 플랫폼마다 한 장)")
-                .font(.title3.weight(.semibold))
-            if let first = ranked.first, first.grade == .bad, let worst = first.worst {
-                Label("먼저 볼 앱: \(first.input.name)\(first.input.platformCount > 1 ? " (\(first.input.platform))" : "") — \(worst.dimension.rawValue) \(worst.value)",
-                      systemImage: "exclamationmark.triangle.fill")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if counts[.good] != nil || counts[.warning] != nil {
-                Label("나쁨인 앱이 없습니다. 잘하고 있습니다.", systemImage: "checkmark.circle.fill")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.green)
-                    .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .top, spacing: HubGrid.spacing) {
+            ForEach(AppQuality.Side.allCases) { each in
+                sideTile(each, ranked: ranked)
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
+    }
+
+    private func sideTile(_ each: AppQuality.Side, ranked: [AppQuality]) -> some View {
+        let isOn = each == side
+        let counts = Dictionary(grouping: ranked, by: { $0.grade(each) }).mapValues(\.count)
+        let parts = [AppQuality.Grade.bad, .warning, .good].compactMap { grade in
+            counts[grade].map { "\(grade.label) \($0)" }
+        }
+        let first = AppQuality.rank(ranked, by: each).first
+        return Button {
+            sideName = each.rawValue
+            filter = nil
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(each.rawValue, systemImage: each.systemImage)
+                    .font(.headline)
+                Text(parts.isEmpty ? "아직 잴 숫자가 없습니다" : parts.joined(separator: " · "))
+                    .font(.title3.monospacedDigit().weight(.semibold))
+                if let first, first.grade(each) == .bad, let worst = first.worst(each) {
+                    Label("먼저 볼 앱: \(first.input.name)\(first.input.platformCount > 1 ? " (\(first.input.platform))" : "") — \(worst.dimension.rawValue) \(worst.value)",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.red)
+                } else if !parts.isEmpty {
+                    Label("나쁨인 앱이 없습니다", systemImage: "checkmark.circle.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.green)
+                }
+                Text(each.note)
+                    .font(.hubCaption)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 12).fill(isOn ? AnyShapeStyle(Color.accentColor.opacity(0.12)) : AnyShapeStyle(.quaternary.opacity(0.45))))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(isOn ? Color.accentColor : .clear, lineWidth: 1.5))
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityHint("이 쪽의 항목만 봅니다")
     }
 
     // MARK: - 거르기
@@ -143,7 +175,7 @@ struct QualityBoard: View {
                 HStack(spacing: 8) {
                     chip(nil, count: ranked.count)
                     ForEach(AppQuality.Grade.allCases) { grade in
-                        let count = ranked.filter { $0.grade == grade }.count
+                        let count = ranked.filter { $0.grade(side) == grade }.count
                         if count > 0 { chip(grade, count: count) }
                     }
                 }
@@ -204,21 +236,22 @@ struct QualityBoard: View {
                         isCompact: true)
                 }
                 Spacer(minLength: 4)
-                Tag(text: app.grade.label, tint: app.grade == .unknown ? nil : Self.tint(app.grade), isCompact: true)
+                Tag(text: app.grade(side).label, tint: app.grade(side) == .unknown ? nil : Self.tint(app.grade(side)), isCompact: true)
             }
-            let rows = showsAll ? app.scores : app.scores.filter { $0.grade == .bad || $0.grade == .warning }
+            let scores = app.scores(side)
+            let rows = showsAll ? scores : scores.filter { $0.grade == .bad || $0.grade == .warning }
             if !rows.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(rows) { score in row(score) }
                 }
             }
             if showsAll {
-                if app.input.platformCount > 1 {
+                if app.input.platformCount > 1, side == .tended {
                     Text("기기 테스트 · 커버리지는 \(app.input.platform) 결과, 나머지는 앱 전체")
                         .font(.body)
                         .foregroundStyle(.tertiary)
                 }
-            } else if let rest = Self.restLine(app, shown: rows.count) {
+            } else if let rest = Self.restLine(scores, shown: rows.count) {
                 Text(rest)
                     .font(.body)
                     .foregroundStyle(.tertiary)
@@ -233,9 +266,9 @@ struct QualityBoard: View {
     }
 
     /// 줄로 적지 않은 항목을 한 줄로 — "나머지 좋음 3 · 판정 전 4". 손볼 것이 없는 카드는 "나머지" 없이.
-    private static func restLine(_ app: AppQuality, shown: Int) -> String? {
-        let good = app.scores.filter { $0.grade == .good }.count
-        let unknown = app.scores.filter { $0.grade == .unknown }.count
+    private static func restLine(_ scores: [AppQuality.Score], shown: Int) -> String? {
+        let good = scores.filter { $0.grade == .good }.count
+        let unknown = scores.filter { $0.grade == .unknown }.count
         let parts = [good > 0 ? "좋음 \(good)" : nil, unknown > 0 ? "판정 전 \(unknown)" : nil].compactMap { $0 }
         guard !parts.isEmpty else { return nil }
         return (shown > 0 ? "나머지 " : "") + parts.joined(separator: " · ")
@@ -275,9 +308,12 @@ struct QualityBoard: View {
 
     private var standards: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 종합은 가장 나쁜 항목을 따르되, 내가 일해서 바꿀 수 있는 칸만 봅니다 — 만족도 · 온보딩 · 커버리지 · 디자인 철학 · 접근성 색은 참고입니다.")
-            ForEach(AppQuality.Dimension.allCases) { dimension in
-                Text("\(dimension.rawValue): \(dimension.standard)")
+            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 두 쪽으로 나눠 봅니다 — 사용자가 겪는 것은 쓰는 사람의 기기에서 온 숫자, 내가 가꿀 것은 내가 일하면 바로 바뀌는 숫자입니다. 카드의 등급은 고른 쪽에서 가장 나쁜 항목을 따릅니다. 커버리지 · 디자인 철학 · 접근성 색은 참고라 등급에 넣지 않습니다.")
+            ForEach(AppQuality.Side.allCases) { each in
+                Text(each.rawValue).fontWeight(.semibold).padding(.top, 4)
+                ForEach(AppQuality.Dimension.allCases.filter { $0.side == each }) { dimension in
+                    Text("\(dimension.rawValue): \(dimension.standard)")
+                }
             }
             Text("기기 테스트 · 커버리지는 scripts/device-qa.py · scripts/test-coverage.py 가 workspace/Auto/docs 에 쓴 결과입니다(맥이 그 폴더에서 읽어 아이폰에도 나눕니다). 플랫폼마다 따로 돌립니다 — iOS 는 연결한 아이폰, macOS 는 맥, watchOS · visionOS · tvOS 는 시뮬레이터. 커버리지는 참고로만 봅니다 — 카드의 등급에는 들어가지 않습니다.")
             Text("QA 체크는 QARotation 레포의 체크리스트 결과지(번들마다 가장 새 것)를 scripts/qa-checklist.py 가 workspace/Auto/docs 에 모은 것입니다. 스토어 버전보다 앞 버전의 실패는 이미 고쳤을 수 있어 주의로 둡니다.")
@@ -296,9 +332,12 @@ struct QualityInputs {
     let store: FeedbackStore
     let keywords: KeywordStore
 
-    /// 앱마다 · 플랫폼마다 한 장, 나쁜 것부터.
-    func ranked(_ apps: [String]) -> [AppQuality] {
-        AppQuality.rank(apps.flatMap { project in
+    /// 앱마다 · 플랫폼마다 한 장, 두 쪽을 합쳐 나쁜 것부터(조사 도구).
+    func ranked(_ apps: [String]) -> [AppQuality] { AppQuality.rank(cards(apps)) }
+
+    /// 앱마다 · 플랫폼마다 한 장. 줄은 세우지 않는다.
+    func cards(_ apps: [String]) -> [AppQuality] {
+        AppQuality.cards(apps.flatMap { project in
             let platforms = platforms(for: project)
             return platforms.map { input(project, platform: $0, platformCount: platforms.count) }
         })

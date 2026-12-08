@@ -45,11 +45,14 @@
 //
 //  모르는 것은 nil 이다. 표본이 모자라면 판정하지 않는다 — 0 이나 100% 로 채우지 않고,
 //  아는 수("설치 17대")나 무엇이 없는지("진단 안 옴")를 적고 채우는 방법을 한 줄 붙인다.
-//  종합은 가장 나쁜 항목을 따른다 — 평균을 내면 크래시 나는 앱이 다른 칸에 가려진다.
+//  등급은 가장 나쁜 항목을 따른다 — 평균을 내면 크래시 나는 앱이 다른 칸에 가려진다.
 //
-//  **등급은 내가 일해서 바꿀 수 있는 칸만 정한다**(2026-12-08) — 크래시를 고쳐 내고, 실행을 가볍게 하고,
-//  피드백에 답하고, 테스트 · QA 를 통과시키는 일. 별점과 온보딩 통과율은 쓰는 사람이 정하는 결과라
-//  줄과 색은 보이되 등급에는 넣지 않는다. 좋아지게 할 수는 있어도 좋음으로 만들 수는 없다.
+//  **품질은 두 쪽으로 나눠 본다**(`Side`, 2026-12-08) — 적신호의 성격이 달라 섞어 세지 않는다.
+//    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩. 쓰는 사람의 기기와 손에서 온 숫자다.
+//                      이미 사람에게 일어난 일이라, 고쳐서 다음 버전이 나가야 바뀐다.
+//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 디자인 철학 · 접근성 색 · 커버리지. 내 책상에서 재는 숫자다.
+//                      피드백에 답하고 테스트 · QA 를 통과시키면 오늘 바뀐다.
+//  카드의 등급은 쪽마다 따로다. 별점과 온보딩 통과율은 쓰는 사람이 정하는 결과라 겪는 쪽의 등급에만 들어간다.
 //
 //  판정은 화면과 떨어진 순수 함수다 — 같은 숫자면 같은 말이 나온다.
 //
@@ -259,10 +262,10 @@ struct AppQuality: Identifiable {
             case .stability: return "스토어 버전에서 — 좋음 99% 이상 · 나쁨 98.91% 아래. 끊긴 설치가 한 대뿐이고 크래시 보고가 없으면 좋음 (Instabug · Google Play vitals)"
             case .launch: return "좋음 0.4초 이하 · 나쁨 5초 이상. 개발 빌드로 잰 값은 그 사이면 판정 안 함 (Apple WWDC19 · Google Play vitals)"
             case .hang: return "시간당 좋음 1초 아래 · 나쁨 5초 이상 (허브 기준, Apple 은 문턱 미공개)"
-            case .rating: return "좋음 4.5 이상 · 나쁨 4.0 아래 (업계 관례, 쓰는 사람이 정하는 값이라 등급에는 안 넣음)"
+            case .rating: return "좋음 4.5 이상 · 나쁨 4.0 아래 (업계 관례)"
             case .support: return "좋음 90% 이상 · 나쁨 50% 아래 (허브 기준)"
             case .core: return "그 버전에 크래시나 버그 보고가 있을 때만 — 앞 버전에선 오던 핵심 행동이 0명이면 나쁨 · 문턱 넘게 줄면 주의 (허브 기준)"
-            case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준, 쓰는 사람이 정하는 값이라 등급에는 안 넣음)"
+            case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준)"
             case .deviceTest: return "플랫폼마다 따로 — 좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 테스트 실패 · 주의 그 플랫폼용 빌드 못 함 (허브 기준)"
             case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나 고쳤지만 다시 매기지 않음 (허브 기준)"
             case .philosophy: return "\"중복 없이, 가장 심플하게\" 점검 — 좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 (허브 기준, 등급에는 안 넣음)"
@@ -318,32 +321,17 @@ struct AppQuality: Identifiable {
         scores = Dimension.allCases.map { Self.score($0, input) }
     }
 
-    /// 나쁜 앱부터, 같은 등급이면 나쁜 항목이 많은 앱, 쓰는 사람이 많은 앱부터.
-    static func rank(_ inputs: [Input]) -> [AppQuality] {
-        inputs.map(AppQuality.init).sorted {
-            if $0.grade != $1.grade { return $0.grade < $1.grade }
-            return $0.comesBefore($1)
-        }
-    }
+    /// 한 장씩 만든다. 줄은 화면이 쪽을 골라 세운다(`rank(_:by:)`).
+    static func cards(_ inputs: [Input]) -> [AppQuality] { inputs.map(AppQuality.init) }
 
-    /// 한 쪽만 보고 다시 줄 세운다.
-    static func rank(_ apps: [AppQuality], by side: Side) -> [AppQuality] {
-        apps.sorted {
-            if $0.grade(side) != $1.grade(side) { return $0.grade(side) < $1.grade(side) }
-            if $0.badCount(side) != $1.badCount(side) { return $0.badCount(side) > $1.badCount(side) }
-            return $0.comesBefore($1)
-        }
-    }
-
-    private func comesBefore(_ other: AppQuality) -> Bool {
-        do {
-            let (a, b) = (self, other)
-            return Self.tieBreak(a, b)
-        }
-    }
-
-    private static func tieBreak(_ a: AppQuality, _ b: AppQuality) -> Bool {
-        _ = [a, b].sorted {
+    /// 그 쪽에서 나쁜 앱부터, 같은 등급이면 나쁜 항목이 많은 앱, 쓰는 사람이 많은 앱부터.
+    /// `side` 가 nil 이면 두 쪽을 합친 등급으로(조사 도구).
+    static func rank(_ apps: [AppQuality], by side: Side? = nil) -> [AppQuality] {
+        func grade(_ app: AppQuality) -> Grade { side.map(app.grade) ?? app.grade }
+        func bad(_ app: AppQuality) -> Int { side.map(app.badCount) ?? Side.allCases.map(app.badCount).reduce(0, +) }
+        return apps.sorted {
+            if grade($0) != grade($1) { return grade($0) < grade($1) }
+            if bad($0) != bad($1) { return bad($0) > bad($1) }
             if $0.input.active7 != $1.input.active7 { return $0.input.active7 > $1.input.active7 }
             if $0.input.name != $1.input.name { return $0.input.name < $1.input.name }
             return (Platform.order.firstIndex(of: $0.input.platform) ?? 9) < (Platform.order.firstIndex(of: $1.input.platform) ?? 9)

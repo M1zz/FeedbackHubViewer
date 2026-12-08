@@ -31,6 +31,7 @@ enum QualityCensus {
                 "name": app.input.name,
                 "platform": app.input.platform,
                 "grade": app.grade.label,
+                "sides": Dictionary(uniqueKeysWithValues: AppQuality.Side.allCases.map { ($0.rawValue, app.grade($0).label) }),
                 "scores": Dictionary(uniqueKeysWithValues: app.scores.map { score in
                     (score.dimension.rawValue, ["grade": score.grade.label, "value": score.value, "basis": score.basis ?? ""])
                 }),
