@@ -50,7 +50,7 @@
 //  **품질은 두 쪽으로 나눠 본다**(`Side`, 2026-12-08) — 적신호의 성격이 달라 섞어 세지 않는다.
 //    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩. 쓰는 사람의 기기와 손에서 온 숫자다.
 //                      이미 사람에게 일어난 일이라, 고쳐서 다음 버전이 나가야 바뀐다.
-//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 디자인 철학 · 접근성 색 · 커버리지.
+//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지.
 //                      내 책상에서 재는 숫자다.
 //                      피드백에 답하고 테스트 · QA 를 통과시키면 오늘 바뀐다.
 //  카드의 등급은 쪽마다 따로다. 별점과 온보딩 통과율은 쓰는 사람이 정하는 결과라 겪는 쪽의 등급에만 들어간다.
@@ -171,6 +171,8 @@ struct AppQuality: Identifiable {
         var design: DesignAudit?
         /// `scripts/service-maturity.py` 가 매긴 기본 · 권장 피처. 안 돌렸거나 포트폴리오에 없는 앱이면 nil.
         var maturity: ServiceMaturity?
+        /// `scripts/buyer-odds.py` 가 옮긴 "누가 왜 돈을 낼까" 예상. 포트폴리오에 예상이 없는 앱이면 nil.
+        var buyers: BuyerOdds?
         /// `scripts/test-coverage.py` 가 모은 이 플랫폼의 커버리지(`TestCoverage.on`). 안 돌렸으면 nil.
         var coverage: TestCoverage?
         /// `scripts/qa-checklist.py` 가 모은 QA 체크리스트 결과. 매긴 적이 없으면 nil.
@@ -222,7 +224,7 @@ struct AppQuality: Identifiable {
         var note: String {
             switch self {
             case .felt: return "쓰는 사람의 기기에서 온 숫자 — 안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩"
-            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 디자인 철학 · 접근성 색 · 커버리지"
+            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지"
             }
         }
     }
@@ -239,6 +241,7 @@ struct AppQuality: Identifiable {
         case checklist = "QA 체크"
         case basics = "기본 피처"
         case recommended = "권장 피처"
+        case buyers = "낼 이유"
         case philosophy = "디자인 철학"
         case palette = "접근성 색"
         case coverage = "커버리지"
@@ -249,7 +252,7 @@ struct AppQuality: Identifiable {
         var side: Side {
             switch self {
             case .stability, .launch, .hang, .rating, .core, .onboarding: return .felt
-            case .support, .deviceTest, .checklist, .basics, .recommended, .philosophy, .palette, .coverage: return .tended
+            case .support, .deviceTest, .checklist, .basics, .recommended, .buyers, .philosophy, .palette, .coverage: return .tended
             }
         }
 
@@ -262,7 +265,7 @@ struct AppQuality: Identifiable {
         var decidesGrade: Bool {
             switch self {
             case .stability, .launch, .hang, .rating, .core, .onboarding, .support, .deviceTest, .checklist, .basics: return true
-            case .recommended, .philosophy, .palette, .coverage: return false
+            case .recommended, .buyers, .philosophy, .palette, .coverage: return false
             }
         }
 
@@ -280,6 +283,7 @@ struct AppQuality: Identifiable {
             case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나 고쳤지만 다시 매기지 않음 (허브 기준)"
             case .basics: return "모든 앱이 갖출 것 — 좋음 빠진 것 0개 · 주의 1~2개 · 나쁨 3개 이상 (app-portfolio 서비스 숙성도의 기본 등급)"
             case .recommended: return "기본 다음 차례로 갖출 것 — 좋음 80% 이상 · 나쁨 50% 아래 (app-portfolio 서비스 숙성도의 권장 등급, 등급에는 안 넣음)"
+            case .buyers: return "쓰게 된 사람이 결제까지 갈까 — 높음 좋음 · 중간 주의 · 낮음 나쁨 (app-portfolio \"누가 왜 돈을 낼까\" 의 예상, 측정이 아니라 등급에는 안 넣음)"
             case .philosophy: return "\"중복 없이, 가장 심플하게\" 점검 — 좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 (허브 기준, 등급에는 안 넣음)"
             case .palette: return "색마다 라이트 · 다크 · 고대비 값 — 나쁨 흰 바탕 4.5:1 이 안 되는 시스템 색 글자 (WCAG 1.4.3, 등급에는 안 넣음)"
             case .coverage: return "좋음 75% 이상 · 나쁨 60% 아래 (Google Testing Blog 2020)"
@@ -299,6 +303,7 @@ struct AppQuality: Identifiable {
             case .checklist: return "list.bullet.clipboard"
             case .basics: return "checklist.checked"
             case .recommended: return "list.star"
+            case .buyers: return "wonsign.circle"
             case .philosophy: return "scissors"
             case .palette: return "circle.lefthalf.filled"
             case .coverage: return "checklist"
@@ -465,6 +470,8 @@ struct AppQuality: Identifiable {
             return basicsScore(input.maturity)
         case .recommended:
             return recommendedScore(input.maturity)
+        case .buyers:
+            return buyersScore(input.buyers)
         case .philosophy:
             return philosophyScore(input.design)
         case .palette:
@@ -669,6 +676,20 @@ struct AppQuality: Identifiable {
                      value: "\(Int((rate * 100).rounded()))%",
                      basis: (["\(tier.total)개 중 \(tier.have)개"] + areas.prefix(3).map { "\($0.key) \($0.value.count)" }).joined(separator: " · "),
                      detail: areas.isEmpty ? nil : "빠진 권장 피처\n" + areas.map { "\($0.key): " + $0.value.map(\.name).joined(separator: ", ") }.joined(separator: "\n"))
+    }
+
+    /// 낼 이유 — 예상이다. 줄에는 손볼 곳을 적는다: 낮으면 무엇을 바꾸면 낼지, 아니면 안 낼 이유.
+    private static func buyersScore(_ buyers: BuyerOdds?) -> Score {
+        guard let buyers else {
+            return pending(.buyers, value: "예상 없음", hint: "app-portfolio 의 scripts/buyers.json 에 적고 scripts/buyer-odds.py 를 돌리면 보입니다")
+        }
+        let grade: Grade = buyers.odds == .high ? .good : (buyers.odds == .mid ? .warning : .bad)
+        let lines = [("낼 사람", buyers.who), ("니즈", buyers.need), ("지갑을 여는 순간", buyers.when), ("왜 내나", buyers.why),
+                     ("안 낼 이유", buyers.doubt), ("바꾸면 낼 것", buyers.fix)]
+            .compactMap { title, text in text.map { "\(title): \($0)" } }
+        return Score(dimension: .buyers, grade: grade, value: "가능성 \(buyers.odds.label)",
+                     basis: buyers.fix.map { "바꿀 것 — \($0)" } ?? buyers.doubt.map { "안 낼 이유 — \($0)" },
+                     detail: lines.joined(separator: "\n"))
     }
 
     private static func paletteScore(_ design: DesignAudit?) -> Score {

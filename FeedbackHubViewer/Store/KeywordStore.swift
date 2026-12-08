@@ -75,6 +75,8 @@ final class KeywordStore: ObservableObject {
     @Published var designAudits: [String: DesignAudit] = [:]
     /// 같은 폴더의 `docs/service-maturity.json` — 번들 id(소문자) → 갖춘 기본 · 권장 피처(`ServiceMaturity.swift`).
     @Published var serviceMaturity: [String: ServiceMaturity] = [:]
+    /// 같은 폴더의 `docs/buyer-odds.json` — 번들 id(소문자) → 누가 왜 돈을 낼지의 예상(`BuyerOdds.swift`).
+    @Published var buyerOdds: [String: BuyerOdds] = [:]
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).

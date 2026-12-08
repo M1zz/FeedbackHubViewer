@@ -44,6 +44,7 @@ extension KeywordStore {
     nonisolated static let qaTodoFile = "qa-todo"
     nonisolated static let designAuditFile = "design-audit"
     nonisolated static let serviceMaturityFile = "service-maturity"
+    nonisolated static let buyerOddsFile = "buyer-odds"
     nonisolated static let appPlatformsFile = "app-platforms"
 
     /// 별점은 하루에 크게 움직이지 않는다.
@@ -69,6 +70,8 @@ extension KeywordStore {
         if designAudits != designs { designAudits = designs }
         let maturity = ServiceMaturity.load(CacheFile.url(Self.serviceMaturityFile).flatMap { try? Data(contentsOf: $0) })
         if serviceMaturity != maturity { serviceMaturity = maturity }
+        let buyers = BuyerOdds.load(CacheFile.url(Self.buyerOddsFile).flatMap { try? Data(contentsOf: $0) })
+        if buyerOdds != buyers { buyerOdds = buyers }
         let platforms = AppPlatforms.load(CacheFile.url(Self.appPlatformsFile).flatMap { try? Data(contentsOf: $0) })
         if appPlatforms != platforms { appPlatforms = platforms }
     }
