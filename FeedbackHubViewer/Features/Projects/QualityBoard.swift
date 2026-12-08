@@ -4,7 +4,7 @@
 //
 //  홈의 세 번째 얼굴 — "쓰는 사람이 겪는 것이 멀쩡한가". 앱마다 안정성 · 실행 속도 · 멈춤 ·
 //  만족도 · 지원 응답 · 핵심 기능 · 온보딩 · 기기 테스트 · 커버리지를 기준과 견주고,
-//  가장 나쁜 항목이 종합이 된다. 나쁜 앱부터.
+//  가장 나쁜 항목이 종합이 된다. 나쁜 앱부터. 종합은 내가 일해서 바꿀 수 있는 칸만 따른다(`decidesGrade`).
 //
 //  같은 앱이 여러 애플 플랫폼(iOS · macOS · watchOS · visionOS · tvOS)을 지원하면 **플랫폼마다 카드가
 //  따로**다 — 테스트를 플랫폼마다 따로 하게. 기기 테스트 · 커버리지는 그 플랫폼의 결과, 나머지는 앱 전체.
@@ -275,14 +275,14 @@ struct QualityBoard: View {
 
     private var standards: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 종합은 가장 나쁜 항목을 따릅니다.")
+            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 종합은 가장 나쁜 항목을 따르되, 내가 일해서 바꿀 수 있는 칸만 봅니다 — 만족도 · 온보딩 · 커버리지 · 디자인 철학 · 접근성 색은 참고입니다.")
             ForEach(AppQuality.Dimension.allCases) { dimension in
                 Text("\(dimension.rawValue): \(dimension.standard)")
             }
             Text("기기 테스트 · 커버리지는 scripts/device-qa.py · scripts/test-coverage.py 가 workspace/Auto/docs 에 쓴 결과입니다(맥이 그 폴더에서 읽어 아이폰에도 나눕니다). 플랫폼마다 따로 돌립니다 — iOS 는 연결한 아이폰, macOS 는 맥, watchOS · visionOS · tvOS 는 시뮬레이터. 커버리지는 참고로만 봅니다 — 카드의 등급에는 들어가지 않습니다.")
             Text("QA 체크는 QARotation 레포의 체크리스트 결과지(번들마다 가장 새 것)를 scripts/qa-checklist.py 가 workspace/Auto/docs 에 모은 것입니다. 스토어 버전보다 앞 버전의 실패는 이미 고쳤을 수 있어 주의로 둡니다.")
             Text("핵심 기능은 릴리즈 건강의 핵심 행동(스펙 coreAction, 없으면 통계에서 고른 가치 행동), 온보딩은 지난 30일 새 설치가 onboarding_completed · _skipped 같은 이벤트를 보냈는지입니다.")
-            Text("안정성은 설치가 판정할 만큼 모인 가장 새 버전(그 버전의 전 기간 설치), 성능은 다섯 대가 모인 가장 새 버전이고 없으면 최근 30일 모든 버전, 만족도는 모든 나라 가게의 별점을 합친 것, 지원 응답은 최근 90일 중 받은 지 3일 지난 피드백입니다.")
+            Text("안정성은 스토어에 나가 있는 버전(그 버전의 전 기간 설치 — 지난 버전의 기록은 고칠 수 없어 재지 않습니다), 성능은 다섯 대가 모인 가장 새 버전이고 없으면 최근 30일 모든 버전, 만족도는 모든 나라 가게의 별점을 합친 것, 지원 응답은 최근 90일 중 받은 지 3일 지난 피드백입니다.")
         }
         .font(.body)
         .foregroundStyle(.tertiary)
@@ -325,7 +325,7 @@ struct QualityInputs {
         input.platformCount = platformCount
         input.active7 = store.usage(for: project).activeInstalls7
 
-        input.stability = store.qualityStability(for: project)
+        input.stability = store.qualityStability(for: project, liveVersion: keywords.storeApp(for: project)?.version)
 
         let versions = store.releaseHealth(for: project).map { $0.recent.isEmpty ? [$0.latest] : $0.recent } ?? []
         let pooled = recentPerformance(project)

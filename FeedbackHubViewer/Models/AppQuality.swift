@@ -7,9 +7,11 @@
 //  틀은 ISO/IEC 25010(소프트웨어 제품 품질 모델)의 특성 중 허브가 숫자를 가진 것만 고른다.
 //  문턱은 공개된 기준이 있으면 그것을, 없으면 그렇다고 적고 허브 기준을 쓴다.
 //
-//    안정성   (25010 신뢰성)        크래시 없는 설치 비율
+//    안정성   (25010 신뢰성)        스토어에 나가 있는 버전의 크래시 없는 설치 비율
 //             좋음 ≥ 99%            Instabug 안정성 보고서 권장(crash-free users > 99%)
 //             나쁨 < 98.91%         Google Play Android vitals "나쁜 동작" 문턱 — 사용자 체감 크래시율 1.09%
+//             지난 버전의 기록은 고칠 수 없어 재지 않는다. 끊긴 설치가 한 대뿐이고 그 버전에 크래시 보고도
+//             없으면 좋음 — 고칠 자리가 없다(전원이 나갔거나 시스템이 정리한 한 번일 수 있다)
 //    실행 속도 (25010 성능 효율성)   첫 화면까지 걸린 시간(MetricKit, 가운데 값)
 //             좋음 ≤ 400ms          Apple WWDC19 "Optimizing App Launch" 의 목표
 //             나쁨 ≥ 5s             Google Play Android vitals "과도한 콜드 스타트"
@@ -41,7 +43,11 @@
 //
 //  모르는 것은 nil 이다. 표본이 모자라면 판정하지 않는다 — 0 이나 100% 로 채우지 않고,
 //  아는 수("설치 17대")나 무엇이 없는지("진단 안 옴")를 적고 채우는 방법을 한 줄 붙인다.
-//  종합은 가장 나쁜 항목을 따른다 — 평균을 내면 크래시 나는 앱이 별점으로 가려진다.
+//  종합은 가장 나쁜 항목을 따른다 — 평균을 내면 크래시 나는 앱이 다른 칸에 가려진다.
+//
+//  **등급은 내가 일해서 바꿀 수 있는 칸만 정한다**(2026-12-08) — 크래시를 고쳐 내고, 실행을 가볍게 하고,
+//  피드백에 답하고, 테스트 · QA 를 통과시키는 일. 별점과 온보딩 통과율은 쓰는 사람이 정하는 결과라
+//  줄과 색은 보이되 등급에는 넣지 않는다. 좋아지게 할 수는 있어도 좋음으로 만들 수는 없다.
 //
 //  판정은 화면과 떨어진 순수 함수다 — 같은 숫자면 같은 말이 나온다.
 //
@@ -205,22 +211,29 @@ struct AppQuality: Identifiable {
         case coverage = "커버리지"
         var id: String { rawValue }
 
-        /// 카드의 등급을 정하는 칸인가. 커버리지는 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
+        /// 카드의 등급을 정하는 칸인가 — 내가 일해서 좋음으로 바꿀 수 있는 칸만이다.
+        /// 만족도(별점) · 온보딩(통과율)은 쓰는 사람이 정하는 결과라 참고로만 본다.
+        /// 커버리지도 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
         /// 카드마다 "나쁨" 이 서서, 정말 손볼 칸(안정성 · 멈춤 · 테스트 실패)이 그 뒤에 묻혔다(2026-12-04).
         /// 줄과 색은 그대로 보인다.
         /// 디자인 철학 · 접근성 색도 같다 — 거의 모든 앱에 남은 곳이 있어, 등급에 넣으면 모든 카드가 주의가 된다.
-        var decidesGrade: Bool { self != .coverage && self != .philosophy && self != .palette }
+        var decidesGrade: Bool {
+            switch self {
+            case .stability, .launch, .hang, .support, .core, .deviceTest, .checklist: return true
+            case .rating, .onboarding, .philosophy, .palette, .coverage: return false
+            }
+        }
 
         /// 기준 한 줄 — 화면의 각 줄에 작게.
         var standard: String {
             switch self {
-            case .stability: return "좋음 99% 이상 · 나쁨 98.91% 아래 (Instabug · Google Play vitals)"
+            case .stability: return "스토어 버전에서 — 좋음 99% 이상 · 나쁨 98.91% 아래. 끊긴 설치가 한 대뿐이고 크래시 보고가 없으면 좋음 (Instabug · Google Play vitals)"
             case .launch: return "좋음 0.4초 이하 · 나쁨 5초 이상 (Apple WWDC19 · Google Play vitals)"
             case .hang: return "시간당 좋음 1초 아래 · 나쁨 5초 이상 (허브 기준, Apple 은 문턱 미공개)"
-            case .rating: return "좋음 4.5 이상 · 나쁨 4.0 아래 (업계 관례)"
+            case .rating: return "좋음 4.5 이상 · 나쁨 4.0 아래 (업계 관례, 쓰는 사람이 정하는 값이라 등급에는 안 넣음)"
             case .support: return "좋음 90% 이상 · 나쁨 50% 아래 (허브 기준)"
             case .core: return "그 버전에 크래시나 버그 보고가 있을 때만 — 앞 버전에선 오던 핵심 행동이 0명이면 나쁨 · 문턱 넘게 줄면 주의 (허브 기준)"
-            case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준)"
+            case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준, 쓰는 사람이 정하는 값이라 등급에는 안 넣음)"
             case .deviceTest: return "플랫폼마다 따로 — 좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 테스트 실패 · 주의 그 플랫폼용 빌드 못 함 (허브 기준)"
             case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나 고쳤지만 다시 매기지 않음 (허브 기준)"
             case .philosophy: return "\"중복 없이, 가장 심플하게\" 점검 — 좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 (허브 기준, 등급에는 안 넣음)"
@@ -297,9 +310,12 @@ struct AppQuality: Identifiable {
                 return pending(dimension, value: "진단 안 옴",
                                hint: "\(stability.version) 설치 \(stability.installs)대 · 크래시 · MetricKit 진단을 보내면 잽니다")
             }
-            let basis = ["\(stability.version) 버전", stability.isEstimate ? "크래시 보고로 어림" : nil].compactMap { $0 }
+            // 한 대의 한 번은 고칠 자리가 없다 — 크래시 보고(콜스택)가 있거나 두 대부터 문제로 본다.
+            let isLone = stability.troubled == 1 && stability.crashReports == 0
+            let basis = ["\(stability.version) 버전", stability.isEstimate ? "크래시 보고로 어림" : nil,
+                         isLone ? "끊긴 설치 한 대 · 크래시 보고 없음" : nil].compactMap { $0 }
             return Score(dimension: dimension,
-                         grade: higherIsBetter(rate, good: Standard.crashFreeGood, bad: Standard.crashFreeBad),
+                         grade: isLone ? .good : higherIsBetter(rate, good: Standard.crashFreeGood, bad: Standard.crashFreeBad),
                          value: String(format: "%.2f%%", rate * 100), basis: basis.joined(separator: " · "))
         case .launch:
             guard let ms = input.launchMs else {
@@ -465,28 +481,40 @@ struct AppQuality: Identifiable {
         /// 크래시 없는 설치 비율. 설치가 문턱 아래이거나 크래시를 셀 진단이 없으면 nil.
         var rate: Double?
         var isEstimate = false
+        /// 곤란을 겪은 설치 수(끊긴 실행을 보낸 설치, 어림이면 크래시 보고 수)와 그 버전의 크래시 보고 수.
+        var troubled = 0
+        var crashReports = 0
     }
 
-    /// 크래시 없는 설치 — 설치가 `minInstalls` 넘게 모인 가장 새 버전에서. 그런 버전이 없으면
-    /// 설치가 가장 많이 모인 버전의 수만 돌려준다(판정 전). 사용 기록이 아예 없으면 nil.
+    /// 크래시 없는 설치 — **스토어에 나가 있는 버전**(`liveVersion`)에서. 지난 버전의 기록은 이제 고칠 수 없어
+    /// 등급에 쓰지 않는다(옛 버전의 한 대 때문에 나쁨이던 앱이 있었다, 2026-12-08). 스토어 버전을 모르면
+    /// 설치가 `minInstalls` 넘게 모인 가장 새 버전. 설치가 문턱 아래면 수만 돌려준다(판정 전).
+    /// 사용 기록이 아예 없으면 nil.
     ///
     /// 버전별 설치는 일 버킷과 함께 쌓는 전 기간 집계(`UsageRollups.versionTallies`)다. 14일 원본
     /// 이벤트로 세면 버전을 자주 내는 작은 앱은 어느 버전도 문턱에 못 닿았다(14일에 50대가 써도 버전마다 15대).
     /// 불안정 이벤트를 믿을 수 있으면 그 설치를 빼고, 아니면 그 버전의 크래시 보고 한 건을 한 설치로 보고
     /// 어림한다(아래 한계). `crashReports` 가 nil 이면 진단을 한 번도 안 보낸 앱 — 크래시 0건은 모르는 것이다.
-    static func stability(tallies: [String: UsageVersionTally], minInstalls: Int,
+    static func stability(tallies: [String: UsageVersionTally], liveVersion: String? = nil, minInstalls: Int,
                           stabilityKnown: (String) -> Bool, crashReports: [String: Int]?) -> Stability? {
         func installs(_ version: String) -> Int { tallies[version]?.installs.count ?? 0 }
+        guard !tallies.isEmpty else { return nil }
         let newest = tallies.keys.sorted { ReleaseHealth.isOlder($1, than: $0) }
-        guard let version = newest.first(where: { installs($0) >= minInstalls }), let tally = tallies[version] else {
-            return newest.max { installs($0) < installs($1) }
-                .map { Stability(version: $0, installs: installs($0), minInstalls: minInstalls) }
+        // "5.1" 과 "5.1.0" 은 같은 버전이다 — 집계에 적힌 이름으로 맞춘다.
+        let live = liveVersion.map { live in
+            newest.first { !ReleaseHealth.isOlder($0, than: live) && !ReleaseHealth.isOlder(live, than: $0) } ?? live
         }
-        var result = Stability(version: version, installs: tally.installs.count, minInstalls: minInstalls)
+        guard let version = live ?? newest.first(where: { installs($0) >= minInstalls })
+                ?? newest.max(by: { installs($0) < installs($1) }) else { return nil }
+        var result = Stability(version: version, installs: installs(version), minInstalls: minInstalls)
+        guard let tally = tallies[version], result.installs >= minInstalls else { return result }
         let count = Double(tally.installs.count)
+        result.crashReports = crashReports?[version] ?? 0
         if stabilityKnown(version) {
+            result.troubled = tally.unstable.count
             result.rate = (count - Double(tally.unstable.count)) / count
         } else if let crashReports {
+            result.troubled = crashReports[version] ?? 0
             result.rate = max(0, 1 - Double(crashReports[version] ?? 0) / count)
             result.isEstimate = true
         }

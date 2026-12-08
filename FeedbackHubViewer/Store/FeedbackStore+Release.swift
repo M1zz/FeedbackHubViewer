@@ -45,7 +45,7 @@ extension FeedbackStore {
     }
 
     /// 품질 탭의 안정성 — 버전별 전 기간 집계에서(`AppQuality.stability`). 안정화 지표와 같은 재료다.
-    func qualityStability(for project: String) -> AppQuality.Stability? {
+    func qualityStability(for project: String, liveVersion: String? = nil) -> AppQuality.Stability? {
         let spec = releaseSpec(for: project) ?? .fallback
         let everSeen = Set(eventTallies(for: project).keys.map {
             String($0.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)[0])
@@ -57,7 +57,7 @@ extension FeedbackStore {
             let resolve = ReleaseHealth.versionResolver(for: diagnostics)
             crashReports = Dictionary(grouping: diagnostics.filter { $0.kind == "crash" }, by: resolve).mapValues(\.count)
         }
-        return AppQuality.stability(tallies: rollups.versionTallies[project] ?? [:],
+        return AppQuality.stability(tallies: rollups.versionTallies[project] ?? [:], liveVersion: liveVersion,
                                     minInstalls: spec.thresholds.minInstallsForVerdict,
                                     stabilityKnown: { spec.trustsStability(of: $0, everSeen: everSeen) },
                                     crashReports: crashReports)
