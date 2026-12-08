@@ -140,6 +140,7 @@ extension KeywordStore {
                                  (QAChecklistReport.relativePath, KeywordStore.qaChecklistFile),
                                  (QATodoReport.relativePath, KeywordStore.qaTodoFile),
                                  (DesignAuditReport.relativePath, KeywordStore.designAuditFile),
+                                 (ServiceMaturity.relativePath, KeywordStore.serviceMaturityFile),
                                  (AppPlatforms.relativePath, KeywordStore.appPlatformsFile)] {
                 if let data = try? Data(contentsOf: folder.appendingPathComponent(path)) {
                     CacheFile.mirror(data, named: name)

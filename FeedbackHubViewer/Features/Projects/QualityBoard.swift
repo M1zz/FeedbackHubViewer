@@ -4,7 +4,7 @@
 //
 //  홈의 세 번째 얼굴 — 품질을 두 쪽으로 나눠 본다(`AppQuality.Side`).
 //    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩 — 쓰는 사람의 기기에서 온 숫자
-//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 디자인 철학 · 접근성 색 · 커버리지 — 내가 일하면 바뀌는 숫자
+//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 디자인 철학 · 접근성 색 · 커버리지 — 내가 일하면 바뀌는 숫자
 //  두 쪽의 적신호는 성격이 달라 섞어 세지 않는다. 맨 위 두 칸이 쪽마다 나쁨 · 주의를 따로 세고, 고른 쪽의
 //  항목과 등급만 카드에 보인다. 그 쪽에서 가장 나쁜 항목이 카드의 등급이다(`decidesGrade` 가 아닌 칸은 참고).
 //
@@ -70,7 +70,7 @@ struct QualityBoard: View {
         case .rating?: return .reviews
         case .support?: return .feedback
         case .onboarding?: return .stats
-        case .launch?, .hang?, .core?, .deviceTest?, .checklist?, .philosophy?, .palette?, .coverage?, nil: return .release
+        case .launch?, .hang?, .core?, .deviceTest?, .checklist?, .basics?, .recommended?, .philosophy?, .palette?, .coverage?, nil: return .release
         }
     }
 
@@ -294,7 +294,7 @@ struct QualityBoard: View {
             Spacer(minLength: 0)
         }
         .font(.body)
-        .help(score.dimension.standard)
+        .help([score.detail, score.dimension.standard].compactMap { $0 }.joined(separator: "\n\n"))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(score.dimension.rawValue) \(score.value), \(score.grade.label)")
     }
@@ -308,7 +308,7 @@ struct QualityBoard: View {
 
     private var standards: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 두 쪽으로 나눠 봅니다 — 사용자가 겪는 것은 쓰는 사람의 기기에서 온 숫자, 내가 가꿀 것은 내가 일하면 바로 바뀌는 숫자입니다. 카드의 등급은 고른 쪽에서 가장 나쁜 항목을 따릅니다. 커버리지 · 디자인 철학 · 접근성 색은 참고라 등급에 넣지 않습니다.")
+            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 두 쪽으로 나눠 봅니다 — 사용자가 겪는 것은 쓰는 사람의 기기에서 온 숫자, 내가 가꿀 것은 내가 일하면 바로 바뀌는 숫자입니다. 카드의 등급은 고른 쪽에서 가장 나쁜 항목을 따릅니다. 권장 피처 · 커버리지 · 디자인 철학 · 접근성 색은 참고라 등급에 넣지 않습니다.")
             ForEach(AppQuality.Side.allCases) { each in
                 Text(each.rawValue).fontWeight(.semibold).padding(.top, 4)
                 ForEach(AppQuality.Dimension.allCases.filter { $0.side == each }) { dimension in
@@ -317,6 +317,7 @@ struct QualityBoard: View {
             }
             Text("기기 테스트 · 커버리지는 scripts/device-qa.py · scripts/test-coverage.py 가 workspace/Auto/docs 에 쓴 결과입니다(맥이 그 폴더에서 읽어 아이폰에도 나눕니다). 플랫폼마다 따로 돌립니다 — iOS 는 연결한 아이폰, macOS 는 맥, watchOS · visionOS · tvOS 는 시뮬레이터. 커버리지는 참고로만 봅니다 — 카드의 등급에는 들어가지 않습니다.")
             Text("QA 체크는 QARotation 레포의 체크리스트 결과지(번들마다 가장 새 것)를 scripts/qa-checklist.py 가 workspace/Auto/docs 에 모은 것입니다. 스토어 버전보다 앞 버전의 실패는 이미 고쳤을 수 있어 주의로 둡니다.")
+            Text("기본 피처 · 권장 피처는 app-portfolio 의 서비스 숙성도 체크리스트로 scripts/service-maturity.py 가 매긴 것입니다(--sync 를 붙이면 소스를 다시 읽어 잽니다). 기본은 모든 앱이 갖출 것이라 빠진 것이 있으면 먼저 할 일이고, 권장은 그다음 차례입니다. 줄에 마우스를 올리면 빠진 것이 다 보입니다.")
             Text("핵심 기능은 릴리즈 건강의 핵심 행동(스펙 coreAction, 없으면 통계에서 고른 가치 행동), 온보딩은 지난 30일 새 설치가 onboarding_completed · _skipped 같은 이벤트를 보냈는지입니다.")
             Text("안정성은 스토어에 나가 있는 버전(그 버전의 전 기간 설치 — 지난 버전의 기록은 고칠 수 없어 재지 않습니다), 성능은 다섯 대가 모인 가장 새 버전이고 없으면 최근 30일 모든 버전, 만족도는 모든 나라 가게의 별점을 합친 것, 지원 응답은 최근 90일 중 받은 지 3일 지난 피드백입니다.")
         }
@@ -406,6 +407,7 @@ struct QualityInputs {
         input.hasOnboarding = spec?.hasOnboarding ?? true
         input.coverage = keywords.testCoverage[project.lowercased()]?.on(platform)
         input.design = keywords.designAudits[project.lowercased()]
+        input.maturity = keywords.serviceMaturity[project.lowercased()]
 
         // 아이패드는 아이폰과 같은 바이너리 — 따로 돌린 결과가 없으면 iOS 결과로 잰다.
         input.deviceTest = keywords.deviceTests[DeviceTestReport.key(project, platform)]

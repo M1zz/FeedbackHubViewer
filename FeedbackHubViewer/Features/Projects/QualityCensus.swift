@@ -84,6 +84,10 @@ enum QualityCensus {
                 .map { String($0.dropFirst(key.count + 1)) }.sorted(),
             "coveragePlatforms": keywords.testCoverage[key].map { ($0.byPlatform.map { Array($0.keys) } ?? []).sorted() } ?? NSNull(),
             "qaChecklist": keywords.qaChecklists[key] != nil,
+            "maturity": keywords.serviceMaturity[key].map {
+                ["base": "\($0.base.have)/\($0.base.total)", "recommended": "\($0.recommended.have)/\($0.recommended.total)",
+                 "missingBase": $0.base.missing.map(\.name)] as [String: Any]
+            } ?? NSNull(),
             "designAudit": keywords.designAudits[key].map {
                 ["onboarding": $0.onboarding, "left": $0.left.map { $0.high + $0.mid } ?? NSNull(),
                  "paletteIssues": $0.paletteIssues, "stage": $0.stage?.rawValue ?? NSNull()] as [String: Any]

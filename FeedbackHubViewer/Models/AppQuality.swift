@@ -50,7 +50,8 @@
 //  **품질은 두 쪽으로 나눠 본다**(`Side`, 2026-12-08) — 적신호의 성격이 달라 섞어 세지 않는다.
 //    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩. 쓰는 사람의 기기와 손에서 온 숫자다.
 //                      이미 사람에게 일어난 일이라, 고쳐서 다음 버전이 나가야 바뀐다.
-//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 디자인 철학 · 접근성 색 · 커버리지. 내 책상에서 재는 숫자다.
+//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 디자인 철학 · 접근성 색 · 커버리지.
+//                      내 책상에서 재는 숫자다.
 //                      피드백에 답하고 테스트 · QA 를 통과시키면 오늘 바뀐다.
 //  카드의 등급은 쪽마다 따로다. 별점과 온보딩 통과율은 쓰는 사람이 정하는 결과라 겪는 쪽의 등급에만 들어간다.
 //
@@ -78,6 +79,10 @@ struct AppQuality: Identifiable {
         static let onboardingBad = 0.5
         static let coverageGood = 0.75
         static let coverageBad = 0.6
+        /// 기본 피처가 이만큼 빠지면 나쁨 — 한두 개는 곧 채울 일, 셋부터는 서비스의 바닥이 비었다(허브 기준).
+        static let basicsBadMissing = 3
+        static let recommendedGood = 0.8
+        static let recommendedBad = 0.5
         /// 핵심 행동이 0명이 된 것을 우연이 아니라고 볼 문턱.
         static let coreSilenceChance = 0.05
 
@@ -164,6 +169,8 @@ struct AppQuality: Identifiable {
         var hasOnboarding = true
         /// `scripts/design-audit.py` 가 레포를 읽어 모은 것 — 온보딩 화면이 있는가, 디자인 철학 · 색 점검. 안 돌렸으면 nil.
         var design: DesignAudit?
+        /// `scripts/service-maturity.py` 가 매긴 기본 · 권장 피처. 안 돌렸거나 포트폴리오에 없는 앱이면 nil.
+        var maturity: ServiceMaturity?
         /// `scripts/test-coverage.py` 가 모은 이 플랫폼의 커버리지(`TestCoverage.on`). 안 돌렸으면 nil.
         var coverage: TestCoverage?
         /// `scripts/qa-checklist.py` 가 모은 QA 체크리스트 결과. 매긴 적이 없으면 nil.
@@ -215,7 +222,7 @@ struct AppQuality: Identifiable {
         var note: String {
             switch self {
             case .felt: return "쓰는 사람의 기기에서 온 숫자 — 안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩"
-            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 지원 응답 · 기기 테스트 · QA 체크 · 디자인 철학 · 접근성 색 · 커버리지"
+            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 디자인 철학 · 접근성 색 · 커버리지"
             }
         }
     }
@@ -230,6 +237,8 @@ struct AppQuality: Identifiable {
         case onboarding = "온보딩"
         case deviceTest = "기기 테스트"
         case checklist = "QA 체크"
+        case basics = "기본 피처"
+        case recommended = "권장 피처"
         case philosophy = "디자인 철학"
         case palette = "접근성 색"
         case coverage = "커버리지"
@@ -240,19 +249,20 @@ struct AppQuality: Identifiable {
         var side: Side {
             switch self {
             case .stability, .launch, .hang, .rating, .core, .onboarding: return .felt
-            case .support, .deviceTest, .checklist, .philosophy, .palette, .coverage: return .tended
+            case .support, .deviceTest, .checklist, .basics, .recommended, .philosophy, .palette, .coverage: return .tended
             }
         }
 
         /// 그 쪽의 등급을 정하는 칸인가. 쓰는 사람이 겪는 쪽은 모든 칸이 정한다(별점 · 온보딩 통과도 겪는 것이다).
+        /// 기본 피처는 정한다 — 모든 앱이 갖출 것이라 빠진 것이 곧 먼저 할 일이다. 권장 피처는 그다음 차례라 참고다.
         /// 가꿀 쪽에서 커버리지는 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
         /// 카드마다 "나쁨" 이 서서, 정말 손볼 칸(테스트 실패 · 밀린 답장)이 그 뒤에 묻혔다(2026-12-04).
         /// 줄과 색은 그대로 보인다.
         /// 디자인 철학 · 접근성 색도 같다 — 거의 모든 앱에 남은 곳이 있어, 등급에 넣으면 모든 카드가 주의가 된다.
         var decidesGrade: Bool {
             switch self {
-            case .stability, .launch, .hang, .rating, .core, .onboarding, .support, .deviceTest, .checklist: return true
-            case .philosophy, .palette, .coverage: return false
+            case .stability, .launch, .hang, .rating, .core, .onboarding, .support, .deviceTest, .checklist, .basics: return true
+            case .recommended, .philosophy, .palette, .coverage: return false
             }
         }
 
@@ -268,6 +278,8 @@ struct AppQuality: Identifiable {
             case .onboarding: return "새 설치 중 좋음 80% 이상 · 나쁨 50% 아래가 통과 (허브 기준)"
             case .deviceTest: return "플랫폼마다 따로 — 좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 테스트 실패 · 주의 그 플랫폼용 빌드 못 함 (허브 기준)"
             case .checklist: return "좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나 고쳤지만 다시 매기지 않음 (허브 기준)"
+            case .basics: return "모든 앱이 갖출 것 — 좋음 빠진 것 0개 · 주의 1~2개 · 나쁨 3개 이상 (app-portfolio 서비스 숙성도의 기본 등급)"
+            case .recommended: return "기본 다음 차례로 갖출 것 — 좋음 80% 이상 · 나쁨 50% 아래 (app-portfolio 서비스 숙성도의 권장 등급, 등급에는 안 넣음)"
             case .philosophy: return "\"중복 없이, 가장 심플하게\" 점검 — 좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 (허브 기준, 등급에는 안 넣음)"
             case .palette: return "색마다 라이트 · 다크 · 고대비 값 — 나쁨 흰 바탕 4.5:1 이 안 되는 시스템 색 글자 (WCAG 1.4.3, 등급에는 안 넣음)"
             case .coverage: return "좋음 75% 이상 · 나쁨 60% 아래 (Google Testing Blog 2020)"
@@ -285,6 +297,8 @@ struct AppQuality: Identifiable {
             case .onboarding: return "figure.walk.arrival"
             case .deviceTest: return "iphone.gen3"
             case .checklist: return "list.bullet.clipboard"
+            case .basics: return "checklist.checked"
+            case .recommended: return "list.star"
             case .philosophy: return "scissors"
             case .palette: return "circle.lefthalf.filled"
             case .coverage: return "checklist"
@@ -299,6 +313,8 @@ struct AppQuality: Identifiable {
         let value: String
         /// 값이 어디서 왔나 — "5.2 버전" · "별점 120개".
         let basis: String?
+        /// 줄에 다 못 적은 것 — 마우스를 올리면 보인다(빠진 피처 전부).
+        var detail: String? = nil
         var id: String { dimension.rawValue }
     }
 
@@ -445,6 +461,10 @@ struct AppQuality: Identifiable {
                          grade: higherIsBetter(share, good: Standard.onboardingGood, bad: Standard.onboardingBad),
                          value: "\(Int((share * 100).rounded()))%",
                          basis: "새 설치 \(onboarding.newInstalls)대 중 \(onboarding.passed)대\(skipped)")
+        case .basics:
+            return basicsScore(input.maturity)
+        case .recommended:
+            return recommendedScore(input.maturity)
         case .philosophy:
             return philosophyScore(input.design)
         case .palette:
@@ -621,6 +641,36 @@ struct AppQuality: Identifiable {
     }
 
     /// 색 규칙에 어긋난 곳과, 새 색 시안이 어디까지 갔는지.
+    private static let maturityHint = "scripts/service-maturity.py 를 돌리면 잽니다 (app-portfolio 에 있는 앱만)"
+
+    /// 기본 피처 — 빠진 것이 곧 먼저 할 일이라 수보다 이름을 적는다.
+    private static func basicsScore(_ maturity: ServiceMaturity?) -> Score {
+        guard let base = maturity?.base, base.total > 0 else {
+            return pending(.basics, value: "안 잼", hint: maturityHint)
+        }
+        let missing = base.missing.map(\.name)
+        guard !missing.isEmpty else {
+            return Score(dimension: .basics, grade: .good, value: "다 갖춤", basis: "\(base.total)개")
+        }
+        return Score(dimension: .basics, grade: missing.count >= Standard.basicsBadMissing ? .bad : .warning,
+                     value: "빠진 것 \(missing.count)개", basis: missing.joined(separator: " · "),
+                     detail: "빠진 기본 피처: " + missing.joined(separator: ", "))
+    }
+
+    /// 권장 피처 — 많아서 비율로 보고, 가장 많이 빠진 묶음부터 적는다.
+    private static func recommendedScore(_ maturity: ServiceMaturity?) -> Score {
+        guard let tier = maturity?.recommended, let rate = tier.rate else {
+            return pending(.recommended, value: "안 잼", hint: maturityHint)
+        }
+        let areas = Dictionary(grouping: tier.missing, by: \.area)
+            .sorted { $0.value.count != $1.value.count ? $0.value.count > $1.value.count : $0.key < $1.key }
+        return Score(dimension: .recommended,
+                     grade: higherIsBetter(rate, good: Standard.recommendedGood, bad: Standard.recommendedBad),
+                     value: "\(Int((rate * 100).rounded()))%",
+                     basis: (["\(tier.total)개 중 \(tier.have)개"] + areas.prefix(3).map { "\($0.key) \($0.value.count)" }).joined(separator: " · "),
+                     detail: areas.isEmpty ? nil : "빠진 권장 피처\n" + areas.map { "\($0.key): " + $0.value.map(\.name).joined(separator: ", ") }.joined(separator: "\n"))
+    }
+
     private static func paletteScore(_ design: DesignAudit?) -> Score {
         guard let design else {
             return pending(.palette, value: "안 잼", hint: "scripts/design-audit.py 를 돌리면 잽니다")
