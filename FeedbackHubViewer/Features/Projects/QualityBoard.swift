@@ -30,7 +30,9 @@ struct QualityBoard: View {
     @State private var filter: AppQuality.Grade?
     /// 지금 보는 쪽.
     @AppStorage("quality-side") private var sideName = AppQuality.Side.felt.rawValue
-    private var side: AppQuality.Side { AppQuality.Side(rawValue: sideName) ?? .felt }
+    private var side: AppQuality.Side { fixedSide ?? AppQuality.Side(rawValue: sideName) ?? .felt }
+    /// 한 쪽만 보는 자리("내가 가꿀 것" 칸)에서는 쪽을 고르는 두 칸을 그리지 않는다.
+    var fixedSide: AppQuality.Side?
     /// nil 이면 모든 플랫폼.
     @State private var platformFilter: String?
     /// 켜면 카드마다 열 항목을 다 적는다. 끄면 손볼 항목만.
@@ -45,7 +47,7 @@ struct QualityBoard: View {
         let shown = filter.map { grade in ranked.filter { $0.grade(side) == grade } } ?? ranked
 
         VStack(alignment: .leading, spacing: 16) {
-            conclusion(ranked)
+            if fixedSide == nil { conclusion(ranked) }
             platformBar(all)
             filterBar(ranked)
             LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
@@ -70,7 +72,8 @@ struct QualityBoard: View {
         case .rating?: return .reviews
         case .support?: return .feedback
         case .onboarding?: return .stats
-        case .launch?, .hang?, .core?, .deviceTest?, .checklist?, .basics?, .recommended?, .buyers?, .philosophy?, .palette?, .coverage?, nil: return .release
+        case .deviceTest?, .checklist?, .basics?, .recommended?, .buyers?, .philosophy?, .palette?, .coverage?: return .tended
+        case .launch?, .hang?, .core?, nil: return side == .tended ? .tended : .release
         }
     }
 
@@ -213,7 +216,7 @@ struct QualityBoard: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    private static func tint(_ grade: AppQuality.Grade) -> Color {
+    static func tint(_ grade: AppQuality.Grade) -> Color {
         switch grade {
         case .good: return .green
         case .warning: return .orange

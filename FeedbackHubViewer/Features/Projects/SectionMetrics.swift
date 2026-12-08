@@ -27,11 +27,26 @@ struct SectionMetrics {
     final class Memo {
         var badges: [String: Badge?] = [:]
         var signatures: [String: [String: String]] = [:]
+        var quality: [AppQuality]?
     }
 
     /// 키워드 뱃지가 보는 앱 — 뱃지 · 열어 봄 · 모두 읽기가 같은 앱들을 봐야 센 것이 지워진다.
     static func keywordProjects(_ store: FeedbackStore) -> [String] {
         store.allProjectKeys.filter { $0 != Feedback.unclassifiedProject && !store.isExcluded($0) }
+    }
+
+    /// 모든 앱의 품질 카드 — 이 값 하나를 그리는 동안 한 번만 만든다.
+    var tendedCards: [AppQuality] {
+        if let cached = memo.quality { return cached }
+        let cards = QualityInputs(store: store, keywords: keywords).cards(Self.keywordProjects(store))
+        memo.quality = cards
+        return cards
+    }
+
+    /// 한 앱의 가꿀 쪽 항목. 플랫폼이 여럿이면 같은 항목은 가장 나쁜 것 하나만.
+    func tendedScores(_ project: String?) -> [AppQuality.Score] {
+        let all = tendedCards.filter { $0.input.project == project }.flatMap { $0.scores(.tended) }
+        return Dictionary(grouping: all, by: \.dimension).values.compactMap { $0.min { $0.grade < $1.grade } }
     }
 
     static func memoKey(_ section: FeedbackStore.ProjectSection, _ project: String?) -> String {
@@ -206,6 +221,9 @@ struct SectionMetrics {
         case .crashes:
             let summary = store.crashSummary(for: project)
             return then(summary.last7Days, summary.total)
+        case .tended:
+            let scores = tendedScores(project)
+            return then(scores.filter { $0.grade == .bad }.count, scores.filter { $0.grade == .warning }.count)
         case .storeAnalytics: return priorityScores[project] ?? -1
         case .purchases:
             // 최근 결제 건수 — 상품 수는 손댈 곳을 말하지 않는다.
@@ -240,6 +258,12 @@ struct SectionMetrics {
             if case .ready(let funnel)? = purchases.funnels[project]?.value { return funnel.total.firstDownloads }
             return 0
         case .crashes: return store.crashSummary(for: project).total
+        // 한 앱이면 손볼 항목(나쁨 · 주의) 수, 전체면 가꿀 쪽이 나쁨인 앱 수.
+        case .tended:
+            guard project != nil else {
+                return Set(tendedCards.filter { $0.grade(.tended) == .bad }.map(\.input.project)).count
+            }
+            return tendedScores(project).filter { $0.grade == .bad || $0.grade == .warning }.count
         case .keywords: return keywords.standings(for: project).filter(\.isRanked).count
         case .charts:
             // 한 앱이면 차트에 든 나라 수, 전체면 어디든 차트에 든 앱 수.
@@ -292,6 +316,9 @@ struct SectionMetrics {
         case .acquisition:
             guard project != nil else { return count > 0 ? "앱 \(count)개" : "리포트 없음" }
             return count > 0 ? "30일 \(AppFormat.count(count))건" : "다운로드 없음"
+        case .tended:
+            guard project != nil else { return count > 0 ? "나쁨 \(count)개 앱" : "나쁨 없음" }
+            return count > 0 ? "손볼 것 \(count)개" : "손볼 것 없음"
         case .crashes:
             guard count > 0 else { return "없음" }
             let recent = store.crashSummary(for: project).last7Days
@@ -410,6 +437,14 @@ struct SectionMetrics {
             guard let project else { return "앱마다 어디서 새는지" }
             guard let map = AcquisitionCatalog.map(for: project) else { return "어디서 와서 어디서 새나 · App Store Connect 리포트로" }
             return "쓰는 길 \(map.activeChannels.count)개" + (map.asOf.map { " · 지도 \($0) 기준" } ?? "")
+        case .tended:
+            guard project != nil else {
+                let grades = Dictionary(grouping: tendedCards, by: { $0.grade(.tended) }).mapValues(\.count)
+                return "내가 일하면 바로 바뀌는 것 · 나쁨 \(grades[.bad] ?? 0) · 주의 \(grades[.warning] ?? 0)"
+            }
+            let scores = tendedScores(project)
+            let bad = scores.filter { $0.grade == .bad }.map(\.dimension.rawValue)
+            return bad.isEmpty ? "내가 일하면 바로 바뀌는 것 · 나쁨 없음" : "먼저 손볼 것: " + bad.joined(separator: " · ")
         case .crashes:
             let summary = store.crashSummary(for: project)
             guard !summary.isEmpty else { return "올라온 진단 없음" }

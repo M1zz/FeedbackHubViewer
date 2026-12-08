@@ -261,7 +261,7 @@ struct FeatureRow: View {
                 .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(section.rawValue)
+                Text(section.listTitle)
                     .font(.body)
                     .fontWeight(isSelected ? .semibold : .regular)
                 Text(detail)

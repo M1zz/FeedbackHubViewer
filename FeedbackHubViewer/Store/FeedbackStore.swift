@@ -59,6 +59,9 @@ final class FeedbackStore: ObservableObject {
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
         case crashes = "진단"
+        /// 내가 일하면 바로 바뀌는 품질 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 낼 이유 …
+        /// (`AppQuality.Side.tended`, `QualityTendedView`). 릴리즈 · 진단은 사용자가 겪는 쪽이다.
+        case tended = "내가 가꿀 것"
         /// App Store search — the only section that reads something other than
         /// the CloudKit hub (see `KeywordStore`). It sits here because it is
         /// still one thing you look at *inside* a project, which is what this
@@ -91,9 +94,11 @@ final class FeedbackStore: ObservableObject {
         ///  - 통계 ← 스토어 분석: 설치 · 사용과 스토어 쪽 숫자.
         ///  - 유입 ← 키워드 · 차트: 사람들이 어떻게 앱을 찾아오나.
         ///  - 앱 내 구입 ← 선물 코드, 설계 ← 경험.
-        /// 릴리즈와 진단은 따로 선다 — 하나는 버전의 판정, 하나는 크래시 자체라 오가며 보는 일이 잦다.
+        ///  - 릴리즈 ← 진단: 둘 다 사용자가 겪는 것이라 목록에는 "사용자가 겪는 것" 한 줄로 선다(`listTitle`).
+        ///    그 옆에 "내가 가꿀 것" 이 따로 선다 — 품질 탭의 두 쪽(`AppQuality.Side`)과 같은 이름이다.
         var host: ProjectSection {
             switch self {
+            case .crashes: .release
             case .storeAnalytics: .stats
             case .keywords, .charts: .acquisition
             case .giftCodes: .purchases
@@ -102,6 +107,8 @@ final class FeedbackStore: ObservableObject {
             }
         }
         var isHost: Bool { host == self }
+        /// 기능 목록에 서는 이름. 릴리즈 칸은 진단과 묶여 "사용자가 겪는 것" 으로 선다 — 탭 이름은 그대로 릴리즈 · 진단.
+        var listTitle: String { self == .release ? AppQuality.Side.felt.rawValue : rawValue }
         /// 한 칸에 사는 탭들 — 집 칸이 먼저.
         var members: [ProjectSection] {
             let host = host
@@ -117,7 +124,7 @@ final class FeedbackStore: ObservableObject {
             switch self {
             case .inbox, .news: .today
             case .feedback, .reviews: .voice
-            case .crashes, .release: .quality
+            case .crashes, .release, .tended: .quality
             case .stats, .acquisition, .keywords, .charts, .storeAnalytics: .growth
             case .purchases, .giftCodes: .revenue
             case .marketing: .marketing
@@ -171,6 +178,7 @@ final class FeedbackStore: ObservableObject {
             case .acquisition: return "point.3.connected.trianglepath.dotted"
             case .storeAnalytics: return "chart.xyaxis.line"
             case .crashes: return "exclamationmark.triangle"
+            case .tended: return AppQuality.Side.tended.systemImage
             case .keywords: return "magnifyingglass"
             case .charts: return "list.number"
             case .purchases: return "creditcard"

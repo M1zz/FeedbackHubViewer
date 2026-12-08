@@ -46,6 +46,7 @@ struct SectionRefresh {
         case .acquisition: "유입 새로고침"
         case .storeAnalytics: "스토어 분석 새로고침"
         case .crashes: "진단 새로고침"
+        case .tended: "점검 결과 다시 읽기"
         case .keywords: "키워드 순위 확인"
         case .charts: "차트 순위 새로고침"
         case .purchases: "앱 내 구입 새로고침"
@@ -70,6 +71,7 @@ struct SectionRefresh {
         case .acquisition: project == nil ? "App Store 에 있는 모든 앱의 노출 · 전환 · 경로" : "노출 · 전환 · 스토어 문구 · 링크 출처"
         case .storeAnalytics: project == nil ? "분석 리포트가 있는 앱 목록" : "스토어 분석 리포트"
         case .crashes: "진단"
+        case .tended: "피드백 · 테스트 · QA 체크 · 피처 점검 · 낼 이유 결과 파일"
         case .keywords: "오늘 아직 확인 안 한 키워드 순위"
         case .charts: "나라마다 인기 차트 순위"
         case .purchases: project == nil ? "판매 · 모든 앱의 상품" : "판매 · 상품 · 노출 · 전환"
@@ -86,7 +88,7 @@ struct SectionRefresh {
         switch section {
         case .inbox:
             return store.isRefreshing || appKeys.contains { connect.reviewFeeds[$0]?.isLoading == true }
-        case .feedback, .stats, .crashes:
+        case .feedback, .stats, .crashes, .tended:
             return store.isRefreshing
         case .release:
             return store.isRefreshing || project.map { connect.reviewFeeds[$0]?.isLoading == true } == true
@@ -170,6 +172,10 @@ struct SectionRefresh {
             }
         case .crashes:
             await store.load(.crashes)
+        case .tended:
+            // 지원 응답은 피드백에서, 나머지는 레포 폴더의 결과 파일에서 온다.
+            keywords.reloadRepoKeywords()
+            await store.load(.feedback)
         case .keywords:
             keywords.check(bundleIds: store.allProjectKeys)
         case .charts:

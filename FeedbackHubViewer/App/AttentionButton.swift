@@ -105,7 +105,7 @@ struct AttentionButton: View {
                             }
                         }
                         ForEach(entries) { entry in
-                            row(image: entry.badge.systemImage, tint: entry.badge.tint, title: entry.host.rawValue,
+                            row(image: entry.badge.systemImage, tint: entry.badge.tint, title: entry.host.listTitle,
                                 detail: entry.badge.name, count: entry.badge.count) {
                                 go(section: entry.host, project: nil)
                             }
