@@ -344,6 +344,7 @@ struct QualityInputs {
             input.launchMs = perf.launchMs
             input.hangPerHour = perf.hangPerHour
             input.performanceVersion = "\(measuredOn) 기기에서 잼 · \(perf.samples)번"
+            input.performanceIsLab = true
         } else if let pooled {
             // 몇 장은 왔다 — 판정은 않고 가운데 값만 보인다.
             input.launchMs = pooled.launchMs

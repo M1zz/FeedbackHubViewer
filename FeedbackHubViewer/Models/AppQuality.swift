@@ -13,6 +13,8 @@
 //             지난 버전의 기록은 고칠 수 없어 재지 않는다. 끊긴 설치가 한 대뿐이고 그 버전에 크래시 보고도
 //             없으면 좋음 — 고칠 자리가 없다(전원이 나갔거나 시스템이 정리한 한 번일 수 있다)
 //    실행 속도 (25010 성능 효율성)   첫 화면까지 걸린 시간(MetricKit, 가운데 값)
+//             사용자 기기 값이 없으면 연결한 기기에서 개발 빌드로 잰 값 — 실제보다 느려, 좋음(실행) · 멈춤 없음만 읽고
+//             그 밖은 판정하지 않는다
 //             좋음 ≤ 400ms          Apple WWDC19 "Optimizing App Launch" 의 목표
 //             나쁨 ≥ 5s             Google Play Android vitals "과도한 콜드 스타트"
 //    멈춤     (25010 성능 효율성)    앞에 떠 있던 한 시간에 멈춘 초(Xcode Organizer 의 hang rate)
@@ -137,6 +139,8 @@ struct AppQuality: Identifiable {
         var performanceVersion: String?
         /// 표본이 모자라 판정하지 않는 성능 값인가(MetricKit 1~4장의 가운데 값).
         var performanceTooFew = false
+        /// 사용자 기기 값이 아니라 연결한 기기에서 개발 빌드로 잰 실험실 값인가(`scripts/device-perf.py`).
+        var performanceIsLab = false
         var rating: Double?
         var ratingCount = 0
         /// 별점을 모은 나라 수. 0 이면 한 가게(한국)만 본 값.
@@ -196,6 +200,23 @@ struct AppQuality: Identifiable {
         }
     }
 
+    /// 품질의 두 쪽 — 적신호의 성격이 다르다. 겪는 쪽은 이미 사람에게 일어난 일이고(고쳐서 다음 버전이
+    /// 나가야 바뀐다), 가꿀 쪽은 내가 오늘 일하면 바뀐다.
+    enum Side: String, CaseIterable, Identifiable {
+        case felt = "사용자가 겪는 것"
+        case tended = "내가 가꿀 것"
+        var id: String { rawValue }
+
+        var systemImage: String { self == .felt ? "person.2" : "leaf" }
+        /// 한 줄 설명 — 고르는 칸 아래에.
+        var note: String {
+            switch self {
+            case .felt: return "쓰는 사람의 기기에서 온 숫자 — 안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩"
+            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 지원 응답 · 기기 테스트 · QA 체크 · 디자인 철학 · 접근성 색 · 커버리지"
+            }
+        }
+    }
+
     enum Dimension: String, CaseIterable, Identifiable {
         case stability = "안정성"
         case launch = "실행 속도"
@@ -211,16 +232,24 @@ struct AppQuality: Identifiable {
         case coverage = "커버리지"
         var id: String { rawValue }
 
-        /// 카드의 등급을 정하는 칸인가 — 내가 일해서 좋음으로 바꿀 수 있는 칸만이다.
-        /// 만족도(별점) · 온보딩(통과율)은 쓰는 사람이 정하는 결과라 참고로만 본다.
-        /// 커버리지도 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
-        /// 카드마다 "나쁨" 이 서서, 정말 손볼 칸(안정성 · 멈춤 · 테스트 실패)이 그 뒤에 묻혔다(2026-12-04).
+        /// 이 칸이 어느 쪽 신호인가. 쓰는 사람의 기기와 손에서 온 숫자는 `felt`,
+        /// 내 책상에서 재고 내가 일하면 바로 바뀌는 숫자는 `tended`.
+        var side: Side {
+            switch self {
+            case .stability, .launch, .hang, .rating, .core, .onboarding: return .felt
+            case .support, .deviceTest, .checklist, .philosophy, .palette, .coverage: return .tended
+            }
+        }
+
+        /// 그 쪽의 등급을 정하는 칸인가. 쓰는 사람이 겪는 쪽은 모든 칸이 정한다(별점 · 온보딩 통과도 겪는 것이다).
+        /// 가꿀 쪽에서 커버리지는 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
+        /// 카드마다 "나쁨" 이 서서, 정말 손볼 칸(테스트 실패 · 밀린 답장)이 그 뒤에 묻혔다(2026-12-04).
         /// 줄과 색은 그대로 보인다.
         /// 디자인 철학 · 접근성 색도 같다 — 거의 모든 앱에 남은 곳이 있어, 등급에 넣으면 모든 카드가 주의가 된다.
         var decidesGrade: Bool {
             switch self {
-            case .stability, .launch, .hang, .support, .core, .deviceTest, .checklist: return true
-            case .rating, .onboarding, .philosophy, .palette, .coverage: return false
+            case .stability, .launch, .hang, .rating, .core, .onboarding, .support, .deviceTest, .checklist: return true
+            case .philosophy, .palette, .coverage: return false
             }
         }
 
@@ -228,7 +257,7 @@ struct AppQuality: Identifiable {
         var standard: String {
             switch self {
             case .stability: return "스토어 버전에서 — 좋음 99% 이상 · 나쁨 98.91% 아래. 끊긴 설치가 한 대뿐이고 크래시 보고가 없으면 좋음 (Instabug · Google Play vitals)"
-            case .launch: return "좋음 0.4초 이하 · 나쁨 5초 이상 (Apple WWDC19 · Google Play vitals)"
+            case .launch: return "좋음 0.4초 이하 · 나쁨 5초 이상. 개발 빌드로 잰 값은 그 사이면 판정 안 함 (Apple WWDC19 · Google Play vitals)"
             case .hang: return "시간당 좋음 1초 아래 · 나쁨 5초 이상 (허브 기준, Apple 은 문턱 미공개)"
             case .rating: return "좋음 4.5 이상 · 나쁨 4.0 아래 (업계 관례, 쓰는 사람이 정하는 값이라 등급에는 안 넣음)"
             case .support: return "좋음 90% 이상 · 나쁨 50% 아래 (허브 기준)"
@@ -274,11 +303,15 @@ struct AppQuality: Identifiable {
     let scores: [Score]
     var id: String { "\(input.project)|\(input.platform)" }
 
-    /// 가장 나쁜 항목. 판정한 항목이 하나도 없으면 판정 전.
-    var grade: Grade { deciding.map(\.grade).min() ?? .unknown }
-    var worst: Score? { deciding.filter { $0.grade != .unknown }.min { $0.grade < $1.grade } }
-    var badCount: Int { deciding.filter { $0.grade == .bad }.count }
-    private var deciding: [Score] { scores.filter(\.dimension.decidesGrade) }
+    /// 두 쪽을 합친 것 — 가장 나쁜 항목. 조사 도구가 쓴다. 화면은 쪽마다 따로 본다.
+    var grade: Grade { Side.allCases.map(grade).min() ?? .unknown }
+
+    /// 그 쪽에서 가장 나쁜 항목. 판정한 항목이 하나도 없으면 판정 전.
+    func grade(_ side: Side) -> Grade { deciding(side).map(\.grade).min() ?? .unknown }
+    func worst(_ side: Side) -> Score? { deciding(side).filter { $0.grade != .unknown }.min { $0.grade < $1.grade } }
+    func badCount(_ side: Side) -> Int { deciding(side).filter { $0.grade == .bad }.count }
+    func scores(_ side: Side) -> [Score] { scores.filter { $0.dimension.side == side } }
+    private func deciding(_ side: Side) -> [Score] { scores(side).filter(\.dimension.decidesGrade) }
 
     init(_ input: Input) {
         self.input = input
@@ -289,7 +322,28 @@ struct AppQuality: Identifiable {
     static func rank(_ inputs: [Input]) -> [AppQuality] {
         inputs.map(AppQuality.init).sorted {
             if $0.grade != $1.grade { return $0.grade < $1.grade }
-            if $0.badCount != $1.badCount { return $0.badCount > $1.badCount }
+            return $0.comesBefore($1)
+        }
+    }
+
+    /// 한 쪽만 보고 다시 줄 세운다.
+    static func rank(_ apps: [AppQuality], by side: Side) -> [AppQuality] {
+        apps.sorted {
+            if $0.grade(side) != $1.grade(side) { return $0.grade(side) < $1.grade(side) }
+            if $0.badCount(side) != $1.badCount(side) { return $0.badCount(side) > $1.badCount(side) }
+            return $0.comesBefore($1)
+        }
+    }
+
+    private func comesBefore(_ other: AppQuality) -> Bool {
+        do {
+            let (a, b) = (self, other)
+            return Self.tieBreak(a, b)
+        }
+    }
+
+    private static func tieBreak(_ a: AppQuality, _ b: AppQuality) -> Bool {
+        _ = [a, b].sorted {
             if $0.input.active7 != $1.input.active7 { return $0.input.active7 > $1.input.active7 }
             if $0.input.name != $1.input.name { return $0.input.name < $1.input.name }
             return (Platform.order.firstIndex(of: $0.input.platform) ?? 9) < (Platform.order.firstIndex(of: $1.input.platform) ?? 9)
@@ -324,6 +378,8 @@ struct AppQuality: Identifiable {
             let value = ms < 1_000 ? "\(Int(ms.rounded()))ms" : String(format: "%.1f초", ms / 1_000)
             if input.performanceTooFew { return pending(dimension, value: value, hint: input.performanceVersion ?? "") }
             let grade: Grade = ms <= Standard.launchGoodMs ? .good : (ms >= Standard.launchBadMs ? .bad : .warning)
+            // 개발 빌드는 최적화가 꺼져 실제보다 느리다 — 좋음과 나쁨 사이의 값으로는 판정하지 않는다.
+            if input.performanceIsLab, grade == .warning { return pending(dimension, value: value, hint: labHint(input)) }
             return Score(dimension: dimension, grade: grade, value: value, basis: input.performanceVersion)
         case .hang:
             guard let hang = input.hangPerHour else {
@@ -335,6 +391,8 @@ struct AppQuality: Identifiable {
             let value = String(format: "시간당 %.1f초", hang)
             if input.performanceTooFew { return pending(dimension, value: value, hint: input.performanceVersion ?? "") }
             let grade: Grade = hang < Standard.hangGood ? .good : (hang >= Standard.hangBad ? .bad : .warning)
+            // 실험실 값은 켠 뒤 20초를 한 시간으로 늘린 것이라 0.3초 한 번이 시간당 56초가 된다 — 멈춤이 없을 때만 좋음으로 읽는다.
+            if input.performanceIsLab, grade != .good { return pending(dimension, value: value, hint: labHint(input)) }
             return Score(dimension: dimension, grade: grade, value: value, basis: input.performanceVersion)
         case .rating:
             guard let rating = input.rating, input.ratingCount > 0 else {
@@ -648,6 +706,10 @@ struct AppQuality: Identifiable {
     /// 판정 전. `value` 는 아는 수("설치 17대")나 무엇이 없는지("진단 안 옴"), `hint` 는 채우는 방법 한 줄.
     private static func pending(_ dimension: Dimension, value: String, hint: String) -> Score {
         Score(dimension: dimension, grade: .unknown, value: value, basis: hint)
+    }
+
+    private static func labHint(_ input: Input) -> String {
+        (input.performanceVersion.map { $0 + " · " } ?? "") + "개발 빌드 값 — 사용자 기기 값이 오면 판정"
     }
 
     private static let performanceHint = "MetricKit 진단이 오거나 scripts/device-perf.py 로 기기에서 재면 잽니다"
