@@ -33,6 +33,8 @@ PLATFORMS = [("iphoneos", "iOS"), ("macosx", "macOS"), ("watchos", "watchOS"), (
 PRODUCT_SUFFIX = {"iOS-device": "-iphoneos", "iOS-sim": "-iphonesimulator", "macOS": "",
                   "watchOS": "-watchsimulator", "visionOS": "-xrsimulator", "tvOS": "-appletvsimulator"}
 SIM_RUNTIME = {"iOS": "iOS", "watchOS": "watchOS", "visionOS": "xrOS", "tvOS": "tvOS"}
+# 맥판이 Mac Catalyst 인 (프로젝트, 스킴) — SUPPORTS_MACCATALYST 를 켠 앱. 맥에서 Catalyst 로 빌드한다.
+CATALYST = set()
 APP_TYPES = ("com.apple.product-type.application", "com.apple.product-type.application.watchapp2",
              "com.apple.product-type.application.watchapp2-container")
 
@@ -97,6 +99,11 @@ def scheme_platforms(project, scheme):
         for sdk, name in PLATFORMS:
             if sdk in supported:
                 found.add(name)
+        # Catalyst 를 켠 앱은 Xcode 가 SUPPORTED_PLATFORMS 에 macosx 를 덧붙여 보고하지만 맥판은 Catalyst 다
+        # (네이티브 맥으로 빌드하면 UIKit 이 없어 깨진다). 여러 플랫폼 네이티브 앱은 Catalyst 를 끈다.
+        if settings.get("SUPPORTS_MACCATALYST") == "YES":
+            found.add("macOS")
+            CATALYST.add((project, scheme))
     return found
 
 
@@ -321,7 +328,9 @@ def test_app(folder, device, packages, platform="iOS", scheme=None, project=None
     if platform == "iOS" and device:
         destination, suffix, where = f"id={device}", PRODUCT_SUFFIX["iOS-device"], "device"
     elif platform == "macOS":
-        destination, suffix, where = "platform=macOS", PRODUCT_SUFFIX["macOS"], "mac"
+        catalyst = (project, scheme) in CATALYST
+        destination = "platform=macOS,variant=Mac Catalyst" if catalyst else "platform=macOS"
+        suffix, where = PRODUCT_SUFFIX["macOS"], "mac"
     else:
         udid = simulator(platform)
         if not udid:
