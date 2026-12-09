@@ -2,14 +2,16 @@
 //  NewsView.swift
 //  FeedbackHubViewer
 //
-//  "소식" — 맨 위는 오늘의 브리핑(지난 하루 중 볼 만한 것만, 그래서 무엇을 할지까지),
-//  그 아래는 일어난 일 전부의 기록. 숫자가 아니라 사건이다(`AppNews.swift`).
+//  "소식" — 한 화면에 다 보이게. 위에서부터:
 //
-//  거르기는 맨 위 단추 하나("모든 소식 ▾") — 누르면 종류(경고 · 스토어 · 사람들 · 이정표)와 앱을
-//  고르는 메뉴. 다섯 칸 세그먼트와 앱 메뉴를 한 줄에 늘어놓던 것은 무엇을 눌러야 할지 읽히지 않았다.
-//  한 줄을 누르면
-//  바깥 링크가 있으면 그 글을, 없으면 그 앱의 해당 칸을 연다. 화면을 연 순간 전에 찾은
-//  것까지 읽은 것으로 치고, 그때 새로 온 것에는 점을 남겨 둔다.
+//  1. 요약 한 줄: 지난 7일의 경고 · 스토어 · 사람들 · 이정표 수. 누르면 그 종류만 거른다.
+//  2. 오늘의 브리핑(지난 하루 중 볼 만한 것만, 그래서 무엇을 할지까지).
+//  3. 앱별 한 줄: 지난 7일에 소식이 있던 앱마다 아이콘 · 이름 · 소식 칩(`NewsChipRow`).
+//     경고가 있는 앱이 위. 줄을 누르면 그 앱의 소식이 제자리에 펼쳐진다.
+//  4. 날짜별 기록 — 일어난 일 전부. 접어 둔다.
+//
+//  예전에는 거르기 메뉴(종류 · 앱) 아래 날짜 칸이 이어져, 한 앱의 일이 여러 날 · 여러 칸에
+//  흩어져 있었다. 이제 앱 하나는 한 줄이다. 새로 온 것은 점 하나로만 — 숫자로 부르지 않는다.
 //
 
 import SwiftUI
@@ -22,32 +24,32 @@ struct NewsView: View {
     @Environment(\.openURL) private var openURL
 
     @State private var category: NewsCategory?
-    @State private var project: String?
     /// 화면을 열었을 때의 읽음 시각. 이보다 뒤에 찾은 것에 점을 찍는다.
     @State private var readMark: Date?
+    /// 날짜별 기록을 펼쳤나.
+    @State private var showsHistory = false
     /// 최근 `NewsStore.recentDays` 일보다 오래된 기록까지 펼쳤나.
     @State private var showsOlder = false
-    /// 펼친 하루의 "그 밖에".
+    /// 펼친 하루의 "그 밖에" · 펼친 앱 줄.
     @State private var expanded: Set<String> = []
 
+    /// 요약 · 앱별 줄이 보는 기간.
+    static let summaryDays = 7
+
     var body: some View {
-        let shown = news.items.filter {
-            (category == nil || $0.kind.category == category) && (project == nil || $0.project == project)
-        }
         Group {
             if news.items.isEmpty {
-                VStack(spacing: 0) {
-                    BriefingCard(briefing: news.briefing())
-                        .padding(16)
-                    emptyState
+                ScrollView {
+                    VStack(spacing: 0) {
+                        BriefingCard(briefing: news.briefing())
+                            .padding(16)
+                        emptyState
+                    }
                 }
-            } else if shown.isEmpty {
-                ContentUnavailableView("고른 조건에 맞는 소식이 없습니다", systemImage: "line.3.horizontal.decrease.circle")
             } else {
-                list(shown)
+                list
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) { filterBar }
         .onAppear {
             readMark = news.lastReadAt
             news.collect()
@@ -63,76 +65,132 @@ struct NewsView: View {
         }
     }
 
-    // MARK: 브리핑
+    // MARK: 한 화면
 
-    // MARK: 거르기
+    /// 지난 7일 — 요약과 앱별 줄의 재료(종류 거르기 전).
+    private var week: [NewsItem] {
+        let cutoff = Calendar.current.date(byAdding: .day, value: -Self.summaryDays,
+                                           to: Calendar.current.startOfDay(for: Date())) ?? .distantPast
+        return news.items.filter { $0.foundAt > cutoff }
+    }
 
-    private var filterBar: some View {
-        HStack(spacing: 10) {
-            Menu {
-                Section("종류") {
-                    Picker("종류", selection: $category) {
-                        Label("모든 종류", systemImage: "tray.full").tag(NewsCategory?.none)
-                        ForEach(NewsCategory.allCases) { kind in
-                            Label(kind.rawValue, systemImage: Self.symbol(kind)).tag(Optional(kind))
+    private func matches(_ item: NewsItem) -> Bool { category == nil || item.kind.category == category }
+
+    private var list: some View {
+        let week = week
+        let shown = week.filter(matches)
+        return List {
+            Section { summary(week) }
+            Section {
+                BriefingCard(briefing: news.briefing())
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                    .listRowBackground(Color.clear)
+            }
+            Section("앱별 · 지난 \(Self.summaryDays)일") {
+                let apps = appRows(shown)
+                if apps.isEmpty {
+                    Text(category == nil ? "지난 \(Self.summaryDays)일 동안 조용했어요." : "고른 종류의 소식이 없어요.")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(apps, id: \.project) { app in
+                    appRow(app.project, items: app.items)
+                }
+            }
+            Section {
+                Button {
+                    withAnimation { showsHistory.toggle() }
+                } label: {
+                    HStack {
+                        Label("날짜별 기록", systemImage: "calendar")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: showsHistory ? "chevron.up" : "chevron.down")
+                            .foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            if showsHistory {
+                history(news.items.filter(matches))
+            }
+        }
+    }
+
+    /// "지난 7일 — 경고 2 · 스토어 5 …". 칩을 누르면 그 종류만, 다시 누르면 풀린다.
+    private func summary(_ week: [NewsItem]) -> some View {
+        let counts = Dictionary(grouping: week, by: \.kind.category).mapValues(\.count)
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text("지난 \(Self.summaryDays)일")
+                .font(.body.weight(.semibold))
+                .fixedSize()
+            FlowLayout(spacing: 6, lineSpacing: 6) {
+                ForEach(NewsCategory.allCases) { kind in
+                    if let count = counts[kind], count > 0 {
+                        FilterChip(title: "\(kind.rawValue) \(AppFormat.count(count))", isSelected: category == kind) {
+                            category = category == kind ? nil : kind
                         }
                     }
-                    .pickerStyle(.inline)
                 }
-                Section("앱") {
-                    Picker("앱", selection: $project) {
-                        Text("모든 앱").tag(String?.none)
-                        ForEach(appsWithNews, id: \.self) { key in
-                            Text(store.displayName(for: key)).tag(Optional(key))
-                        }
-                    }
-                    .pickerStyle(.inline)
-                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 2)
+    }
+
+    // MARK: 앱별 줄
+
+    /// 소식이 있던 앱들, 중요한 차례로: 경고가 있는 앱 → 브리핑 차례가 높은 소식이 있는 앱 → 소식 수.
+    private func appRows(_ items: [NewsItem]) -> [(project: String, items: [NewsItem])] {
+        Dictionary(grouping: items, by: \.project)
+            .map { (project: $0.key, items: $0.value.sorted { $0.date > $1.date }) }
+            .sorted { a, b in
+                let wa = a.items.contains { $0.kind.category == .warning }
+                let wb = b.items.contains { $0.kind.category == .warning }
+                if wa != wb { return wa }
+                let ra = a.items.compactMap(\.kind.briefingRank).min() ?? .max
+                let rb = b.items.compactMap(\.kind.briefingRank).min() ?? .max
+                if ra != rb { return ra < rb }
+                if a.items.count != b.items.count { return a.items.count > b.items.count }
+                return store.displayName(for: a.project) < store.displayName(for: b.project)
+            }
+    }
+
+    /// 한 앱 한 줄 — 아이콘 · 이름 · 칩. 이름 쪽을 누르면 그 앱의 소식이 아래로 펼쳐진다.
+    @ViewBuilder
+    private func appRow(_ project: String, items: [NewsItem]) -> some View {
+        let id = "app|" + project
+        let isOpen = expanded.contains(id)
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                withAnimation { if isOpen { expanded.remove(id) } else { expanded.insert(id) } }
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: isFiltered ? "line.3.horizontal.decrease.circle.fill"
-                                                 : "line.3.horizontal.decrease.circle")
-                    Text(filterTitle)
-                        .fontWeight(.semibold)
-                    Image(systemName: "chevron.down")
+                HStack(spacing: 10) {
+                    AppIcon(url: icons.url(for: project, keywords: keywords), size: 28)
+                    Text(store.displayName(for: project))
                         .font(.body.weight(.semibold))
+                        .lineLimit(1)
+                    if let readMark, items.contains(where: { $0.foundAt > readMark }) {
+                        Circle().fill(Color.accentColor).frame(width: 8, height: 8)
+                            .accessibilityLabel("새 소식")
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                        .foregroundStyle(.secondary)
                 }
-                .font(.body)
+                .contentShape(Rectangle())
             }
-            .fixedSize()
-
-            Spacer(minLength: 8)
-
-            if isFiltered {
-                Button("풀기") {
-                    category = nil
-                    project = nil
-                }
-                .font(.body)
+            .buttonStyle(.plain)
+            NewsChipRow(items: items)
+                .padding(.leading, 38)
+        }
+        .padding(.vertical, 4)
+        if isOpen {
+            ForEach(items) { item in
+                groupRow(NewsGroup(id: "app|" + item.id, items: [item]))
             }
         }
-        .hubHeaderBar(verticalPadding: 8)
-    }
-
-    private var isFiltered: Bool { category != nil || project != nil }
-
-    /// 단추에 적는 지금 거른 것 — "모든 소식" · "경고" · "세끼 · 경고".
-    private var filterTitle: String {
-        let parts = [project.map { store.displayName(for: $0) }, category?.rawValue].compactMap { $0 }
-        return parts.isEmpty ? "모든 소식" : parts.joined(separator: " · ")
-    }
-
-    private static func symbol(_ kind: NewsCategory) -> String {
-        switch kind {
-        case .warning: "exclamationmark.triangle"
-        case .store: "bag"
-        case .people: "person.2"
-        case .milestone: "flag"
-        }
-    }
-
-    private var appsWithNews: [String] {
-        Array(Set(news.items.map(\.project))).sorted { store.displayName(for: $0) < store.displayName(for: $1) }
     }
 
     // MARK: 목록
@@ -158,56 +216,31 @@ struct NewsView: View {
         return (all.filter { $0.first.kind.briefingRank != nil }, all.filter { $0.first.kind.briefingRank == nil })
     }
 
-    private func list(_ items: [NewsItem]) -> some View {
+    /// 날짜별 기록 — 최근 사흘, 그 앞은 한 번 더 눌러 펼친다.
+    @ViewBuilder
+    private func history(_ items: [NewsItem]) -> some View {
         let cutoff = news.recentCutoff
         let olderCount = items.filter { $0.foundAt <= cutoff }.count
         let visible = showsOlder ? items : items.filter { $0.foundAt > cutoff }
         let days = Dictionary(grouping: visible) { Calendar.current.startOfDay(for: $0.foundAt) }
-        // 화면을 열 때 새로 와 있던 것 — 뱃지가 센 그것들. 날짜 기록 속에 점 하나로 묻히거나
-        // "그 밖에" 로 접히면 뱃지 수만 보이고 어느 것인지 찾을 수 없었다. 맨 위에 따로 모은다.
-        let fresh = readMark.map { mark in items.filter { $0.foundAt > mark } } ?? []
-        let freshGroups = { () -> [NewsGroup] in
-            let split = groups(fresh)
-            return (split.main + split.quiet)
-                .sorted { $0.first.date > $1.first.date }
-                .map { NewsGroup(id: "new|" + $0.id, items: $0.items) }
-        }()
-        return List {
-            if !freshGroups.isEmpty {
-                Section {
-                    ForEach(freshGroups) { group in
-                        groupRow(group)
-                    }
-                } header: {
-                    Label("새로 온 소식 \(AppFormat.count(fresh.count))", systemImage: "sparkle")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.purple)
+        ForEach(days.keys.sorted(by: >), id: \.self) { day in
+            let split = groups(days[day] ?? [])
+            Section(Self.dayTitle(day)) {
+                ForEach(split.main) { group in
+                    groupRow(group)
+                }
+                if !split.quiet.isEmpty {
+                    quietRow(split.quiet, day: day)
                 }
             }
+        }
+        if olderCount > 0 {
             Section {
-                BriefingCard(briefing: news.briefing())
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                    .listRowBackground(Color.clear)
-            }
-            ForEach(days.keys.sorted(by: >), id: \.self) { day in
-                let split = groups(days[day] ?? [])
-                Section(Self.dayTitle(day)) {
-                    ForEach(split.main) { group in
-                        groupRow(group)
-                    }
-                    if !split.quiet.isEmpty {
-                        quietRow(split.quiet, day: day)
-                    }
+                Button(showsOlder ? "지난 소식 접기"
+                                  : "\(NewsStore.recentDays)일 전 소식 \(AppFormat.count(olderCount))개 보기") {
+                    showsOlder.toggle()
                 }
-            }
-            if olderCount > 0 {
-                Section {
-                    Button(showsOlder ? "지난 소식 접기"
-                                      : "\(NewsStore.recentDays)일 전 소식 \(AppFormat.count(olderCount))개 보기") {
-                        showsOlder.toggle()
-                    }
-                    .buttonStyle(.borderless)
-                }
+                .buttonStyle(.borderless)
             }
         }
     }

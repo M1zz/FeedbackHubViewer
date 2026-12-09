@@ -150,6 +150,48 @@ extension NewsKind {
         return order.firstIndex(of: self)
     }
 
+    /// 칩에 적는 짧은 말 — 앱 이름이 줄 앞에 있으니 무슨 일인지만.
+    var shortLabel: String {
+        switch self {
+        case .releaseRed: "적신호"
+        case .newCrash: "새 크래시"
+        case .versionRejected: "심사 거절"
+        case .reviewLowCluster: "낮은 별점 몰림"
+        case .versionLive: "새 버전 출시"
+        case .versionInReview: "심사 시작"
+        case .chartEntered: "차트 진입"
+        case .chartBest: "최고 순위"
+        case .chartDropped: "차트에서 빠짐"
+        case .storeSurge: "다운로드 몰림"
+        case .keywordTop10: "검색 10위 안"
+        case .keywordRefresh: "키워드 다시 짤 때"
+        case .referralNew: "새 링크"
+        case .referralSurge: "유입 늘어남"
+        case .reviewGlowing: "정성 리뷰"
+        case .reviewNewTerritory: "첫 나라 리뷰"
+        case .installMilestone: "설치 이정표"
+        case .dailyInstallRecord: "하루 설치 최고"
+        case .dauRecord: "하루 사용자 최고"
+        case .newCountry: "새 나라 설치"
+        }
+    }
+
+    /// 같은 종류 여러 건을 셀 때의 말 — "차트 진입 3곳".
+    var countUnit: String {
+        switch self {
+        case .chartEntered, .chartBest, .chartDropped, .referralNew, .referralSurge,
+             .reviewNewTerritory, .newCountry, .keywordRefresh: "곳"
+        case .newCrash: "가지"
+        case .keywordTop10: "개"
+        default: "건"
+        }
+    }
+
+    /// 칩 하나의 글. 한 건이면 무슨 일인지만, 여러 건이면 수까지.
+    func chipText(count: Int) -> String {
+        count > 1 ? "\(shortLabel) \(AppFormat.count(count))\(countUnit)" : shortLabel
+    }
+
     /// "그래서 무엇을" 한 줄. 브리핑의 화살표 뒤에 붙는다.
     var action: String {
         switch self {
