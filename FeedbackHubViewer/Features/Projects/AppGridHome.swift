@@ -798,7 +798,8 @@ struct AppGridHome: View {
         return now.timeIntervalSince(date) <= freshWindow
     }
 
-    /// 줄 끝에 적을 때 — "3시간 전" · "어제", 사용 추이는 "지난 7일".
+    /// 줄 끝에 적을 때 — "3시간 전" · "어제". 사용 추이는 오늘 잰 것이라 "오늘" —
+    /// 줄 끝은 '언제' 자리라 "지난 7일" 을 두면 7일 전 소식으로 읽힌다. 7일 비교는 세부 줄이 말한다.
     static func whenText(_ signal: Signal, row: Row) -> String? {
         if let date = row.latest[signal.kind] {
             if signal.kind == .purchase {
@@ -810,7 +811,7 @@ struct AppGridHome: View {
             return date.formatted(.relative(presentation: .named).locale(AppFormat.locale))
         }
         switch signal.kind {
-        case .usageUp, .usageDrop: return "지난 7일"
+        case .usageUp, .usageDrop: return "오늘"
         default: return nil
         }
     }
