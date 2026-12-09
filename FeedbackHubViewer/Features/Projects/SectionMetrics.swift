@@ -236,6 +236,8 @@ struct SectionMetrics {
         case .promoCalendar:
             let calendar = keywords.promoCalendar?.only(project)
             return then(calendar?.soon().count ?? 0, calendar?.chances.count ?? 0)
+        case .competitors:
+            return Double(count(section, project: project))
         case .acquisition, .keywords, .charts, .giftCodes, .design, .supporters, .experience:
             return Double(count(section, project: project))
         }
@@ -287,6 +289,11 @@ struct SectionMetrics {
         case .marketing: return MarketingStore.shared.items(for: project).count
         // 지금 하거나 2주 안에 시작하는 기회.
         case .promoCalendar: return keywords.promoCalendar?.only(project).soon().count ?? 0
+        // 이번 보고서에서 경쟁 앱이 손댄 것 — 한 앱이면 그 수, 전체면 그런 앱 수.
+        case .competitors:
+            guard let report = keywords.competitorReport else { return 0 }
+            guard let project else { return report.apps.filter { !$0.moves.isEmpty }.count }
+            return report.app(project)?.moves.count ?? 0
         case .supporters: return SupportersStore.shared.supporters(for: project).count
         case .experience:
             guard let project else {
@@ -371,6 +378,11 @@ struct SectionMetrics {
         case .promoCalendar:
             guard keywords.promoCalendar != nil else { return "일정 없음" }
             return count > 0 ? "곧 \(count)개" : "곧 없음"
+        case .competitors:
+            guard let report = keywords.competitorReport else { return "보고서 없음" }
+            if let project, report.app(project) == nil { return "경쟁 앱 안 정함" }
+            if report.since == nil { return "기준선" }
+            return count > 0 ? "변화 \(count)개" : "변화 없음"
         case .experience:
             guard let project else { return "그려 둔 앱 \(count)개" }
             return AppExperience.of(project) == nil ? "아직 안 그림" : "경험 \(count)가지"
@@ -508,6 +520,8 @@ struct SectionMetrics {
             return "카드뉴스 · 영상 · 글 자료"
         case .promoCalendar:
             return "앱이 필요해지는 때 · 누구에게 · 무엇을 보여 줄까 · 앞으로 12개월"
+        case .competitors:
+            return "경쟁 앱이 2주 동안 바꾼 것 · 업데이트 · 가격 · 평점 · 설명"
         case .experience:
             guard let project else { return "앱마다 사용자가 꿈꿀 수 있는 모습" }
             return AppExperience.of(project)?.dream ?? "사용자가 꿈꿀 수 있는 모습 · 줘야 하는 경험"

@@ -393,6 +393,8 @@ struct ProjectSectionView: View {
             MarketingView(project: project)
         case .promoCalendar:
             PromoCalendarView(project: project)
+        case .competitors:
+            CompetitorsView(project: project)
         case .experience:
             ExperienceView(project: project)
         }

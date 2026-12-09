@@ -79,6 +79,8 @@ final class KeywordStore: ObservableObject {
     @Published var buyerOdds: [String: BuyerOdds] = [:]
     /// 같은 폴더의 `docs/promo-calendar.json` — 앱마다 해마다 돌아오는 홍보 기회(`PromoCalendar.swift`).
     @Published var promoCalendar: PromoCalendar?
+    /// 같은 폴더의 `docs/competitor-report.json` — 앱마다 경쟁 앱이 2주 동안 바꾼 것(`CompetitorReport.swift`).
+    @Published var competitorReport: CompetitorReport?
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).

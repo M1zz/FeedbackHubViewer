@@ -21,6 +21,9 @@ if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/app-platforms.py" >/dev/null 2>&1
   # 사람이 QA 할 차례 — 결제 · 유입 순 메인 · 서브. 바뀌었을 때만 QARotation 레포에 올린다.
   python3 "${0:A:h}/qa-focus.py" >/dev/null 2>&1
+  # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
+  mkdir -p ~/Library/Logs/competitor-watch
+  python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1
 fi
 
 today=$(date +%F)

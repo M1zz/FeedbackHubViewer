@@ -83,6 +83,8 @@ final class FeedbackStore: ObservableObject {
         case marketing = "마케팅"
         /// 앱마다 해마다 돌아오는 홍보 기회 — 언제 · 누구에게 · 무엇을 보여 줄까(`PromoCalendarView`).
         case promoCalendar = "홍보 일정"
+        /// 경쟁 앱이 2주 동안 무엇을 바꿨나 — 업데이트 · 가격 · 평점 · 설명(`CompetitorsView`).
+        case competitors = "경쟁사"
         /// 앱이 사용자에게 줘야 하는 경험과 사용자가 꿈꿀 수 있는 모습(`ExperienceView`).
         /// 숫자를 보다가 이 앱이 원래 무엇을 하려던 것인지 다시 붙잡는 자리.
         case experience = "경험"
@@ -104,7 +106,7 @@ final class FeedbackStore: ObservableObject {
             case .storeAnalytics: .stats
             case .keywords, .charts: .acquisition
             case .giftCodes: .purchases
-            case .promoCalendar: .marketing
+            case .promoCalendar, .competitors: .marketing
             case .experience: .design
             default: self
             }
@@ -130,7 +132,7 @@ final class FeedbackStore: ObservableObject {
             case .crashes, .release, .tended: .quality
             case .stats, .acquisition, .keywords, .charts, .storeAnalytics: .growth
             case .purchases, .giftCodes: .revenue
-            case .marketing, .promoCalendar: .marketing
+            case .marketing, .promoCalendar, .competitors: .marketing
             case .design, .experience, .supporters: .build
             }
         }
@@ -190,6 +192,7 @@ final class FeedbackStore: ObservableObject {
             case .design: return "pencil.and.ruler"
             case .marketing: return "megaphone"
             case .promoCalendar: return "calendar.badge.clock"
+            case .competitors: return "person.2.wave.2"
             case .experience: return "sparkles"
             case .supporters: return "heart.text.square"
             }

@@ -46,6 +46,7 @@ extension KeywordStore {
     nonisolated static let serviceMaturityFile = "service-maturity"
     nonisolated static let buyerOddsFile = "buyer-odds"
     nonisolated static let promoCalendarFile = "promo-calendar"
+    nonisolated static let competitorReportFile = "competitor-report"
     nonisolated static let appPlatformsFile = "app-platforms"
 
     /// 별점은 하루에 크게 움직이지 않는다.
@@ -75,6 +76,8 @@ extension KeywordStore {
         if buyerOdds != buyers { buyerOdds = buyers }
         let promos = PromoCalendar.load(CacheFile.url(Self.promoCalendarFile).flatMap { try? Data(contentsOf: $0) })
         if promoCalendar != promos { promoCalendar = promos }
+        let rivals = CompetitorReport.load(CacheFile.url(Self.competitorReportFile).flatMap { try? Data(contentsOf: $0) })
+        if competitorReport != rivals { competitorReport = rivals }
         let platforms = AppPlatforms.load(CacheFile.url(Self.appPlatformsFile).flatMap { try? Data(contentsOf: $0) })
         if appPlatforms != platforms { appPlatforms = platforms }
     }

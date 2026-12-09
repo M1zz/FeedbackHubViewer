@@ -1,0 +1,340 @@
+{
+ "_about": "우리 앱(번들 id) → 같은 문제를 푸는 경쟁 앱. id 는 App Store 앱 id, country 는 잴 가게(kr · us), why 는 왜 경쟁인지 한 줄. 사람이 고친다. competitor-watch.py 가 읽는다.",
+ "apps": {
+  "com.leeo.StickyPresenter": [
+   {"id": 1420515755, "name": "Teleprompter.com", "country": "kr", "why": "발표 대본을 화면에 띄워 보며 말하기"},
+   {"id": 6760583162, "name": "VoiceScroll - 텔레프롬프터", "country": "kr", "why": "텔레프롬프터 · 발표 대본"},
+   {"id": 1547641184, "name": "Presenter Remote", "country": "kr", "why": "발표 리모컨"},
+   {"id": 6449137372, "name": "프레젠테이션 타이머 스피치용", "country": "kr", "why": "발표 남은 시간 타이머"}
+  ],
+  "com.leeo.StickyPresenter.Remote": [
+   {"id": 1547641184, "name": "Presenter Remote", "country": "kr", "why": "폰으로 발표 넘기기"},
+   {"id": 385894596, "name": "Remote Mouse", "country": "kr", "why": "폰을 컴퓨터 리모컨으로"},
+   {"id": 6449137372, "name": "프레젠테이션 타이머 스피치용", "country": "kr", "why": "발표 남은 시간 타이머"}
+  ],
+  "com.leeo.TetraTint": [
+   {"id": 6772256221, "name": "색상 대비 비율 검사기 - WCAG 명도 접근성", "country": "kr", "why": "WCAG 색 대비 검사"},
+   {"id": 6759330065, "name": "Aria 색상 대비 체커", "country": "kr", "why": "색 대비 검사"},
+   {"id": 6466751525, "name": "컬러풀 ColorFull - 색맹, 색약 모두 모여!", "country": "kr", "why": "색각 이상을 위한 색 보기"},
+   {"id": 1596470371, "name": "색상 판별 카메라", "country": "kr", "why": "카메라로 색 판별"},
+   {"id": 389310222, "name": "Chromatic Vision Simulator", "country": "us", "why": "색각 이상 시뮬레이션"}
+  ],
+  "com.devkoan.worryparking": [
+   {"id": 1475104794, "name": "Worrydolls", "country": "kr", "why": "걱정을 적어 맡겨 두기"},
+   {"id": 6760742462, "name": "걱정바다", "country": "kr", "why": "걱정 기록 · 일어났는지 확인"},
+   {"id": 6740061074, "name": "Don't Worry - 불안·걱정 일기", "country": "kr", "why": "불안 · 걱정 일기"},
+   {"id": 1452435581, "name": "WorryTree: Stop Overthinking", "country": "us", "why": "걱정을 적고 미루는 CBT 기법"},
+   {"id": 693833917, "name": "Worry Watch: Anxiety & Mood", "country": "us", "why": "걱정 기록 · 결과 추적"}
+  ],
+  "com.Ysoup.LeaveWise": [
+   {"id": 6764669229, "name": "연차 계산기 - 연차관리 남은휴가 반차 시간휴가 추적", "country": "kr", "why": "연차 계산 · 남은 휴가"},
+   {"id": 6476457866, "name": "연차계산기 - 연차수당, 연차일수, 연차달력, 연차관리", "country": "kr", "why": "연차 계산 · 연차 달력"},
+   {"id": 1489018103, "name": "빨간달력 2026", "country": "kr", "why": "공휴일 달력"},
+   {"id": 6757284436, "name": "휴일 달력 - 대한민국 휴일 및 대체공휴일", "country": "kr", "why": "휴일 · 대체공휴일 달력"},
+   {"id": 1444781686, "name": "Day Off - Leave Tracker & PTO", "country": "us", "why": "휴가 일수 관리"}
+  ],
+  "com.leeo.sunflower": [
+   {"id": 6761286896, "name": "RayDay: 비타민 D 트래커", "country": "kr", "why": "햇빛 · 비타민 D 기록"},
+   {"id": 6759858193, "name": "Lux 조도계 · 광량 측정", "country": "kr", "why": "빛 밝기 재기"},
+   {"id": 1526476234, "name": "선 트래커: 자외선 지수 및 태닝 효과 측정", "country": "kr", "why": "햇빛 · 자외선 기록"},
+   {"id": 1495373007, "name": "Circadian: Your Natural Rhythm", "country": "us", "why": "아침 빛 · 생체 리듬"}
+  ],
+  "com.leeo.geusaie": [
+   {"id": 6819591781, "name": "PanTempo: 주방 멀티타이머", "country": "kr", "why": "주방 동시 조리 타이머"},
+   {"id": 6450061494, "name": "멀티 타이머: 주방 타이머", "country": "kr", "why": "주방 멀티 타이머"},
+   {"id": 6779862384, "name": "저녁 식사 타이머: 동시 완성", "country": "kr", "why": "요리가 동시에 끝나게 하는 타이머"},
+   {"id": 6772125604, "name": "요리 타이머 - 부엌 주방 동시 멀티 쿠킹 알람 시계", "country": "kr", "why": "요리 동시 타이머"},
+   {"id": 391564049, "name": "타이머+ 다중 타이머 & 스톱워치", "country": "kr", "why": "여러 개 타이머"}
+  ],
+  "com.leeo.HandsFreeMetronome": [
+   {"id": 599833596, "name": "Metronome: Tempo Lite 메트로놈", "country": "kr", "why": "메트로놈"},
+   {"id": 559798172, "name": "메트로놈 - 연습 리듬, 박자 및 템포", "country": "kr", "why": "메트로놈"},
+   {"id": 889571826, "name": "Smart Metronome & Tuner：메트로놈튜닝", "country": "kr", "why": "메트로놈 · 튜너"},
+   {"id": 1048954353, "name": "메트로놈 Soundbrenner", "country": "kr", "why": "메트로놈"},
+   {"id": 477960671, "name": "Pro Metronome - 프로 메트로놈", "country": "kr", "why": "메트로놈"}
+  ],
+  "com.leeo.LullabyRecipe": [
+   {"id": 314498713, "name": "BetterSleep: Relax and Sleep", "country": "kr", "why": "수면 소리 섞기"},
+   {"id": 1500423385, "name": "백색소음 - Calm & Relax meditation", "country": "kr", "why": "백색소음"},
+   {"id": 6742157763, "name": "Sonora - 수면 백색소음, 힐링 ASMR 자연음", "country": "kr", "why": "수면 백색소음 · 자연음"},
+   {"id": 1277771049, "name": "Somewhere - 편안한 빗소리 수면유도 백색소음", "country": "kr", "why": "빗소리 수면 유도"},
+   {"id": 516915656, "name": "자장가 물개, 백색소음 자궁 화이트노이즈", "country": "kr", "why": "아기 자장가 · 백색소음"}
+  ],
+  "com.example.MoonlitOrder": [
+   {"id": 1592118437, "name": "몸으로 말해요: 제스처 게임 스피드퀴즈", "country": "kr", "why": "모여서 하는 몸으로 말해요"},
+   {"id": 1557617270, "name": "AI 라이어를 찾아라", "country": "kr", "why": "라이어 게임"},
+   {"id": 1521818064, "name": "QuizQuiz - 스피드퀴즈,노래퀴즈,초성퀴즈", "country": "kr", "why": "모임 스피드 퀴즈"},
+   {"id": 1453837845, "name": "Charades - Family & Party Game", "country": "us", "why": "파티 제스처 게임"},
+   {"id": 6746781192, "name": "Imposter Who? - Word Game", "country": "us", "why": "임포스터 단어 게임"}
+  ],
+  "com.leeo.DontGoMart": [
+   {"id": 1452106542, "name": "오늘의마트", "country": "kr", "why": "대형마트 휴무일"},
+   {"id": 6785926830, "name": "코코나우 - 코스트코 혼잡도·핫딜", "country": "kr", "why": "코스트코 혼잡도 · 가기 전 확인"}
+  ],
+  "com.xa.toki": [
+   {"id": 6740053131, "name": "PaceTimer - 발표 타이머", "country": "kr", "why": "발표 타이머"},
+   {"id": 6449137372, "name": "프레젠테이션 타이머 스피치용", "country": "kr", "why": "발표 타이머"},
+   {"id": 6788519102, "name": "PresentTime: 스피치 타이머", "country": "kr", "why": "스피치 타이머"},
+   {"id": 890352174, "name": "타이머 & 알람 ListTimer 공부, 요리, 운동에", "country": "kr", "why": "단계 알림 타이머"}
+  ],
+  "com.leeo.wifisnap": [
+   {"id": 6758590042, "name": "QR WiFi Share: 와이파이 QR", "country": "kr", "why": "와이파이 QR 공유"},
+   {"id": 1439754433, "name": "QR 코드가 있는 내 와이파이", "country": "kr", "why": "와이파이 QR 만들기"},
+   {"id": 6816278907, "name": "와이파이 렌즈", "country": "kr", "why": "와이파이 비밀번호 찍어 연결"},
+   {"id": 1577760901, "name": "WiFi QR Connect: 와이파이 연결", "country": "kr", "why": "와이파이 QR 연결"}
+  ],
+  "com.devkoan.IndonesianSmallTalk": [
+   {"id": 1532153576, "name": "인도네시아어 단어장", "country": "kr", "why": "인도네시아어 단어"},
+   {"id": 570639666, "name": "인도네시아어 배우기 - 회화집", "country": "kr", "why": "인도네시아어 회화집"},
+   {"id": 570060128, "name": "듀오링고(Duolingo): 언어 학습", "country": "kr", "why": "인도네시아어 코스가 있는 언어 학습"},
+   {"id": 557130558, "name": "HelloTalk 헬로톡 - 영어 일본어 중국어회화", "country": "kr", "why": "원어민과 회화 연습"}
+  ],
+  "com.leeo.ReboundJournal": [
+   {"id": 6742869468, "name": "Failnote - 실패 노트", "country": "kr", "why": "실패 기록"},
+   {"id": 6763856917, "name": "동그라미 - 나의 실패 기록", "country": "kr", "why": "실패 기록"},
+   {"id": 1553223828, "name": "하루콩", "country": "kr", "why": "기분 기록 일기"},
+   {"id": 6449689589, "name": "MOODA", "country": "kr", "why": "감정 일기"},
+   {"id": 1562706384, "name": "How We Feel", "country": "us", "why": "감정 기록"}
+  ],
+  "com.devkoan.ScheduleDensityApp": [
+   {"id": 1662194776, "name": "데일리스케줄 - 시간표 (플래너,생활계획표,PDF)", "country": "kr", "why": "하루 시간표 만들기"},
+   {"id": 6476144783, "name": "플렘 - 원형 시간표, 일정관리, 투두리스트, 캘린더", "country": "kr", "why": "원형 시간표"},
+   {"id": 1518956326, "name": "마이루틴: 루틴 습관 투두 플래너・ADHD 하루 계획표", "country": "kr", "why": "하루 계획표 · 루틴"},
+   {"id": 1499198946, "name": "Structured - 데일리 플래너", "country": "kr", "why": "시간 블록 플래너"}
+  ],
+  "com.example.ScheduleDensityApp": [
+   {"id": 1499198946, "name": "Structured - 데일리 플래너", "country": "kr", "why": "시간 블록 플래너"},
+   {"id": 1480220328, "name": "Tiimo: ADHD 개선 비주얼 루틴 투두 스케줄 앱", "country": "kr", "why": "ADHD 비주얼 계획표"},
+   {"id": 1518956326, "name": "마이루틴: 루틴 습관 투두 플래너・ADHD 하루 계획표", "country": "kr", "why": "ADHD 하루 계획표"},
+   {"id": 6793568245, "name": "Untangle: ADHD 할일 투두 계획표", "country": "kr", "why": "ADHD 할 일 계획표"},
+   {"id": 1505220130, "name": "투두메이트: 할 일 목록, 루틴 플래너", "country": "kr", "why": "할 일 · 루틴 플래너"}
+  ],
+  "com.leeo.bookmarkshot": [
+   {"id": 1472538417, "name": "북적북적 - 독서 기록 앱", "country": "kr", "why": "독서 기록"},
+   {"id": 6752113848, "name": "고양이 책집사 - 독서 기록, 문장 수집 앱", "country": "kr", "why": "독서 기록 · 문장 수집"},
+   {"id": 1515533482, "name": "북모리 - 책을 기록하고, 기억하는 감성 독서 노트", "country": "kr", "why": "감성 독서 노트"},
+   {"id": 6791937482, "name": "읽기록 - 책장을 채우는 독서기록", "country": "kr", "why": "독서 기록"}
+  ],
+  "com.leeo.FootprintDiary": [
+   {"id": 6792431474, "name": "발자취 - 세상에 나를 남기다", "country": "kr", "why": "다닌 곳 남기기"},
+   {"id": 6792218554, "name": "포랜드 - 강아지 산책 영토 게임", "country": "kr", "why": "산책 영토 게임"},
+   {"id": 6774197634, "name": "산책빙고", "country": "kr", "why": "산책 빙고"},
+   {"id": 1201703657, "name": "Relive: 달리기, 라이딩, 하이킹과 그 외 활동", "country": "kr", "why": "걷기 경로 기록"}
+  ],
+  "com.leeo.moa": [
+   {"id": 6747008923, "name": "EventPics – QR코드로 사진 공유", "country": "kr", "why": "QR 로 하객 사진 모으기"},
+   {"id": 6809644733, "name": "GalaSnap: 하객 사진 공유 앨범", "country": "kr", "why": "하객 사진 공유 앨범"},
+   {"id": 6817768716, "name": "그날의 사진", "country": "kr", "why": "모임 사진 모으기"},
+   {"id": 6830045289, "name": "whoshot", "country": "kr", "why": "QR 로 게스트 사진 모으기"},
+   {"id": 6443709020, "name": "Retro — 친구와 함께하는 사진", "country": "kr", "why": "친구와 사진 나누기"}
+  ],
+  "com.burningparchment.app": [
+   {"id": 6444656317, "name": "LIFE LEFT - 인생 시계·남은 수명", "country": "kr", "why": "남은 인생 시계"},
+   {"id": 6740155884, "name": "Left - 남은 시간 위젯", "country": "kr", "why": "남은 시간 위젯"},
+   {"id": 6449723058, "name": "인생시계: 남은 인생·시간, 수명 계산기", "country": "kr", "why": "남은 인생 · 수명 계산"},
+   {"id": 6779591274, "name": "소각: 남은 인생 카운트다운", "country": "kr", "why": "남은 인생 카운트다운"}
+  ],
+  "com.ysoup.RoutineCamera": [
+   {"id": 1194971321, "name": "다이닝노트 - 심플한 식단일기", "country": "kr", "why": "식단 사진 일기"},
+   {"id": 6816409921, "name": "Ate: 식단 일기 & 몸무게 기록", "country": "kr", "why": "식단 일기"},
+   {"id": 1616517474, "name": "밀로그", "country": "kr", "why": "식사 기록"},
+   {"id": 1599210729, "name": "인아웃 - 다이어트 코치 & 식단, 운동, 체중 기록", "country": "kr", "why": "식단 · 체중 기록"},
+   {"id": 1514163957, "name": "밀리그램 - 다이어트 식단기록, AI 코치, 그룹", "country": "kr", "why": "식단 기록"}
+  ],
+  "com.family.FamilyBank": [
+   {"id": 6742759864, "name": "어린이 용돈기입장·저금통 - Akoro", "country": "kr", "why": "어린이 용돈 · 저금 목표"},
+   {"id": 6818097966, "name": "모나리 - 가족 용돈 통장", "country": "kr", "why": "가족 용돈 통장"},
+   {"id": 629797415, "name": "집안일과 용돈 봇", "country": "kr", "why": "집안일과 용돈"},
+   {"id": 6744556637, "name": "퓨처뱅크 with 삐뽀: 어린이 경제금융교육 플랫폼", "country": "kr", "why": "어린이 경제 교육"},
+   {"id": 6448138004, "name": "퍼핀", "country": "kr", "why": "청소년 금융"}
+  ],
+  "com.devkoan.CalendarSnap": [
+   {"id": 6471992115, "name": "ienon: 가족 일정·공유 캘린더", "country": "kr", "why": "가족 일정 공유"},
+   {"id": 952578473, "name": "TimeTree 캘린더 공유 앱", "country": "kr", "why": "가족 공유 캘린더"},
+   {"id": 527574743, "name": "키즈노트", "country": "kr", "why": "유치원 알림장"},
+   {"id": 1472488819, "name": "하이클래스", "country": "kr", "why": "학교 알림장"}
+  ],
+  "com.family.familycourt": [
+   {"id": 6762005511, "name": "판결해줘 : 싸우지 말고 AI한테 물어봐!", "country": "kr", "why": "다툼 판결"},
+   {"id": 6817071854, "name": "냥판사", "country": "kr", "why": "판결 놀이"},
+   {"id": 6770150969, "name": "내마리마찌 : 연애 재판, 커플 화해", "country": "kr", "why": "재판으로 화해하기"}
+  ],
+  "com.leeo.yeoul": [
+   {"id": 6773198369, "name": "Life Tyde 인생 타임라인 기록", "country": "kr", "why": "인생 타임라인 기록"},
+   {"id": 6745320630, "name": "타임라인·연표 만들기: iTimelines", "country": "kr", "why": "연표 만들기"},
+   {"id": 6784643556, "name": "연표 메이커 최애 덕질 타임라인", "country": "kr", "why": "연표 만들기"},
+   {"id": 1044867788, "name": "Day One: 데일리 일기장 및 다이어리", "country": "kr", "why": "일기 · 기록"}
+  ],
+  "com.leeo.DDayCounter": [
+   {"id": 6477602223, "name": "챙겨챙겨", "country": "kr", "why": "음력 기념일 챙기기"},
+   {"id": 1234446247, "name": "Happy Days - 음력 지원 생일 알리미", "country": "kr", "why": "음력 생일 알림"},
+   {"id": 1493253759, "name": "한음달-한국인에게 꼭 맞는 음력달력, 캘린더", "country": "kr", "why": "음력 달력 · 생일 · 제사"},
+   {"id": 6785823211, "name": "음력생일", "country": "kr", "why": "음력 생일"},
+   {"id": 6773220294, "name": "음력하루", "country": "kr", "why": "음력 기념일 알림"}
+  ],
+  "com.leeo.thinkflow": [
+   {"id": 1382218014, "name": "PenCake - 심플한 글쓰기 노트 일기장", "country": "kr", "why": "글쓰기 노트"},
+   {"id": 1118780107, "name": "씀 : 일상적 글쓰기", "country": "kr", "why": "글쓰기"},
+   {"id": 1044867788, "name": "Day One: 데일리 일기장 및 다이어리", "country": "kr", "why": "일기 · 생각 기록"}
+  ],
+  "com.Ysoup.restaurantmap": [
+   {"id": 6799849537, "name": "한입기록: 맛집 기록·먹킷리스트 지도", "country": "kr", "why": "맛집 기록 지도"},
+   {"id": 6765892462, "name": "맛집로그 - 맛집 저장 & 나만의 맛집 지도", "country": "kr", "why": "나만의 맛집 지도"},
+   {"id": 6752885492, "name": "쏙핀 - 나만의 SNS 맛집, 핫플 컬렉션", "country": "kr", "why": "맛집 모으기"},
+   {"id": 6800022613, "name": "Tabering - 맛집 기록·나만의 맛집 지도", "country": "kr", "why": "맛집 기록 지도"}
+  ],
+  "com.leeo.japantransit": [
+   {"id": 299490481, "name": "Japan Transit Planner - Travel", "country": "kr", "why": "일본 환승 안내"},
+   {"id": 686373726, "name": "Japan Travel - 일본 지하철·비짓재팬", "country": "kr", "why": "외국인 일본 교통"},
+   {"id": 6781951775, "name": "메토비 METOBEE - 데이터가 필요없는 일본 지하철", "country": "kr", "why": "한국어 일본 지하철"},
+   {"id": 6834806957, "name": "일본 지하철 - 도쿄·오사카·나고야 노선", "country": "kr", "why": "한국어 일본 지하철"},
+   {"id": 1454478184, "name": "누아 메트로 - 해외 지하철 한국어 노선도 내비게이션", "country": "kr", "why": "해외 지하철 한국어 노선도"}
+  ],
+  "com.leeo.slidesnap": [
+   {"id": 1540238220, "name": "vFlat Scan - PDF 스캐너", "country": "kr", "why": "문서 · 화면 스캔"},
+   {"id": 1227687362, "name": "매일 조용한 카메라!", "country": "kr", "why": "무음 카메라"},
+   {"id": 6794987791, "name": "안찰칵 - 무음 카메라", "country": "kr", "why": "무음 카메라"},
+   {"id": 1588597672, "name": "Muon - 고화질 무음 카메라", "country": "kr", "why": "무음 카메라"},
+   {"id": 388627783, "name": "CamScanner - 문서 스캔 & PDF 변환", "country": "kr", "why": "문서 스캔"}
+  ],
+  "com.leeo.jomul": [
+   {"id": 6446317584, "name": "유아와 아기를 위한 장난감과 게임", "country": "kr", "why": "아기 장난감 놀이"},
+   {"id": 884988022, "name": "A+ 아기 장난감 전자기기 - Learn n Play", "country": "kr", "why": "아기 장난감"},
+   {"id": 998178478, "name": "Baby Rattle! Infant Kids Games", "country": "us", "why": "아기 딸랑이 놀이"},
+   {"id": 1205547526, "name": "Infant+ Games Apps for Newborn", "country": "us", "why": "영아 놀이"}
+  ],
+  "com.leeo.BartenderPractice": [
+   {"id": 1609979015, "name": "칵테일러 - 조주기능사 레시피", "country": "kr", "why": "조주기능사 실기 레시피 암기"},
+   {"id": 6733245418, "name": "조주기능사-기출문제,음성듣기,오답노트,해설풀이", "country": "kr", "why": "조주기능사 기출"},
+   {"id": 6767422588, "name": "떠먹: 조주기능사 필기 기출문제", "country": "kr", "why": "조주기능사 필기"},
+   {"id": 6792024242, "name": "Stirred - 칵테일 레시피", "country": "kr", "why": "칵테일 레시피"}
+  ],
+  "com.lectureq.LectureQ": [
+   {"id": 6777402601, "name": "공부 노트 - 대학생 공부 노트: 필기 노트, 필기 앱", "country": "kr", "why": "대학생 공부 노트"},
+   {"id": 6746232496, "name": "AskSia: AI 튜터 & 강의 노트", "country": "kr", "why": "강의 노트 · AI 튜터"},
+   {"id": 6754797367, "name": "유니브 AI - 강의 녹음·PDF 요약·퀴즈", "country": "kr", "why": "강의 녹음 · 요약"},
+   {"id": 6759626655, "name": "벼락치기AI - 대학생 시험 공부,PDF요약·퀴즈·필기", "country": "kr", "why": "대학생 강의 복습"}
+  ],
+  "com.devkoan.StaffSinger": [
+   {"id": 1562983098, "name": "청음 퀴즈: 절대음감, 상대음감", "country": "kr", "why": "청음 퀴즈"},
+   {"id": 6816625784, "name": "SuperMusicNote - 계이름 읽기 연습", "country": "kr", "why": "계이름 읽기"},
+   {"id": 6809608874, "name": "Sine: 청음 훈련 게임", "country": "kr", "why": "청음 훈련"},
+   {"id": 1631774557, "name": "Sight Singing Pro: Solfege", "country": "us", "why": "시창 · 솔페주"},
+   {"id": 1301456113, "name": "Ella: Sight Singing & Reading", "country": "us", "why": "시창 · 악보 읽기"}
+  ],
+  "com.Ysoup.CoolTime": [
+   {"id": 6760283408, "name": "무지출 - 저소비 절약 챌린지", "country": "kr", "why": "무지출 챌린지"},
+   {"id": 6762445643, "name": "냅다 - 무지출 챌린지 가계부, 하루예산 관리", "country": "kr", "why": "무지출 · 하루 예산"},
+   {"id": 6817126564, "name": "오늘소비 - 월급날까지, 나의 하루 용돈", "country": "kr", "why": "하루 용돈"},
+   {"id": 6760716822, "name": "NoBuy: No Spend Day Tracker", "country": "us", "why": "무지출 기록"},
+   {"id": 6636516894, "name": "Seed: Quit Temptation & Urges", "country": "us", "why": "충동 참기"}
+  ],
+  "com.Ysoup.TokenMemo": [
+   {"id": 1066723174, "name": "복붙키보드", "country": "kr", "why": "복붙 키보드"},
+   {"id": 1519660591, "name": "메모복붙 -  자주쓰는문구 한곳에 손쉽게 관리/복사", "country": "kr", "why": "자주 쓰는 문구 복사"},
+   {"id": 1517022963, "name": "Copied: 텍스트대치, 영업 및 붙여넣기 키보드", "country": "kr", "why": "붙여넣기 키보드"},
+   {"id": 1297816298, "name": "네이버 스마트보드 - Naver Smartboard", "country": "kr", "why": "상용구 키보드"},
+   {"id": 960167417, "name": "WordBoard: Copy Paste Keyboard", "country": "us", "why": "복붙 키보드"}
+  ],
+  "com.ysoup.TokenMemo-tap": [
+   {"id": 1519660591, "name": "메모복붙 -  자주쓰는문구 한곳에 손쉽게 관리/복사", "country": "kr", "why": "자주 쓰는 문구 복사"},
+   {"id": 1066723174, "name": "복붙키보드", "country": "kr", "why": "복붙 키보드"},
+   {"id": 1462074199, "name": "FastBoard - 상용구 키보드・빠른 답장", "country": "kr", "why": "상용구 키보드"},
+   {"id": 6749853611, "name": "복붙이지 - 자주 쓰는 문구·사진 메모", "country": "kr", "why": "자주 쓰는 문구"},
+   {"id": 1153449586, "name": "Canned Replies Keyboard", "country": "us", "why": "정해 둔 답장 키보드"}
+  ],
+  "com.devkoan.FireTracker": [
+   {"id": 6826802466, "name": "파이어 계산기 - 파이어족 사직서 날짜", "country": "kr", "why": "파이어 계산기"},
+   {"id": 6761160333, "name": "BlueP - 미래 자산·노후자금 은퇴계산기", "country": "kr", "why": "은퇴 자금 계산"},
+   {"id": 6772275945, "name": "FIRE 파이어족 조기은퇴 저축률 계산기 복리", "country": "kr", "why": "파이어 · 저축률 계산"},
+   {"id": 6756113481, "name": "자유를 찾아서", "country": "kr", "why": "경제적 자유"},
+   {"id": 6772261181, "name": "은퇴 계산기 - 노후 자금 준비 파이어족 조기은퇴", "country": "kr", "why": "은퇴 계산기"}
+  ],
+  "com.leeo.RotoscopeiPad": [
+   {"id": 1101848914, "name": "FlipaClip – 프레임 별 애니메이션 스튜디오", "country": "kr", "why": "프레임 애니메이션"},
+   {"id": 441651297, "name": "Stop Motion Studio", "country": "kr", "why": "스톱모션"},
+   {"id": 1350671732, "name": "MotionBook - Draw & Animate", "country": "kr", "why": "그려서 움직이기"}
+  ],
+  "com.devkoan.StampCamera": [
+   {"id": 6761658497, "name": "Stampie - 사진을 우표로", "country": "kr", "why": "사진을 우표로"},
+   {"id": 6762463647, "name": "Stampa - 우표 카메라", "country": "kr", "why": "우표 카메라"},
+   {"id": 6832669118, "name": "Punchie - 우표 카메라", "country": "kr", "why": "우표 펀치 카메라"},
+   {"id": 6791968686, "name": "우표 카메라: StampOut", "country": "kr", "why": "우표 카메라"}
+  ],
+  "com.leeo.SkyDex": [
+   {"id": 6760690705, "name": "Sky Palette: 하늘 사진 일기", "country": "kr", "why": "하늘 사진 일기"},
+   {"id": 6789611050, "name": "Everysky: 하늘 일기", "country": "kr", "why": "하늘 일기"},
+   {"id": 6795621715, "name": "노을 On - 오늘의 일몰 예보", "country": "kr", "why": "노을 예보"},
+   {"id": 978589174, "name": "Sunset Predictions: Alpenglow", "country": "us", "why": "노을 예보"}
+  ],
+  "com.kora.leeo": [
+   {"id": 325924444, "name": "Subway Korea", "country": "kr", "why": "한국 지하철"},
+   {"id": 1095533900, "name": "카카오지하철", "country": "kr", "why": "지하철 길찾기"},
+   {"id": 580488128, "name": "지하철 종결자 – Smarter Subway", "country": "kr", "why": "지하철 길찾기"},
+   {"id": 6476115767, "name": "이번정거장 - 실시간 지하철 위치, 정차, 하차 알림", "country": "kr", "why": "지하철 위치 · 하차 알림"},
+   {"id": 1518062934, "name": "지하철 노선도,경로 - 실시간 도착정보", "country": "kr", "why": "지하철 노선 · 경로"}
+  ],
+  "com.leeo.PixelMe": [
+   {"id": 6762097815, "name": "Beadify 비즈픽셀 – 도안 메이커", "country": "kr", "why": "비즈 도안 만들기"},
+   {"id": 6761889951, "name": "PixelBead: 비즈 도안 만들기", "country": "kr", "why": "비즈 도안"},
+   {"id": 6811557142, "name": "Pixel Design: 펄러비즈 도안", "country": "kr", "why": "펄러비즈 도안"},
+   {"id": 1467867656, "name": "Stitchly: 십자수", "country": "kr", "why": "십자수 도안"},
+   {"id": 6786890650, "name": "Alpha Pattern Generator: Image", "country": "us", "why": "사진으로 뜨개 패턴"}
+  ],
+  "com.lottochecker.app": [
+   {"id": 644072660, "name": "로또대박 - 내 근처 판매점, QR 당첨확인", "country": "kr", "why": "로또 번호 · 당첨 확인"},
+   {"id": 6472247721, "name": "로또 당첨번호확인,QR,번호생성기,통계분석,번호추천", "country": "kr", "why": "로또 통계 · 번호 생성"},
+   {"id": 6751217079, "name": "확률로또 - 로또번호생성, 로또당첨번호생성", "country": "kr", "why": "확률로 로또 번호"},
+   {"id": 6794754420, "name": "패턴로또 - 로또 번호 생성·통계 분석", "country": "kr", "why": "로또 번호 · 통계"},
+   {"id": 1662427441, "name": "로또알고리즘: 통계 분석 도구", "country": "kr", "why": "로또 통계 분석"}
+  ],
+  "com.leeo.TrackpadRemote": [
+   {"id": 1531822775, "name": "El Trackpad", "country": "kr", "why": "아이폰을 맥 트랙패드로"},
+   {"id": 385894596, "name": "Remote Mouse", "country": "kr", "why": "폰을 마우스로"},
+   {"id": 1658454999, "name": "Tracepad - Mouse & Trackpad", "country": "kr", "why": "폰을 트랙패드로"},
+   {"id": 1515294700, "name": "마우스 · 키보드", "country": "kr", "why": "폰을 마우스 · 키보드로"},
+   {"id": 315316036, "name": "Rowmote Pro for Mac", "country": "us", "why": "맥 리모컨 · 트랙패드"}
+  ],
+  "com.ysoup.RapportMap": [
+   {"id": 1633352073, "name": "인물 - 대인관계 노트", "country": "kr", "why": "사람 관계 기록"},
+   {"id": 6755381285, "name": "LinkNote: 인맥 관계 지도", "country": "kr", "why": "인맥 관계 지도"},
+   {"id": 1472132715, "name": "Dex - Rolodex and Personal CRM", "country": "us", "why": "개인 관계 관리"},
+   {"id": 327685977, "name": "Contacts Journal CRM", "country": "us", "why": "개인 관계 관리"},
+   {"id": 1463073824, "name": "Mesh: Contacts + CRM", "country": "us", "why": "개인 관계 관리"}
+  ],
+  "com.leeo.FindMe": [
+   {"id": 1634023696, "name": "DoorVi: 스마트 초인종", "country": "kr", "why": "QR 초인종"},
+   {"id": 6761304317, "name": "Ping-Click", "country": "kr", "why": "QR 호출"},
+   {"id": 6763100409, "name": "QR Doorbell - KNOC", "country": "us", "why": "QR 초인종"},
+   {"id": 6816232700, "name": "Qoorbell: QR Video Doorbell", "country": "us", "why": "QR 초인종"}
+  ],
+  "com.devkoan.PairCompass": [
+   {"id": 6804040713, "name": "장거리 연애 - Distalove", "country": "kr", "why": "장거리 연애 거리 · 방향"},
+   {"id": 6774476098, "name": "Our Orbit: 장거리 연애 배경화면", "country": "kr", "why": "장거리 연애"},
+   {"id": 6756569878, "name": "Pookie - 장거리 연애 커플 위젯 디데이", "country": "kr", "why": "장거리 커플 위젯"},
+   {"id": 1624758651, "name": "Couple Joy - Relationship App", "country": "us", "why": "멀리 있는 커플"},
+   {"id": 1609366842, "name": "Loveit: Long Distance Couples", "country": "us", "why": "장거리 커플"}
+  ],
+  "com.leeo.JuniorDevMistakes": [
+   {"id": 1571533603, "name": "개발의정석", "country": "kr", "why": "개발자 기본서"},
+   {"id": 6751677819, "name": "Tech Interview: 개발자 면접 퀴즈", "country": "kr", "why": "개발자 면접 퀴즈"},
+   {"id": 6826819751, "name": "그래빗(Gravit): 하루 10분 CS 공부", "country": "kr", "why": "CS 복습"},
+   {"id": 1605094641, "name": "Taro: Engineering Courses", "country": "us", "why": "엔지니어 성장"}
+  ],
+  "com.leeo.JuJob": [
+   {"id": 6443771811, "name": "명언 위젯", "country": "kr", "why": "명언 위젯"},
+   {"id": 874656917, "name": "I am - 매일하는 자기 확언", "country": "kr", "why": "자기 확언"},
+   {"id": 6770310532, "name": "명언 위젯: 긍정 확언", "country": "kr", "why": "확언 위젯"},
+   {"id": 6791945858, "name": "Spud Bud — 긍정 감자 응원 위젯", "country": "kr", "why": "응원 위젯"},
+   {"id": 6827842803, "name": "Dearly - 디어리 | 명언 위젯 widget", "country": "kr", "why": "응원 문장 위젯"}
+  ]
+ },
+ "skipped": {
+   "com.leeo.LeeoCon": "iMessage 스티커 묶음 — 같은 문제를 푸는 앱으로 견줄 뜻이 없다",
+   "com.leeo.higgym": "HIG 를 실습하는 앱을 스토어에서 찾지 못했다",
+   "com.bucketclimb.app": "스토어(kr · us · jp · gb)에서 조회되지 않는다",
+   "com.leeo.ConversationPractice": "스토어(kr · us · jp · gb)에서 조회되지 않는다",
+   "com.weekahead.todo": "스토어(kr · us · jp · gb)에서 조회되지 않는다",
+   "com.leeo.TodoAlarm": "스토어(kr · us · jp · gb)에서 조회되지 않는다"
+ }
+}
