@@ -56,9 +56,12 @@ extension FeedbackStore {
     struct Newcomers {
         /// 지난 `window` 일에 깐 사람.
         let arrived: Int
-        /// 깐 날 앱을 연 것 말고 무엇이든 해 봤나. 깐 날이 끝난 사람만 분모에 든다.
-        /// 앱이 그런 행동을 보내기 시작한 날보다 먼저 깐 사람은 뺀다 — 안 보내던 때의 0 은 "안 했다" 가 아니다.
+        /// 깐 날 핵심 행동을 했나. 깐 날이 끝난 사람만 분모에 든다.
+        /// 앱이 그 행동을 다 보내기 시작한 날보다 먼저 깐 사람은 뺀다 — 안 보내던 때의 0 은 "안 했다" 가 아니다
+        /// (장표스냅은 2026-12-02 버전 전까지 촬영을 안 보내, 11월 홍보 무리가 6% 로 잘못 잡혔다).
         let tried: Retention.Rate
+        /// 앱이 `core_action` 을 보내 그것으로 셌나. 아니면 이벤트 이름으로 짐작한 것이다.
+        let measuredByCore: Bool
         /// 다음 날 다시 왔나 · 7~13일째에 다시 왔나 (`Retention` 과 같은 잣대).
         let day1: Retention.Rate
         let day7: Retention.Rate
@@ -72,7 +75,7 @@ extension FeedbackStore {
     /// 앱을 연 것 말고 "무엇이든 해 봤다" 에서 빼는 이벤트 — 앱이 사람에게 보여 준 것 ·
     /// 결제 · 온보딩 · 키트가 스스로 남기는 것. 이것만 남긴 사람은 연 뒤 아무것도 안 했다.
     nonisolated static let passiveEventPrefixes: [String] = [
-        "app_open", "onboarding", "paywall", "purchase", "pro_nudge", "trial_", "offer_code",
+        "app_open", "onboarding", "paywall", "purchase", "pro_nudge", "pro_upgrade", "trial_", "offer_code",
         "voice_", "launch_incomplete", "lesson_learned", "feature_nudge", "review_", "cross_promo",
         "remember_pitch", "device_ownership", "work_pattern", "time_saved", "keyboard_active_day",
         "keyboard_idle", "keyboard_lesson", "funnel_installed", "funnel_paywall", "funnel_purchased",
@@ -95,20 +98,30 @@ extension FeedbackStore {
             func came(_ install: String, ago: Int) -> Bool {
                 keyAt[ago].flatMap { days[$0] }?.installs.contains(install) ?? false
             }
+            // 앱이 핵심 행동(`core_action`, LeeoKit 3.72)을 보내면 그것만 센다. 아직이면 이름으로 짐작한다.
+            let usesCore = days.values.contains { $0.eventInstalls?["core_action"] != nil }
+            func counts(_ name: String) -> Bool { usesCore ? name == "core_action" : Self.isActiveEvent(name) }
+
             func didSomething(_ install: String, ago: Int) -> Bool {
                 guard let bucket = keyAt[ago].flatMap({ days[$0] }) else { return false }
                 return bucket.eventInstalls?.contains { name, installs in
-                    Self.isActiveEvent(name) && installs.contains(install)
+                    counts(name) && installs.contains(install)
                 } ?? false
             }
 
-            // 앱이 "무엇이든 해 봤다" 에 드는 행동을 처음 보낸 날(며칠 전). 없으면 잴 수 없다.
-            var firstActiveAgo: Int?
+            // 셀 행동을 **다** 보내기 시작한 날(며칠 전) — 행동마다 처음 나온 날 중 가장 늦은 날.
+            // 기기 다섯 대도 안 보낸 드문 행동은 처음 나온 날이 우연이라 보지 않는다. 없으면 잴 수 없다.
+            var firstSeen: [String: Int] = [:]
+            var reach: [String: Set<String>] = [:]
             for (key, bucket) in days {
-                guard let ago = daysAgo[key],
-                      bucket.eventInstalls?.keys.contains(where: Self.isActiveEvent) == true else { continue }
-                firstActiveAgo = max(firstActiveAgo ?? ago, ago)
+                guard let ago = daysAgo[key] else { continue }
+                for (name, installs) in bucket.eventInstalls ?? [:] where counts(name) {
+                    firstSeen[name] = max(firstSeen[name] ?? ago, ago)
+                    reach[name, default: []].formUnion(installs)
+                }
             }
+            let common = firstSeen.filter { (reach[$0.key]?.count ?? 0) >= 5 }
+            let firstActiveAgo = (common.isEmpty ? firstSeen : common).values.min()
 
             var arrived = 0
             var tried = Retention.Rate(), day1 = Retention.Rate(), day7 = Retention.Rate()
@@ -132,7 +145,7 @@ extension FeedbackStore {
                     if (7...13).contains(where: { came(id, ago: ago - $0) }) { day7.returned += 1 }
                 }
             }
-            return Newcomers(arrived: arrived, tried: tried, day1: day1, day7: day7)
+            return Newcomers(arrived: arrived, tried: tried, measuredByCore: usesCore, day1: day1, day7: day7)
         }
     }
 }

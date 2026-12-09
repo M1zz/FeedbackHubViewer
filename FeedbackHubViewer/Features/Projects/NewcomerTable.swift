@@ -59,7 +59,7 @@ struct NewcomerTable: View {
                         table(Array(lines.dropFirst(Self.leadingRows)), showsHeader: false)
                     }
                 }
-                Text("'첫날 해 봄' 은 앱을 연 것 말고 무엇이든 한 사람입니다 — 결제 화면 · 온보딩 · 안내를 본 것만으로는 세지 않습니다. 첫날 놓친 사람이 많은 앱부터.")
+                Text("'첫날 해 봄' 은 깐 날 핵심 행동을 한 사람입니다. 앱이 핵심 행동(LeeoKit `coreAction`)을 보내면 그것으로, 아직이면 이벤트 이름으로 짐작해 흐리게 적습니다. 그 행동을 보내기 전에 깐 사람은 세지 않습니다. 첫날 놓친 사람이 많은 앱부터.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -106,7 +106,7 @@ struct NewcomerTable: View {
                     .buttonStyle(.plain)
                     .gridColumnAlignment(.leading)
                     Text(AppFormat.count(line.value.arrived))
-                    rate(line.value.tried, low: 0.4)
+                    rate(line.value.tried, low: 0.4, guessed: !line.value.measuredByCore)
                     rate(line.value.day1, low: 0.25)
                     rate(line.value.day7, low: 0.1)
                 }
@@ -115,11 +115,12 @@ struct NewcomerTable: View {
         .font(.body.monospacedDigit())
     }
 
-    /// 표본이 모자라면 "—". 낮으면 주황.
-    private func rate(_ rate: FeedbackStore.Retention.Rate, low: Double) -> some View {
+    /// 표본이 모자라면 "—". 낮으면 주황. 짐작한 값(앱이 핵심 행동을 아직 안 보냄)은 흐리게.
+    private func rate(_ rate: FeedbackStore.Retention.Rate, low: Double, guessed: Bool = false) -> some View {
         let ratio = rate.eligible >= 10 ? rate.ratio : nil
+        let tint: Color = guessed ? .secondary : (ratio.map { $0 < low } == true ? .orange : .primary)
         return Text(ratio.map { percent($0) } ?? "—")
-            .foregroundStyle(ratio.map { $0 < low } == true ? Color.orange : Color.primary)
+            .foregroundStyle(tint)
     }
 
     private func percent(_ ratio: Double?) -> String {
