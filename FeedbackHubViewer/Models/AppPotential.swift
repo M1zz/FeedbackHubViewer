@@ -77,6 +77,8 @@ struct AppPotential: Identifiable {
         var daysSinceListingChange: Int?
         /// 허브가 본 7일 활성.
         var active7 = 0
+        /// 내가 계속 쓰는 앱 — 숫자가 작아도 정리 후보가 아니다.
+        var isKept = false
     }
 
     // MARK: - 판정
@@ -229,7 +231,7 @@ struct AppPotential: Identifiable {
         let kind: Kind
         if !input.hasFunnel && input.paid == nil && input.downloads == 0 {
             kind = .unknown
-        } else if input.downloads < 10 && !earns && input.active7 < 5 {
+        } else if input.downloads < 10 && !earns && input.active7 < 5 && !input.isKept {
             kind = .retire
         } else if !open.isEmpty {
             kind = .fixable

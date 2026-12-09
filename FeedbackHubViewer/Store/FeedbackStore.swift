@@ -1894,6 +1894,11 @@ final class FeedbackStore: ObservableObject {
         "com.devkoan.ScheduleDensityApp",   // 무지개 공방 (2026-12-01, 사용자: "왜 아직도 관리하지 빼줘")
     ]
 
+    /// 내가 계속 쓰는 앱 — 받는 사람이 적어도 정리 후보로 세우지 않는다. 쓰임새가 다운로드 밖에 있다.
+    nonisolated static let keptProjects: Set<String> = [
+        "com.leeo.DontGoMart",              // 돈꼬마트 (2026-12-09, 사용자: "안 닫아 내가 계속 쓰는 앱이야")
+    ]
+
     /// 스토어 조회 · App Store Connect 상태가 바뀔 때마다.
     func updateStoreTracking(absent: Set<String>, versions: [String: AppVersionStatus]) {
         lastTrackingInputs = (absent, versions)

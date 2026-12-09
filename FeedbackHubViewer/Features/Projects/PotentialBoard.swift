@@ -115,6 +115,7 @@ struct PotentialBoard: View {
                       keywords: KeywordStore) -> AppPotential.Input {
         var input = AppPotential.Input(project: project, name: store.displayName(for: project))
         input.active7 = store.usage(for: project).activeInstalls7
+        input.isKept = FeedbackStore.keptProjects.contains(project)
 
         if case .ready(let funnel)? = connect.funnels[project]?.value, funnel.instances > 0 {
             let total = funnel.total
