@@ -30,8 +30,8 @@ struct ReleaseHealthCard: View {
             if let report = store.releaseHealth(for: project) {
                 header(report.verdict)
                 PeopleByVersion(versions: report.recent.isEmpty ? [report.latest] : report.recent,
-                                enough: report.spec.thresholds.minInstallsForVerdict,
-                                core: coreDefinition(report))
+                                enough: report.spec.thresholds.minInstallsForVerdict)
+                coreSection(report)
                 if !report.verdict.steps.isEmpty { toGreen(report.verdict.steps) }
                 copyForClaude(report)
                 comparison(report)
@@ -497,6 +497,34 @@ extension ReleaseHealthCard {
     }
 }
 
+extension ReleaseHealthCard {
+    /// 핵심 기능 정의 — "핵심 기능까지 안 감" 이 이 앱에서 무엇을 안 한 것인지. 도넛 바로 아래에 선다.
+    func coreSection(_ report: ReleaseHealth.Report) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("핵심 기능 정의")
+                .font(.headline)
+            if let core = coreDefinition(report) {
+                Label(core.label, systemImage: "scope")
+                    .font(.body.weight(.semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("세는 기준: \(core.events.joined(separator: " · ")) 중 하나라도 보낸 설치")
+                    Text("출처: \(core.source)")
+                    if let note = core.note, !note.isEmpty { Text(note) }
+                }
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+                .padding(.leading, 28)
+            } else {
+                Text("이 앱은 핵심 기능이 정해져 있지 않습니다. 앱 스펙의 release.coreAction 에 적거나 통계에서 가치 행동을 고르면 여기에 나오고, 도넛에 \"핵심 기능까지 안 감\" 조각이 생깁니다.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// "빨강 먼저" 켜고 끄기. 목록의 차례만 바꾸고 아무것도 숨기지 않는다.
 struct RedFirstToggle: View {
     @Binding var isOn: Bool
@@ -523,7 +551,6 @@ private struct PeopleByVersion: View {
     let versions: [ReleaseHealth.VersionMetrics]
     /// 판정에 필요한 활성 설치 수. 이보다 적은 버전은 "표본 적음"을 붙인다.
     let enough: Int
-    let core: CoreDefinition?
     @State private var chosen: String?
 
     private var shown: [ReleaseHealth.VersionMetrics] { versions.filter { $0.people != nil } }
@@ -544,7 +571,7 @@ private struct PeopleByVersion: View {
                         }
                     }
                 }
-                PeoplePie(version: current.version, people: people, core: core)
+                PeoplePie(version: current.version, people: people)
                 if current.activeInstalls < enough {
                     Text("\(current.version)은 아직 \(current.activeInstalls)대만 써서 비율이 크게 흔들립니다. 판정에는 \(enough)대가 필요해요.")
                         .font(.hubCaption)
@@ -590,7 +617,6 @@ private struct PeopleByVersion: View {
 private struct PeoplePie: View {
     let version: String
     let people: ReleaseHealth.People
-    let core: CoreDefinition?
     @State private var selectedAngle: Int?
 
     private struct Slice: Identifiable {
@@ -680,19 +706,6 @@ private struct PeoplePie: View {
                             .foregroundStyle(.secondary)
                     }
                     .font(.body)
-                }
-                if people.stuck != nil, let core {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("이 앱의 핵심 기능: \(core.label)")
-                            .font(.body.weight(.semibold))
-                        Text("\(core.events.joined(separator: " · ")) 중 하나라도 보낸 설치가 핵심 기능까지 간 사람입니다 (\(core.source)).")
-                        if let note = core.note, !note.isEmpty { Text(note) }
-                    }
-                    .font(.hubCaption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-                    .padding(.top, 2)
                 }
                 Text("최근 \(ReleaseHealth.windowDays)일 동안 이 버전을 쓴 설치 하나를 한 사람으로 셉니다. 한 사람은 한 칸에만 들어갑니다.")
                     .font(.hubCaption)
