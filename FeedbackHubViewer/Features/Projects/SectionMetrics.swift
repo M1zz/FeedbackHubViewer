@@ -149,8 +149,10 @@ struct SectionMetrics {
             let count = inboxCount
             return count > 0 ? Badge(count: count, systemImage: "tray.full.fill", tint: .orange, name: "남은 일") : nil
         case .news:
-            let count = news.unreadCount(for: project)
-            return count > 0 ? Badge(count: count, systemImage: "newspaper.fill", tint: .purple, name: "새 소식") : nil
+            // 소식은 뱃지로 부르지 않는다 — 차트 · 키워드 · 출시가 하루에도 여러 번 움직여 사이드바 ·
+            // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
+            // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
+            return nil
         case .feedback:
             guard store.showsBadge(.feedback) else { return nil }
             let unread = store.unreadCount(for: project)

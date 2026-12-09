@@ -19,7 +19,8 @@ import Foundation
 enum BadgeReset {
     /// 읽음으로 지울 수 있는 칸.
     static let readable: [FeedbackStore.ProjectSection] =
-        [.feedback, .reviews, .crashes, .news, .keywords] + SectionChanges.tracked
+        // 소식은 뱃지를 세우지 않는다(`SectionMetrics.itemBadge`) — 열면 읽은 것이 된다.
+        [.feedback, .reviews, .crashes, .keywords] + SectionChanges.tracked
 
     static func isReadable(_ section: FeedbackStore.ProjectSection) -> Bool {
         readable.contains(section)
