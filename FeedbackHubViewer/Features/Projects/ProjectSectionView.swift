@@ -397,6 +397,8 @@ struct ProjectSectionView: View {
             CompetitorsView(project: project)
         case .experience:
             ExperienceView(project: project)
+        case .operations:
+            OperationsView()
         }
     }
 }

@@ -153,6 +153,8 @@ struct SectionMetrics {
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
             // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
             return nil
+        case .operations:
+            return nil
         case .feedback:
             guard store.showsBadge(.feedback) else { return nil }
             let unread = store.unreadCount(for: project)
@@ -214,7 +216,7 @@ struct SectionMetrics {
         // 앞 값이 먼저, 같으면 뒤 값으로 — 뒤 값이 앞 값을 넘지 않게 크게 벌린다.
         func then(_ first: Int, _ second: Int) -> Double { Double(first) * 1_000_000 + Double(second) }
         switch section {
-        case .inbox, .news, .stats: return nil
+        case .inbox, .news, .stats, .operations: return nil
         case .feedback:
             let items = store.feedback(for: project)
             return then(store.countPending(in: items), items.count)
@@ -253,6 +255,11 @@ struct SectionMetrics {
         case .news:
             let cutoff = news.recentCutoff
             return news.items.filter { $0.foundAt > cutoff && (project == nil || $0.project == project) }.count
+        // 지금 사용자에게 보이는 공지.
+        case .operations:
+            return OperationsCenter.shared.allNotices.filter {
+                $0.notice.phase() == .live && (project == nil || $0.board == project || $0.board == OperationsCenter.allApps)
+            }.count
         case .feedback: return store.feedback(for: project).count
         case .stats: return store.usage(for: project).installs
         // 빨강인 앱 수. 한 앱이면 0 아니면 1.
@@ -317,6 +324,8 @@ struct SectionMetrics {
             return count > 0 ? "\(AppFormat.count(count))건" : "없음"
         case .news:
             return count > 0 ? "\(AppFormat.count(count))건" : "아직 없음"
+        case .operations:
+            return count > 0 ? "보이는 공지 \(count)개" : "보이는 공지 없음"
         case .feedback:
             // 안 읽은 수는 뱃지가 말한다 — 여기서 또 적으면 같은 사실이 한 줄에 두 번 있다.
             return "\(count)건"
@@ -524,6 +533,9 @@ struct SectionMetrics {
             return "앱이 필요해지는 때 · 누구에게 · 무엇을 보여 줄까 · 앞으로 12개월"
         case .competitors:
             return "경쟁 앱이 2주 동안 바꾼 것 · 업데이트 · 가격 · 평점 · 설명"
+        case .operations:
+            let live = count(section, project: nil)
+            return (live > 0 ? "보이는 공지 \(live)개 · " : "") + "공지 · 킬스위치 · 할인 일정 — 앱을 새로 내지 않고 사용자에게"
         case .experience:
             guard let project else { return "앱마다 사용자가 꿈꿀 수 있는 모습" }
             return AppExperience.of(project)?.dream ?? "사용자가 꿈꿀 수 있는 모습 · 줘야 하는 경험"

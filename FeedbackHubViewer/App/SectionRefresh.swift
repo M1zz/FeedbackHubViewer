@@ -57,6 +57,7 @@ struct SectionRefresh {
         case .competitors: "경쟁사 보고서 다시 읽기"
         case .experience: "앱 소개 다시 읽기"
         case .supporters: "후원 건수 새로고침"
+        case .operations: "운영 새로고침"
         }
     }
 
@@ -84,6 +85,7 @@ struct SectionRefresh {
         case .competitors: "경쟁사 보고서(scripts/competitor-watch.py 가 2주마다 만든 것)"
         case .experience: "app-portfolio 의 앱 소개 · vision"
         case .supporters: "App Store Connect 최근 판매(팁 건수) · 상품. 이름은 허브에 적은 것(iCloud)"
+        case .operations: "공지 · 킬스위치(iCloud) · 할인 일정(LeeoKit sale.json)"
         }
     }
 
@@ -120,6 +122,8 @@ struct SectionRefresh {
             return connect.isLoadingSales
         case .promoCalendar, .competitors:
             return false
+        case .operations:
+            return OperationsCenter.shared.isLoading
         case .design, .marketing, .experience:
             return PortfolioStore.shared.isLoading && section == .experience
         }
@@ -218,6 +222,8 @@ struct SectionRefresh {
             for key in (project.map({ [$0] }) ?? appKeys).flatMap(GiftCodePool.poolKeys(for:)) {
                 await GiftCodePool.shared.refresh(key, connect: connect)
             }
+        case .operations:
+            await OperationsCenter.shared.load(apps: SectionMetrics.keywordProjects(store))
         }
     }
 }

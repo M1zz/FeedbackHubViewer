@@ -91,6 +91,9 @@ final class FeedbackStore: ObservableObject {
         /// 이 앱이 여기까지 오게 해 준 분들 — 내가 고른 분과 후원해 준 분(`SupportersStore`).
         /// 지금은 허브에서만 보고, 모아 두었다가 앱 · 웹에 내보낸다.
         case supporters = "고마운 분들"
+        /// 앱을 새로 내지 않고 사용자에게 닿는 것 — 공지 · 킬스위치 · 할인 일정(`OperationsView`,
+        /// `OperationsCenter`). 소식처럼 처음부터 모든 앱을 한 화면에 둔다. 운영 도구는 이 화면의 고르개에 더한다.
+        case operations = "운영"
         var id: String { rawValue }
 
         /// 이 칸이 들어가 사는 칸. 같은 물음에 답하는 칸끼리 묶어 목록에는 하나만 세우고, 나머지는
@@ -123,7 +126,7 @@ final class FeedbackStore: ObservableObject {
                 #endif
         }
         /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
-        var usesAppList: Bool { self != .inbox && self != .news }
+        var usesAppList: Bool { self != .inbox && self != .news && self != .operations }
         /// 기능 목록에서 이 칸이 놓이는 무리.
         var group: Group {
             switch self {
@@ -134,6 +137,7 @@ final class FeedbackStore: ObservableObject {
             case .purchases, .giftCodes: .revenue
             case .marketing, .promoCalendar, .competitors: .marketing
             case .design, .experience, .supporters: .build
+            case .operations: .operations
             }
         }
         /// 기능 목록의 무리. 열한 칸을 한 줄로 늘어놓으면 무엇이 어디 있는지 읽히지 않는다 —
@@ -145,6 +149,7 @@ final class FeedbackStore: ObservableObject {
             case growth = "성장"
             case revenue = "수익"
             case marketing = "마케팅"
+            case operations = "운영"
             case build = "만들기"
             var id: String { rawValue }
             var sections: [ProjectSection] { ProjectSection.allCases.filter { $0.group == self } }
@@ -167,6 +172,7 @@ final class FeedbackStore: ObservableObject {
                 case .growth: "chart.line.uptrend.xyaxis"
                 case .revenue: "creditcard"
                 case .marketing: "megaphone"
+                case .operations: "antenna.radiowaves.left.and.right"
                 case .build: "pencil.and.ruler"
                 }
             }
@@ -195,6 +201,7 @@ final class FeedbackStore: ObservableObject {
             case .competitors: return "person.2.wave.2"
             case .experience: return "sparkles"
             case .supporters: return "heart.text.square"
+            case .operations: return "antenna.radiowaves.left.and.right"
             }
         }
     }
@@ -357,7 +364,7 @@ final class FeedbackStore: ObservableObject {
             case .overview: []
             case .today: [.today, .voice]
             case .purchases: []
-            case .status: [.quality, .growth, .revenue, .build]
+            case .status: [.quality, .growth, .revenue, .operations, .build]
             case .marketing: [.marketing]
             }
         }
