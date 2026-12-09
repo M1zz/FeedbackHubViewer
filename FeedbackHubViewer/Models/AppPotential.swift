@@ -77,8 +77,6 @@ struct AppPotential: Identifiable {
         var daysSinceListingChange: Int?
         /// 허브가 본 7일 활성.
         var active7 = 0
-        /// 내가 계속 쓰는 앱 — 숫자가 작아도 정리 후보가 아니다.
-        var isKept = false
     }
 
     // MARK: - 판정
@@ -129,8 +127,6 @@ struct AppPotential: Identifiable {
         case working = "잘 되는 중"
         /// 전환은 괜찮은데 노출이 적다.
         case smallDemand = "수요가 작음"
-        /// 받는 사람도 쓰는 사람도 거의 없다.
-        case retire = "정리 후보"
         /// 스토어 숫자가 없다.
         case unknown = "숫자 없음"
         var id: String { rawValue }
@@ -138,14 +134,14 @@ struct AppPotential: Identifiable {
 
     /// 시간을 어떻게 나눌까.
     enum Tier: String, CaseIterable, Comparable {
-        case a = "A 집중", b = "B 후보", c = "C 유지", d = "D 정리"
+        // 정리(내리기) 등급은 없다 — 모든 앱을 만든 사람이 계속 쓴다(2026-12-09, 사용자).
+        case a = "A 집중", b = "B 후보", c = "C 유지"
         /// 등급 머리줄에 붙는 한 줄 — 이 묶음에 시간을 어떻게 쓰나.
         var meaning: String {
             switch self {
             case .a: return "가장 많이 버는 앱 — 지키고 키우기"
             case .b: return "고치면 오르거나 손 안 대도 받는 앱 — 다음 시간을 쓸 곳"
             case .c: return "고치고 지켜보는 앱 · 수요가 작은 앱 — 지금대로 두기"
-            case .d: return "받는 사람도 쓰는 사람도 거의 없는 앱 — 내리거나 합치기"
             }
         }
 
@@ -231,8 +227,6 @@ struct AppPotential: Identifiable {
         let kind: Kind
         if !input.hasFunnel && input.paid == nil && input.downloads == 0 {
             kind = .unknown
-        } else if input.downloads < 10 && !earns && input.active7 < 5 && !input.isKept {
-            kind = .retire
         } else if !open.isEmpty {
             kind = .fixable
         } else if !leaks.isEmpty {
@@ -253,9 +247,6 @@ struct AppPotential: Identifiable {
         case .unknown:
             headline = "스토어 숫자가 아직 없습니다."
             action = "App Store Connect 분석 리포트 요청이 있는지 확인"
-        case .retire:
-            headline = "30일 동안 받은 사람이 \(input.downloads)명, 쓰는 사람이 \(input.active7)명입니다."
-            action = "내리거나 다른 앱에 합칠지 정하기 — 새 OS 마다 드는 유지 비용이 남습니다"
         case .fixable:
             let leak = open[0]
             headline = Self.sentence(for: leak, input: input, tap: tap, page: page, paidRate: paidRate)
@@ -279,7 +270,6 @@ struct AppPotential: Identifiable {
 
         let tier: Tier
         switch kind {
-        case .retire: tier = .d
         case .fixable, .sleeper: tier = .b
         case .working: tier = .b
         case .smallDemand, .unknown, .watching: tier = .c

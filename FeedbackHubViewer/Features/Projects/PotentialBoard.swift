@@ -5,7 +5,7 @@
 //  홈의 두 번째 얼굴 — "지금 무슨 일이 났나" 가 아니라 "어느 앱에 시간을 더 들일까".
 //
 //  위에서 아래로:
-//   1. 결론 한 줄 — 고치면 오를 앱 · 방치해도 받는 앱 · 정리 후보가 몇 개인가.
+//   1. 결론 한 줄 — 고치면 오를 앱 · 방치해도 받는 앱이 몇 개인가.
 //   1-1. 한 표 — 앱별 받기 · 유료 · 전환 · 수익, 그리고 전환을 고칠 앱 셋(`PotentialTable`).
 //   2. 목표에서 거꾸로 — 한 달 목표와 값을 넣으면 유료 몇 명, 다운로드 몇 건이 필요한지.
 //   3. 앱마다 한 장 — 판정 한 줄 · 지금 할 일 · 깔때기 세 단계를 업계 평균과 견준 막대 ·
@@ -115,7 +115,6 @@ struct PotentialBoard: View {
                       keywords: KeywordStore) -> AppPotential.Input {
         var input = AppPotential.Input(project: project, name: store.displayName(for: project))
         input.active7 = store.usage(for: project).activeInstalls7
-        input.isKept = FeedbackStore.keptProjects.contains(project)
 
         if case .ready(let funnel)? = connect.funnels[project]?.value, funnel.instances > 0 {
             let total = funnel.total
@@ -161,11 +160,10 @@ struct PotentialBoard: View {
     private func conclusion(_ ranked: [AppPotential]) -> some View {
         let fixable = ranked.filter { $0.kind == .fixable }
         let sleepers = ranked.filter(\.isSleeper)
-        let retire = ranked.filter { $0.kind == .retire }
         let watching = ranked.filter { $0.kind == .watching }
         let hit = ranked.first { $0.tier == .a }
         return VStack(alignment: .leading, spacing: 8) {
-            Text(summary(fixable: fixable.count, watching: watching.count, sleepers: sleepers.count, retire: retire.count))
+            Text(summary(fixable: fixable.count, watching: watching.count, sleepers: sleepers.count))
                 .font(.title3.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
             if showsAll, let hit {
@@ -193,12 +191,11 @@ struct PotentialBoard: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
     }
 
-    private func summary(fixable: Int, watching: Int, sleepers: Int, retire: Int) -> String {
+    private func summary(fixable: Int, watching: Int, sleepers: Int) -> String {
         var parts: [String] = []
         if fixable > 0 { parts.append("고치면 오를 앱 \(fixable)개") }
         if watching > 0 { parts.append("고치고 지켜보는 앱 \(watching)개") }
         if sleepers > 0 { parts.append("손 안 대도 받는 앱 \(sleepers)개") }
-        if retire > 0 { parts.append("정리 후보 \(retire)개") }
         return parts.isEmpty ? "아직 가를 만한 숫자가 모이지 않았습니다." : parts.joined(separator: " · ")
     }
 
@@ -302,7 +299,7 @@ struct PotentialBoard: View {
         case .working: return .green
         case .watching: return .teal
         case .smallDemand: return .blue
-        case .retire, .unknown: return .gray
+        case .unknown: return .gray
         }
     }
 

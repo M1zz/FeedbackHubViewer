@@ -94,7 +94,7 @@ struct AppChartsBoard: View {
                             .init(corner: .bottomRight, name: "받는데 안 삼", advice: "페이월이 새는 곳 — 쓰는 흐름 안에서 보이게, 유료 기능을 분명히", tint: .orange),
                             .init(corner: .topRight, name: "잘 버는 중", advice: "광고 · 홍보로 유입을 늘리면 그대로 돈이 된다", tint: .green),
                             .init(corner: .topLeft, name: "작지만 잘 팜", advice: "파는 힘은 있다 — 노출 · 키워드로 받는 사람을 늘리기", tint: .blue),
-                            .init(corner: .bottomLeft, name: "작고 안 팜", advice: "둘 다 작다 — 다른 앱에 시간을 쓰거나 정리 후보", tint: .gray),
+                            .init(corner: .bottomLeft, name: "작고 안 팜", advice: "둘 다 작다 — 지금대로 두고 다른 앱에 시간을 쓰기", tint: .gray),
                            ],
                            section: .purchases, iconURL: iconURL, open: open)
     }
