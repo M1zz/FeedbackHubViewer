@@ -57,6 +57,10 @@ struct PotentialBoard: View {
             PotentialTable(ranked: ranked) { app in
                 store.open(project: app.input.project, section: section(for: app))
             }
+            // 새로 온 사람이 남나 — 데려온 사람이 첫날 무엇이든 해 보고 다시 오는가 (→ NewcomerTable).
+            NewcomerTable(apps: apps) { project in
+                store.open(project: project, section: .stats)
+            }
             goalCard
             filterBar(ranked)
             if loading > 0 {

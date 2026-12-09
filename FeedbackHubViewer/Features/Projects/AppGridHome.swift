@@ -215,6 +215,9 @@ struct AppGridHome: View {
         let activity: Metric?
         /// 다운로드(없으면 신규 설치) 추이.
         let downloads: Metric?
+        /// 4주 전보다 먼저 온 기기만 센 지난주 · 이번 주 — 급감은 이것으로 본다.
+        /// 홍보로 반짝 들어온 사람이 다음 주에 안 오는 것을 "급감" 으로 세지 않게.
+        var settled: FeedbackStore.SettledActivity? = nil
         /// 이 앱에 선 표시들, 무거운 것부터.
         var signals: [Signal]
         /// 종류마다 가장 최근 일이 난 때. 사용 추이처럼 기간으로 보는 것 · 모르는 것은 없다.
@@ -258,8 +261,10 @@ struct AppGridHome: View {
 
         /// 사용이 지난주보다 줄어든 비율(0~1). 늘었으면 0.
         var dropRatio: Double {
-            guard let activity, activity.previous > 0, activity.delta < 0 else { return 0 }
-            return Double(-activity.delta) / Double(activity.previous)
+            let (current, previous) = settled.map { ($0.current, $0.previous) }
+                ?? (activity?.current ?? 0, activity?.previous ?? 0)
+            guard previous > 0, current < previous else { return 0 }
+            return Double(previous - current) / Double(previous)
         }
 
         /// 올랐나 내렸나 — 사용이 먼저, 사용 숫자가 없는 앱은 다운로드로.
@@ -453,10 +458,14 @@ struct AppGridHome: View {
             if !recent.hangs.isEmpty { counts[.hang] = recent.hangs.count }
             if !recent.old.isEmpty { counts[.oldCrash] = recent.old.count }
             if store.releaseLevel(for: project) == .red { counts[.release] = 1 }
-            // 지난주에 스무 명은 넘게 쓰던 앱이 3할 넘게 줄었으면 급한 일이다.
-            if let activity, activity.previous >= 20, activity.delta < 0,
-               Double(-activity.delta) / Double(activity.previous) >= 0.3 {
-                counts[.usageDrop] = Int((Double(-activity.delta) / Double(activity.previous) * 100).rounded())
+            // 지난주에 스무 명은 넘게 쓰던 앱이 3할 넘게 줄었으면 급한 일이다. 허브가 사용을 보는
+            // 앱은 **같은 사람들**로 견준다(`settledActivity`) — 홍보로 들렀던 사람이 안 오는 것은 급감이 아니다.
+            let settled = store.usage(for: project).hasUsageData ? store.settledActivity(for: project) : nil
+            let dropBase = settled.map { (current: $0.current, previous: $0.previous) }
+                ?? activity.map { (current: $0.current, previous: $0.previous) }
+            if let base = dropBase, base.previous >= 20, base.current < base.previous,
+               Double(base.previous - base.current) / Double(base.previous) >= 0.3 {
+                counts[.usageDrop] = Int((Double(base.previous - base.current) / Double(base.previous) * 100).rounded())
             }
 
             // 좋은 소식 — 줄어든 것만 보이면 무엇이 잘되는지 놓친다.
@@ -511,6 +520,7 @@ struct AppGridHome: View {
                        usage: store.usage(for: project),
                        activity: activity,
                        downloads: downloads,
+                       settled: settled,
                        signals: Signal.Kind.allCases.compactMap { kind in
                            counts[kind].map { Signal(kind: kind, count: $0) }
                        },

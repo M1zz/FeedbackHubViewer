@@ -62,6 +62,9 @@ extension FeedbackStore {
         var usage: [ScopeKey: ProjectUsage] = [:]
         var activeUsers: [ScopeKey: ActiveUsers] = [:]
         var retention: [ScopeKey: Retention] = [:]
+        /// 같은 사람들의 추이 · 새로 온 사람 (`FeedbackStore+Newcomers.swift`).
+        var settled: [String: SettledActivity?] = [:]
+        var newcomers: [String: Newcomers] = [:]
         var activeDays: [ScopeKey: ActiveDays] = [:]
         var habit: [ScopeKey: Habit] = [:]
         var lifecycle: [ScopeKey: Lifecycle] = [:]

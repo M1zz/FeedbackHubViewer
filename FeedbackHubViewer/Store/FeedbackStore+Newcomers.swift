@@ -1,0 +1,138 @@
+//
+//  FeedbackStore+Newcomers.swift
+//  FeedbackHubViewer
+//
+//  새로 온 사람이 남는가 — 그리고 그들에 가려지지 않은 사용 추이.
+//
+//  홍보 · 할인 날이면 수천 명이 들어와 한 번 열고 떠난다(2026-11 장표스냅 810명 중 3주 뒤 22명).
+//  7일 활성을 그 앞 7일과 견주면 반짝한 다음 주는 늘 "급감" 이 된다. 원래 쓰던 사람이
+//  떠난 게 아니라 들렀던 사람이 안 온 것이다. 그래서 둘을 나눈다.
+//
+//   · 같은 사람들의 추이(`settledActivity`) — 4주 전보다 먼저 온 기기만 세서 이번 주와
+//     지난주를 견준다. 두 창의 분모가 같은 무리라 홍보로 들어온 사람에 흔들리지 않는다.
+//     2주로 끊으면 끊는 날 직전에 들어온 홍보 무리가 섞여, 그들이 빠지는 것이 또 급감이 된다
+//     (2026-11-24 인생맛집 1,523명 → 2주 기준 263 → 113, 4주 기준 경보 없음).
+//   · 새로 온 사람(`newcomers`) — 지난 4주에 깐 사람 중 첫날 앱을 연 것 말고 무엇이든
+//     해 봤나, 다음 날 · 7일 뒤에 다시 왔나. 홍보로 데려온 사람이 남는지는 이것이 말한다.
+//
+
+import Foundation
+
+extension FeedbackStore {
+
+    // MARK: - 같은 사람들의 추이
+
+    /// 4주 전보다 먼저 온 기기들이 지난주와 이번 주에 몇이나 왔나.
+    struct SettledActivity: Equatable {
+        let current: Int
+        let previous: Int
+    }
+
+    /// 이만큼 전보다 먼저 온 기기를 "원래 쓰던 사람" 으로 본다.
+    nonisolated static let settledAfterDays = 28
+
+    /// 사용 기록이 없거나 4주 전에 본 기기가 없으면 nil.
+    func settledActivity(for project: String) -> SettledActivity? {
+        memoized(\.settled, project) {
+            let days = self.days(for: project, audience: .all)
+            let thisWeek = UsageRollups.windowKeys(days: 7)
+            let lastWeek = UsageRollups.windowKeys(days: 7, endingDaysAgo: 7)
+            guard let cutoff = UsageRollups.windowKeys(days: 1, endingDaysAgo: Self.settledAfterDays).first
+            else { return nil }
+            var settled = Set<String>()
+            for (key, bucket) in days where key < cutoff { settled.formUnion(bucket.installs) }
+            guard !settled.isEmpty else { return nil }
+            func came(_ keys: [String]) -> Int {
+                var seen = Set<String>()
+                for key in keys { if let bucket = days[key] { seen.formUnion(bucket.installs) } }
+                return seen.intersection(settled).count
+            }
+            return SettledActivity(current: came(thisWeek), previous: came(lastWeek))
+        }
+    }
+
+    // MARK: - 새로 온 사람
+
+    struct Newcomers {
+        /// 지난 `window` 일에 깐 사람.
+        let arrived: Int
+        /// 깐 날 앱을 연 것 말고 무엇이든 해 봤나. 깐 날이 끝난 사람만 분모에 든다.
+        /// 앱이 그런 행동을 보내기 시작한 날보다 먼저 깐 사람은 뺀다 — 안 보내던 때의 0 은 "안 했다" 가 아니다.
+        let tried: Retention.Rate
+        /// 다음 날 다시 왔나 · 7~13일째에 다시 왔나 (`Retention` 과 같은 잣대).
+        let day1: Retention.Rate
+        let day7: Retention.Rate
+
+        static let window = 28
+        /// 이보다 적게 왔으면 비율을 말하지 않는다 — 다섯 명 중 한 명은 20% 가 아니다.
+        static let minArrived = 20
+        var isMeasurable: Bool { arrived >= Self.minArrived }
+    }
+
+    /// 앱을 연 것 말고 "무엇이든 해 봤다" 에서 빼는 이벤트 — 앱이 사람에게 보여 준 것 ·
+    /// 결제 · 온보딩 · 키트가 스스로 남기는 것. 이것만 남긴 사람은 연 뒤 아무것도 안 했다.
+    nonisolated static let passiveEventPrefixes: [String] = [
+        "app_open", "onboarding", "paywall", "purchase", "pro_nudge", "trial_", "offer_code",
+        "voice_", "launch_incomplete", "lesson_learned", "feature_nudge", "review_", "cross_promo",
+        "remember_pitch", "device_ownership", "work_pattern", "time_saved", "keyboard_active_day",
+        "keyboard_idle", "keyboard_lesson", "funnel_installed", "funnel_paywall", "funnel_purchased",
+        "funnel_1_first_open", "demo_on", "country_request", "gate_blocked", "price_refreshed",
+        "surface_unlock", "complexity_answered", "notice_", "celebration", "support_ask", "tip_",
+    ]
+
+    nonisolated static func isActiveEvent(_ name: String) -> Bool {
+        !passiveEventPrefixes.contains { name.hasPrefix($0) }
+    }
+
+    func newcomers(for project: String, calendar: Calendar = .current) -> Newcomers {
+        memoized(\.newcomers, project) {
+            let days = self.days(for: project, audience: .all)
+            let axis = UsageRollups.recentDayKeys(Newcomers.window + 14, calendar: calendar)
+            var daysAgo: [String: Int] = [:]
+            for (index, entry) in axis.enumerated() { daysAgo[entry.key] = axis.count - 1 - index }
+            let keyAt: [Int: String] = Dictionary(uniqueKeysWithValues: daysAgo.map { ($1, $0) })
+
+            func came(_ install: String, ago: Int) -> Bool {
+                keyAt[ago].flatMap { days[$0] }?.installs.contains(install) ?? false
+            }
+            func didSomething(_ install: String, ago: Int) -> Bool {
+                guard let bucket = keyAt[ago].flatMap({ days[$0] }) else { return false }
+                return bucket.eventInstalls?.contains { name, installs in
+                    Self.isActiveEvent(name) && installs.contains(install)
+                } ?? false
+            }
+
+            // 앱이 "무엇이든 해 봤다" 에 드는 행동을 처음 보낸 날(며칠 전). 없으면 잴 수 없다.
+            var firstActiveAgo: Int?
+            for (key, bucket) in days {
+                guard let ago = daysAgo[key],
+                      bucket.eventInstalls?.keys.contains(where: Self.isActiveEvent) == true else { continue }
+                firstActiveAgo = max(firstActiveAgo ?? ago, ago)
+            }
+
+            var arrived = 0
+            var tried = Retention.Rate(), day1 = Retention.Rate(), day7 = Retention.Rate()
+            for snapshot in snapshots(for: project, audience: .all) {
+                guard let installed = snapshot.installDate,
+                      let ago = daysAgo[UsageRollups.dayKey(installed, calendar: calendar)],
+                      ago < Newcomers.window else { continue }
+                arrived += 1
+                let id = snapshot.installID
+                // 오늘 깐 사람은 첫날이 아직 안 끝났다.
+                if ago >= 1, let firstActiveAgo, ago <= firstActiveAgo {
+                    tried.eligible += 1
+                    if didSomething(id, ago: ago) { tried.returned += 1 }
+                }
+                if ago >= 2 {
+                    day1.eligible += 1
+                    if came(id, ago: ago - 1) { day1.returned += 1 }
+                }
+                if ago >= 14 {
+                    day7.eligible += 1
+                    if (7...13).contains(where: { came(id, ago: ago - $0) }) { day7.returned += 1 }
+                }
+            }
+            return Newcomers(arrived: arrived, tried: tried, day1: day1, day7: day7)
+        }
+    }
+}
