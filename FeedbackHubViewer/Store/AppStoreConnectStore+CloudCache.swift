@@ -30,6 +30,7 @@ extension AppStoreConnectStore {
         KeywordStore.storeRatingsFile, KeywordStore.deviceTestsFile, KeywordStore.testCoverageFile,
         KeywordStore.qaChecklistFile, KeywordStore.qaTodoFile, KeywordStore.appPlatformsFile,
         KeywordStore.designAuditFile, KeywordStore.serviceMaturityFile, KeywordStore.buyerOddsFile,
+        KeywordStore.promoCalendarFile,
     ]
 
     /// 받은 지 이만큼 안 됐으면 어느 기기가 받았든 다시 묻지 않는다. 리포트 · 상품 · 문구는

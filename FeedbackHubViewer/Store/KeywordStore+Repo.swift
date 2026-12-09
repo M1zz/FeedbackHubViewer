@@ -142,6 +142,7 @@ extension KeywordStore {
                                  (DesignAuditReport.relativePath, KeywordStore.designAuditFile),
                                  (ServiceMaturity.relativePath, KeywordStore.serviceMaturityFile),
                                  (BuyerOdds.relativePath, KeywordStore.buyerOddsFile),
+                                 (PromoCalendar.relativePath, KeywordStore.promoCalendarFile),
                                  (AppPlatforms.relativePath, KeywordStore.appPlatformsFile)] {
                 if let data = try? Data(contentsOf: folder.appendingPathComponent(path)) {
                     CacheFile.mirror(data, named: name)

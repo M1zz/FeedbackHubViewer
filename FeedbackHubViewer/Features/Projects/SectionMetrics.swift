@@ -233,6 +233,9 @@ struct SectionMetrics {
             let items = MarketingStore.shared.items(for: project).filter { !$0.isDeleted }
             let upcoming = items.filter { [.planned, .preparing, .ready].contains($0.stage) }.count
             return then(upcoming, items.count)
+        case .promoCalendar:
+            let calendar = keywords.promoCalendar?.only(project)
+            return then(calendar?.soon().count ?? 0, calendar?.chances.count ?? 0)
         case .acquisition, .keywords, .charts, .giftCodes, .design, .supporters, .experience:
             return Double(count(section, project: project))
         }
@@ -282,6 +285,8 @@ struct SectionMetrics {
         case .reviews: return reviewCount(project)
         case .design: return design.docs(for: project).count
         case .marketing: return MarketingStore.shared.items(for: project).count
+        // 지금 하거나 2주 안에 시작하는 기회.
+        case .promoCalendar: return keywords.promoCalendar?.only(project).soon().count ?? 0
         case .supporters: return SupportersStore.shared.supporters(for: project).count
         case .experience:
             guard let project else {
@@ -363,6 +368,9 @@ struct SectionMetrics {
             return "\(blueprint) · 문서 \(count)장"
         case .marketing:
             return count > 0 ? "자료 \(count)개" : "자료 없음"
+        case .promoCalendar:
+            guard keywords.promoCalendar != nil else { return "일정 없음" }
+            return count > 0 ? "곧 \(count)개" : "곧 없음"
         case .experience:
             guard let project else { return "그려 둔 앱 \(count)개" }
             return AppExperience.of(project) == nil ? "아직 안 그림" : "경험 \(count)가지"
@@ -498,6 +506,8 @@ struct SectionMetrics {
             return "화면 설계도 · 문제 정의부터 솔루션까지 · 리포의 \(DesignDocsStore.folder)"
         case .marketing:
             return "카드뉴스 · 영상 · 글 자료"
+        case .promoCalendar:
+            return "앱이 필요해지는 때 · 누구에게 · 무엇을 보여 줄까 · 앞으로 12개월"
         case .experience:
             guard let project else { return "앱마다 사용자가 꿈꿀 수 있는 모습" }
             return AppExperience.of(project)?.dream ?? "사용자가 꿈꿀 수 있는 모습 · 줘야 하는 경험"
