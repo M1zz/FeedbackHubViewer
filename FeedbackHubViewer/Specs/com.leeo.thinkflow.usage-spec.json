@@ -7,7 +7,9 @@
   "appId": "com.leeo.thinkflow",
   "appName": "이어생각",
   "eventLabels": {
-    "thought_continued": "생각을 이어 씀"
+    "thought_continued": "생각을 이어 씀",
+    "onboarding_completed": "온보딩 마침",
+    "onboarding_skipped": "온보딩 건너뜀"
   },
   "release": {
     "coreAction": {
@@ -17,6 +19,6 @@
       ],
       "note": "지난번에 끊어 둔 생각으로 돌아와 이어 써야 이 앱이 생각을 이어 준 것이다."
     },
-    "onboarding": false
+    "onboarding": true
   }
 }

@@ -5,7 +5,7 @@
   ],
   "specVersion": 1,
   "appId": "com.leeo.moa",
-  "appName": "보태줘",
+  "appName": "보내죠",
   "eventLabels": {
     "photos_received": "행사 첫 사진 받음",
     "onboarding_completed": "온보딩 마침",

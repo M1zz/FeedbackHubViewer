@@ -317,7 +317,7 @@ enum SignalEvidence {
             return Array(store.releaseHealth(for: project)?.verdict.reasons.prefix(2) ?? [])
         case .usageDrop:
             if let settled = row.settled {
-                return ["원래 쓰던 사람 \(AppFormat.count(settled.previous)) → \(AppFormat.count(settled.current))명 (지난주 → 이번 주)"]
+                return ["원래 쓰던 사람 \(AppFormat.count(settled.previous)) → \(AppFormat.count(settled.current))명 (\(settled.periodText))"]
             }
             guard let activity = row.activity else { return [] }
             return ["7일 활성 \(AppFormat.count(activity.previous)) → \(AppFormat.count(activity.current))명"]

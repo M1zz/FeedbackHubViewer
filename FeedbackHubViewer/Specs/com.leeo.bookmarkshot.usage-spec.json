@@ -7,7 +7,9 @@
   "appId": "com.leeo.bookmarkshot",
   "appName": "밑줄",
   "eventLabels": {
-    "quote_saved": "책 속 문장 저장"
+    "quote_saved": "책 속 문장 저장",
+    "onboarding_completed": "온보딩 마침",
+    "onboarding_skipped": "온보딩 건너뜀"
   },
   "release": {
     "coreAction": {
@@ -17,6 +19,6 @@
       ],
       "note": "찍은 페이지에서 밑줄 문장을 꺼내 서재에 남겨야 이 앱의 가치가 생긴다."
     },
-    "onboarding": false
+    "onboarding": true
   }
 }

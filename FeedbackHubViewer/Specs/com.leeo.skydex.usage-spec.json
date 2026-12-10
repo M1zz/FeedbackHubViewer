@@ -7,7 +7,9 @@
   "appId": "com.leeo.SkyDex",
   "appName": "하늘색",
   "eventLabels": {
-    "sky_saved": "하늘 한 장 담음"
+    "sky_saved": "하늘 한 장 담음",
+    "onboarding_completed": "첫 실행 안내를 끝까지 봄",
+    "onboarding_skipped": "첫 실행 안내를 건너뜀"
   },
   "release": {
     "coreAction": {
@@ -17,6 +19,6 @@
       ],
       "note": "하늘 한 장을 찍어 그 색이 보드에 들어가야 이 앱의 수집이 시작된다."
     },
-    "onboarding": false
+    "onboarding": true
   }
 }

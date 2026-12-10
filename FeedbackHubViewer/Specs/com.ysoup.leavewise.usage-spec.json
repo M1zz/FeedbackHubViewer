@@ -6,6 +6,7 @@
   "specVersion": 1,
   "appId": "com.Ysoup.LeaveWise",
   "appName": "골드위크",
+  "activity": { "cycle": "occasional" },
   "eventLabels": {
     "leave_added": "휴가를 추가함",
     "onboarding_complete": "온보딩 마침"

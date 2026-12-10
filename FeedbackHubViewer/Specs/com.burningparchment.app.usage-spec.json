@@ -6,6 +6,7 @@
   "specVersion": 1,
   "appId": "com.burningparchment.app",
   "appName": "불타는내인생",
+  "activity": { "cycle": "occasional" },
   "eventLabels": {
     "reflection_saved": "회고 남김",
     "funnel_first_reflection": "첫 회고 남김",

@@ -4,7 +4,8 @@
     "원본은 이 파일이고, 뷰어는 scripts/sync-stats-specs.sh 로 복사해 간다.",
     "지표(metrics 키)나 이벤트를 추가하면 여기 라벨도 같이 적을 것.",
     "적지 않으면 뷰어는 키 원문을 보여주고 '스펙에 없는 지표'로 표시한다(사라지지는 않는다).",
-    "경계값(무료 한도 10개 등)은 이 앱의 정책이라 여기 숫자로 적는다. 뷰어 코드는 안 고친다."
+    "경계값(무료 한도 10개 등)은 이 앱의 정책이라 여기 숫자로 적는다. 뷰어 코드는 안 고친다.",
+    "맥 앱(허브 이름표 com.ysoup.TokenMemo-tap, platform macOS)도 onboarding_completed · onboarding_skipped 를 보낸다. 새로 깐 맥에서 저절로 뜬 처음 안내(저장 → ⌃⇧V 붙여넣기 → 끝)만 세고, 도움말 메뉴로 다시 본 것은 세지 않는다."
   ],
   "specVersion": 1,
   "appId": "com.Ysoup.TokenMemo",
@@ -65,6 +66,7 @@
     "keyboard_used": "키보드로 입력함",
     "bulk_imported": "한꺼번에 가져옴",
     "onboarding_completed": "처음 안내를 끝냄",
+    "onboarding_skipped": "처음 안내를 건너뜀",
     "paywall_view": "페이월을 봄",
     "paywall_cta_tapped": "구매 버튼을 누름",
     "paywall_purchase": "구매함",

@@ -26,6 +26,11 @@ extension FeedbackStore {
     struct SettledActivity: Equatable {
         let current: Int
         let previous: Int
+        /// 견주는 창의 날 수 — 보통 7(지난주 → 이번 주), 가끔 여는 앱(`UsageCycle.occasional`)은 28.
+        var windowDays = 7
+
+        /// "지난주 → 이번 주" · "지난 4주 → 최근 4주".
+        var periodText: String { windowDays == 7 ? "지난주 → 이번 주" : "그 전 4주 → 최근 4주" }
     }
 
     /// 이만큼 전보다 먼저 온 기기를 "원래 쓰던 사람" 으로 본다.
@@ -35,9 +40,13 @@ extension FeedbackStore {
     func settledActivity(for project: String) -> SettledActivity? {
         memoized(\.settled, project) {
             let days = self.days(for: project, audience: .all)
-            let thisWeek = UsageRollups.windowKeys(days: 7)
-            let lastWeek = UsageRollups.windowKeys(days: 7, endingDaysAgo: 7)
-            guard let cutoff = UsageRollups.windowKeys(days: 1, endingDaysAgo: Self.settledAfterDays).first
+            // 가끔 여는 앱(휴가 계획 · 자산 점검)은 한 주 안 와도 떠난 게 아니다 — 4주씩 견준다.
+            // 원래 쓰던 사람은 두 창보다 먼저 온 기기라야 앞 창이 그들로 부풀지 않는다.
+            let window = self.usageCycle(for: project) == .occasional ? 28 : 7
+            let thisWeek = UsageRollups.windowKeys(days: window)
+            let lastWeek = UsageRollups.windowKeys(days: window, endingDaysAgo: window)
+            let settledAfter = max(Self.settledAfterDays, window * 2)
+            guard let cutoff = UsageRollups.windowKeys(days: 1, endingDaysAgo: settledAfter).first
             else { return nil }
             var settled = Set<String>()
             for (key, bucket) in days where key < cutoff { settled.formUnion(bucket.installs) }
@@ -47,7 +56,7 @@ extension FeedbackStore {
                 for key in keys { if let bucket = days[key] { seen.formUnion(bucket.installs) } }
                 return seen.intersection(settled).count
             }
-            return SettledActivity(current: came(thisWeek), previous: came(lastWeek))
+            return SettledActivity(current: came(thisWeek), previous: came(lastWeek), windowDays: window)
         }
     }
 
