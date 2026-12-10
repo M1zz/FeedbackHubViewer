@@ -147,6 +147,10 @@ struct KeywordRefreshState: Identifiable {
     /// 다시 짤 때 — 자리 잡을 만큼 지났고, 이미 새로 짠 말이 출시를 기다리는 중도 아니다.
     var isDue: Bool { isSettled && !awaitingRelease }
 
+    /// 칸이 제 몫을 못 한다 — 말의 절반 넘게 50위 밖(주간 ASO 판정과 같은 선, 2026-11-21 사용자).
+    /// 자리 잡은 칸이라도 이게 아니면 다시 짤 까닭이 없다. 순위를 셈한 상태(`withRanks`)에서만 맞다.
+    var isWeak: Bool { terms.filter { ($0.rank ?? .max) > 50 }.count * 2 > terms.count }
+
     var ranked: Int { terms.filter { $0.rank != nil }.count }
     var topTen: Int { terms.filter { ($0.rank ?? .max) <= 10 }.count }
     /// 바뀐 날보다 오른 말 · 내린 말 · 새로 잡힌 말.

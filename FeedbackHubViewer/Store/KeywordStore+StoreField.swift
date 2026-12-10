@@ -118,10 +118,31 @@ extension KeywordStore {
     /// `since` 는 그 칸을 바꾼 때 — 다시 짜기 전까지 변하지 않아 "알아봤다" 를 적는 열쇠가 된다.
     func refreshDue(projects: [String], now: Date = Date()) -> [(project: String, days: Int, since: Date)] {
         projects.compactMap { project in
-            let oldest = refreshStates(for: project, now: now, withRanks: false).filter(\.isDue).max { $0.days < $1.days }
+            let due = refreshStates(for: project, now: now, withRanks: false).filter(\.isDue)
+            // 두 주가 지났어도 순위가 괜찮은 칸은 그대로 둔다 — 때가 됐다는 것만으로 띄우면
+            // 두 주마다 거의 모든 앱이 다시 선다. 순위는 때가 된 앱만 셈한다(무겁다).
+            guard !due.isEmpty else { return nil }
+            let weak = weakFields(project: project, now: now)
+            let oldest = due.filter { weak.contains($0.id) }.max { $0.days < $1.days }
             return oldest.map { (project, $0.days, $0.current.seenAt) }
         }
         .sorted { $0.days > $1.days }
+    }
+
+    /// 순위가 나쁜 칸의 id — 그날 하루 기억한다(`weakFieldCache`).
+    private func weakFields(project: String, now: Date) -> Set<String> {
+        let today = Calendar.current.startOfDay(for: now)
+        let fields = fieldLog.filter { $0.key.hasPrefix(project + "|") }
+        let keys = fields.map { "\($0.key)|\($0.value.last?.seenAt.timeIntervalSince1970 ?? 0)" }
+        if keys.allSatisfy({ weakFieldCache[$0]?.day == today }) {
+            return Set(zip(fields.map(\.key), keys).filter { weakFieldCache[$0.1]?.weak == true }.map(\.0))
+        }
+        let states = refreshStates(for: project, now: now)
+        for state in states {
+            let key = "\(state.id)|\(state.current.seenAt.timeIntervalSince1970)"
+            weakFieldCache[key] = (today, state.isWeak)
+        }
+        return Set(states.filter(\.isWeak).map(\.id))
     }
 
     /// 새로 짠 키워드가 출시를 기다리는 앱 — 레포 줄이 스토어 칸과 다른 칸이 있고, 다시 짤 때는 아니다.

@@ -33,8 +33,11 @@ final class KeywordStore: ObservableObject {
 
     /// Everything tracked, and everything ever seen.
     @Published private(set) var history = KeywordHistory() {
-        didSet { standingsCache = [:] }
+        didSet { standingsCache = [:]; weakFieldCache = [:] }
     }
+    /// 칸마다 순위가 나쁜가(`KeywordRefreshState.isWeak`)를 그날 하루 기억한다 — 사이드바 뱃지가
+    /// 그릴 때마다 묻는데, 순위를 셈하는 것이 무겁다. 열쇠는 칸 · 그 칸을 본 때, 기록이 바뀌면 비운다.
+    var weakFieldCache: [String: (day: Date, weak: Bool)] = [:]
     /// 앱마다 `standings` 를 그날 하루 기억한다. 사이드바 뱃지 · 앱 목록 줄이 그리기마다 앱 수 ×
     /// 키워드 수만큼 30일 축을 다시 짜서, 켜 두기만 해도 메인 스레드가 쉬지 못했다.
     /// 기록이 바뀌면(`history` 의 didSet) 비운다. 발행하지 않는 칸이라 그리는 중에 채워도 된다.
