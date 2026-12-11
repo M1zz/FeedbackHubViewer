@@ -14,7 +14,9 @@
 
     scripts/test-coverage.py
 """
-import datetime, glob, json, os, plistlib, re, subprocess, tempfile
+import datetime, glob, json, os, plistlib, re, subprocess, sys, tempfile, unicodedata
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+from app_folders import app_folders  # noqa: E402
 
 AUTO = os.path.expanduser("~/Documents/workspace/Auto")
 OUT = os.path.join(AUTO, "docs", "test-coverage.json")
@@ -32,11 +34,8 @@ def iso(ts):
 
 
 def repos():
-    """Xcode 프로젝트가 든 최상위 폴더."""
-    for name in sorted(os.listdir(AUTO)):
-        path = os.path.join(AUTO, name)
-        if os.path.isdir(path) and not name.startswith(".") and glob.glob(os.path.join(path, "**", "*.xcodeproj"), recursive=True):
-            yield name, path
+    """Xcode 프로젝트가 든 최상위 폴더 — Auto 와 유산(lib/app_folders.py)."""
+    yield from app_folders(recursive=True)
 
 
 def walk_swift(root):
@@ -134,6 +133,10 @@ def main():
             previous_apps = json.load(fh).get("apps", [])
     except Exception:
         previous_apps = []
+    # 예전 파일은 한글을 풀어 쓴 이름(NFD)으로 적었다 — 모아 쓴 이름(NFC)으로 맞춰야 같은 앱이 두 줄이 되지 않는다.
+    for a in previous_apps:
+        a["folder"] = unicodedata.normalize("NFC", a["folder"])
+    previous_apps = list({a["folder"]: a for a in previous_apps}.values())
     previous = {a["folder"]: a.get("byPlatform", {}) for a in previous_apps}
     apps = []
     for name, root in repos_cache:

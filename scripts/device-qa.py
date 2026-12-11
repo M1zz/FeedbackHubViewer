@@ -17,6 +17,8 @@ watchOS · visionOS · tvOS 는 그 플랫폼의 시뮬레이터.
     scripts/device-qa.py [--device <UDID>] [--platforms iOS,macOS] [앱 폴더 이름 ...]
 """
 import argparse, datetime, glob, json, os, plistlib, re, shutil, subprocess, sys, tempfile, time, unicodedata
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+from app_folders import app_folders, folder_path  # noqa: E402
 
 AUTO = os.path.expanduser("~/Documents/workspace/Auto")
 OUT = os.path.join(AUTO, "docs", "quality-tests.json")
@@ -57,7 +59,7 @@ def now_iso():
 
 
 def find_project(folder):
-    path = os.path.join(AUTO, folder)
+    path = folder_path(folder) or os.path.join(AUTO, folder)
     if folder in PROJECT_OVERRIDE:
         return os.path.join(path, PROJECT_OVERRIDE[folder])
     found = sorted(glob.glob(os.path.join(path, "*.xcodeproj")))
@@ -418,7 +420,10 @@ def save(entry, device_name):
     old_perf = next((a["perf"] for a in report.get("apps", []) if same(a) and a.get("perf")), None)
     if old_perf and not entry.get("perf"):
         entry["perf"] = old_perf
-    report["apps"] = [a for a in report.get("apps", []) if not same(a)] + [entry]
+    # 지금 없는 폴더(이름을 바꾸거나 관리에서 뺀 앱)의 줄은 지운다 — 같은 번들이 옛 이름으로 남아 옛 결과를 보이게 된다.
+    live = {name for name, _ in app_folders()}
+    report["apps"] = [a for a in report.get("apps", [])
+                      if not same(a) and unicodedata.normalize("NFC", a.get("folder", "")) in live] + [entry]
     report["apps"].sort(key=lambda a: (a["folder"], a.get("platform") or "iOS"))
     report["generatedAt"] = now_iso()
     report["device"] = device_name
@@ -445,9 +450,7 @@ def main():
     args = parser.parse_args()
     only = {p.strip().lower() for p in args.platforms.split(",")} if args.platforms else None
 
-    folders = args.apps or sorted(
-        d for d in os.listdir(AUTO)
-        if os.path.isdir(os.path.join(AUTO, d)) and glob.glob(os.path.join(AUTO, d, "*.xcodeproj")))
+    folders = args.apps or [name for name, _ in app_folders()]
     packages = os.path.join(WORK, "SourcePackages")
     os.makedirs(packages, exist_ok=True)
     name = device_name(args.device) if args.device else "시뮬레이터"

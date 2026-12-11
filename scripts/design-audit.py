@@ -15,7 +15,9 @@
 
     scripts/design-audit.py
 """
-import datetime, glob, json, os, re, unicodedata
+import datetime, glob, json, os, re, sys, unicodedata
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+from app_folders import app_folders  # noqa: E402
 
 AUTO = os.path.expanduser("~/Documents/workspace/Auto")
 OUT = os.path.join(AUTO, "docs", "design-audit.json")
@@ -40,12 +42,9 @@ def iso(ts):
 
 
 def repos():
-    """Xcode 프로젝트가 든 최상위 폴더."""
-    for raw in sorted(os.listdir(AUTO)):
-        # 맥 파일 이름은 한글을 풀어 쓴다(NFD) — 문서 · 허브가 쓰는 모아 쓴 글자(NFC)로 맞춘다.
-        name, path = unicodedata.normalize("NFC", raw), os.path.join(AUTO, raw)
-        if os.path.isdir(path) and not name.startswith(".") and glob.glob(os.path.join(path, "**", "*.xcodeproj"), recursive=True):
-            yield name, path
+    """Xcode 프로젝트가 든 최상위 폴더 — Auto 와 유산(lib/app_folders.py)."""
+    # Auto 와 유산 — 이름은 모아 쓴 한글(NFC), 문서 · 허브와 같게(lib/app_folders.py).
+    yield from app_folders(recursive=True)
 
 
 def walk(root, suffix, dirs=False):
