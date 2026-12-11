@@ -57,6 +57,22 @@ log=$logs/$today.log
 [[ -e $log ]] && exit 0          # 오늘 이미 돌았다
 notify() { osascript -e "display notification \"$2\" with title \"$1\" sound name \"Glass\"" }
 
+# 토요일 밤에는 배포가 다 끝난 뒤(쉬는 날이어도) 품질 탭 '기기 테스트' 를 모든 앱에 다시 잰다(사용자, 2026-12-11).
+# 빌드 · 설치를 하니 몇 시간 걸린다 — 배포와 겹치지 않게 맨 끝에, 앱 하나씩 차례로.
+# 아이폰은 선으로 이어진(connected) 실기기 중 가장 새 모델. 없으면 device-qa.py 가 시뮬레이터로 돈다.
+weekly_device_qa() {
+  [[ $(date +%u) == 6 ]] || return
+  local qa=~/Library/Logs/device-qa; mkdir -p $qa
+  [[ -e $qa/$today.log ]] && return
+  local udid=$(xcrun devicectl list devices 2>/dev/null | awk '/ connected / && /physical/' \
+    | sed -nE 's/.* ([0-9A-F]{8}-[0-9A-F]{16}) .*\(iPhone([0-9]+),([0-9]+)\).*/\2 \3 \1/p' \
+    | sort -k1,1n -k2,2n | tail -1 | cut -d' ' -f3)
+  python3 "${0:A:h}/device-qa.py" ${udid:+--device $udid} > $qa/$today.log 2>&1
+  python3 "${0:A:h}/test-coverage.py" >/dev/null 2>&1
+  notify "기기 테스트 · $today" "$(grep -c '결과: 빌드 O · 켜짐 True' $qa/$today.log)곳 켜짐 · 로그 ~/Library/Logs/device-qa/$today.log"
+}
+trap weekly_device_qa EXIT
+
 if [[ -z $bundle && -z $earlier ]]; then
   echo "$today · 자리 $slot · 쉬는 날" > $log; exit 0
 fi
