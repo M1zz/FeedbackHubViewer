@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 
 CACHE = os.path.expanduser("~/Library/Containers/com.Ysoup.FeedbackHubViewer.prod/Data/Library/"
                            "Application Support/FeedbackHubViewer")
-QA_REPO = os.path.expanduser("~/Documents/workspace/code/QARotation")
+QA_REPO = os.path.expanduser("~/Documents/workspace/개발중/QARotation")
 OUT = os.path.join(QA_REPO, "qa-focus.json")
 DAYS = 28
 MAIN = 5

@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 WORKSPACE = os.path.expanduser("~/Documents/workspace")
 AUTO = os.path.join(WORKSPACE, "Auto")
 OUT = os.path.join(AUTO, "docs", "qa-todo.json")
-QA_REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(WORKSPACE, "code", "QARotation")
+QA_REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(WORKSPACE, "개발중", "QARotation")
 SHEETS = os.path.join(QA_REPO, "QARotation", "Resources", "ClaudeQA", "claude-qa-*.json")
 
 # 사용자가 기기에서 느낄 수 있는 커밋만. 문서 · 스토어 문구 · 빌드 · 시험 · 의존성은 QA 할 것이 아니다.
