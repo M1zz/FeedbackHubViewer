@@ -1899,6 +1899,8 @@ final class FeedbackStore: ObservableObject {
     /// 숨기기(`hiddenProjects`)는 기기 사이 동기화로 되살아날 수 있어, 그만둔 앱은 여기 박아 둔다.
     nonisolated static let retiredProjects: Set<String> = [
         "com.devkoan.ScheduleDensityApp",   // 무지개 공방 (2026-12-01, 사용자: "왜 아직도 관리하지 빼줘")
+        "com.leeo.StickyPresenter.Remote",  // StickyPresenter 리모컨 (2026-12-09 모든 나라 판매 중지)
+        "com.ysoup.TokenMemo-tap",          // 탭클립 키보드 (2026-12-09 모든 나라 판매 중지)
     ]
 
 
