@@ -134,18 +134,31 @@ final class SyncedBlob<Value: Codable & Equatable & Sendable> {
             lastPull = Date()
             lastError = nil
             let local = current()
-            guard let data, let remote = try? JSONDecoder().decode(Value.self, from: data) else {
+            // 풀고 합치고 견주는 일은 메인 스레드 밖에서 — 키워드 기록은 수십 MB 라, 앱이 앞으로
+            // 올 때마다 여기서 화면이 몇 초씩 멈췄다.
+            let merge = self.merge
+            let outcome = await Task.detached(priority: .utility) { () -> PullOutcome<Value> in
+                guard let data, let remote = try? JSONDecoder().decode(Value.self, from: data) else { return .nothingRemote }
+                guard let local else { return .adopt(remote, push: false) }
+                let merged = merge(local, remote)
+                let push = merged != remote
+                return merged != local ? .adopt(merged, push: push) : .keep(push: push)
+            }.value
+            switch outcome {
+            case .nothingRemote:
                 // 아직 아무도 안 올렸다 — 이 기기 것이 첫 판이다.
                 if local != nil { schedulePush(after: 1) }
-                return
+            case .adopt(let value, let push):
+                // 합치는 사이 이 기기에서 고쳤으면 그 고침이 빠진 값이다 — 버리고 다음에 다시 받는다.
+                guard current() == local else {
+                    lastPull = nil
+                    return
+                }
+                adopt(value)
+                if push { schedulePush(after: 1) }
+            case .keep(let push):
+                if push { schedulePush(after: 1) }
             }
-            guard let local else {
-                adopt(remote)
-                return
-            }
-            let merged = merge(local, remote)
-            if merged != local { adopt(merged) }
-            if merged != remote { schedulePush(after: 1) }
         } catch {
             lastError = error.localizedDescription
         }
@@ -162,8 +175,10 @@ final class SyncedBlob<Value: Codable & Equatable & Sendable> {
     }
 
     private func push() async {
-        guard let local = current(), let data = try? JSONEncoder().encode(local) else { return }
+        guard let local = current() else { return }
         let merge = self.merge
+        // 43MB 를 글자로 푸는 일도 메인 스레드 밖에서.
+        guard let data = await Task.detached(priority: .utility, operation: { try? JSONEncoder().encode(local) }).value else { return }
         do {
             let sent = try await blob.publish(data) { theirs in
                 guard let remote = try? JSONDecoder().decode(Value.self, from: theirs),
@@ -171,14 +186,23 @@ final class SyncedBlob<Value: Codable & Equatable & Sendable> {
                 return merged
             }
             lastError = nil
-            if sent != data, let merged = try? JSONDecoder().decode(Value.self, from: sent),
-               let now = current() {
-                // 올리는 사이 이 기기에서 또 고쳤을 수 있다 — 그것까지 합쳐 들인다.
-                let combined = self.merge(now, merged)
-                if combined != now { adopt(combined) }
-            }
+            guard sent != data, let now = current() else { return }
+            // 올리는 사이 이 기기에서 또 고쳤을 수 있다 — 그것까지 합쳐 들인다.
+            let combined = await Task.detached(priority: .utility) { () -> Value? in
+                guard let merged = try? JSONDecoder().decode(Value.self, from: sent) else { return nil }
+                let combined = merge(now, merged)
+                return combined != now ? combined : nil
+            }.value
+            if let combined, current() == now { adopt(combined) }
         } catch {
             lastError = error.localizedDescription
         }
     }
+}
+
+/// 받아 합친 결과 — 화면에 들일 것이 있나, 다시 올릴 것이 있나.
+private enum PullOutcome<Value: Sendable>: Sendable {
+    case nothingRemote
+    case adopt(Value, push: Bool)
+    case keep(push: Bool)
 }

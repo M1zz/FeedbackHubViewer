@@ -280,11 +280,37 @@ struct UsageRollups: Codable {
     /// sparkline draws along, gaps included as zero.
     static func recentDayKeys(_ days: Int, calendar: Calendar = .current,
                               endingAt end: Date = Date()) -> [(key: String, date: Date)] {
-        let today = calendar.startOfDay(for: end)
-        return (0..<days).reversed().compactMap { offset in
-            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
+        dayAxis(count: days, offset: 0, calendar: calendar, now: end).map { (key: $0.key, date: $0.date) }
+    }
+
+    /// 날짜 축 하나 — 오늘에서 `offset` 일 앞까지의 `count` 일, 오래된 것부터.
+    ///
+    /// 달력 셈은 느리다. 키워드 하나의 추이마다 30일 축을 새로 짜던 것이 키워드 4천 개에서는
+    /// 화면을 그릴 때마다 달력 셈 십만 번이었다. 같은 날 · 같은 길이의 축은 한 번만 짠다.
+    private struct DayAxisKey: Hashable {
+        let count: Int
+        let offset: Int
+        let today: Date
+        let calendar: Calendar
+    }
+    private static let dayAxisLock = NSLock()
+    nonisolated(unsafe) private static var dayAxisCache: [DayAxisKey: [(key: String, date: Date)]] = [:]
+
+    private static func dayAxis(count: Int, offset: Int, calendar: Calendar,
+                                now: Date) -> [(key: String, date: Date)] {
+        let today = calendar.startOfDay(for: now)
+        let cacheKey = DayAxisKey(count: count, offset: offset, today: today, calendar: calendar)
+        dayAxisLock.lock()
+        defer { dayAxisLock.unlock() }
+        if let cached = dayAxisCache[cacheKey] { return cached }
+        let axis = (0..<count).reversed().compactMap { index -> (key: String, date: Date)? in
+            guard let date = calendar.date(byAdding: .day, value: -(index + offset), to: today) else { return nil }
             return (key: dayKey(date, calendar: calendar), date: date)
         }
+        // 날이 바뀌면 옛 축은 다시 안 쓴다.
+        if dayAxisCache.count > 64 { dayAxisCache = [:] }
+        dayAxisCache[cacheKey] = axis
+        return axis
     }
 
     // MARK: - Folding
@@ -736,11 +762,7 @@ struct UsageRollups: Codable {
     /// The last `count` days ending today, oldest first, as day keys.
     static func windowKeys(days count: Int, endingDaysAgo offset: Int = 0,
                            calendar: Calendar = .current, now: Date = Date()) -> [String] {
-        let today = calendar.startOfDay(for: now)
-        return (0..<count).reversed().compactMap { index in
-            guard let date = calendar.date(byAdding: .day, value: -(index + offset), to: today) else { return nil }
-            return dayKey(date, calendar: calendar)
-        }
+        dayAxis(count: count, offset: offset, calendar: calendar, now: now).map(\.key)
     }
 }
 

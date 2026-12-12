@@ -33,8 +33,12 @@ final class KeywordStore: ObservableObject {
 
     /// Everything tracked, and everything ever seen.
     @Published private(set) var history = KeywordHistory() {
-        didSet { standingsCache = [:]; weakFieldCache = [:] }
+        didSet { standingsCache = [:]; weakFieldCache = [:]; refreshCache = [:] }
     }
+    /// 앱마다 "다시 짤 때인가 · 새로 짜 출시를 기다리나" 를 그날 하루 기억한다(`refreshDue` ·
+    /// `awaitingRelease`). 뱃지가 그릴 때마다 앱 수만큼 칸 기록 전체를 훑었다. 기록 · 칸 · 레포
+    /// 키워드 · 나라가 바뀌면 비운다.
+    var refreshCache: [String: (day: Date, due: (days: Int, since: Date)?, awaiting: Bool)] = [:]
     /// 칸마다 순위가 나쁜가(`KeywordRefreshState.isWeak`)를 그날 하루 기억한다 — 사이드바 뱃지가
     /// 그릴 때마다 묻는데, 순위를 셈하는 것이 무겁다. 열쇠는 칸 · 그 칸을 본 때, 기록이 바뀌면 비운다.
     var weakFieldCache: [String: (day: Date, weak: Bool)] = [:]
@@ -64,10 +68,10 @@ final class KeywordStore: ObservableObject {
     private static let popularityFile = "keyword-popularity"
     /// 스토어 키워드 칸의 기록 — `KeywordField.key(project:locale:)` → 본 값들, 오래된 것부터.
     /// `syncStoreFields` 만 쓴다(`KeywordStore+StoreField.swift`).
-    @Published var fieldLog: [String: [KeywordFieldSnapshot]] = [:]
+    @Published var fieldLog: [String: [KeywordFieldSnapshot]] = [:] { didSet { refreshCache = [:] } }
     /// 앱 레포 `APPSTORE.md` 의 키워드 줄 — `RepoKeywords.key(project:locale:)` → 말들.
     /// 스토어 칸과 다르면 새 키워드가 출시를 기다리는 중이다(`KeywordStore+Repo.swift`).
-    @Published var repoKeywords: [String: [String]] = [:]
+    @Published var repoKeywords: [String: [String]] = [:] { didSet { refreshCache = [:] } }
     /// 같은 폴더의 `docs/quality-tests.json` — 번들 id(소문자) → 아이폰에서 돌린 테스트 결과(`DeviceTests.swift`).
     @Published var deviceTests: [String: DeviceTestResult] = [:]
     /// 같은 폴더의 `docs/test-coverage.json` — 번들 id(소문자) → 테스트 커버리지(`TestCoverage.swift`).
@@ -101,6 +105,7 @@ final class KeywordStore: ObservableObject {
     @Published var countries: [String] {
         didSet {
             guard countries != oldValue else { return }
+            refreshCache = [:]
             SyncedDefaults.set(countries, forKey: Self.countriesKey)
         }
     }
@@ -1068,10 +1073,9 @@ final class KeywordStore: ObservableObject {
     // MARK: - Persistence
 
     private func persist() {
-        // Pruned on the way out rather than on a timer: every write is already
-        // paying for the encode, and this is what keeps the file small enough
-        // that the next launch paints from it instantly.
-        history.prune()
+        // 낡은 날을 덜어 내는 일은 쓰는 쪽(`KeywordCache.save`)이 메인 스레드 밖에서 한다 — 여기서
+        // 하면 저장할 때마다 키워드 4천 개 · 앱 6만 개를 훑느라 화면이 멈추고, 바뀐 것이 없어도
+        // 기록을 발행해 모든 화면이 다시 그려졌다. 메모리의 기록은 켤 때 · 합칠 때 덜어 낸다.
         let snapshot = history
         Task { await KeywordCache.shared.save(snapshot) }
         cloud.schedulePush()

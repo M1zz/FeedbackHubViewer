@@ -10,6 +10,7 @@
 //
 
 import SwiftUI
+import Combine
 
 @MainActor
 struct SectionMetrics {
@@ -22,12 +23,52 @@ struct SectionMetrics {
     /// 한 번 그리는 동안의 셈. 사이드바는 한 몸통에서 같은 칸의 뱃지를 네댓 번 묻고(확인할 것 ·
     /// 줄 · 모두 읽음 · 애니메이션), 그때마다 앱 수만큼 말을 다시 지었다. 몸통마다 새로 만드는
     /// 값이라 낡을 일이 없다.
-    let memo = Memo()
+    ///
+    /// 한 번 그릴 때 이 값을 만드는 화면이 하나가 아니다 — 아이폰은 탭 다섯의 종 단추 · 더 보기 메뉴 ·
+    /// 탭 뱃지 · 현황이 저마다 만들어, 같은 뱃지를 열두 번씩 처음부터 셌다. 그래서 같은 그리기 턴에
+    /// 만든 값들은 셈을 나눠 쓴다(`Memo.current`). 턴이 끝나면 버리므로 낡을 일은 여전히 없다.
+    let memo = Memo.current
 
+    init(store: FeedbackStore, keywords: KeywordStore, purchases: AppStoreConnectStore,
+         design: DesignDocsStore, charts: ChartStore, news: NewsStore) {
+        self.store = store
+        self.keywords = keywords
+        self.purchases = purchases
+        self.design = design
+        self.charts = charts
+        self.news = news
+        Memo.watch(store.objectWillChange, of: store)
+        Memo.watch(keywords.objectWillChange, of: keywords)
+        Memo.watch(purchases.objectWillChange, of: purchases)
+        Memo.watch(SectionChanges.shared.objectWillChange, of: SectionChanges.shared)
+    }
+
+    @MainActor
     final class Memo {
         var badges: [String: Badge?] = [:]
         var signatures: [String: [String: String]] = [:]
         var quality: [AppQuality]?
+
+        private static var turn: Memo?
+
+        /// 이번 런루프 턴의 셈. 처음 부를 때 만들고, 턴이 끝나면 버린다.
+        static var current: Memo {
+            if let turn { return turn }
+            let memo = Memo()
+            turn = memo
+            DispatchQueue.main.async { turn = nil }
+            return memo
+        }
+
+        private static var watched: [ObjectIdentifier: AnyCancellable] = [:]
+
+        /// 가게가 바뀌려 하면 턴 안이라도 셈을 버린다 — 단추가 읽음으로 넘긴 직후의 그리기가
+        /// 넘기기 전 뱃지를 쓰지 않게.
+        static func watch(_ changes: ObservableObjectPublisher, of object: AnyObject) {
+            let id = ObjectIdentifier(object)
+            guard watched[id] == nil else { return }
+            watched[id] = changes.sink { MainActor.assumeIsolated { turn = nil } }
+        }
     }
 
     /// 키워드 뱃지가 보는 앱 — 뱃지 · 열어 봄 · 모두 읽기가 같은 앱들을 봐야 센 것이 지워진다.

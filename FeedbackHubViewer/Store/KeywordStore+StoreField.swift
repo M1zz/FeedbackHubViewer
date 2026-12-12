@@ -118,15 +118,28 @@ extension KeywordStore {
     /// `since` 는 그 칸을 바꾼 때 — 다시 짜기 전까지 변하지 않아 "알아봤다" 를 적는 열쇠가 된다.
     func refreshDue(projects: [String], now: Date = Date()) -> [(project: String, days: Int, since: Date)] {
         projects.compactMap { project in
-            let due = refreshStates(for: project, now: now, withRanks: false).filter(\.isDue)
-            // 두 주가 지났어도 순위가 괜찮은 칸은 그대로 둔다 — 때가 됐다는 것만으로 띄우면
-            // 두 주마다 거의 모든 앱이 다시 선다. 순위는 때가 된 앱만 셈한다(무겁다).
-            guard !due.isEmpty else { return nil }
-            let weak = weakFields(project: project, now: now)
-            let oldest = due.filter { weak.contains($0.id) }.max { $0.days < $1.days }
-            return oldest.map { (project, $0.days, $0.current.seenAt) }
+            refreshVerdict(project, now: now).due.map { (project, $0.days, $0.since) }
         }
         .sorted { $0.days > $1.days }
+    }
+
+    /// 한 앱의 판정 — 그날 하루 기억한다(`refreshCache`).
+    private func refreshVerdict(_ project: String, now: Date) -> (due: (days: Int, since: Date)?, awaiting: Bool) {
+        let today = Calendar.current.startOfDay(for: now)
+        if let cached = refreshCache[project], cached.day == today { return (cached.due, cached.awaiting) }
+        let states = refreshStates(for: project, now: now, withRanks: false)
+        let due = states.filter(\.isDue)
+        var verdict: (days: Int, since: Date)?
+        // 두 주가 지났어도 순위가 괜찮은 칸은 그대로 둔다 — 때가 됐다는 것만으로 띄우면
+        // 두 주마다 거의 모든 앱이 다시 선다. 순위는 때가 된 앱만 셈한다(무겁다).
+        if !due.isEmpty {
+            let weak = weakFields(project: project, now: now)
+            verdict = due.filter { weak.contains($0.id) }.max { $0.days < $1.days }
+                .map { ($0.days, $0.current.seenAt) }
+        }
+        let awaiting = states.contains(where: \.awaitingRelease) && due.isEmpty
+        refreshCache[project] = (today, verdict, awaiting)
+        return (verdict, awaiting)
     }
 
     /// 순위가 나쁜 칸의 id — 그날 하루 기억한다(`weakFieldCache`).
@@ -147,9 +160,6 @@ extension KeywordStore {
 
     /// 새로 짠 키워드가 출시를 기다리는 앱 — 레포 줄이 스토어 칸과 다른 칸이 있고, 다시 짤 때는 아니다.
     func awaitingRelease(projects: [String], now: Date = Date()) -> [String] {
-        projects.filter { project in
-            let states = refreshStates(for: project, now: now, withRanks: false)
-            return states.contains(where: \.awaitingRelease) && !states.contains(where: \.isDue)
-        }
+        projects.filter { refreshVerdict($0, now: now).awaiting }
     }
 }

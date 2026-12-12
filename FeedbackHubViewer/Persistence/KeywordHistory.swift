@@ -424,11 +424,28 @@ actor KeywordCache {
     }
 
     func load() -> KeywordHistory? {
-        CacheFile.read(KeywordHistory.self, at: fileURL) { $0.version == KeywordHistory.currentVersion }
+        guard var history = CacheFile.read(KeywordHistory.self, at: fileURL, accept: { $0.version == KeywordHistory.currentVersion })
+        else { return nil }
+        history.prune()
+        return history
     }
 
-    func save(_ history: KeywordHistory) {
-        CacheFile.write(history, to: fileURL)
+    /// 연달아 온 저장은 마지막 것만 쓴다 — 확인이 도는 동안 열 개마다 43MB 를 쓰던 것이
+    /// 줄을 서서, 앞의 것들은 쓰자마자 덮였다.
+    private var pending: KeywordHistory?
+    private var isSaving = false
+
+    func save(_ history: KeywordHistory) async {
+        pending = history
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        while var next = pending {
+            pending = nil
+            next.prune()
+            CacheFile.write(next, to: fileURL)
+            await Task.yield()
+        }
     }
 
     func clear() {

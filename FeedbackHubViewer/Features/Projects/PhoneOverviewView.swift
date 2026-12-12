@@ -8,8 +8,10 @@
 //
 //   1. 한 줄 — 볼 것이 몇인가, 조용한가.
 //   2. 숫자 넷 — 사용 · 릴리즈 · 진단 · 리뷰. 한 줄에 나란히, 값과 이름뿐.
+//   2-1. 추세 — 모든 앱의 지난 두 주 사용 선과 지난주 대비. 숫자 넷은 "지금" 만 말해서
+//        오르는 중인지 내리는 중인지는 선이 있어야 보인다.
 //   3. 지금 볼 것 — 칸마다 그 안의 것 둘까지(앱 이름과 글 한 줄). 칸 머리를 누르면 그 칸이 열린다.
-//   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · 쓰는 사람 수 · 손볼 것 수 · 릴리즈 색.
+//   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · 쓰는 사람 수와 지난주 대비 · 두 주 추세선 · 손볼 것 수 · 릴리즈 색.
 //
 //  숫자는 모두 `SectionMetrics` 에서 읽는다(기능 목록 · 앱 목록과 같은 셈).
 //
@@ -52,6 +54,7 @@ struct PhoneOverviewView: View {
             VStack(alignment: .leading, spacing: 24) {
                 headline(attention)
                 tilesSection(metrics)
+                trendSection
                 if !attention.isEmpty { attentionSection(metrics) }
                 appsSection(apps, metrics: metrics)
             }
@@ -230,6 +233,41 @@ struct PhoneOverviewView: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
+    // MARK: - 3-1. 추세
+
+    /// 모든 앱의 지난 두 주 — 선과 지난주 대비. 누르면 통계.
+    @ViewBuilder
+    private var trendSection: some View {
+        let traffic = store.overallTraffic
+        if traffic.hasUsageData {
+            let change = traffic.weekChange
+            let tint = DeltaPolarity.higherIsBetter.tint(for: change.delta)
+            SectionLink(section: .stats) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("사용 7일")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        Text(AppFormat.count(traffic.events7))
+                            .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
+                        Spacer(minLength: 8)
+                        WeekDelta(change: change)
+                            .font(.body.weight(.semibold))
+                    }
+                    MiniTrend(points: traffic.sparkline, tint: tint == .secondary ? .accentColor : tint, fills: true)
+                        .equatable()
+                        .frame(height: 64)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     fileprivate struct Tile {
         let value: String
         let label: String
@@ -370,12 +408,21 @@ private struct AppRow: View {
                     .font(.body.weight(.semibold))
                     .lineLimit(1)
                 if let traffic, traffic.hasUsageData {
-                    Text("MAU \(AppFormat.count(traffic.mau))")
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        Text("MAU \(AppFormat.count(traffic.mau))")
+                            .foregroundStyle(.secondary)
+                        WeekDelta(change: traffic.weekChange)
+                    }
+                    .font(.footnote.monospacedDigit())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if let traffic, traffic.hasUsageData {
+                MiniTrend(points: traffic.sparkline,
+                          tint: DeltaPolarity.higherIsBetter.tint(for: traffic.weekChange.delta))
+                    .equatable()
+                    .frame(width: 52, height: 22)
+            }
             if isLate {
                 Image(systemName: "clock.badge.exclamationmark")
                     .foregroundStyle(.red)
@@ -403,6 +450,30 @@ private struct AppRow: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .contentShape(Rectangle())
+    }
+}
+
+/// 지난주 대비 — 화살표와 비율. 색이 방향을 말하니 부호는 적지 않는다(`TrendFigure` 와 같은 셈).
+private struct WeekDelta: View {
+    let change: FeedbackStore.Traffic.Change
+
+    var body: some View {
+        if !change.isEmpty {
+            HStack(spacing: 2) {
+                Image(systemName: change.delta > 0 ? "arrow.up.right" : (change.delta < 0 ? "arrow.down.right" : "minus"))
+                    .imageScale(.small)
+                Text(text)
+            }
+            .foregroundStyle(DeltaPolarity.higherIsBetter.tint(for: change.delta))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("지난주 대비 \(change.delta >= 0 ? "오름" : "내림") \(text)")
+        }
+    }
+
+    private var text: String {
+        guard let ratio = change.ratio else { return "처음" }
+        let magnitude = abs(ratio)
+        return magnitude >= 10 ? String(format: "%.0f배", magnitude) : String(format: "%.0f%%", (magnitude * 100).rounded())
     }
 }
 
