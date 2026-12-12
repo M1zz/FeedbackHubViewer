@@ -157,6 +157,10 @@ def simulator(platform):
 def first_error(text):
     for line in text.splitlines():
         if " error: " in line or line.startswith("error:") or "xcodebuild: error" in line:
+            if "No Accounts" in line:
+                # Xcode 에 계정이 있어도 키체인을 못 여는 셸(Claude Code 의 격리 셸 등)에서 돌리면 이렇게 나온다.
+                return ("서명 계정을 읽지 못함 — 격리된 셸에서 돌렸으면 격리 없이 다시, "
+                        "아니면 Xcode ▸ Settings ▸ Accounts 확인")
             return re.sub(r"^.*?error:\s*", "", line).strip()[:200]
     tail = [l for l in text.strip().splitlines() if l.strip()]
     return (tail[-1][:200] if tail else "알 수 없는 이유")
