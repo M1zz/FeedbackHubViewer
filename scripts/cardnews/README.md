@@ -74,3 +74,15 @@ swiftc -parse-as-library -O glow.swift -o /tmp/cardnews-glow
   App Store 에 올라간 그림을 받아 `decks/icons/<앱>-1024.png` 에 둔다
   (`curl "https://itunes.apple.com/lookup?id=<앱 id>&country=kr"` 의 `artworkUrl512` 에서 `512x512bb` 를 `1024x1024bb` 로).
 - 덱은 `decks/YYYY-MM-DD-<앱>-<기능>.json` 으로 남긴다. 다음 편은 같은 앱이라도 다른 기능, 되도록 지난 2주에 안 다룬 앱.
+
+## 홍보 영상 — 0초부터 실제 사용 화면 (2026-12-12 부터)
+
+사용자 지시: 시작 3초 안에 눈을 잡는다. 그림 같은 카드로 열지 않고, 가장 핵심인 기능을 쓰는 화면이 첫 프레임부터 움직인다.
+
+```
+scripts/promo-video.py <video.json> <out.mp4>
+```
+
+- `cuts` 에 녹화에서 움직이는 구간만 적는다. 첫 컷이 핵심 기능이다. 말은 컷마다 `caption` 말풍선으로 녹화 위에 얹는다(`*강조*`).
+- 그림 카드는 `end`(할인 · 다운로드) 하나뿐이다. 여는 카드는 만들 수 없다.
+- 예: app-portfolio `marketing/cardnews/2026-12-12-goldweek-sale-video-en/video.json`.
