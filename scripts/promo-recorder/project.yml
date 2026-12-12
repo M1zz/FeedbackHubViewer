@@ -1,0 +1,24 @@
+# 홍보 영상 녹화기 — 시뮬레이터에 깔린 앱을 UI 테스트로 실제로 눌러 가며 녹화한다.
+# xcodegen generate 로 프로젝트를 만든다(프로젝트 파일은 커밋하지 않는다). 쓰는 법은 record.sh.
+name: PromoRecorder
+options:
+  bundleIdPrefix: com.leeo.promorecorder
+  deploymentTarget: {iOS: "18.0"}
+settings:
+  base: {SWIFT_VERSION: "5.0", CODE_SIGNING_ALLOWED: "NO", GENERATE_INFOPLIST_FILE: "YES"}
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: com.leeo.promorecorder.host}}
+  Shots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Shots]
+    dependencies: [{target: Host}]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: com.leeo.promorecorder.shots, TEST_TARGET_NAME: Host}}
+schemes:
+  Shots:
+    build: {targets: {Host: all, Shots: [test]}}
+    test: {targets: [Shots]}

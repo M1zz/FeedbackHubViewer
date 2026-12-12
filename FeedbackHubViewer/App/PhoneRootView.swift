@@ -5,7 +5,7 @@
 //  The iPhone layout: 하단 탭 다섯 — 현황 · 할 일 · 결제 · 앱 상태 · 마케팅(`FeedbackStore.PhoneTab`).
 //  현황은 모든 기능의 지금을 한 장에 둔 첫 화면이다(`PhoneOverviewView`).
 //
-//  탭마다 맨 앞은 맥 사이드바 같은 기능 목록이다(줄마다 한마디와 뱃지). 기능을 누르면 그
+//  탭마다 맨 앞은 기능 목록이다(줄마다 이름과 뱃지뿐 — 설명은 두지 않는다). 기능을 누르면 그
 //  기능으로 본 앱 목록을 밀고, 앱을 누르면 그 앱의 화면 → 피드백 상세로 민다. 할 일 · 소식은
 //  이미 모든 앱을 한 목록에 둔 화면이라 앱 목록 없이 바로 연다.
 //
@@ -161,7 +161,7 @@ private struct PhoneTab: View {
                                           isActive: store.phoneTab == tab))
     }
 
-    /// 맥 사이드바처럼 무리별 기능 목록. 줄에 그 기능의 한마디와 뱃지. 무리가 하나면 머리글은 없다.
+    /// 무리별 기능 목록. 줄에 이름과 뱃지. 무리가 하나면 머리글은 없다.
     private var sectionList: some View {
         let metrics = metrics
         return List {
@@ -169,10 +169,20 @@ private struct PhoneTab: View {
                 Section {
                     ForEach(group.hosts) { section in
                         link(section) {
-                            FeatureRow(section: section,
-                                       detail: metrics.label(section, project: nil),
-                                       badge: metrics.hostBadge(section, project: nil),
-                                       isSelected: false)
+                            // 이름과 뱃지뿐 — 숫자 설명은 열면 보인다.
+                            HStack(spacing: 12) {
+                                Image(systemName: section.systemImage)
+                                    .foregroundStyle(.tint)
+                                    .frame(width: 26)
+                                Text(section.listTitle)
+                                Spacer(minLength: 4)
+                                if let badge = metrics.hostBadge(section, project: nil) {
+                                    CountBadge(count: badge.count, systemImage: badge.systemImage,
+                                               tint: badge.tint, name: badge.name)
+                                }
+                            }
+                            .font(.body)
+                            .padding(.vertical, 4)
                         }
                     }
                 } header: {

@@ -4,17 +4,14 @@
 //
 //  아이폰의 첫 탭 "현황" — 열자마자 지금 어떤지가 한 장에 보이는 화면.
 //
-//  맥은 넓은 창에 기능 사이드바 · 앱 목록 · 화면을 나란히 펴 두고 고르며 읽는다. 아이폰은
-//  주머니에서 꺼내 몇 초 보는 기기라, 고르기 전에 답부터 보여야 한다. 그래서 위에서부터:
+//  주머니에서 꺼내 몇 초 보는 화면이라 설명하는 글은 두지 않는다. 숫자 · 이름 · 색만 선다.
 //
-//   1. 한 줄 판정 — 손볼 것이 있나, 없나.
-//   2. 지금 볼 것 — 손을 대야 하는 칸(릴리즈 빨강 · 진단 · 리뷰 · 피드백)마다 그 안의 것 자체를 둘까지.
-//      "피드백 4" 가 아니라 그 피드백 글 앞부분. 바뀐 숫자 · 소식은 알아 둘 것이라 여기 세우지 않는다.
-//   3. 숫자 타일 — 사용 · 릴리즈 · 진단 · 리뷰 넷.
-//   4. 손볼 앱 — 뱃지 · 빨강 · 2주 배포 넘김인 앱만 카드로. 나머지는 "모든 앱 보기".
+//   1. 한 줄 — 볼 것이 몇인가, 조용한가.
+//   2. 숫자 넷 — 사용 · 릴리즈 · 진단 · 리뷰. 한 줄에 나란히, 값과 이름뿐.
+//   3. 지금 볼 것 — 칸마다 그 안의 것 둘까지(앱 이름과 글 한 줄). 칸 머리를 누르면 그 칸이 열린다.
+//   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · 쓰는 사람 수 · 손볼 것 수 · 릴리즈 색.
 //
-//  숫자와 말은 모두 `SectionMetrics` 에서 읽는다(기능 목록 · 앱 목록과 같은 셈). 글자는
-//  자르지 않는다 — 넘치면 줄을 넘기고, 칩은 다음 줄로 흐른다.
+//  숫자는 모두 `SectionMetrics` 에서 읽는다(기능 목록 · 앱 목록과 같은 셈).
 //
 
 #if os(iOS)
@@ -52,10 +49,10 @@ struct PhoneOverviewView: View {
         let apps = appEntries(metrics)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 24) {
                 headline(attention)
-                if !attention.isEmpty { attentionSection(metrics) }
                 tilesSection(metrics)
+                if !attention.isEmpty { attentionSection(metrics) }
                 appsSection(apps, metrics: metrics)
             }
             .padding(.horizontal, 16)
@@ -74,21 +71,13 @@ struct PhoneOverviewView: View {
 
     private func headline(_ attention: [Attention]) -> some View {
         let total = attention.reduce(0) { $0 + $1.badge.count }
-        return VStack(alignment: .leading, spacing: 6) {
-            Label {
-                Text(total > 0 ? "볼 곳 \(attention.count)군데" : "모두 조용합니다")
-                    .font(.title2.weight(.bold))
-            } icon: {
-                Image(systemName: total > 0 ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
-                    .foregroundStyle(total > 0 ? Color.orange : Color.green)
-                    .font(.title2)
-            }
-            Text(total > 0
-                 ? attention.prefix(3).map { "\($0.section.rawValue) \($0.badge.count)" }.joined(separator: " · ")
-                 : "새 피드백 · 진단 · 리뷰 · 바뀐 숫자가 없습니다.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        return Label {
+            Text(total > 0 ? "볼 것 \(total)" : "모두 조용함")
+                .font(.largeTitle.weight(.bold))
+        } icon: {
+            Image(systemName: total > 0 ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
+                .foregroundStyle(total > 0 ? Color.orange : Color.green)
+                .font(.title)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -179,7 +168,7 @@ struct PhoneOverviewView: View {
                     + String(repeating: "☆", count: max(0, 5 - review.rating))
                 let text = [review.title, review.body].compactMap { $0?.trimmed }.filter { !$0.isEmpty }
                 return Finding.Item(id: "review|\(review.id)", title: name(entry.project),
-                                    meta: "\(stars) · \(review.territoryName) · \(AppFormat.relative(review.createdDate))",
+                                    meta: stars,
                                     lines: text, emphasizesFirstLine: review.title?.isEmpty == false,
                                     translatesLines: true,
                                     route: .project(entry.project, .reviews))
@@ -213,77 +202,54 @@ struct PhoneOverviewView: View {
 
     // MARK: - 3. 숫자 타일
 
+    /// 숫자 넷을 한 줄에 — 값과 이름뿐. 누르면 그 칸.
     private func tilesSection(_ metrics: SectionMetrics) -> some View {
-        let tiles = Self.tileSections.map { tile($0, metrics: metrics) }
-        let rows = stride(from: 0, to: tiles.count, by: 2).map { Array(tiles[$0..<min($0 + 2, tiles.count)]) }
-        return VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("한눈에")
-            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-                ForEach(rows.indices, id: \.self) { index in
-                    GridRow {
-                        ForEach(rows[index]) { tile in
-                            SectionLink(section: tile.section) {
-                                TileView(tile: tile)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        if rows[index].count == 1 { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
+        HStack(spacing: 0) {
+            ForEach(Self.tileSections, id: \.self) { section in
+                let tile = tile(section, metrics: metrics)
+                SectionLink(section: section) {
+                    VStack(spacing: 4) {
+                        Text(tile.value)
+                            .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
+                            .foregroundStyle(tile.tint)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(tile.label)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
                 }
+                .buttonStyle(.plain)
             }
         }
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
-    fileprivate struct Tile: Identifiable {
-        let section: FeedbackStore.ProjectSection
+    fileprivate struct Tile {
         let value: String
-        let caption: String?
+        let label: String
         let tint: Color
-        let badge: Int
-        var id: String { section.rawValue }
     }
 
     private func tile(_ section: FeedbackStore.ProjectSection, metrics: SectionMetrics) -> Tile {
-        let badge = metrics.badge(section, project: nil)?.count ?? 0
         switch section {
         case .stats:
             let traffic = store.overallTraffic
-            guard traffic.hasUsageData else {
-                return Tile(section: section, value: "–", caption: "사용 통계 없음", tint: .blue, badge: badge)
-            }
-            return Tile(section: section, value: "MAU \(AppFormat.count(traffic.mau))",
-                        caption: "설치 \(AppFormat.count(traffic.installs))대 · 7일 \(AppFormat.count(traffic.activeInstalls7))명",
-                        tint: .blue, badge: badge)
+            return Tile(value: traffic.hasUsageData ? AppFormat.count(traffic.mau) : "–", label: "MAU", tint: .primary)
         case .release:
-            let levels = store.projectCounts.compactMap { store.releaseLevel(for: $0.key) }
-            let red = levels.filter { $0 == .red }.count
-            let yellow = levels.filter { $0 == .yellow }.count
-            let green = levels.filter { $0 == .green }.count
-            let unknown = levels.filter { $0 == .unknown }.count
-            return Tile(section: section,
-                        value: levels.isEmpty ? "–" : (red > 0 ? "빨강 \(red)" : "빨강 없음"),
-                        caption: levels.isEmpty ? "판정 없음"
-                            : "노랑 \(yellow) · 초록 \(green)" + (unknown > 0 ? " · 판단할 수 없음 \(unknown)" : ""),
-                        tint: red > 0 ? .red : (yellow > 0 ? .orange : (green > 0 ? .green : .secondary)), badge: badge)
+            let red = store.projectCounts.filter { store.releaseLevel(for: $0.key) == .red }.count
+            return Tile(value: "\(red)", label: "릴리즈 빨강", tint: red > 0 ? .red : .green)
         case .crashes:
-            let summary = store.crashSummary(for: nil)
-            return Tile(section: section, value: "7일 \(AppFormat.count(summary.last7Days))건",
-                        caption: "전체 \(AppFormat.count(summary.total))건",
-                        tint: summary.last7Days > 0 ? .red : .green, badge: badge)
-        case .feedback:
-            let unread = store.unreadCount(for: nil)
-            return Tile(section: section, value: unread > 0 ? "안 읽음 \(unread)" : metrics.label(section, project: nil),
-                        caption: unread > 0 ? "전체 \(metrics.label(section, project: nil))" : "모두 읽음",
-                        tint: unread > 0 ? .red : .teal, badge: badge)
-        case .charts:
-            return Tile(section: section, value: metrics.label(section, project: nil), caption: "인기 차트",
-                        tint: .indigo, badge: badge)
-        case .keywords:
-            return Tile(section: section, value: metrics.label(section, project: nil), caption: "검색 순위",
-                        tint: .mint, badge: badge)
+            let week = store.crashSummary(for: nil).last7Days
+            return Tile(value: AppFormat.count(week), label: "진단 7일", tint: week > 0 ? .red : .green)
         default:
-            return Tile(section: section, value: metrics.label(section, project: nil), caption: nil,
-                        tint: .purple, badge: badge)
+            let count = metrics.badge(section, project: nil)?.count ?? 0
+            return Tile(value: "\(count)", label: section.rawValue, tint: count > 0 ? .orange : .primary)
         }
     }
 
@@ -293,7 +259,7 @@ struct PhoneOverviewView: View {
         let base = store.projectCounts.filter { $0.key != Feedback.unclassifiedProject }
         let traffic = store.trafficByProject
         func weight(_ key: String) -> Int {
-            AppCard.watched.reduce(0) { $0 + (metrics.badge($1, project: key)?.count ?? 0) }
+            AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: key)?.count ?? 0) }
         }
         return base.sorted { lhs, rhs in
             let l = weight(lhs.key), r = weight(rhs.key)
@@ -307,7 +273,7 @@ struct PhoneOverviewView: View {
 
     /// 손볼 앱 — 뱃지가 섰거나 릴리즈가 빨강 · 노랑이거나 2주 배포를 넘겼거나 막힌 앱.
     private func needsLook(_ key: String, metrics: SectionMetrics) -> Bool {
-        if AppCard.watched.contains(where: { metrics.badge($0, project: key) != nil }) { return true }
+        if AppRow.watched.contains(where: { metrics.badge($0, project: key) != nil }) { return true }
         if let level = store.releaseLevel(for: key), level == .red || level == .yellow { return true }
         if let status = cadence(key)?.status, status == .overdue || status == .blocked { return true }
         return false
@@ -319,39 +285,42 @@ struct PhoneOverviewView: View {
         }
     }
 
-    /// 처음엔 손볼 앱만(많아야 다섯). 손볼 앱이 없으면 많이 쓰는 앱 셋. 나머지는 "모든 앱 보기".
+    /// 처음엔 손볼 앱만(많아야 다섯). 손볼 앱이 없으면 많이 쓰는 앱 셋. 나머지는 "모든 앱".
     private func appsSection(_ apps: [(key: String, count: Int)], metrics: SectionMetrics) -> some View {
         let flagged = apps.filter { needsLook($0.key, metrics: metrics) }
         let initial = flagged.isEmpty ? Array(apps.prefix(3)) : Array(flagged.prefix(Self.initialApps))
         let shown = showsAllApps ? apps : initial
         return VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(flagged.isEmpty ? "많이 쓰는 앱" : "손볼 앱 · \(flagged.count)개")
-            ForEach(shown, id: \.key) { entry in
-                // 누르면 그 앱의 기능 목록 — 한 앱을 리뷰 · 통계 · 진단으로 넘겨 본다.
-                NavigationLink(value: FeedbackStore.AppRoute(project: entry.key)) {
-                    AppCard(project: entry.key,
-                            name: store.displayName(for: entry.key),
-                            iconURL: icons.url(for: entry.key, keywords: keywords),
-                            traffic: store.trafficByProject[entry.key],
-                            release: store.releaseLevel(for: entry.key),
-                            metrics: metrics,
-                            cadence: cadence(entry.key))
+            sectionTitle("앱")
+            VStack(spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.element.key) { index, entry in
+                    if index > 0 { Divider().padding(.leading, 66) }
+                    NavigationLink(value: FeedbackStore.AppRoute(project: entry.key)) {
+                        AppRow(name: store.displayName(for: entry.key),
+                               iconURL: icons.url(for: entry.key, keywords: keywords),
+                               traffic: store.trafficByProject[entry.key],
+                               release: store.releaseLevel(for: entry.key),
+                               count: AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: entry.key)?.count ?? 0) },
+                               isLate: cadence(entry.key).map { $0.status == .overdue || $0.status == .blocked } ?? false)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-            }
-            if apps.count > initial.count {
-                Button {
-                    withAnimation { showsAllApps.toggle() }
-                } label: {
-                    Text(showsAllApps ? "접기" : "모든 앱 \(apps.count)개 보기")
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                if apps.count > initial.count {
+                    Divider().padding(.leading, 14)
+                    Button {
+                        withAnimation { showsAllApps.toggle() }
+                    } label: {
+                        Text(showsAllApps ? "접기" : "모든 앱 \(apps.count)")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 13)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.tint)
             }
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
         }
     }
 
@@ -379,154 +348,61 @@ private struct SectionLink<Label: View>: View {
     }
 }
 
-/// 숫자 타일 하나 — 기능 이름, 큰 값, 작은 설명. 두 칸이 한 줄이고 같은 줄은 높이가 같다.
-private struct TileView: View {
-    let tile: PhoneOverviewView.Tile
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: tile.section.systemImage)
-                    .foregroundStyle(tile.tint)
-                Text(tile.section.rawValue)
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 4)
-                if tile.badge > 0 {
-                    Text(tile.badge > 99 ? "99+" : "\(tile.badge)")
-                        .font(.body.weight(.bold).monospacedDigit())
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 7)
-                        .background(Color.red, in: Capsule())
-                }
-            }
-            .font(.body.weight(.semibold))
-            Text(tile.value)
-                .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-            if let caption = tile.caption {
-                Text(caption)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
-        .contentShape(RoundedRectangle(cornerRadius: 14))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// 앱 하나 — 이름 · 주 지표 · 신호등, 그리고 할 말이 있는 칸만 칩으로.
-private struct AppCard: View {
-    let project: String
+/// 앱 한 줄 — 아이콘 · 이름 · 쓰는 사람 수, 오른쪽에 손볼 것 수와 릴리즈 색 점.
+private struct AppRow: View {
     let name: String
     let iconURL: URL?
     let traffic: FeedbackStore.Traffic?
     let release: ReleaseHealth.Level?
-    let metrics: SectionMetrics
-    /// 마지막 배포 뒤 며칠 — 2주에 한 번 목표(`ReleaseCadence`). 넘겼거나 곧일 때만 적는다.
-    var cadence: ReleaseCadence?
+    /// 손볼 것(피드백 · 진단 · 리뷰 · 릴리즈) 수.
+    let count: Int
+    /// 2주 배포를 넘겼거나 막혔나 — 시계 하나로만 알린다.
+    let isLate: Bool
 
-    /// 앱 카드가 칩으로 세우는 칸 — 손을 대야 하는 것만. 차트 · 키워드 · 바뀐 숫자는 앱 화면 안에.
-    static let watched: [FeedbackStore.ProjectSection] = [
-        .feedback, .crashes, .reviews, .release,
-    ]
-
-    private struct Chip: Identifiable {
-        let text: String
-        let systemImage: String
-        let tint: Color
-        var id: String { text }
-    }
-
-    private var chips: [Chip] {
-        var chips: [Chip] = []
-        for section in Self.watched {
-            if let badge = metrics.badge(section, project: project) {
-                chips.append(Chip(text: "\(badge.name) \(badge.count)", systemImage: badge.systemImage, tint: badge.tint))
-            }
-        }
-        let crashes = metrics.store.crashSummary(for: project)
-        if crashes.last7Days > 0, metrics.badge(.crashes, project: project) == nil {
-            chips.append(Chip(text: "진단 7일 \(crashes.last7Days)건", systemImage: "exclamationmark.triangle", tint: .red))
-        }
-        return chips
-    }
+    /// 손볼 것으로 세는 칸.
+    static let watched: [FeedbackStore.ProjectSection] = [.feedback, .crashes, .reviews, .release]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 12) {
-                AppIcon(url: iconURL, symbol: "app.dashed", tint: .accentColor, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(usageLine)
-                        .font(.body.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let cadence, cadence.status != .fresh, cadence.status != .unknown {
-                        Label(cadence.line, systemImage: cadence.systemImage)
-                            .font(.body)
-                            .foregroundStyle(cadence.tint)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let release {
-                    ReleasePill(level: release)
-                }
-                Image(systemName: "chevron.right")
+        HStack(spacing: 12) {
+            AppIcon(url: iconURL, symbol: "app.dashed", tint: .accentColor, size: 40)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            let chips = chips
-            if !chips.isEmpty {
-                FlowLayout(spacing: 6, lineSpacing: 6) {
-                    ForEach(chips) { chip in
-                        Label(chip.text, systemImage: chip.systemImage)
-                            .font(.body)
-                            .foregroundStyle(chip.tint)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(chip.tint.opacity(0.12), in: Capsule())
-                    }
+                    .lineLimit(1)
+                if let traffic, traffic.hasUsageData {
+                    Text("MAU \(AppFormat.count(traffic.mau))")
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(.secondary)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if isLate {
+                Image(systemName: "clock.badge.exclamationmark")
+                    .foregroundStyle(.red)
+                    .accessibilityLabel("배포 목표 넘김")
+            }
+            if count > 0 {
+                Text(count > 99 ? "99+" : "\(count)")
+                    .font(.footnote.weight(.bold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Color.red, in: Capsule())
+                    .accessibilityLabel("손볼 것 \(count)")
+            }
+            if let release, release != .unknown {
+                Circle()
+                    .fill(release == .red ? Color.red : (release == .yellow ? Color.yellow : Color.green))
+                    .frame(width: 10, height: 10)
+                    .accessibilityLabel("릴리즈 \(release.label)")
+            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
-        .contentShape(RoundedRectangle(cornerRadius: 14))
-    }
-
-    private var usageLine: String {
-        guard let traffic, traffic.hasUsageData else { return "사용 통계 없음" }
-        return "MAU \(AppFormat.count(traffic.mau)) · 설치 \(AppFormat.count(traffic.installs))대"
-    }
-}
-
-/// 릴리즈 신호등 — 색 점과 말.
-private struct ReleasePill: View {
-    let level: ReleaseHealth.Level
-
-    var body: some View {
-        let tint: Color = level == .red ? .red : (level == .yellow ? .orange : .green)
-        HStack(spacing: 5) {
-            Circle().fill(level == .yellow ? Color.yellow : tint).frame(width: 10, height: 10)
-            Text(level.label)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(tint)
-        }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 4)
-        .background(tint.opacity(0.12), in: Capsule())
-        .fixedSize()
-        .accessibilityLabel("릴리즈 \(level.label)")
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
     }
 }
 
@@ -557,36 +433,32 @@ fileprivate struct Finding: Identifiable {
     }
 }
 
-/// 칸 하나의 카드 — 머리(칸 이름 · 무엇 · 몇) 아래 그 안의 것 몇 개를 글 그대로. 나머지는
-/// "더 보기" 로 칸을 연다. 글은 자르지 않는다.
+/// 칸 하나의 카드 — 머리(칸 이름 · 수)를 누르면 그 칸, 아래에 그 안의 것 둘.
 private struct FindingCard: View {
     let finding: Finding
-    /// 현황에는 둘까지 — 나머지는 "N개 더" 로 그 칸에서.
     private static let shown = 2
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                Image(systemName: finding.section.systemImage)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(finding.badge.tint, in: RoundedRectangle(cornerRadius: 9))
-                VStack(alignment: .leading, spacing: 0) {
+            SectionLink(section: finding.section) {
+                HStack(spacing: 8) {
+                    Image(systemName: finding.section.systemImage)
+                        .foregroundStyle(finding.badge.tint)
                     Text(finding.section.rawValue)
-                        .font(.body.weight(.semibold))
-                    Text(finding.badge.name)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(finding.badge.count > 99 ? "99+" : "\(finding.badge.count)")
+                        .monospacedDigit()
+                        .foregroundStyle(finding.badge.tint)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Text(finding.badge.count > 99 ? "99+" : "\(finding.badge.count)")
-                    .font(.title3.weight(.bold).monospacedDigit())
-                    .foregroundStyle(finding.badge.tint)
+                .font(.body.weight(.semibold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .buttonStyle(.plain)
 
             ForEach(finding.items.prefix(Self.shown)) { item in
                 Divider().padding(.leading, 14)
@@ -595,71 +467,40 @@ private struct FindingCard: View {
                 }
                 .buttonStyle(.plain)
             }
-
-            let rest = finding.items.count - Self.shown
-            Divider().padding(.leading, 14)
-            SectionLink(section: finding.section) {
-                HStack {
-                    Text(rest > 0 ? "\(rest)개 더 · \(finding.section.rawValue) 열기" : "\(finding.section.rawValue) 열기")
-                        .font(.body.weight(.semibold))
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .foregroundStyle(.tint)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
         }
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
-/// 한 건 — 앱 이름과 곁말, 그리고 본문 그대로.
+/// 한 건 — 앱 이름, 그리고 글 한 줄(두 줄까지).
 private struct ItemRow: View {
     let item: Finding.Item
 
-    @ViewBuilder
-    private func lineText(_ line: String) -> some View {
-        if item.translatesLines {
-            KoreanText(line)
-        } else {
-            Text(line)
-        }
-    }
-
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
                 Text(item.title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let meta = item.meta, !meta.isEmpty {
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                // 리뷰의 별만 곁에 둔다 — 나머지 곁말(나라 · 버전 · 때)은 눌러서 본다.
+                if item.translatesLines, let meta = item.meta, meta.hasPrefix("★") || meta.hasPrefix("☆") {
                     Text(meta)
-                        .font(.body.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                // 현황에서는 글 앞부분만 — 세 줄. 전부는 눌러서.
-                ForEach(Array(item.lines.prefix(2).enumerated()), id: \.offset) { index, line in
-                    lineText(line)
-                        .font(index == 0 && item.emphasizesFirstLine ? .body.weight(.semibold) : .body)
-                        .foregroundStyle(.primary)
-                        .lineLimit(3)
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .padding(.top, 2)
+            if let line = item.lines.first {
+                Group {
+                    if item.translatesLines { KoreanText(line) } else { Text(line) }
+                }
+                .font(.body)
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

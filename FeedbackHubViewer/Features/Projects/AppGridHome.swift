@@ -305,7 +305,7 @@ struct AppGridHome: View {
                 } else if modeRaw == HomeMode.charts.rawValue {
                     AppChartsBoard(rows: all)
                 } else if modeRaw == HomeMode.calendar.rawValue {
-                    DeployCalendarBoard(rows: all)
+                    DeployBoards(rows: all)
                 } else if modeRaw == HomeMode.purchases.rawValue {
                     PurchaseHistoryBoard()
                 } else {
