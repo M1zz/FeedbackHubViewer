@@ -51,6 +51,9 @@ struct Feedback: HubRecord, Codable {
         case "voice.wish": return "한 문장 · 바람"
         // LeeoKit 3.63 — 팁을 낸 뒤 감사 카드에서 남긴 한 마디.
         case "tip": return "응원 한 마디"
+        // LeeoKit 3.73 — 오래 쓴 사람에게 한 번 묻는 설문(`LeeoInterview`). 연락처를 남겼으면 인터뷰 지원.
+        case "survey": return "설문 답"
+        case "interview": return "인터뷰 지원"
         default: return type
         }
     }
@@ -88,6 +91,41 @@ struct Feedback: HubRecord, Codable {
         case 3: return "없으면 안 돼요"
         default: return nil
         }
+    }
+
+    // MARK: - 인터뷰 설문 (LeeoInterview)
+
+    /// 앱이 오래 쓴 사람에게 물어 받은 설문 답. 인터뷰 지원도 여기 든다.
+    var isSurvey: Bool {
+        let type = feedbackType?.trimmingCharacters(in: .whitespaces).lowercased()
+        return type == "survey" || type == "interview"
+    }
+
+    /// 인터뷰를 하겠다며 연락처를 남겼다.
+    var isInterview: Bool {
+        feedbackType?.trimmingCharacters(in: .whitespaces).lowercased() == "interview"
+            && !(contactEmail?.trimmed.isEmpty ?? true)
+    }
+
+    /// 어떻게 알게 됐나. LeeoKit 이 번역하지 않은 `알게 된 곳: friend` 줄로 보낸다.
+    var surveySource: String? {
+        guard let line = attachedInfoLines.first(where: { $0.hasPrefix("알게 된 곳:") }) else { return nil }
+        let key = line.dropFirst("알게 된 곳:".count).trimmingCharacters(in: .whitespaces)
+        return Self.surveySourceLabels[key] ?? key
+    }
+
+    static let surveySourceLabels = [
+        "appStoreSearch": "App Store 검색", "appStoreFeatured": "App Store 추천", "friend": "친구 · 지인",
+        "social": "SNS", "web": "웹 · 블로그", "other": "기타",
+    ]
+
+    /// 설문 답에 붙은 그 사람의 사정 — "설치 12일 · 핵심 행동 8번".
+    var surveyContext: String {
+        attachedInfoLines.compactMap { line -> String? in
+            if line.hasPrefix("설치:") { return "설치 " + line.dropFirst("설치:".count).trimmingCharacters(in: .whitespaces) }
+            if line.hasPrefix("핵심 행동:") { return "핵심 행동 " + line.dropFirst("핵심 행동:".count).trimmingCharacters(in: .whitespaces) + "번" }
+            return nil
+        }.joined(separator: " · ")
     }
 
     // MARK: - Construction from CKRecord

@@ -1416,6 +1416,13 @@ final class FeedbackStore: ObservableObject {
                 let projects = Array(Set(fresh.map { displayName(for: $0.projectKey) })).sorted()
                 NotificationService.notifyNewFeedback(count: fresh.count, projects: projects)
             }
+            // 인터뷰 지원은 피드백 알림 종류를 꺼 둬도 알린다 — 연락처를 남긴 사람은 놓치면 안 된다.
+            if notificationsEnabled {
+                for item in fresh.filter(\.isInterview).prefix(3) {
+                    NotificationService.notifyInterview(app: displayName(for: item.projectKey),
+                                                        contact: item.contactEmail ?? "", answer: item.snippet)
+                }
+            }
         }
         if let previous = seenCrashIDs {
             let fresh = allCrashes.filter { !previous.contains($0.id) }

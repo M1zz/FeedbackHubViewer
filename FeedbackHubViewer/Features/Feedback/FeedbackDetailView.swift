@@ -264,6 +264,9 @@ struct FeedbackDetailView: View {
                     .font(.title3.weight(.semibold))
                 if feedback.isVoice {
                     VoiceTags(feedback: feedback, font: .hubSubheadline)
+                } else if feedback.isSurvey {
+                    SurveyTags(feedback: feedback, font: .hubSubheadline)
+                    if feedback.isInterview { InterviewContactedButton(feedback: feedback) }
                 } else if let type = feedback.typeLabel {
                     Tag(text: type, tint: .teal)
                 }

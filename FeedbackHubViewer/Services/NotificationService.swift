@@ -65,6 +65,14 @@ enum NotificationService {
              body: "허브에 새 피드백이 도착했습니다\(scope)")
     }
 
+    /// 인터뷰 지원 — 연락처를 남긴 사람. 한 사람씩, 앱 이름과 연락처까지. 푸시("새 피드백")는
+    /// 무엇이 왔는지 말하지 않으니, 푸시가 걸려 있어도 이것은 따로 띄운다.
+    static func notifyInterview(app: String, contact: String, answer: String) {
+        post(id: "new-interview",
+             title: "🎙️ \(app) 인터뷰 지원",
+             body: answer.isEmpty ? contact : "\(contact) · \(answer)")
+    }
+
     /// Diagnostics are the other thing worth interrupting for.
     static func notifyNewCrashes(count: Int, projects: [String]) {
         guard count > 0 else { return }

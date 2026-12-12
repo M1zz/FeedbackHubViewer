@@ -75,6 +75,12 @@ struct AppBriefing: View {
                     }
                 }
 
+                if store.feedback(for: project).contains(where: \.isSurvey) {
+                    group("인터뷰 지원 · 설문") {
+                        InterviewCard(project: project)
+                    }
+                }
+
                 if store.feedback(for: project).contains(where: \.isVoice) {
                     group("한 문장 의견") {
                         VoiceDigestCard(project: project)

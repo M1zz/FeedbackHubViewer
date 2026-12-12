@@ -53,13 +53,16 @@ enum SyncedDefaults {
         "home-voices-seen": nil,
         // 스토어 문구 후보로 별을 단 의견 — 뗄 수 있어 마지막 쓰기가 이긴다.
         "voice-store-copy": nil,
+        // 인터뷰 지원에 연락함 표시 — 되돌릴 수 있어 마지막 쓰기가 이긴다.
+        InterviewContacts.defaultsKey: nil,
         // App Store 에 없어도 추적하라고 한 앱 — 마지막 쓰기.
         FeedbackStore.trackedAnywayKey: nil,
     ]
 
     /// `@AppStorage` 로 바로 쓰는 키 — 화면이 `SyncedDefaults.set` 을 부르지 않으니
     /// `UserDefaults` 가 바뀌는 것을 보고 저장소로 올린다.
-    private static let watched: Set<String> = ["home-dismissed-signals", "home-voices-seen", "voice-store-copy"]
+    private static let watched: Set<String> = ["home-dismissed-signals", "home-voices-seen", "voice-store-copy",
+                                                       InterviewContacts.defaultsKey]
     private static var localObserver: NSObjectProtocol?
 
     private static var store: NSUbiquitousKeyValueStore { .default }
