@@ -20,13 +20,15 @@ struct Sparkline: View {
     let points: [FeedbackStore.DayCount]
     /// 한 카드에 선이 둘 설 때 무엇의 선인지 색으로 가른다.
     var tint: Color = .accentColor
+    /// 선 아래를 옅게 채운다. 목록 줄의 작은 선은 선만.
+    var fills = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let samples = Self.samples(points)
         ZStack {
-            TrendShape(samples: samples, closes: true).fill(tint.opacity(0.18))
+            if fills { TrendShape(samples: samples, closes: true).fill(tint.opacity(0.18)) }
             TrendShape(samples: samples, closes: false)
                 .stroke(tint, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }

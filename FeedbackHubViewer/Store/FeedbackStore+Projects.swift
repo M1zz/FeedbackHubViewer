@@ -89,6 +89,9 @@ extension FeedbackStore {
         // 자리에서 함께 들고 다닌다.
         let previousEvents7: Int
         let previousActiveInstalls7: Int
+        /// 최근 30일(MAU 와 같은 창)의 사용 건수와 그 앞 30일.
+        var events30 = 0
+        var previousEvents30 = 0
         /// 어제와 그제. **오늘은 세지 않는다**: 아직 끝나지 않은 하루를 온전한
         /// 하루와 견주면 아침마다 모든 앱이 폭락한 것처럼 보인다.
         let eventsYesterday: Int
@@ -110,10 +113,12 @@ extension FeedbackStore {
         var hasUsageData: Bool { installs > 0 || totalEvents > 0 }
 
         /// 끝난 `days` 일의 사용 건수 — 숫자의 창과 같은 길이의 선을 그리게.
-        /// 선은 오늘을 그리지 않으므로(`MiniTrend` · `Sparkline`) 오늘까지 하루를 더 준다.
+        /// 선은 오늘을 그리지 않으므로(`Sparkline`) 오늘까지 하루를 더 준다.
         func eventTrend(days: Int) -> [DayCount] { Array(sparkline.suffix(days + 1)) }
         /// 끝난 `days` 일의 하루 활성 설치.
         func activeTrend(days: Int) -> [DayCount] { Array(activeDays.suffix(days + 1)) }
+        /// 앞 30일 대비 사용 건수.
+        var monthEventChange: Change { .init(current: events30, previous: previousEvents30) }
         /// 지난 30일 대비 MAU.
         var monthChange: Change { .init(current: mau, previous: previousMAU) }
 
@@ -167,8 +172,8 @@ extension FeedbackStore {
         // event stream per refresh, and the stream is the one thing that grows
         // without bound. Reading the sums instead makes the cost depend on how
         // many *days* the hub has seen, not how many events.
-        let axis = UsageRollups.recentDayKeys(14, calendar: calendar)
-        let activeAxis = UsageRollups.recentDayKeys(31, calendar: calendar)
+        let axis = UsageRollups.recentDayKeys(31, calendar: calendar)
+        let activeAxis = axis
         let weekKeys = Set(UsageRollups.windowKeys(days: 7, calendar: calendar))
         let previousWeekKeys = Set(UsageRollups.windowKeys(days: 7, endingDaysAgo: 7,
                                                            calendar: calendar))
@@ -208,6 +213,8 @@ extension FeedbackStore {
             var total = 0
             var events7 = 0
             var previousEvents7 = 0
+            var events30 = 0
+            var previousEvents30 = 0
             var active: Set<String> = []
             var previousActive: Set<String> = []
             var monthly: Set<String> = []
@@ -216,8 +223,10 @@ extension FeedbackStore {
                 total += bucket.events
                 if monthKeys.contains(day) {
                     monthly.formUnion(bucket.installs)
+                    events30 += bucket.events
                 } else if previousMonthKeys.contains(day) {
                     previousMonthly.formUnion(bucket.installs)
+                    previousEvents30 += bucket.events
                 }
                 if weekKeys.contains(day) {
                     events7 += bucket.events
@@ -235,6 +244,7 @@ extension FeedbackStore {
                                   activeDays: activeAxis.map { DayCount(date: $0.date, count: days[$0.key]?.installs.count ?? 0) },
                                   previousEvents7: previousEvents7,
                                   previousActiveInstalls7: previousActive.count,
+                                  events30: events30, previousEvents30: previousEvents30,
                                   eventsYesterday: yesterdayKey.map { days[$0]?.events ?? 0 } ?? 0,
                                   eventsDayBefore: dayBeforeKey.map { days[$0]?.events ?? 0 } ?? 0,
                                   newInstalls7: newInstalls[key] ?? 0,
@@ -277,6 +287,8 @@ extension FeedbackStore {
                             activeDays: summed(\.activeDays),
                             previousEvents7: all.reduce(0) { $0 + $1.previousEvents7 },
                             previousActiveInstalls7: all.reduce(0) { $0 + $1.previousActiveInstalls7 },
+                            events30: all.reduce(0) { $0 + $1.events30 },
+                            previousEvents30: all.reduce(0) { $0 + $1.previousEvents30 },
                             eventsYesterday: all.reduce(0) { $0 + $1.eventsYesterday },
                             eventsDayBefore: all.reduce(0) { $0 + $1.eventsDayBefore },
                             newInstalls7: all.reduce(0) { $0 + $1.newInstalls7 },

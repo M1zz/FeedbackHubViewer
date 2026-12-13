@@ -8,10 +8,10 @@
 //
 //   1. 한 줄 — 볼 것이 몇인가, 조용한가.
 //   2. 숫자 넷 — 사용 · 릴리즈 · 진단 · 리뷰. 한 줄에 나란히, 값과 이름뿐.
-//   2-1. 추세 — 모든 앱의 지난 7일 사용 — 숫자와 같은 7일의 선과 지난주 대비. 숫자 넷은 "지금" 만 말해서
+//   2-1. 추세 — 모든 앱의 사용 건수와 그 창의 선. 위의 7일 · 30일 단추가 숫자 · 선 · 앱 줄을 함께 바꾼다. 숫자 넷은 "지금" 만 말해서
 //        오르는 중인지 내리는 중인지는 선이 있어야 보인다.
 //   3. 지금 볼 것 — 칸마다 그 안의 것 둘까지(앱 이름과 글 한 줄). 칸 머리를 누르면 그 칸이 열린다.
-//   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · MAU 와 지난 30일 대비 · 30일 하루 활성 선 · 손볼 것 수 · 릴리즈 색.
+//   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · 고른 창의 활성(WAU · MAU)과 앞 창 대비 · 그 창의 하루 활성 선 · 손볼 것 수 · 릴리즈 색.
 //
 //  숫자는 모두 `SectionMetrics` 에서 읽는다(기능 목록 · 앱 목록과 같은 셈).
 //
@@ -32,6 +32,9 @@ struct PhoneOverviewView: View {
 
     /// 앱 카드를 처음엔 이만큼만 — 나머지는 "모두 보기".
     @State private var showsAllApps = false
+    /// 사용 숫자가 보는 창 — 7일 또는 30일. 맥 홈의 단추와 같은 설정이다.
+    @AppStorage(AppGridHome.activitySpanKey) private var span = 7
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let initialApps = 5
 
     /// 숫자 타일 — 넷만. 피드백 · 리뷰는 "지금 볼 것" 에 글로 서고, 차트 · 키워드 · 소식은 앱 상태 · 할 일 탭에.
@@ -53,6 +56,13 @@ struct PhoneOverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 headline(attention)
+                Picker("기간", selection: Binding(get: { span }, set: { value in
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.45)) { span = value }
+                })) {
+                    Text("7일").tag(7)
+                    Text("30일").tag(30)
+                }
+                .pickerStyle(.segmented)
                 tilesSection(metrics)
                 trendSection
                 if !attention.isEmpty { attentionSection(metrics) }
@@ -214,6 +224,7 @@ struct PhoneOverviewView: View {
                     VStack(spacing: 4) {
                         Text(tile.value)
                             .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
+                            .contentTransition(.numericText())
                             .foregroundStyle(tile.tint)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -240,22 +251,24 @@ struct PhoneOverviewView: View {
     private var trendSection: some View {
         let traffic = store.overallTraffic
         if traffic.hasUsageData {
-            let change = traffic.weekChange
+            let month = span == 30
+            let change = month ? traffic.monthEventChange : traffic.weekChange
             let tint = DeltaPolarity.higherIsBetter.tint(for: change.delta)
             SectionLink(section: .stats) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("사용 7일")
+                        Text("사용 \(month ? 30 : 7)일")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                        Text(AppFormat.count(traffic.events7))
+                            .contentTransition(.numericText())
+                        Text(AppFormat.count(month ? traffic.events30 : traffic.events7))
                             .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
+                            .contentTransition(.numericText())
                         Spacer(minLength: 8)
-                        Delta(change: change, against: "지난주")
+                        Delta(change: change, against: month ? "앞 30일" : "지난주")
                             .font(.body.weight(.semibold))
                     }
-                    MiniTrend(points: traffic.eventTrend(days: 7), tint: tint == .secondary ? .accentColor : tint, fills: true)
-                        .equatable()
+                    Sparkline(points: traffic.eventTrend(days: month ? 30 : 7), tint: tint == .secondary ? .accentColor : tint)
                         .frame(height: 64)
                 }
                 .padding(14)
@@ -278,7 +291,9 @@ struct PhoneOverviewView: View {
         switch section {
         case .stats:
             let traffic = store.overallTraffic
-            return Tile(value: traffic.hasUsageData ? AppFormat.count(traffic.mau) : "–", label: "MAU", tint: .primary)
+            let users = span == 30 ? traffic.mau : traffic.activeInstalls7
+            return Tile(value: traffic.hasUsageData ? AppFormat.count(users) : "–",
+                        label: span == 30 ? "MAU" : "WAU", tint: .primary)
         case .release:
             let red = store.projectCounts.filter { store.releaseLevel(for: $0.key) == .red }.count
             return Tile(value: "\(red)", label: "릴리즈 빨강", tint: red > 0 ? .red : .green)
@@ -337,6 +352,7 @@ struct PhoneOverviewView: View {
                         AppRow(name: store.displayName(for: entry.key),
                                iconURL: icons.url(for: entry.key, keywords: keywords),
                                traffic: store.trafficByProject[entry.key],
+                               span: span == 30 ? 30 : 7,
                                release: store.releaseLevel(for: entry.key),
                                count: AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: entry.key)?.count ?? 0) },
                                isLate: cadence(entry.key).map { $0.status == .overdue || $0.status == .blocked } ?? false)
@@ -391,6 +407,8 @@ private struct AppRow: View {
     let name: String
     let iconURL: URL?
     let traffic: FeedbackStore.Traffic?
+    /// 쓰는 사람 수가 보는 창 — 7(WAU) 또는 30(MAU).
+    var span = 30
     let release: ReleaseHealth.Level?
     /// 손볼 것(피드백 · 진단 · 리뷰 · 릴리즈) 수.
     let count: Int
@@ -409,19 +427,19 @@ private struct AppRow: View {
                     .lineLimit(1)
                 if let traffic, traffic.hasUsageData {
                     HStack(spacing: 6) {
-                        Text("MAU \(AppFormat.count(traffic.mau))")
+                        Text("\(span == 30 ? "MAU" : "WAU") \(AppFormat.count(span == 30 ? traffic.mau : traffic.activeInstalls7))")
                             .foregroundStyle(.secondary)
-                        Delta(change: traffic.monthChange, against: "지난 30일")
+                            .contentTransition(.numericText())
+                        Delta(change: change(traffic), against: span == 30 ? "지난 30일" : "지난주")
                     }
                     .font(.footnote.monospacedDigit())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let traffic, traffic.hasUsageData {
-                // MAU 옆이니 선도 30일 — 하루 활성 설치.
-                MiniTrend(points: traffic.activeTrend(days: 30),
-                          tint: DeltaPolarity.higherIsBetter.tint(for: traffic.monthChange.delta))
-                    .equatable()
+                // 숫자와 같은 창의 선 — 하루 활성 설치.
+                Sparkline(points: traffic.activeTrend(days: span),
+                          tint: DeltaPolarity.higherIsBetter.tint(for: change(traffic).delta), fills: false)
                     .frame(width: 52, height: 22)
             }
             if isLate {
@@ -454,6 +472,13 @@ private struct AppRow: View {
     }
 }
 
+private extension AppRow {
+    /// 고른 창의 활성과 그 앞 창.
+    func change(_ traffic: FeedbackStore.Traffic) -> FeedbackStore.Traffic.Change {
+        span == 30 ? traffic.monthChange : traffic.activeChange
+    }
+}
+
 /// 앞 창 대비 — 화살표와 비율. 색이 방향을 말하니 부호는 적지 않는다(`TrendFigure` 와 같은 셈).
 private struct Delta: View {
     let change: FeedbackStore.Traffic.Change
@@ -466,6 +491,7 @@ private struct Delta: View {
                 Image(systemName: change.delta > 0 ? "arrow.up.right" : (change.delta < 0 ? "arrow.down.right" : "minus"))
                     .imageScale(.small)
                 Text(text)
+                    .contentTransition(.numericText())
             }
             .foregroundStyle(DeltaPolarity.higherIsBetter.tint(for: change.delta))
             .accessibilityElement(children: .ignore)
