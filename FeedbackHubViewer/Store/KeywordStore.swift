@@ -90,6 +90,8 @@ final class KeywordStore: ObservableObject {
     @Published var competitorReport: CompetitorReport?
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
+    /// 분리된 QA 세션의 실행 기록 — 번들 id(소문자) → 기록(`QARuns.swift`).
+    @Published var qaRuns: [String: QARunApp] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).
     @Published var appPlatforms: [String: [String]] = [:]
     /// 나라 가게마다 받은 별점 — 품질 탭의 만족도(`KeywordStore+Quality.swift`).

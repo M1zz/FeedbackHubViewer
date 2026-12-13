@@ -42,6 +42,7 @@ extension KeywordStore {
     nonisolated static let testCoverageFile = "test-coverage"
     nonisolated static let qaChecklistFile = "qa-checklist"
     nonisolated static let qaTodoFile = "qa-todo"
+    nonisolated static let qaRunsFile = "qa-runs"
     nonisolated static let designAuditFile = "design-audit"
     nonisolated static let serviceMaturityFile = "service-maturity"
     nonisolated static let buyerOddsFile = "buyer-odds"
@@ -68,6 +69,8 @@ extension KeywordStore {
         if qaChecklists != checklists { qaChecklists = checklists }
         let todos = QATodoReport.load(CacheFile.url(Self.qaTodoFile).flatMap { try? Data(contentsOf: $0) })
         if qaTodos != todos { qaTodos = todos }
+        let runs = QARunReport.load(CacheFile.url(Self.qaRunsFile).flatMap { try? Data(contentsOf: $0) })
+        if qaRuns != runs { qaRuns = runs }
         let designs = DesignAuditReport.load(CacheFile.url(Self.designAuditFile).flatMap { try? Data(contentsOf: $0) })
         if designAudits != designs { designAudits = designs }
         let maturity = ServiceMaturity.load(CacheFile.url(Self.serviceMaturityFile).flatMap { try? Data(contentsOf: $0) })

@@ -283,7 +283,7 @@ struct SectionMetrics {
             return then(calendar?.soon().count ?? 0, calendar?.chances.count ?? 0)
         case .competitors:
             return Double(count(section, project: project))
-        case .acquisition, .keywords, .charts, .giftCodes, .design, .supporters, .experience:
+        case .acquisition, .keywords, .charts, .giftCodes, .design, .supporters, .experience, .qa:
             return Double(count(section, project: project))
         }
     }
@@ -292,6 +292,11 @@ struct SectionMetrics {
 
     func count(_ section: FeedbackStore.ProjectSection, project: String?) -> Int {
         switch section {
+        // 한 앱이면 가장 새 실행의 문제(실패 · 버그 · 의심) 수, 전체면 통과가 아닌 앱 수.
+        case .qa:
+            guard let project else { return keywords.qaRuns.values.filter { $0.latest?.judged != .pass }.count }
+            guard let run = keywords.qaRuns[project.lowercased()]?.latest else { return 0 }
+            return max(run.failed, run.bugs.count + run.suspectList.count)
         case .inbox: return inboxCount
         case .news:
             let cutoff = news.recentCutoff
@@ -361,6 +366,10 @@ struct SectionMetrics {
     func label(_ section: FeedbackStore.ProjectSection, project: String?) -> String {
         let count = count(section, project: project)
         switch section {
+        case .qa:
+            guard let project else { return keywords.qaRuns.isEmpty ? "기록 없음" : "볼 앱 \(count)개" }
+            guard keywords.qaRuns[project.lowercased()]?.latest != nil else { return "기록 없음" }
+            return count > 0 ? "문제 \(count)건" : "문제 없음"
         case .inbox:
             return count > 0 ? "\(AppFormat.count(count))건" : "없음"
         case .news:
@@ -461,6 +470,10 @@ struct SectionMetrics {
     /// 기능 화면의 부제 — 열어 놓은 화면이 무엇을 말하는지 한 줄로.
     func subtitle(_ section: FeedbackStore.ProjectSection, project: String?) -> String {
         switch section {
+        case .qa:
+            guard let project else { return "분리된 QA 세션이 검사한 앱 \(keywords.qaRuns.count)개" }
+            guard let run = keywords.qaRuns[project.lowercased()]?.latest else { return "아직 검사한 적이 없습니다" }
+            return "\(run.date) · \(run.judged.label) · 통과 \(run.passed) · 실패 \(run.failed)"
         case .inbox:
             let count = inboxCount
             return count > 0 ? "모든 앱에서 남은 일 \(AppFormat.count(count))건" : "남은 일 없음"

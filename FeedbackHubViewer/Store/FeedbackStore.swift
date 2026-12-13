@@ -62,6 +62,8 @@ final class FeedbackStore: ObservableObject {
         /// 내가 일하면 바로 바뀌는 품질 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 낼 이유 …
         /// (`AppQuality.Side.tended`, `QualityTendedView`). 릴리즈 · 진단은 사용자가 겪는 쪽이다.
         case tended = "내가 가꿀 것"
+        /// 분리된 QA 세션이 앱을 검사한 기록 — 통과 · 실패 · 의심 · 못 본 것(`QARunsView`, `QARuns.swift`).
+        case qa = "QA 결과"
         /// App Store search — the only section that reads something other than
         /// the CloudKit hub (see `KeywordStore`). It sits here because it is
         /// still one thing you look at *inside* a project, which is what this
@@ -132,7 +134,7 @@ final class FeedbackStore: ObservableObject {
             switch self {
             case .inbox, .news: .today
             case .feedback, .reviews: .voice
-            case .crashes, .release, .tended: .quality
+            case .crashes, .release, .tended, .qa: .quality
             case .stats, .acquisition, .keywords, .charts, .storeAnalytics: .growth
             case .purchases, .giftCodes: .revenue
             case .marketing, .promoCalendar, .competitors: .marketing
@@ -190,6 +192,7 @@ final class FeedbackStore: ObservableObject {
             case .storeAnalytics: return "chart.xyaxis.line"
             case .crashes: return "exclamationmark.triangle"
             case .tended: return AppQuality.Side.tended.systemImage
+            case .qa: return "checklist.checked"
             case .keywords: return "magnifyingglass"
             case .charts: return "list.number"
             case .purchases: return "creditcard"

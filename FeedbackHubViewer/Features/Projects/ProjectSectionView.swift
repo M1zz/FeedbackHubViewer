@@ -373,6 +373,8 @@ struct ProjectSectionView: View {
             CrashListView(project: project)
         case .tended:
             QualityTendedView(project: project)
+        case .qa:
+            QARunsView(project: project)
         case .keywords:
             KeywordsView(project: project)
         case .charts:
