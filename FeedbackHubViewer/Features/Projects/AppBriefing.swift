@@ -71,9 +71,9 @@ struct AppBriefing: View {
                 }
 
                 if row.activity != nil || row.downloads != nil {
-                    group("추이 · 30일") {
-                        if let activity = activitySpan == 30 ? row.shownActivity : row.activity { trend(activity, tint: AppGridHome.activityTint, section: .stats) }
-                        if let downloads = row.downloads { trend(downloads, tint: AppGridHome.downloadTint, section: .acquisition) }
+                    group("추이 · \(activitySpan == 30 ? 30 : 7)일") {
+                        if let activity = row.shownActivity { trend(activity, tint: AppGridHome.activityTint, section: .stats) }
+                        if let downloads = row.shownDownloads { trend(downloads, tint: AppGridHome.downloadTint, section: .acquisition) }
                     }
                 }
 

@@ -40,7 +40,7 @@ struct AppGridHome: View {
     @ObservedObject private var changes = SectionChanges.shared
 
     @AppStorage("home-grid-sort") private var sortRaw = Sort.impact.rawValue
-    /// 카드의 활성 숫자가 보는 창 — 7일 또는 30일. 판정(급감 · 차례)은 늘 7일로 본다.
+    /// 카드의 숫자(활성 · 다운로드)가 보는 창 — 7일 또는 30일. 급한 것 · 좋은 소식 판정은 늘 7일로 본다.
     @AppStorage(AppGridHome.activitySpanKey) private var activitySpan = 7
     /// 홈의 세 얼굴 — 지금 무슨 일이 났나(`now`) · 어느 앱에 시간을 더 들일까(`potential`) · 멀쩡한가(`quality`).
     @AppStorage("home-mode") private var modeRaw = HomeMode.now.rawValue
@@ -223,12 +223,14 @@ struct AppGridHome: View {
         let usage: FeedbackStore.ProjectUsage
         /// 사용 추이. 허브에도 스토어에도 없으면 nil.
         let activity: Metric?
-        /// 30일 창으로 본 사용 — 카드에 보이기만 한다. 판정은 `activity`(7일)로 한다.
-        var monthActivity: Metric? = nil
-        /// 카드에 보일 사용 — 고른 창의 것.
-        var shownActivity: Metric? { AppGridHome.activitySpan == 30 ? (monthActivity ?? activity) : activity }
         /// 다운로드(없으면 신규 설치) 추이.
         let downloads: Metric?
+        /// 30일 창으로 본 사용 · 다운로드 — 카드에 보이기만 한다. 급한 것 판정은 7일 것으로 한다.
+        var monthActivity: Metric? = nil
+        var monthDownloads: Metric? = nil
+        /// 카드에 보일 것 — 고른 창의 것.
+        var shownActivity: Metric? { AppGridHome.activitySpan == 30 ? (monthActivity ?? activity) : activity }
+        var shownDownloads: Metric? { AppGridHome.activitySpan == 30 ? (monthDownloads ?? downloads) : downloads }
         /// 4주 전보다 먼저 온 기기만 센 지난주 · 이번 주 — 급감은 이것으로 본다.
         /// 홍보로 반짝 들어온 사람이 다음 주에 안 오는 것을 "급감" 으로 세지 않게.
         var settled: FeedbackStore.SettledActivity? = nil
@@ -282,7 +284,7 @@ struct AppGridHome: View {
         }
 
         /// 올랐나 내렸나 — 사용이 먼저, 사용 숫자가 없는 앱은 다운로드로.
-        var direction: Int { (activity ?? downloads)?.delta ?? 0 }
+        var direction: Int { (shownActivity ?? shownDownloads)?.delta ?? 0 }
         /// 얼마나 움직였나 — 두 숫자 중 더 크게 움직인 쪽.
         var movement: Double { max(activity?.movement ?? 0, downloads?.movement ?? 0) }
         var users: Int { activity?.current ?? 0 }
@@ -533,8 +535,10 @@ struct AppGridHome: View {
                        name: store.displayName(for: project),
                        usage: store.usage(for: project),
                        activity: activity,
-                       monthActivity: Self.activity(project, store: store, purchases: purchases, span: 30),
                        downloads: downloads,
+                       monthActivity: Self.activity(project, store: store, purchases: purchases, span: 30),
+                       monthDownloads: Self.downloads(project, store: store, keywords: keywords,
+                                                      purchases: purchases, span: 30),
                        settled: settled,
                        signals: Signal.Kind.allCases.compactMap { kind in
                            counts[kind].map { Signal(kind: kind, count: $0) }
@@ -582,7 +586,7 @@ struct AppGridHome: View {
         }
         guard !points.isEmpty else { return nil }
         let counts = points.map(\.count)
-        let (current, previous) = (counts.suffix(span).reduce(0, +), counts.dropLast(span).suffix(span).reduce(0, +))
+        let (current, previous) = windows(counts, span: span)
         return Metric(title: "하루 사용 기기", current: current / span, previous: previous / span,
                       points: points, span: span)
     }
@@ -590,44 +594,61 @@ struct AppGridHome: View {
     /// 다운로드 — 판매 리포트의 첫 다운로드. 리포트가 없거나 이 앱이 스토어와 안 이어졌으면
     /// 허브가 본 신규 설치.
     static func downloads(_ project: String, store: FeedbackStore, keywords: KeywordStore,
-                          purchases: AppStoreConnectStore) -> Metric? {
+                          purchases: AppStoreConnectStore, span: Int = 7) -> Metric? {
         if let sales = purchases.sales, let trackId = keywords.trackId(for: project) {
             let series = sales.firstDownloadSeries(appleID: String(trackId))
             let points = zip(sales.dayKeys, series).compactMap { key, count in
                 UsageRollups.date(fromDayKey: key).map { FeedbackStore.DayCount(date: $0, count: count) }
             }
             if !points.isEmpty {
-                let (current, previous) = weeks(points.map(\.count))
-                return Metric(title: "7일 다운로드", current: current, previous: previous, points: points)
+                let (current, previous) = windows(points.map(\.count), span: span)
+                return Metric(title: "\(span)일 \(storeDownloadsName)", current: current, previous: previous,
+                              points: points, span: span)
             }
         }
         let usage = store.usage(for: project)
         guard usage.hasUsageData else { return nil }
-        return Metric(title: "7일 신규", current: usage.new7, previous: usage.previousNew7,
-                      points: store.dailyInstalls(for: project).suffix(trendDays)
-                          .map { FeedbackStore.DayCount(date: $0.date, count: $0.count) })
+        let points = store.dailyInstalls(for: project).suffix(max(trendDays, span * 2) + 1)
+            .map { FeedbackStore.DayCount(date: $0.date, count: $0.count) }
+        guard span != 7 else {
+            return Metric(title: "7일 신규", current: usage.new7, previous: usage.previousNew7, points: points)
+        }
+        let (current, previous) = windows(points.map(\.count), span: span)
+        return Metric(title: "\(span)일 신규", current: current, previous: previous, points: points, span: span)
     }
 
-    /// 끝의 7일 합과 그 앞 7일 합.
-    private static func weeks(_ counts: [Int]) -> (Int, Int) {
-        (counts.suffix(7).reduce(0, +), counts.dropLast(7).suffix(7).reduce(0, +))
+    /// 판매 리포트에서 온 다운로드의 이름 — 허브가 본 신규 설치와 가르는 표.
+    private static let storeDownloadsName = "다운로드"
+
+    /// 끝의 `span` 일 합과 그 앞 `span` 일 합. 앞 창이 다 차지 않으면(판매 리포트는 30일 치만 있다)
+    /// 견줄 것이 없다 — 반쪽 창과 견주면 모든 앱이 몇 배 뛴 것처럼 보이므로 같은 수를 돌려 증감을 비운다.
+    private static func windows(_ counts: [Int], span: Int) -> (Int, Int) {
+        let current = counts.suffix(span).reduce(0, +)
+        guard counts.count >= span * 2 else { return (current, current) }
+        return (current, counts.dropLast(span).suffix(span).reduce(0, +))
     }
 
     /// 모든 앱의 다운로드를 날마다 더한 것. 스토어 숫자가 하나라도 있으면 스토어 것만 더한다 —
     /// 허브가 본 설치와 섞으면 같은 사람을 두 번 센다.
     private func totalDownloads(_ rows: [Row]) -> Metric? {
-        let fromStore = rows.compactMap(\.downloads).filter { $0.title == "7일 다운로드" }
+        let span = activitySpan
+        let fromStore = rows.compactMap(\.shownDownloads).filter { $0.title.hasSuffix(Self.storeDownloadsName) }
         guard !fromStore.isEmpty else {
             let total = store.usage(for: nil)
-            return Metric(title: "7일 신규 설치", current: total.new7, previous: total.previousNew7,
-                          points: store.dailyInstalls(for: nil).suffix(Self.trendDays)
-                              .map { FeedbackStore.DayCount(date: $0.date, count: $0.count) })
+            let points = store.dailyInstalls(for: nil).suffix(max(Self.trendDays, span * 2) + 1)
+                .map { FeedbackStore.DayCount(date: $0.date, count: $0.count) }
+            guard span != 7 else {
+                return Metric(title: "7일 신규 설치", current: total.new7, previous: total.previousNew7, points: points)
+            }
+            let (current, previous) = Self.windows(points.map(\.count), span: span)
+            return Metric(title: "\(span)일 신규 설치", current: current, previous: previous, points: points, span: span)
         }
         var byDay: [Date: Int] = [:]
         for metric in fromStore { for point in metric.points { byDay[point.date, default: 0] += point.count } }
-        return Metric(title: "7일 다운로드", current: fromStore.reduce(0) { $0 + $1.current },
+        return Metric(title: "\(span)일 \(Self.storeDownloadsName)", current: fromStore.reduce(0) { $0 + $1.current },
                       previous: fromStore.reduce(0) { $0 + $1.previous },
-                      points: byDay.sorted { $0.key < $1.key }.map { FeedbackStore.DayCount(date: $0.key, count: $0.value) })
+                      points: byDay.sorted { $0.key < $1.key }.map { FeedbackStore.DayCount(date: $0.key, count: $0.value) },
+                      span: span)
     }
 
     private func filtered(_ rows: [Row]) -> [Row] {
@@ -1369,7 +1390,7 @@ struct AppGridHome: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-                .help("카드의 활성 숫자와 선을 7일 또는 30일로")
+                .help("카드의 활성 · 다운로드 숫자와 선을 7일 또는 30일로")
                 sortPicker
             }
             filterBar(rows)
@@ -1486,7 +1507,7 @@ struct AppGridHome: View {
                 if row.activity != nil || row.downloads != nil {
                     HStack(alignment: .top, spacing: 12) {
                         number(row.shownActivity, placeholder: "사용 기록 없음", tint: Self.activityTint)
-                        number(row.downloads, placeholder: "다운로드 기록 없음", tint: Self.downloadTint)
+                        number(row.shownDownloads, placeholder: "다운로드 기록 없음", tint: Self.downloadTint)
                     }
                 } else {
                     Text("사용 · 다운로드 기록 없음")

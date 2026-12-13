@@ -31,7 +31,7 @@ struct HomeSummaryDetail: View {
 
         var explanation: String {
             switch self {
-            case .apps: return "지난 7일을 그 앞 7일과 견줬습니다. 사용 숫자가 있으면 사용으로, 없으면 다운로드로 봅니다."
+            case .apps: return "지난 \(AppGridHome.activitySpan)일을 그 앞 \(AppGridHome.activitySpan)일과 견줬습니다. 사용 숫자가 있으면 사용으로, 없으면 다운로드로 봅니다."
             case .activity: return "\(AppGridHome.activitySpan)일 동안 한 번이라도 쓴 기기 수입니다. 사용 통계를 안 보내는 앱은 스토어의 하루 사용 기기입니다."
             case .downloads: return "판매 리포트의 첫 다운로드입니다. 스토어와 안 이어진 앱은 허브가 본 신규 설치입니다."
             case .good: return "지난 3일 안에 일어난 사용 늘어남 · 구매 · 새 유입처입니다."
@@ -122,7 +122,7 @@ struct HomeSummaryDetail: View {
                 .frame(height: 180)
             }
             // 앱마다 몫 — 위 다섯.
-            barChart(metricBars(kind == .activity ? \.activity : \.downloads, tint: kind == .activity
+            barChart(metricBars(kind == .activity ? \.shownActivity : \.shownDownloads, tint: kind == .activity
                                 ? AppGridHome.activityTint : AppGridHome.downloadTint))
         case .apps:
             barChart(moverBars)
@@ -162,7 +162,7 @@ struct HomeSummaryDetail: View {
     /// 가장 크게 오른 셋 · 내린 셋(지난주 대비 %).
     private var moverBars: [Bar] {
         let moves = rows.compactMap { row -> (String, Double)? in
-            guard let metric = row.activity ?? row.downloads, metric.delta != 0 else { return nil }
+            guard let metric = row.shownActivity ?? row.shownDownloads, metric.delta != 0 else { return nil }
             return (row.name, Double(metric.delta) / Double(max(metric.previous, 5)) * 100)
         }
         let up = moves.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(3)
@@ -194,14 +194,16 @@ struct HomeSummaryDetail: View {
     private var insights: [String] {
         switch kind {
         case .activity, .downloads:
-            let key: KeyPath<AppGridHome.Row, AppGridHome.Metric?> = kind == .activity ? \.activity : \.downloads
+            let key: KeyPath<AppGridHome.Row, AppGridHome.Metric?> = kind == .activity ? \.shownActivity : \.shownDownloads
             let items = rows.compactMap { row in row[keyPath: key].map { (row.name, $0) } }
             var lines: [String] = []
             if let total {
                 let pct = total.previous > 0 ? Double(total.delta) / Double(total.previous) * 100 : nil
                 lines.append("\(total.title) \(AppFormat.count(total.current))"
-                             + (pct.map { String(format: " · 지난주보다 %@%.0f%%", $0 >= 0 ? "▲" : "▼", abs($0)) } ?? ""))
-                lines.append("지난주 \(AppFormat.count(total.previous)) → 이번 주 \(AppFormat.count(total.current))")
+                             + (pct.map { String(format: " · %@보다 %@%.0f%%", total.span == 7 ? "지난주" : "앞 \(total.span)일", $0 >= 0 ? "▲" : "▼", abs($0)) } ?? ""))
+                lines.append(total.span == 7
+                             ? "지난주 \(AppFormat.count(total.previous)) → 이번 주 \(AppFormat.count(total.current))"
+                             : "앞 \(total.span)일 \(AppFormat.count(total.previous)) → 최근 \(total.span)일 \(AppFormat.count(total.current))")
             }
             let sum = max(items.reduce(0) { $0 + $1.1.current }, 1)
             let top = items.sorted { $0.1.current > $1.1.current }.prefix(3)
@@ -286,7 +288,7 @@ struct HomeSummaryDetail: View {
         if !rows.isEmpty {
             Section("\(title) \(rows.count)") {
                 ForEach(rows) { row in
-                    let metric = row.activity ?? row.downloads
+                    let metric = row.shownActivity ?? row.shownDownloads
                     line(row, section: .stats) {
                         if let metric {
                             VStack(alignment: .trailing, spacing: 2) {
