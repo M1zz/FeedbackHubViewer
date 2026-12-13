@@ -242,25 +242,32 @@ private struct Track: View {
                     .frame(height: 2)
                     .padding(.horizontal, Self.dot / 2)
                 ForEach(releases, id: \.submittedAt) { release in
-                    let on = shown == release.submittedAt
                     Circle()
                         .fill(Color.accentColor)
                         .overlay(Circle().stroke(.background, lineWidth: 1.5))
                         .frame(width: Self.dot, height: Self.dot)
-                        .scaleEffect(on ? 1.45 : 1)
-                        .frame(width: Self.touch, height: Self.touch)
-                        .contentShape(Rectangle())
-                        .onTapGesture { shown = on ? nil : release.submittedAt }
-                        .onHover { inside in
-                            if inside { shown = release.submittedAt } else if shown == release.submittedAt { shown = nil }
-                        }
-                        .offset(x: width * DeployTimelineBoard.position(release.submittedAt, start: start, end: end)
-                                - (Self.touch - Self.dot) / 2)
-                        .zIndex(on ? 1 : 0)
+                        .scaleEffect(shown == release.submittedAt ? 1.45 : 1)
+                        .offset(x: width * DeployTimelineBoard.position(release.submittedAt, start: start, end: end))
                         .accessibilityLabel("버전 \(release.version), \(Self.day(release.submittedAt))")
                 }
+            }
+            .frame(height: proxy.size.height)
+            // 점마다 따로 마우스를 받지 않는다 — 점이 커지고 말풍선이 서면서 받는 자리가 흔들려
+            // 들어옴 · 나감이 되풀이됐다(떨림). 줄 전체가 한 번 받아, 가장 가까운 점을 고른다.
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let point): show(nearest(to: point.x, width: width))
+                case .ended: show(nil)
+                }
+            }
+            .gesture(SpatialTapGesture().onEnded { tap in
+                let hit = nearest(to: tap.location.x, width: width)
+                show(hit == shown ? nil : hit)
+            })
+            // 말풍선은 덧그림 — 줄의 배치를 건드리지 않고, 마우스도 받지 않는다.
+            .overlay(alignment: .topLeading) {
                 if let release = releases.first(where: { $0.submittedAt == shown }) {
-                    // 점 바로 위 — 윗줄에 걸쳐 뜬다(아랫줄이 나중에 그려져 가려지지 않는다).
                     // 버전과 날짜를 따로 읽히게 — "5.1.16 · 10.29" 는 숫자 한 덩이로 보였다.
                     VStack(spacing: 1) {
                         Text("버전 \(release.version)")
@@ -269,23 +276,34 @@ private struct Track: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
-                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(.secondary.opacity(0.25)))
-                        .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
-                        .fixedSize()
-                        .alignmentGuide(.leading) { $0.width / 2 }
-                        .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(release.submittedAt, start: start, end: end),
-                                y: -proxy.size.height / 2 - 18)
-                        .zIndex(2)
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
+                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(.secondary.opacity(0.25)))
+                    .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
+                    .fixedSize()
+                    .alignmentGuide(.leading) { $0.width / 2 }
+                    // 점 바로 위 — 윗줄에 걸쳐 뜬다(아랫줄이 나중에 그려져 가려지지 않는다).
+                    .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(release.submittedAt, start: start, end: end),
+                            y: -36)
+                    .allowsHitTesting(false)
                 }
             }
-            .frame(height: proxy.size.height)
-            .animation(.snappy(duration: 0.15), value: shown)
         }
+    }
+
+    /// 바뀔 때만 쓴다 — 마우스가 움직일 때마다 다시 그리지 않게.
+    private func show(_ date: Date?) {
+        if shown != date { shown = date }
+    }
+
+    /// 그 자리에서 가장 가까운 점. 손가락 폭(`touch`)보다 멀면 없다.
+    private func nearest(to x: CGFloat, width: CGFloat) -> Date? {
+        releases
+            .map { (date: $0.submittedAt,
+                    distance: abs(Self.dot / 2 + width * DeployTimelineBoard.position($0.submittedAt, start: start, end: end) - x)) }
+            .filter { $0.distance <= Self.touch / 2 }
+            .min { $0.distance < $1.distance }?.date
     }
 }
 
