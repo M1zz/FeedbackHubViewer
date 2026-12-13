@@ -8,10 +8,10 @@
 //
 //   1. 한 줄 — 볼 것이 몇인가, 조용한가.
 //   2. 숫자 넷 — 사용 · 릴리즈 · 진단 · 리뷰. 한 줄에 나란히, 값과 이름뿐.
-//   2-1. 추세 — 모든 앱의 지난 두 주 사용 선과 지난주 대비. 숫자 넷은 "지금" 만 말해서
+//   2-1. 추세 — 모든 앱의 지난 7일 사용 — 숫자와 같은 7일의 선과 지난주 대비. 숫자 넷은 "지금" 만 말해서
 //        오르는 중인지 내리는 중인지는 선이 있어야 보인다.
 //   3. 지금 볼 것 — 칸마다 그 안의 것 둘까지(앱 이름과 글 한 줄). 칸 머리를 누르면 그 칸이 열린다.
-//   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · 쓰는 사람 수와 지난주 대비 · 두 주 추세선 · 손볼 것 수 · 릴리즈 색.
+//   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · MAU 와 지난 30일 대비 · 30일 하루 활성 선 · 손볼 것 수 · 릴리즈 색.
 //
 //  숫자는 모두 `SectionMetrics` 에서 읽는다(기능 목록 · 앱 목록과 같은 셈).
 //
@@ -235,7 +235,7 @@ struct PhoneOverviewView: View {
 
     // MARK: - 3-1. 추세
 
-    /// 모든 앱의 지난 두 주 — 선과 지난주 대비. 누르면 통계.
+    /// 모든 앱의 지난 7일 사용 — 숫자와 같은 7일의 선, 그 앞 7일 대비. 누르면 통계.
     @ViewBuilder
     private var trendSection: some View {
         let traffic = store.overallTraffic
@@ -251,10 +251,10 @@ struct PhoneOverviewView: View {
                         Text(AppFormat.count(traffic.events7))
                             .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
                         Spacer(minLength: 8)
-                        WeekDelta(change: change)
+                        Delta(change: change, against: "지난주")
                             .font(.body.weight(.semibold))
                     }
-                    MiniTrend(points: traffic.sparkline, tint: tint == .secondary ? .accentColor : tint, fills: true)
+                    MiniTrend(points: traffic.eventTrend(days: 7), tint: tint == .secondary ? .accentColor : tint, fills: true)
                         .equatable()
                         .frame(height: 64)
                 }
@@ -411,15 +411,16 @@ private struct AppRow: View {
                     HStack(spacing: 6) {
                         Text("MAU \(AppFormat.count(traffic.mau))")
                             .foregroundStyle(.secondary)
-                        WeekDelta(change: traffic.weekChange)
+                        Delta(change: traffic.monthChange, against: "지난 30일")
                     }
                     .font(.footnote.monospacedDigit())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let traffic, traffic.hasUsageData {
-                MiniTrend(points: traffic.sparkline,
-                          tint: DeltaPolarity.higherIsBetter.tint(for: traffic.weekChange.delta))
+                // MAU 옆이니 선도 30일 — 하루 활성 설치.
+                MiniTrend(points: traffic.activeTrend(days: 30),
+                          tint: DeltaPolarity.higherIsBetter.tint(for: traffic.monthChange.delta))
                     .equatable()
                     .frame(width: 52, height: 22)
             }
@@ -453,9 +454,11 @@ private struct AppRow: View {
     }
 }
 
-/// 지난주 대비 — 화살표와 비율. 색이 방향을 말하니 부호는 적지 않는다(`TrendFigure` 와 같은 셈).
-private struct WeekDelta: View {
+/// 앞 창 대비 — 화살표와 비율. 색이 방향을 말하니 부호는 적지 않는다(`TrendFigure` 와 같은 셈).
+private struct Delta: View {
     let change: FeedbackStore.Traffic.Change
+    /// 견주는 상대("지난주" · "지난 30일") — 읽어 주는 말에만 쓴다.
+    let against: String
 
     var body: some View {
         if !change.isEmpty {
@@ -466,7 +469,7 @@ private struct WeekDelta: View {
             }
             .foregroundStyle(DeltaPolarity.higherIsBetter.tint(for: change.delta))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("지난주 대비 \(change.delta >= 0 ? "오름" : "내림") \(text)")
+            .accessibilityLabel("\(against) 대비 \(change.delta >= 0 ? "오름" : "내림") \(text)")
         }
     }
 

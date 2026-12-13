@@ -79,6 +79,10 @@ extension FeedbackStore {
         /// Daily event counts for the last 14 days (oldest first) — the shape
         /// behind the number, drawn as a sparkline on every project row.
         let sparkline: [DayCount]
+        /// 하루마다 이벤트를 보낸 서로 다른 설치, 최근 31일(오래된 것부터, 오늘 포함) —
+        /// 활성 수치(DAU · WAU · MAU) 옆에 서는 선. 사용 건수의 선을 MAU 옆에 세우면
+        /// 숫자와 선이 서로 다른 것을 말한다.
+        let activeDays: [DayCount]
 
         // 견줄 상대. 5,000건이라는 수 자체로는 아무 결정도 못 한다 — 지난주보다
         // 오른 5,000인지 내린 5,000인지가 열어 볼 이유이므로, 앞 창의 값을 같은
@@ -104,6 +108,14 @@ extension FeedbackStore {
         let previousMAU: Int
 
         var hasUsageData: Bool { installs > 0 || totalEvents > 0 }
+
+        /// 끝난 `days` 일의 사용 건수 — 숫자의 창과 같은 길이의 선을 그리게.
+        /// 선은 오늘을 그리지 않으므로(`MiniTrend` · `Sparkline`) 오늘까지 하루를 더 준다.
+        func eventTrend(days: Int) -> [DayCount] { Array(sparkline.suffix(days + 1)) }
+        /// 끝난 `days` 일의 하루 활성 설치.
+        func activeTrend(days: Int) -> [DayCount] { Array(activeDays.suffix(days + 1)) }
+        /// 지난 30일 대비 MAU.
+        var monthChange: Change { .init(current: mau, previous: previousMAU) }
 
         /// 지금 값과 견줄 상대 한 쌍 — 화면이 읽는 단위.
         struct Change {
@@ -137,7 +149,7 @@ extension FeedbackStore {
         }
 
         static let none = Traffic(events7: 0, activeInstalls7: 0, installs: 0,
-                                  totalEvents: 0, sparkline: [],
+                                  totalEvents: 0, sparkline: [], activeDays: [],
                                   previousEvents7: 0, previousActiveInstalls7: 0,
                                   eventsYesterday: 0, eventsDayBefore: 0,
                                   newInstalls7: 0, previousNewInstalls7: 0,
@@ -156,6 +168,7 @@ extension FeedbackStore {
         // without bound. Reading the sums instead makes the cost depend on how
         // many *days* the hub has seen, not how many events.
         let axis = UsageRollups.recentDayKeys(14, calendar: calendar)
+        let activeAxis = UsageRollups.recentDayKeys(31, calendar: calendar)
         let weekKeys = Set(UsageRollups.windowKeys(days: 7, calendar: calendar))
         let previousWeekKeys = Set(UsageRollups.windowKeys(days: 7, endingDaysAgo: 7,
                                                            calendar: calendar))
@@ -219,6 +232,7 @@ extension FeedbackStore {
                                   installs: installs[key] ?? 0,
                                   totalEvents: total,
                                   sparkline: axis.map { DayCount(date: $0.date, count: days[$0.key]?.events ?? 0) },
+                                  activeDays: activeAxis.map { DayCount(date: $0.date, count: days[$0.key]?.installs.count ?? 0) },
                                   previousEvents7: previousEvents7,
                                   previousActiveInstalls7: previousActive.count,
                                   eventsYesterday: yesterdayKey.map { days[$0]?.events ?? 0 } ?? 0,
@@ -242,13 +256,15 @@ extension FeedbackStore {
     var overallTraffic: Traffic {
         memoized(\.overallTraffic) {
         let all = Array(trafficByProject.values)
-        guard let axis = all.first?.sparkline else { return .none }
-        var summed = axis.map { DayCount(date: $0.date, count: 0) }
-        for traffic in all {
-            for (index, point) in traffic.sparkline.enumerated() where index < summed.count {
-                summed[index] = DayCount(date: summed[index].date,
-                                         count: summed[index].count + point.count)
+        guard !all.isEmpty else { return .none }
+        func summed(_ series: KeyPath<Traffic, [DayCount]>) -> [DayCount] {
+            var sum = all[0][keyPath: series].map { DayCount(date: $0.date, count: 0) }
+            for traffic in all {
+                for (index, point) in traffic[keyPath: series].enumerated() where index < sum.count {
+                    sum[index] = DayCount(date: sum[index].date, count: sum[index].count + point.count)
+                }
             }
+            return sum
         }
         let value = Traffic(events7: all.reduce(0) { $0 + $1.events7 },
                             // Installs are anonymous per app, so "활동 사용자"
@@ -256,7 +272,9 @@ extension FeedbackStore {
                             activeInstalls7: all.reduce(0) { $0 + $1.activeInstalls7 },
                             installs: all.reduce(0) { $0 + $1.installs },
                             totalEvents: all.reduce(0) { $0 + $1.totalEvents },
-                            sparkline: summed,
+                            sparkline: summed(\.sparkline),
+                            // 설치는 앱마다 익명이라 앱별 하루 활성의 합이다.
+                            activeDays: summed(\.activeDays),
                             previousEvents7: all.reduce(0) { $0 + $1.previousEvents7 },
                             previousActiveInstalls7: all.reduce(0) { $0 + $1.previousActiveInstalls7 },
                             eventsYesterday: all.reduce(0) { $0 + $1.eventsYesterday },

@@ -241,7 +241,7 @@ private struct PushedTitle: ViewModifier {
     }
 }
 
-/// 통계 기능에서만 줄 오른쪽에 서는 것: 사용 주기에 맞는 주 지표와 14일 모양.
+/// 통계 기능에서만 줄 오른쪽에 서는 것: 사용 주기에 맞는 주 지표와 그 지표의 선.
 struct StatsGlance {
     let traffic: FeedbackStore.Traffic
     /// 이 앱의 사용 주기. 안 정했으면(또는 전체 앱이면) MAU.
@@ -253,6 +253,15 @@ struct StatsGlance {
         case .daily: ("DAU", traffic.dauYesterday)
         case .weekly: ("WAU", traffic.activeInstalls7)
         case .occasional, nil: ("MAU", traffic.mau)
+        }
+    }
+
+    /// 주 지표와 같은 것 · 같은 길이의 선 — 하루 활성 설치. DAU 는 하루치 숫자라 두 주의 모양을 보인다.
+    var trend: [FeedbackStore.DayCount] {
+        switch cycle {
+        case .daily: traffic.activeTrend(days: 14)
+        case .weekly: traffic.activeTrend(days: 7)
+        case .occasional, nil: traffic.activeTrend(days: 30)
         }
     }
 }
@@ -318,7 +327,7 @@ private struct AppRow: View {
                         .font(.hubCallout.monospacedDigit().weight(.semibold))
                         .foregroundStyle(stats.metric.value > 0 ? .primary : .secondary)
                     if stats.traffic.totalEvents > 0 {
-                        Sparkline(points: stats.traffic.sparkline)
+                        Sparkline(points: stats.trend)
                             .frame(width: 52, height: 16)
                     }
                 }
