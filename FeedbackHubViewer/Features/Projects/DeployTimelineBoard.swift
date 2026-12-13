@@ -193,6 +193,13 @@ private struct Track: View {
     /// 지금 버전을 보이는 점.
     @State private var shown: Date?
 
+    /// "10월 29일" — 올해가 아니면 해도 붙인다.
+    private static func day(_ date: Date) -> String {
+        Calendar.current.isDate(date, equalTo: Date(), toGranularity: .year)
+            ? date.formatted(.dateTime.month().day().weekday(.abbreviated))
+            : date.formatted(.dateTime.year().month().day())
+    }
+
     private static let dot: CGFloat = 11
     /// 손가락으로 누를 자리 — 점보다 넉넉하게.
     private static let touch: CGFloat = 26
@@ -227,21 +234,27 @@ private struct Track: View {
                         .offset(x: width * DeployTimelineBoard.position(release.submittedAt, start: start, end: end)
                                 - (Self.touch - Self.dot) / 2)
                         .zIndex(on ? 1 : 0)
-                        .accessibilityLabel("\(release.version), \(AppFormat.chartDay(release.submittedAt))")
+                        .accessibilityLabel("버전 \(release.version), \(Self.day(release.submittedAt))")
                 }
                 if let release = releases.first(where: { $0.submittedAt == shown }) {
                     // 점 바로 위 — 윗줄에 걸쳐 뜬다(아랫줄이 나중에 그려져 가려지지 않는다).
-                    Text("\(release.version) · \(AppFormat.chartDay(release.submittedAt))")
-                        .font(.callout.weight(.semibold).monospacedDigit())
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(.regularMaterial, in: Capsule())
-                        .overlay(Capsule().stroke(.secondary.opacity(0.25)))
+                    // 버전과 날짜를 따로 읽히게 — "5.1.16 · 10.29" 는 숫자 한 덩이로 보였다.
+                    VStack(spacing: 1) {
+                        Text("버전 \(release.version)")
+                            .font(.callout.weight(.semibold).monospacedDigit())
+                        Text(Self.day(release.submittedAt))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
+                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(.secondary.opacity(0.25)))
                         .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
                         .fixedSize()
                         .alignmentGuide(.leading) { $0.width / 2 }
                         .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(release.submittedAt, start: start, end: end),
-                                y: -proxy.size.height / 2 - 8)
+                                y: -proxy.size.height / 2 - 18)
                         .zIndex(2)
                         .allowsHitTesting(false)
                         .transition(.opacity)
