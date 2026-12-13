@@ -4,7 +4,7 @@
 //
 //  맥 · 아이패드의 첫 화면 — 모든 앱을 카드 한 장씩으로. 앱이 마흔 개면 "기능 → 앱 목록"
 //  으로는 무엇이 움직였는지 알려면 칸마다 목록을 훑어야 한다. 여기서는 사이드바를 걷고
-//  앱마다 지난주와 견준 숫자 둘과 그 30일 선 · 손볼 것을 한 장에 적어, 훑는 것만으로
+//  앱마다 지난주와 견준 숫자 둘과 그 7일 선 · 손볼 것을 한 장에 적어, 훑는 것만으로
 //  "어느 앱이 올랐고 내렸고 불렀는지" 가 보인다.
 //
 //  선은 둘이다(`Metric`).
@@ -192,7 +192,7 @@ struct AppGridHome: View {
         }
     }
 
-    /// 숫자 하나와 그 선 — "7일 활성 1,204 ▲12%" 와 30일 추이.
+    /// 숫자 하나와 그 선 — "7일 활성 1,204 ▲12%" 와 그 7일의 추이.
     struct Metric {
         let title: String
         /// 최근 7일과 그 앞 7일.
@@ -200,6 +200,12 @@ struct AppGridHome: View {
         let previous: Int
         /// 날마다의 값, 오래된 것부터.
         let points: [FeedbackStore.DayCount]
+        /// 숫자와 같은 창의 선 — 끝난 7일. 7일 숫자 옆에 30일 선을 세우면 한 달 전의
+        /// 봉우리가 "7일 활성" 의 모양처럼 읽힌다.
+        var week: [FeedbackStore.DayCount] {
+            let today = Calendar.current.startOfDay(for: Date())
+            return Array(points.filter { $0.date < today }.suffix(7))
+        }
         var delta: Int { current - previous }
         /// 지난주 대비 비율의 크기. 작은 앱의 1 → 2 가 "두 배" 로 맨 위에 서지 않게 분모를
         /// 5 아래로 내리지 않는다.
@@ -743,7 +749,7 @@ struct AppGridHome: View {
     static let activityTint = Color.accentColor
     static let downloadTint = Color.orange
 
-    /// 숫자 · 증감과 그 옆의 30일 선.
+    /// 숫자 · 증감과 그 옆의 7일 선.
     private func figure(_ metric: Metric, tint: Color) -> some View {
         HStack(alignment: .bottom, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
@@ -756,7 +762,7 @@ struct AppGridHome: View {
                 HomeDelta(current: metric.current, previous: metric.previous)
                     .font(.body.monospacedDigit())
             }
-            Sparkline(points: metric.points, tint: tint)
+            Sparkline(points: metric.week, tint: tint)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
         }
@@ -768,7 +774,7 @@ struct AppGridHome: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 숫자와 그 옆의 작은 막대 — 활동 · 다운로드 카드의 30일 선과 같은 자리에 무엇으로 이뤄졌나를 그린다.
+    /// 숫자와 그 옆의 작은 막대 — 활동 · 다운로드 카드의 7일 선과 같은 자리에 무엇으로 이뤄졌나를 그린다.
     private func figure(_ title: String, value: String, bars: [SummaryBar] = [],
                         @ViewBuilder note: () -> some View) -> some View {
         HStack(alignment: .bottom, spacing: 10) {
@@ -1470,7 +1476,7 @@ struct AppGridHome: View {
     /// 카드 맨 아래 — 종류마다 따로 선 표시. 급한 것 · 목소리는 이름까지, 알아만 둘 것은 기호와
     /// 수만. 자리가 모자라면 전부 기호와 수로 줄인다. 누르면 그 칸으로 바로 간다.
     /// 좋은 소식 줄 — 늘 이름까지 적은 초록 뱃지. 없으면 자리를 차지하지 않는다.
-    /// 숫자 두 칸(제목 · 수 · 30일 선)의 자리. 모든 카드가 같은 높이로 서게 고정한다.
+    /// 숫자 두 칸(제목 · 수 · 7일 선)의 자리. 모든 카드가 같은 높이로 서게 고정한다.
     private static let numbersHeight: CGFloat = 104
     /// 이름 · 배포 · 플랫폼 세 줄의 자리.
     private static let headerHeight: CGFloat = 68
@@ -1553,7 +1559,7 @@ struct AppGridHome: View {
         }
     }
 
-    /// 숫자 · 증감, 그 아래 30일 선.
+    /// 숫자 · 증감, 그 아래 7일 선.
     @ViewBuilder
     private func number(_ metric: Metric?, placeholder: String, tint: Color) -> some View {
         if let metric {
@@ -1569,7 +1575,7 @@ struct AppGridHome: View {
                         .font(.body.monospacedDigit())
                 }
                 .fixedSize()
-                Sparkline(points: metric.points, tint: tint)
+                Sparkline(points: metric.week, tint: tint)
                     .frame(height: 44)
                     .padding(.top, 4)
             }

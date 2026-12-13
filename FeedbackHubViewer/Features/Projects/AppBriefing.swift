@@ -225,7 +225,7 @@ struct AppBriefing: View {
                     }
                 }
                 .fixedSize()
-                Sparkline(points: metric.points, tint: tint)
+                Sparkline(points: metric.week, tint: tint)
                     .frame(maxWidth: .infinity)
                     .frame(height: 40)
             }
