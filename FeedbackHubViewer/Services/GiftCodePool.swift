@@ -98,6 +98,12 @@ final class GiftCodePool: ObservableObject {
         "com.leeo.slidesnap": [("com.leeo.slidesnap.plus", "Plus")],
         "com.example.ScheduleDensityApp": [("com.example.ScheduleDensityApp.plus", "Plus")],
         "com.burningparchment.app": [("com.burningparchment.app.plus", "Plus")],
+        // Plus · Pro 평생이 따로인 앱 — 선물은 Plus 가 먼저고, Plus 가 있는 사람에게 Pro 를 준다(사용자, 2026-12-13).
+        "com.Ysoup.restaurantmap": [("com.Ysoup.restaurantmap.plus.lifetime", "Plus")],
+        "com.devkoan.StampCamera": [("com.devkoan.StampCamera.plus.lifetime", "Plus")],
+        "com.leeo.SkyDex": [("com.leeo.SkyDex.plus.lifetime", "Plus")],
+        "com.leeo.bookmarkshot": [("com.leeo.bookmarkshot.plus.lifetime", "Plus")],
+        "com.leeo.StickyPresenter": [("com.leeo.StickyPresenter.mac.plus.lifetime", "Plus")],
     ]
 
     /// 앱 하나의 묶음 열쇠들. 첫째가 Pro(번들 ID).

@@ -114,7 +114,8 @@ extension AppStoreConnect {
     /// 선물이 여는 Pro 비소모성. 이름으로 짐작하지 않는다 — 틀린 상품에 코드를 걸면 받은 사람이 엉뚱한 것을 받는다.
     ///  1. 이미 "LeeoKit Gift" 오퍼가 걸린 상품 (한 번 정해지면 그대로)
     ///  2. `<번들>.pro` 상품
-    ///  3. 판매 중인 비소모성이 하나뿐이면 그것
+    ///  3. `….pro.lifetime` 이 하나뿐이면 그것
+    ///  4. 판매 중인 비소모성이 하나뿐이면 그것
     ///  그 밖에는 고르지 않고 묻는다(`ambiguousPro`).
     private func proProduct(appID: String, bundleID: String) async throws -> (id: String, productID: String) {
         let doc = try await list("v1/apps/\(appID)/inAppPurchasesV2", [
@@ -133,6 +134,9 @@ extension AppStoreConnect {
             if try await existingGiftOffer(productID: item.id) != nil { return pick(item) }
         }
         if let exact = candidates.first(where: { $0.string("productId") == "\(bundleID).pro" }) { return pick(exact) }
+        // Pro 평생이 하나뿐이면 그것 — 졸업 · 올려 받기(`pro.graduate` · `pro.upgrade`)는 선물이 여는 상품이 아니다.
+        let lifetime = candidates.filter { ($0.string("productId") ?? "").hasSuffix(".pro.lifetime") }
+        if lifetime.count == 1 { return pick(lifetime[0]) }
         if candidates.count == 1 { return pick(candidates[0]) }
         if candidates.isEmpty { throw OfferCodeFailure.noProProduct }
         throw OfferCodeFailure.ambiguousPro(candidates.compactMap { $0.string("productId") }.sorted())
