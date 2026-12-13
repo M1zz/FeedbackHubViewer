@@ -7,7 +7,7 @@
 //
 //   · 줄: 아이콘 · 이름 · 점들(버전 하나에 점 하나) · 기간 안에 낸 수 · 마지막 배포가 며칠 전인가.
 //   · 차례: 기간 안에 많이 낸 앱부터. 한 번도 안 낸 앱은 맨 아래에 빈 줄로 선다 — 쉰 것도 보여야 한다.
-//   · 격자: 달 경계(실선)와 15일(점선) — 달을 2주씩 둘로 가른다.
+//   · 격자: 달 경계(실선)와 2주 배포 주기의 시작(점선, 그날의 날짜를 축에 적는다).
 //   · 점에 마우스를 올리거나 누르면 그 위에 버전과 날짜.
 //
 //  재료는 버전 기록(`VersionHistoryBoard`)과 같다 — 안정화 지표가 받아 둔 "나간 버전 전부". 날짜는
@@ -183,17 +183,15 @@ struct DeployTimelineBoard: View {
         return result
     }
 
-    /// 기간 안의 15일들 — 달을 2주씩 둘로 가르는 격자.
-    fileprivate static func midMonths(start: Date, end: Date) -> [Date] {
+    /// 기간 안의 2주 배포 주기가 시작하는 날들(`DeployCalendar`) — 주기마다 선 하나.
+    fileprivate static func cycleStarts(start: Date, end: Date) -> [Date] {
         let calendar = Calendar.current
-        guard var month = calendar.dateInterval(of: .month, for: start)?.start else { return [] }
+        var day = DeployCalendar.cycleStart(containing: start)
         var result: [Date] = []
-        while month <= end {
-            if let half = calendar.date(byAdding: .day, value: 14, to: month), half >= start, half <= end {
-                result.append(half)
-            }
-            guard let next = calendar.date(byAdding: .month, value: 1, to: month) else { break }
-            month = next
+        while day <= end {
+            if day >= start { result.append(day) }
+            guard let next = calendar.date(byAdding: .day, value: 14, to: day) else { break }
+            day = next
         }
         return result
     }
@@ -230,8 +228,8 @@ private struct Track: View {
                         .frame(width: 1.5)
                         .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(month, start: start, end: end))
                 }
-                // 달을 둘로 가르는 15일 — 달 경계는 실선, 이것은 점선.
-                ForEach(DeployTimelineBoard.midMonths(start: start, end: end), id: \.self) { half in
+                // 2주 배포 주기의 시작 — 달 경계는 실선, 이것은 점선.
+                ForEach(DeployTimelineBoard.cycleStarts(start: start, end: end), id: \.self) { half in
                     // 점선 — 옅은 실선은 배경에 묻혀 보이지 않았다.
                     VerticalDashes()
                         .stroke(.secondary.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
@@ -328,8 +326,8 @@ private struct MonthAxis: View {
         GeometryReader { proxy in
             let width = max(0, proxy.size.width - 11)
             ZStack(alignment: .leading) {
-                ForEach(DeployTimelineBoard.midMonths(start: start, end: end), id: \.self) { half in
-                    Text(verbatim: "15")
+                ForEach(DeployTimelineBoard.cycleStarts(start: start, end: end), id: \.self) { half in
+                    Text(verbatim: "\(Calendar.current.component(.day, from: half))")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .fixedSize()

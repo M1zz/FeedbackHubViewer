@@ -40,7 +40,7 @@ struct AppGridHome: View {
     @ObservedObject private var changes = SectionChanges.shared
 
     @AppStorage("home-grid-sort") private var sortRaw = Sort.impact.rawValue
-    /// 카드의 숫자(활성 · 다운로드)가 보는 창 — 7일 또는 30일. 급한 것 · 좋은 소식 판정은 늘 7일로 본다.
+    /// 카드의 숫자(활성 · 다운로드)가 보는 창 — 7일 또는 30일. 사용 급감 · 늘어남 판정도 이 창을 따른다(크래시 · 구매는 일어난 때로 본다).
     @AppStorage(AppGridHome.activitySpanKey) private var activitySpan = 7
     /// 홈의 세 얼굴 — 지금 무슨 일이 났나(`now`) · 어느 앱에 시간을 더 들일까(`potential`) · 멀쩡한가(`quality`).
     @AppStorage("home-mode") private var modeRaw = HomeMode.now.rawValue
@@ -225,7 +225,7 @@ struct AppGridHome: View {
         let activity: Metric?
         /// 다운로드(없으면 신규 설치) 추이.
         let downloads: Metric?
-        /// 30일 창으로 본 사용 · 다운로드 — 카드에 보이기만 한다. 급한 것 판정은 7일 것으로 한다.
+        /// 30일 창으로 본 사용 · 다운로드.
         var monthActivity: Metric? = nil
         var monthDownloads: Metric? = nil
         /// 카드에 보일 것 — 고른 창의 것.
@@ -477,16 +477,24 @@ struct AppGridHome: View {
             // 지난주에 스무 명은 넘게 쓰던 앱이 3할 넘게 줄었으면 급한 일이다. 허브가 사용을 보는
             // 앱은 **같은 사람들**로 견준다(`settledActivity`) — 홍보로 들렀던 사람이 안 오는 것은 급감이 아니다.
             let settled = store.usage(for: project).hasUsageData ? store.settledActivity(for: project) : nil
-            let dropBase = settled.map { (current: $0.current, previous: $0.previous) }
-                ?? activity.map { (current: $0.current, previous: $0.previous) }
-            if let base = dropBase, base.previous >= 20, base.current < base.previous,
+            // 30일을 고르면 급감 · 늘어남도 30일 창끼리 견준다(지난 30일 ↔ 그 앞 30일). 같은 사람들로 견주는
+            // `settled` 는 주 단위라 30일에서는 쓰지 않는다. 바닥도 창에 맞춰 넓힌다(주 20명 ≈ 달 60명).
+            let span = activitySpan
+            let spanActivity = span == 30 ? Self.activity(project, store: store, purchases: purchases, span: 30) : activity
+            let dropBase = span == 30
+                ? spanActivity.map { (current: $0.current, previous: $0.previous) }
+                : settled.map { (current: $0.current, previous: $0.previous) }
+                    ?? activity.map { (current: $0.current, previous: $0.previous) }
+            if let base = dropBase, base.previous >= (span == 30 ? 60 : 20), base.current < base.previous,
                Double(base.previous - base.current) / Double(base.previous) >= 0.3 {
                 counts[.usageDrop] = Int((Double(base.previous - base.current) / Double(base.previous) * 100).rounded())
             }
 
             // 좋은 소식 — 줄어든 것만 보이면 무엇이 잘되는지 놓친다.
             let downloads = downloads(project, store: store, keywords: keywords, purchases: purchases)
-            if let trend = activity ?? downloads, trend.previous >= 5, trend.delta >= 3,
+            let spanDownloads = span == 30
+                ? Self.downloads(project, store: store, keywords: keywords, purchases: purchases, span: 30) : downloads
+            if let trend = spanActivity ?? spanDownloads, trend.previous >= 5, trend.delta >= 3,
                Double(trend.delta) / Double(trend.previous) >= 0.2 {
                 counts[.usageUp] = Int((Double(trend.delta) / Double(trend.previous) * 100).rounded())
             }

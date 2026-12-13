@@ -49,6 +49,15 @@ struct QARun: Decodable, Equatable, Identifiable {
         var test: String?
     }
 
+    /// 실패한 시험 하나 — 어떤 기능이, 무엇을 했더니 어떻게 됐나.
+    struct Failure: Decodable, Equatable, Identifiable {
+        var feature: String
+        var what: String?
+        var test: String?
+        var locale: String?
+        var id: String { "\(feature)|\(test ?? what ?? "")" }
+    }
+
     enum Verdict: String {
         case pass, fail, needsHuman = "needs-human"
 
@@ -75,6 +84,7 @@ struct QARun: Decodable, Equatable, Identifiable {
     var failed: Int
     var bugs: [Finding]
     var suspects: [Finding]?
+    var failures: [Failure]?
     var notChecked: [String]
     var device: String?
     var locales: [String]?
@@ -83,4 +93,10 @@ struct QARun: Decodable, Equatable, Identifiable {
     var id: String { "\(date)|\(commit)" }
     var judged: Verdict { Verdict(rawValue: verdict) ?? .needsHuman }
     var suspectList: [Finding] { suspects ?? [] }
+    var failureList: [Failure] { failures ?? [] }
+    /// 실패한 기능 이름들 — 겹치지 않게, 나온 차례로.
+    var failedFeatures: [String] {
+        var seen = Set<String>()
+        return failureList.map(\.feature).filter { seen.insert($0).inserted }
+    }
 }

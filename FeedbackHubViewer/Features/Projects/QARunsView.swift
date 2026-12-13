@@ -50,7 +50,13 @@ struct QARunsView: View {
                         if let run = app.latest {
                             HStack(spacing: 10) {
                                 AppIcon(url: icons.url(for: app.bundleID, keywords: keywords), size: 26)
-                                Text(store.displayName(for: app.bundleID)).lineLimit(1)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(store.displayName(for: app.bundleID)).lineLimit(1)
+                                    if !run.failedFeatures.isEmpty {
+                                        Text(run.failedFeatures.joined(separator: " · "))
+                                            .font(.hubFootnote).foregroundStyle(.red).lineLimit(1)
+                                    }
+                                }
                                 Spacer(minLength: 8)
                                 counts(run)
                                 VerdictChip(verdict: run.judged)
@@ -87,6 +93,23 @@ struct QARunsView: View {
                     Spacer(minLength: 8)
                     Text([latest.date, latest.commit, latest.device].compactMap { $0 }.joined(separator: " · "))
                         .monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            if !latest.failureList.isEmpty {
+                Card(title: "실패한 기능 \(latest.failedFeatures.count)", systemImage: "xmark.octagon.fill") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(latest.failureList) { failure in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(failure.feature).fontWeight(.semibold)
+                                if let what = failure.what {
+                                    Text(what).fixedSize(horizontal: false, vertical: true)
+                                }
+                                Text([failure.locale, failure.test].compactMap { $0 }.joined(separator: " · "))
+                                    .font(.hubFootnote).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                 }
             }
             findings("확인된 버그", "ladybug.fill", .red, latest.bugs)

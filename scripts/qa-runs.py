@@ -57,6 +57,7 @@ def main():
             "failed": result.get("failed", 0),
             "bugs": result.get("bugs", []),
             "suspects": result.get("suspects", []),
+            "failures": result.get("failures", []),
             "notChecked": result.get("notChecked", []),
             "device": result.get("device"),
             "locales": result.get("locales"),
