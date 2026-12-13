@@ -782,6 +782,7 @@ struct AppGridHome: View {
                 Text(metric.title)
                     .font(.body)
                     .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
                 Text(AppFormat.count(metric.current))
                     .font(.title2.weight(.semibold).monospacedDigit())
                     .contentTransition(.numericText())
@@ -1358,7 +1359,10 @@ struct AppGridHome: View {
             HStack(spacing: 12) {
                 searchField
                 Spacer(minLength: 8)
-                Picker("활성 기간", selection: $activitySpan) {
+                Picker("활성 기간", selection: Binding(get: { activitySpan }, set: { span in
+                    // 숫자가 구르고 선이 새 창으로 펴지게 — 뚝 바뀌면 무엇이 바뀌었는지 놓친다.
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.45)) { activitySpan = span }
+                })) {
                     Text("7일").tag(7)
                     Text("30일").tag(30)
                 }
@@ -1601,6 +1605,7 @@ struct AppGridHome: View {
                 Text(metric.title)
                     .font(.body)
                     .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(AppFormat.count(metric.current))
                         .font(.title3.weight(.semibold).monospacedDigit())
