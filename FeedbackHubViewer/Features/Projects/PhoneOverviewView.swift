@@ -67,6 +67,7 @@ struct PhoneOverviewView: View {
                 trendSection
                 if !attention.isEmpty { attentionSection(metrics) }
                 appsSection(apps, metrics: metrics)
+                timelineLink(apps)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -78,6 +79,39 @@ struct PhoneOverviewView: View {
         .task(id: apps.count) { await icons.resolve(apps.map(\.key), keywords: keywords) }
         // 앱 카드의 "무엇이 어디에 나갔나" — 받은 지 몇 시간 안이면 건너뛴다.
         .task(id: "versions:\(apps.count)") { await purchases.loadVersions(apps.map(\.key)) }
+    }
+
+    // MARK: - 5. 배포 타임라인
+
+    /// 앱마다 언제 냈나 — 누르면 타임라인 한 장.
+    private func timelineLink(_ apps: [(key: String, count: Int)]) -> some View {
+        NavigationLink {
+            ScrollView {
+                DeployTimelineBoard(apps: apps.map { .init(project: $0.key, name: store.displayName(for: $0.key)) })
+                    .padding(16)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("배포 타임라인")
+            .navigationBarTitleDisplayMode(.inline)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "calendar.day.timeline.left")
+                    .font(.title3)
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 40)
+                Text("배포 타임라인")
+                    .font(.body.weight(.semibold))
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - 1. 한 줄 판정

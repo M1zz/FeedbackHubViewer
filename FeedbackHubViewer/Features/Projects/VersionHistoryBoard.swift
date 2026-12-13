@@ -16,7 +16,7 @@
 import SwiftUI
 import Charts
 
-/// 홈 '배포' 탭 — 앞으로 낼 것(캘린더)과 지금까지 낸 것(버전 기록)을 갈아 본다.
+/// 홈 '배포' 탭 — 앞으로 낼 것(캘린더)과 지금까지 낸 것(타임라인 · 버전 기록)을 갈아 본다.
 struct DeployBoards: View {
     let rows: [AppGridHome.Row]
     @AppStorage("deploy-board") private var board = "calendar"
@@ -25,12 +25,15 @@ struct DeployBoards: View {
         VStack(alignment: .leading, spacing: 16) {
             Picker("배포 보기", selection: $board) {
                 Text("캘린더").tag("calendar")
+                Text("타임라인").tag("timeline")
                 Text("버전 기록").tag("history")
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
-            if board == "history" {
+            if board == "timeline" {
+                DeployTimelineBoard(apps: rows.map { .init(project: $0.project, name: $0.name) })
+            } else if board == "history" {
                 VersionHistoryBoard(rows: rows)
             } else {
                 DeployCalendarBoard(rows: rows)
