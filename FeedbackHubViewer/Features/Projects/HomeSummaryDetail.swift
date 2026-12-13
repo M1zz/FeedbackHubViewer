@@ -32,7 +32,7 @@ struct HomeSummaryDetail: View {
         var explanation: String {
             switch self {
             case .apps: return "지난 7일을 그 앞 7일과 견줬습니다. 사용 숫자가 있으면 사용으로, 없으면 다운로드로 봅니다."
-            case .activity: return "7일 동안 한 번이라도 쓴 기기 수입니다. 사용 통계를 안 보내는 앱은 스토어의 하루 사용 기기입니다."
+            case .activity: return "\(AppGridHome.activitySpan)일 동안 한 번이라도 쓴 기기 수입니다. 사용 통계를 안 보내는 앱은 스토어의 하루 사용 기기입니다."
             case .downloads: return "판매 리포트의 첫 다운로드입니다. 스토어와 안 이어진 앱은 허브가 본 신규 설치입니다."
             case .good: return "지난 3일 안에 일어난 사용 늘어남 · 구매 · 새 유입처입니다."
             case .release: return "마지막으로 스토어에 나간 날부터 센 날수입니다. 목표는 \(ReleaseCadence.goalDays)일에 한 번입니다."
@@ -267,7 +267,7 @@ struct HomeSummaryDetail: View {
             movementSection("내린 앱", down)
             movementSection("그대로이거나 숫자 없음", flat)
         case .activity:
-            metricSection(rows.compactMap { row in row.activity.map { (row, $0) } }, section: .stats)
+            metricSection(rows.compactMap { row in row.shownActivity.map { (row, $0) } }, section: .stats)
         case .downloads:
             metricSection(rows.compactMap { row in row.downloads.map { (row, $0) } }, section: .stats)
         case .good:

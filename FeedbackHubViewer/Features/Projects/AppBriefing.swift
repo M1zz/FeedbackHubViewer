@@ -18,6 +18,8 @@ import SwiftUI
 
 struct AppBriefing: View {
     @EnvironmentObject private var store: FeedbackStore
+    /// 홈에서 고른 활성의 창 — 바뀌면 다시 그린다.
+    @AppStorage(AppGridHome.activitySpanKey) private var activitySpan = 7
     @EnvironmentObject private var keywords: KeywordStore
     @EnvironmentObject private var purchases: AppStoreConnectStore
     @EnvironmentObject private var design: DesignDocsStore
@@ -70,7 +72,7 @@ struct AppBriefing: View {
 
                 if row.activity != nil || row.downloads != nil {
                     group("추이 · 30일") {
-                        if let activity = row.activity { trend(activity, tint: AppGridHome.activityTint, section: .stats) }
+                        if let activity = activitySpan == 30 ? row.shownActivity : row.activity { trend(activity, tint: AppGridHome.activityTint, section: .stats) }
                         if let downloads = row.downloads { trend(downloads, tint: AppGridHome.downloadTint, section: .acquisition) }
                     }
                 }
