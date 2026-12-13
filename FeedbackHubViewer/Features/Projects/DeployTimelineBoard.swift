@@ -7,6 +7,7 @@
 //
 //   · 줄: 아이콘 · 이름 · 점들(버전 하나에 점 하나) · 기간 안에 낸 수 · 마지막 배포가 며칠 전인가.
 //   · 차례: 기간 안에 많이 낸 앱부터. 한 번도 안 낸 앱은 맨 아래에 빈 줄로 선다 — 쉰 것도 보여야 한다.
+//   · 격자: 달 경계(진한 줄)와 15일(옅은 줄) — 달을 2주씩 둘로 가른다.
 //   · 점에 마우스를 올리거나 누르면 그 위에 버전과 날짜.
 //
 //  재료는 버전 기록(`VersionHistoryBoard`)과 같다 — 안정화 지표가 받아 둔 "나간 버전 전부". 날짜는
@@ -181,6 +182,21 @@ struct DeployTimelineBoard: View {
         }
         return result
     }
+
+    /// 기간 안의 15일들 — 달을 2주씩 둘로 가르는 격자.
+    fileprivate static func midMonths(start: Date, end: Date) -> [Date] {
+        let calendar = Calendar.current
+        guard var month = calendar.dateInterval(of: .month, for: start)?.start else { return [] }
+        var result: [Date] = []
+        while month <= end {
+            if let half = calendar.date(byAdding: .day, value: 14, to: month), half >= start, half <= end {
+                result.append(half)
+            }
+            guard let next = calendar.date(byAdding: .month, value: 1, to: month) else { break }
+            month = next
+        }
+        return result
+    }
 }
 
 /// 줄 하나의 점들 — 달 경계의 옅은 세로줄 위에 버전마다 점 하나.
@@ -210,9 +226,16 @@ private struct Track: View {
             ZStack(alignment: .leading) {
                 ForEach(DeployTimelineBoard.monthStarts(start: start, end: end), id: \.self) { month in
                     Rectangle()
-                        .fill(.secondary.opacity(0.18))
+                        .fill(.secondary.opacity(0.3))
                         .frame(width: 1)
                         .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(month, start: start, end: end))
+                }
+                // 달을 둘로 가르는 15일 — 달 경계보다 옅게.
+                ForEach(DeployTimelineBoard.midMonths(start: start, end: end), id: \.self) { half in
+                    Rectangle()
+                        .fill(.secondary.opacity(0.12))
+                        .frame(width: 1)
+                        .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(half, start: start, end: end))
                 }
                 Capsule()
                     .fill(.secondary.opacity(0.18))
@@ -276,6 +299,13 @@ private struct MonthAxis: View {
         GeometryReader { proxy in
             let width = max(0, proxy.size.width - 11)
             ZStack(alignment: .leading) {
+                ForEach(DeployTimelineBoard.midMonths(start: start, end: end), id: \.self) { half in
+                    Text(verbatim: "15")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.tertiary)
+                        .fixedSize()
+                        .offset(x: 5.5 + 4 + width * DeployTimelineBoard.position(half, start: start, end: end))
+                }
                 ForEach(months, id: \.self) { month in
                     Text(month.formatted(.dateTime.month(.abbreviated)))
                         .font(.caption.monospacedDigit())
