@@ -7,7 +7,7 @@
 //
 //   · 줄: 아이콘 · 이름 · 점들(버전 하나에 점 하나) · 기간 안에 낸 수 · 마지막 배포가 며칠 전인가.
 //   · 차례: 기간 안에 많이 낸 앱부터. 한 번도 안 낸 앱은 맨 아래에 빈 줄로 선다 — 쉰 것도 보여야 한다.
-//   · 격자: 달 경계(진한 줄)와 15일(옅은 줄) — 달을 2주씩 둘로 가른다.
+//   · 격자: 달 경계(실선)와 15일(점선) — 달을 2주씩 둘로 가른다.
 //   · 점에 마우스를 올리거나 누르면 그 위에 버전과 날짜.
 //
 //  재료는 버전 기록(`VersionHistoryBoard`)과 같다 — 안정화 지표가 받아 둔 "나간 버전 전부". 날짜는
@@ -226,14 +226,15 @@ private struct Track: View {
             ZStack(alignment: .leading) {
                 ForEach(DeployTimelineBoard.monthStarts(start: start, end: end), id: \.self) { month in
                     Rectangle()
-                        .fill(.secondary.opacity(0.3))
-                        .frame(width: 1)
+                        .fill(.secondary.opacity(0.45))
+                        .frame(width: 1.5)
                         .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(month, start: start, end: end))
                 }
-                // 달을 둘로 가르는 15일 — 달 경계보다 옅게.
+                // 달을 둘로 가르는 15일 — 달 경계는 실선, 이것은 점선.
                 ForEach(DeployTimelineBoard.midMonths(start: start, end: end), id: \.self) { half in
-                    Rectangle()
-                        .fill(.secondary.opacity(0.12))
+                    // 점선 — 옅은 실선은 배경에 묻혀 보이지 않았다.
+                    VerticalDashes()
+                        .stroke(.secondary.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         .frame(width: 1)
                         .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(half, start: start, end: end))
                 }
@@ -307,6 +308,16 @@ private struct Track: View {
     }
 }
 
+/// 위에서 아래로 긋는 선 하나 — 점선으로 그으려고 모양으로 둔다.
+private struct VerticalDashes: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        return path
+    }
+}
+
 /// 맨 위의 달 이름 — 줄의 세로줄과 같은 자리에.
 private struct MonthAxis: View {
     let start: Date
@@ -320,7 +331,7 @@ private struct MonthAxis: View {
                 ForEach(DeployTimelineBoard.midMonths(start: start, end: end), id: \.self) { half in
                     Text(verbatim: "15")
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .fixedSize()
                         .offset(x: 5.5 + 4 + width * DeployTimelineBoard.position(half, start: start, end: end))
                 }
