@@ -67,7 +67,8 @@ final class OperationsCenter: ObservableObject {
     static let shared = OperationsCenter()
 
     static let noticeRecordType = "Notices"
-    static let allApps = "all"
+    /// 바뀌지 않는 글자 하나라 어느 격리에서 읽어도 된다 — 메인 액터에 묶어 두면 값 타입의 기본값으로 못 쓴다.
+    nonisolated static let allApps = "all"
     static let saleURL = URL(string: "https://raw.githubusercontent.com/M1zz/LeeoKit/main/sale.json")!
 
     /// 게시판 → 공지. 키는 `allApps` 또는 번들.
