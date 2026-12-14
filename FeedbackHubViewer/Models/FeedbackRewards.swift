@@ -10,9 +10,9 @@
 //  · 사용자가 쓴다: 사용자 앱(LeeoKit `LeeoFeedbackWallet`)이 바꿀 때마다 자기 이름으로 쓴 기록
 //    (`spendRecordName`, 1번부터 차례로)을 남기고, 허브가 채워 둔 선물 코드 묶음(`GiftCodePool`)에서
 //    한 장을 꺼낸다. 남은 것 = 번 것 − 쓴 기록의 값 합.
-//  · 보상은 **평생이 아니라 1년** — 연 구독에 건 "1년 무료" 오퍼 코드 묶음(`GiftCodePool.rewardPools`)에서만 꺼낸다.
+//  · 보상은 **평생이 아니라 1개월** — 월 구독에 건 "1개월 무료" 오퍼 코드 묶음(`GiftCodePool.rewardPools`)에서만 꺼낸다.
 //    평생을 여는 선물 묶음은 돈을 내고 사는 선물 전용이다(2026-12-14 사용자 결정, 12-01 의 "평생 묶음 그대로" 를 뒤집음).
-//    연 구독이 없는 앱은 바꿀 것이 없다.
+//    월 구독이 없는 앱은 바꿀 것이 없다.
 //
 //  기록 (LeeoKit 과의 계약 — 이름을 바꾸지 않는다):
 //   · `feedbackwallet-<번들>-<사용자>`     LeeoFeedbackWallet  earned · items · appStoreID   허브가 만들고 고친다
@@ -39,12 +39,12 @@ enum FeedbackRewards {
         var line: String { "\(tier)|\(cost)|\(poolKey)" }
     }
 
-    /// 이 앱에서 채택으로 살 수 있는 것 — 값이 싼 것부터. 보상 묶음(1년)만, 평생 선물 묶음은 절대 안 쓴다.
-    /// 등급 이름은 묶음 라벨 그대로("Pro·1y") — LeeoKit 이 "Pro 1년" 으로 보인다.
+    /// 이 앱에서 채택으로 살 수 있는 것 — 값이 싼 것부터. 보상 묶음(1개월)만, 평생 선물 묶음은 절대 안 쓴다.
+    /// 등급 이름은 묶음 라벨 그대로("Pro·1m") — LeeoKit 이 "Pro 1개월" 로 보인다.
     @MainActor static func shop(for bundleID: String) -> [ShopItem] {
         let keys = GiftCodePool.rewardPoolKeys(for: bundleID)
         return prices.compactMap { price in
-            keys.first { GiftCodePool.tierLabel($0) == "\(price.tier)·1y" }
+            keys.first { GiftCodePool.tierLabel($0) == "\(price.tier)\(GiftCodePool.rewardSuffix)" }
                 .map { ShopItem(tier: GiftCodePool.tierLabel($0), cost: price.cost, poolKey: $0) }
         }
     }

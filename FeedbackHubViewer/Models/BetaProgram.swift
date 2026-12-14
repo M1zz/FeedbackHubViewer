@@ -7,7 +7,7 @@
 //  운영 규칙(공개 페이지 https://m1zz.github.io/portfolio-github-pages/beta/, LeeoKit `LeeoBeta`):
 //    · 2주 배포 주기마다 TestFlight 빌드 → "테스트할 내용" 에 과제 1개 → 테스터가 스크린샷 피드백.
 //    · 두 주기 연속 보고가 없으면 쉬는 중(그룹에서 뺌), 3주기 연속이면 핵심 테스터(이메일 초대),
-//      6주기면 졸업(App Store 버전 1년 이용권 — 연 구독 1년 무료 오퍼 코드, 평생은 주지 않는다), 졸업자 중 원하는 사람은 앰배서더.
+//      6주기면 졸업(App Store 버전 1개월 이용권 — 월 구독 1개월 무료 오퍼 코드, 평생은 주지 않는다), 졸업자 중 원하는 사람은 앰배서더.
 //    · App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
 //
 //  화면은 판정 먼저(`BetaProgramDiagnosis`), 숫자는 뒤에, 원본(피드백 목록)은 접는다.
@@ -141,7 +141,7 @@ enum BetaProgram {
             case .preparing: "규칙 · 그룹 · 앱 안 모집 줄을 갖춘다"
             case .pilot: "앱 하나, 10~20명으로 2주기를 돌려 보고율을 본다"
             case .expanding: "보고율이 60% 이상이면 다른 앱에도 공개 링크를 연다"
-            case .graduating: "6주기를 함께한 테스터에게 1년 이용권(연 구독 1년 무료) 코드를 보낸다"
+            case .graduating: "6주기를 함께한 테스터에게 1개월 이용권(월 구독 1개월 무료) 코드를 보낸다"
             case .ambassadors: "졸업자 중 원하는 사람이 새 테스터를 돕는다(할당량 없음)"
             }
         }
@@ -178,7 +178,7 @@ enum BetaPrepItem: String, CaseIterable, Identifiable {
         case .leeoKitLink: "앱에 모집 줄 켜기 (LeeoKit)"
         case .firstBuild: "첫 TestFlight 빌드 + 과제 1개"
         case .coreGroup: "\"핵심 테스터\" 그룹(이메일 초대)"
-        case .offerCodes: "졸업 보상 1년 코드 준비"
+        case .offerCodes: "졸업 보상 1개월 코드 준비"
         case .ambassadorOpen: "앰배서더 단계 열기"
         }
     }
@@ -193,7 +193,7 @@ enum BetaPrepItem: String, CaseIterable, Identifiable {
         case .leeoKitLink: "LeeoKit v3.74.0 · ClipKeyboardSpec.beta 에 공개 링크. 2026.51.1(70)에 들어갔고, App Store 에 나가야 모집 줄이 보인다"
         case .firstBuild: "외부 그룹에 빌드를 넣고(첫 빌드는 베타 심사, 보통 하루) \"테스트할 내용\" 맨 위에 과제 하나"
         case .coreGroup: "3주기 연속 보고한 사람을 이메일로 다시 초대 — 공개 링크 테스터는 익명이라 연락이 안 된다"
-        case .offerCodes: "연 구독 1년 무료 코드 — 선물 코드 칸의 \"1년 보상\" 묶음. 평생 선물 묶음은 쓰지 않는다"
+        case .offerCodes: "월 구독 1개월 무료 코드 — 선물 코드 칸의 \"1개월 보상\" 묶음. 평생 선물 묶음은 쓰지 않는다"
         case .ambassadorOpen: "졸업자에게 묻기만 한다. 리뷰 · 별점은 절대 부탁하지 않는다"
         }
     }
@@ -281,7 +281,7 @@ struct BetaProgramDiagnosis {
             case .pilot: next = maxCycle >= 2 ? "2주기를 넘겼습니다 — 보고율이 60% 이상이면 다른 앱으로 넓히세요"
                                               : "다음 빌드의 \"테스트할 내용\" 맨 위에 지난번 고친 것과 새 과제를 적으세요"
             case .expanding: next = "주기마다 보고 없는 테스터를 쉬는 중으로, 3주기 연속 보고자는 핵심 테스터로"
-            case .graduating: next = "6주기를 함께한 테스터에게 1년 이용권 코드를 보내세요"
+            case .graduating: next = "6주기를 함께한 테스터에게 1개월 이용권 코드를 보내세요"
             case .ambassadors: next = "졸업자에게 앰배서더를 원하는지 물어보세요 — 의무 없이"
             }
         }

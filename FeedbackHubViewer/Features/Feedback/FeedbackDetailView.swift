@@ -367,14 +367,15 @@ struct FeedbackDetailView: View {
         return "채택함 · 이 사람의 이 앱 채택 \(earned)개 · \(spent) · \(max(0, earned - wallet.spent))개 남음"
     }
 
-    /// 보상 등급 "Pro·1y" → "Pro 1년".
+    /// 보상 등급 "Pro·1m" → "Pro 1개월".
     static func readable(_ tier: String) -> String {
-        tier.hasSuffix("·1y") ? "\(tier.dropLast(3)) 1년" : tier
+        let mark = GiftCodePool.rewardSuffix
+        return tier.hasSuffix(mark) ? "\(tier.dropLast(mark.count)) 1개월" : tier
     }
 
     private func planText(_ plan: FeedbackStore.AdoptionPlan) -> String {
         let prices = plan.adoption.shop.map { "\(Self.readable($0.tier)) \($0.cost)개" }.joined(separator: " · ")
-        let tail = prices.isEmpty ? "이 앱엔 연 구독이 없어 바꿀 보상이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
+        let tail = prices.isEmpty ? "이 앱엔 월 구독이 없어 바꿀 보상이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
         return "채택하면 이 사람의 \(plan.count)개째 · \(tail)"
     }
 

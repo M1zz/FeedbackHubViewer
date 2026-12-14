@@ -223,7 +223,7 @@ struct BetaProgramView: View {
                     rule("책임", "주기마다 보고 1건. \"문제 없었어요\" 한 줄도 인정. 2주에 15분")
                     rule("쉬는 중", "두 주기 연속 보고가 없으면 그룹에서 빼고 대기열에서 받기. 언제든 다시 돌아올 수 있음")
                     rule("핵심 테스터", "\(BetaProgram.coreCycles)주기 연속 보고 → 이메일로 다시 초대, 더 이른 빌드 · 로드맵 투표")
-                    rule("졸업", "\(BetaProgram.graduationCycles)주기 → App Store 버전 1년 이용권(연 구독 1년 무료 코드), 크레딧(동의한 사람만)")
+                    rule("졸업", "\(BetaProgram.graduationCycles)주기 → App Store 버전 1개월 이용권(월 구독 1개월 무료 코드), 크레딧(동의한 사람만)")
                     rule("앰배서더", "졸업자 중 원하는 사람. 할당량 · 의무 없음")
                     rule("금지", "App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다")
                     Link("공개 규칙 페이지 열기", destination: BetaProgram.rulesURL)

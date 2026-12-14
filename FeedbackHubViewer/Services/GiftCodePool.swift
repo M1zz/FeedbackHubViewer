@@ -106,37 +106,38 @@ final class GiftCodePool: ObservableObject {
         "com.leeo.StickyPresenter": [("com.leeo.StickyPresenter.mac.plus.lifetime", "Plus")],
     ]
 
-    // MARK: - 보상 묶음 (연 구독 1년 무료)
+    // MARK: - 보상 묶음 (월 구독 1개월 무료)
 
-    /// 채택 · 베타 졸업 · 인터뷰 **보상**은 평생이 아니라 1년까지만(2026-12-14 사용자 결정).
-    /// 그래서 보상은 위의 선물 묶음(평생 해제)을 쓰지 않고, 연 구독 상품에 건 "1년 무료" 오퍼 코드 묶음을 따로 둔다.
-    /// 1년이 지나면 해지하지 않은 사람은 연 구독으로 이어진다 — 앱 쪽 문구가 그것을 알린다.
-    /// 열쇠는 `"<번들>#<연 구독 상품 ID>"`. 표의 상품 ID 는 각 앱의 StoreKit 설정 파일에서 옮겼다.
-    /// 라벨 끝의 `·1y` 는 LeeoKit 이 "Pro 1년" · "Pro (1 year)" 처럼 그 나라 말로 바꿔 보인다.
+    /// 채택 · 베타 졸업 · 인터뷰 **보상**은 평생이 아니라 1개월(2026-12-14 사용자 결정: 평생 → 1년 → 1개월).
+    /// 그래서 보상은 위의 선물 묶음(평생 해제)을 쓰지 않고, 월 구독 상품에 건 "1개월 무료" 오퍼 코드 묶음을 따로 둔다.
+    /// 월 구독에 거는 까닭: 무료 한 달이 끝나면 해지하지 않은 사람은 그 상품으로 이어지는데, 연 구독이면 한 달 뒤
+    /// 1년 요금이 나간다. 월 구독이 없는 앱은 보상이 없다 — 앱 쪽 문구가 이어지는 것을 알린다.
+    /// 열쇠는 `"<번들>#<월 구독 상품 ID>"`. 표의 상품 ID 는 각 앱의 StoreKit 설정 파일에서 옮겼다.
+    /// 라벨 끝의 `·1m` 는 LeeoKit 이 "Pro 1개월" · "Pro (1 month)" 처럼 그 나라 말로 바꿔 보인다.
     static let rewardPools: [String: [(productID: String, label: String)]] = [
-        "com.Ysoup.TokenMemo": [("com.Ysoup.TokenMemo.plus.yearly", "Plus·1y"), ("com.Ysoup.TokenMemo.pro.yearly", "Pro·1y")],
-        "com.Ysoup.LeaveWise": [("com.Ysoup.LeaveWise.plus.annual", "Plus·1y"), ("com.Ysoup.LeaveWise.pro.yearly", "Pro·1y")],
-        "com.leeo.HandsFreeMetronome": [("com.leeo.HandsFreeMetronome.pro.yearly", "Pro·1y")],
-        "com.xa.toki": [("com.xa.toki.plus.yearly", "Plus·1y"), ("com.xa.toki.pro.yearly", "Pro·1y")],
-        "com.leeo.ReboundJournal": [("com.leeo.ReboundJournal.pro.yearly", "Pro·1y")],
-        "com.leeo.bookmarkshot": [("com.leeo.bookmarkshot.plus.yearly", "Plus·1y"), ("com.leeo.bookmarkshot.pro.yearly", "Pro·1y")],
-        "com.leeo.FootprintDiary": [("com.leeo.FootprintDiary.plus.yearly", "Plus·1y"), ("com.leeo.FootprintDiary.pro.yearly", "Pro·1y")],
-        "com.burningparchment.app": [("com.burningparchment.app.plus.yearly", "Plus·1y"), ("com.burningparchment.app.pro.yearly", "Pro·1y")],
-        "com.ysoup.RoutineCamera": [("com.ysoup.routinecamera.plus.yearly", "Plus·1y"), ("com.ysoup.routinecamera.pro.yearly", "Pro·1y")],
-        "com.leeo.thinkflow": [("com.leeo.thinkflow.pro.yearly", "Pro·1y")],
-        "com.Ysoup.restaurantmap": [("com.Ysoup.restaurantmap.plus.yearly", "Plus·1y"), ("com.Ysoup.restaurantmap.pro.yearly", "Pro·1y")],
-        "com.leeo.slidesnap": [("com.leeo.slidesnap.plus.yearly", "Plus·1y"), ("com.leeo.slidesnap.pro.yearly", "Pro·1y")],
-        "com.devkoan.FireTracker": [("com.devkoan.FireTracker.plus.yearly", "Plus·1y"), ("com.devkoan.FireTracker.pro.yearly", "Pro·1y")],
-        "com.devkoan.StampCamera": [("com.devkoan.StampCamera.plus.yearly", "Plus·1y"), ("com.devkoan.StampCamera.pro.yearly", "Pro·1y")],
-        "com.leeo.PixelMe": [("com.leeo.PixelMe.plus.yearly", "Plus·1y"), ("com.hantam.pro.yearly", "Pro·1y")],
+        "com.Ysoup.TokenMemo": [("com.Ysoup.TokenMemo.plus.monthly", "Plus·1m"), ("com.Ysoup.TokenMemo.pro.monthly", "Pro·1m")],
+        "com.Ysoup.LeaveWise": [("com.Ysoup.LeaveWise.plus.monthly", "Plus·1m"), ("com.Ysoup.LeaveWise.pro.monthly", "Pro·1m")],
+        "com.leeo.ReboundJournal": [("com.leeo.ReboundJournal.pro.monthly", "Pro·1m")],
+        "com.leeo.bookmarkshot": [("com.leeo.bookmarkshot.plus.monthly", "Plus·1m"), ("com.leeo.bookmarkshot.pro.monthly", "Pro·1m")],
+        "com.leeo.FootprintDiary": [("com.leeo.FootprintDiary.plus.monthly", "Plus·1m"), ("com.leeo.FootprintDiary.pro.monthly", "Pro·1m")],
+        "com.ysoup.RoutineCamera": [("com.ysoup.routinecamera.plus.monthly", "Plus·1m"), ("com.ysoup.routinecamera.pro.monthly", "Pro·1m")],
+        "com.leeo.thinkflow": [("com.leeo.thinkflow.pro.monthly", "Pro·1m")],
+        "com.Ysoup.restaurantmap": [("com.Ysoup.restaurantmap.plus.monthly", "Plus·1m"), ("com.Ysoup.restaurantmap.pro.monthly", "Pro·1m")],
+        "com.leeo.slidesnap": [("com.leeo.slidesnap.plus.monthly", "Plus·1m"), ("com.leeo.slidesnap.pro.monthly", "Pro·1m")],
+        "com.devkoan.FireTracker": [("com.devkoan.FireTracker.plus.monthly", "Plus·1m"), ("com.devkoan.FireTracker.pro.monthly", "Pro·1m")],
+        "com.devkoan.StampCamera": [("com.devkoan.StampCamera.plus.monthly", "Plus·1m"), ("com.devkoan.StampCamera.pro.monthly", "Pro·1m")],
+        "com.leeo.PixelMe": [("com.leeo.PixelMe.plus.monthly", "Plus·1m"), ("com.hantam.pro.monthly", "Pro·1m")],
     ]
 
-    /// 앱 하나의 보상 묶음 열쇠들(연 구독 1년 무료). 싼 등급부터.
+    /// 보상 등급 라벨의 끝 표시. LeeoKit `LeeoFeedbackRewards.rewardSuffix` 와 같아야 한다.
+    static let rewardSuffix = "·1m"
+
+    /// 앱 하나의 보상 묶음 열쇠들(월 구독 1개월 무료). 싼 등급부터.
     static func rewardPoolKeys(for bundleID: String) -> [String] {
         (rewardPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" }
     }
 
-    /// 보상 묶음(연 구독 1년 무료)의 열쇠인가.
+    /// 보상 묶음(월 구독 1개월 무료)의 열쇠인가.
     static func isReward(_ key: String) -> Bool {
         let (bundle, product) = split(key)
         guard let product else { return false }
@@ -163,11 +164,11 @@ final class GiftCodePool: ObservableObject {
             ?? product
     }
 
-    /// 허브 화면에 적는 이름 — 보상 묶음의 `·1y` 를 "1년 보상" 으로.
+    /// 허브 화면에 적는 이름 — 보상 묶음의 `·1m` 를 "1개월 보상" 으로.
     static func displayLabel(_ key: String) -> String {
         let label = tierLabel(key)
-        guard label.hasSuffix("·1y") else { return label }
-        return "\(label.dropLast(3)) 1년 보상"
+        guard label.hasSuffix(rewardSuffix) else { return label }
+        return "\(label.dropLast(rewardSuffix.count)) 1개월 보상"
     }
 
     // MARK: - App Store Connect 로 채우기
@@ -218,7 +219,7 @@ final class GiftCodePool: ObservableObject {
         if need > 0 {
             let batch: AppStoreConnect.GiftCodeBatch
             if let product, Self.isReward(bundleID) {
-                // 보상 묶음 — 연 구독에 "1년 무료" 오퍼 코드.
+                // 보상 묶음 — 월 구독에 "1개월 무료" 오퍼 코드.
                 batch = try await client.makeRewardCodes(appID: app.id, productID: product, count: need,
                                                          sandbox: Self.usesSandboxCodes)
             } else {

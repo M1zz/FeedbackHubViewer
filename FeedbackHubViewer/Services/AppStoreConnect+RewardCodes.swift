@@ -2,15 +2,15 @@
 //  AppStoreConnect+RewardCodes.swift
 //  FeedbackHubViewer
 //
-//  보상 코드 묶음을 App Store Connect API 로 채운다 — 연 구독 상품에 건 "1년 무료" 오퍼 코드.
+//  보상 코드 묶음을 App Store Connect API 로 채운다 — 월 구독 상품에 건 "1개월 무료" 오퍼 코드.
 //
-//  왜 따로인가: 채택 · 베타 졸업 · 인터뷰 보상은 평생이 아니라 1년까지만 준다(2026-12-14 사용자 결정).
+//  왜 따로인가: 채택 · 베타 졸업 · 인터뷰 보상은 평생이 아니라 1개월만 준다(2026-12-14 사용자 결정).
 //  비소모성(평생) 상품에 거는 선물 코드(`AppStoreConnect+OfferCodes.swift`)로는 기간을 정할 수 없어서,
-//  연 구독에 무료 체험 1년(FREE_TRIAL · ONE_YEAR)짜리 오퍼 코드를 건다. 1년이 지나면 해지하지 않은 사람은
-//  연 구독으로 이어진다 — 앱 쪽 문구(LeeoKit)가 그것을 알린다.
+//  월 구독에 무료 체험 1개월(FREE_TRIAL · ONE_MONTH)짜리 오퍼 코드를 건다. 한 달이 지나면 해지하지 않은 사람은
+//  월 구독으로 이어진다 — 앱 쪽 문구(LeeoKit)가 그것을 알린다.
 //
-//   1. 앱의 구독 그룹에서 연 구독 상품을 찾는다(상품 ID 는 `GiftCodePool.rewardPools`).
-//   2. 그 상품에 "LeeoKit Reward 1Y" 오퍼 코드가 있으면 쓰고, 없으면 팔리는 나라 전부로 만든다.
+//   1. 앱의 구독 그룹에서 월 구독 상품을 찾는다(상품 ID 는 `GiftCodePool.rewardPools`).
+//   2. 그 상품에 "LeeoKit Reward 1M" 오퍼 코드가 있으면 쓰고, 없으면 팔리는 나라 전부로 만든다.
 //   3. 일회용 코드 n장을 만들고 값(CSV)을 받는다.
 //
 //  키의 역할이 App Manager 이상이어야 한다. 403 이면 그것이다.
@@ -21,7 +21,7 @@ import Foundation
 extension AppStoreConnect {
 
     /// 허브가 만든 보상 오퍼 코드의 이름 — 다음에 이 이름으로 다시 찾는다. 바꾸지 않는다.
-    static let rewardOfferName = "LeeoKit Reward 1Y"
+    static let rewardOfferName = "LeeoKit Reward 1M"
 
     enum RewardCodeFailure: LocalizedError {
         case noSubscription(String)
@@ -30,14 +30,14 @@ extension AppStoreConnect {
         var errorDescription: String? {
             switch self {
             case .noSubscription(let id):
-                return "연 구독 상품 \(id) 을 App Store Connect 에서 찾지 못했습니다. `GiftCodePool.rewardPools` 의 상품 ID 를 확인하세요."
+                return "월 구독 상품 \(id) 을 App Store Connect 에서 찾지 못했습니다. `GiftCodePool.rewardPools` 의 상품 ID 를 확인하세요."
             case .noTerritories:
-                return "연 구독이 팔리는 나라를 읽지 못했습니다(판매 국가 설정을 확인하세요)."
+                return "월 구독이 팔리는 나라를 읽지 못했습니다(판매 국가 설정을 확인하세요)."
             }
         }
     }
 
-    /// 연 구독에 "1년 무료" 일회용 코드를 적어도 `count` 장 만들어 값까지 받는다(Apple 묶음 크기로 올림).
+    /// 월 구독에 "1개월 무료" 일회용 코드를 적어도 `count` 장 만들어 값까지 받는다(Apple 묶음 크기로 올림).
     func makeRewardCodes(appID: String, productID: String, count: Int, sandbox: Bool) async throws -> GiftCodeBatch {
         let subscriptionID = try await subscription(appID: appID, productID: productID)
         let offerID = try await rewardOffer(subscriptionID: subscriptionID)
@@ -75,7 +75,7 @@ extension AppStoreConnect {
 
     // MARK: - 안쪽
 
-    /// 연 구독 상품의 App Store Connect id. 구독 그룹마다 상품 ID 로 찾는다.
+    /// 월 구독 상품의 App Store Connect id. 구독 그룹마다 상품 ID 로 찾는다.
     private func subscription(appID: String, productID: String) async throws -> String {
         let groups = try await list("v1/apps/\(appID)/subscriptionGroups", ["limit": "50"])
         for group in groups.data {
@@ -89,7 +89,7 @@ extension AppStoreConnect {
         throw RewardCodeFailure.noSubscription(productID)
     }
 
-    /// "LeeoKit Reward 1Y" 오퍼 코드 id — 있으면 그것, 없으면 1년 무료로 만든다.
+    /// "LeeoKit Reward 1M" 오퍼 코드 id — 있으면 그것, 없으면 1개월 무료로 만든다.
     private func rewardOffer(subscriptionID id: String) async throws -> String {
         let existing = try await list("v1/subscriptions/\(id)/offerCodes", [
             "fields[subscriptionOfferCodes]": "name,active",
@@ -133,7 +133,7 @@ extension AppStoreConnect {
                     "customerEligibilities": eligibilities,
                     "offerEligibility": "STACK_WITH_INTRO_OFFERS",
                     "offerMode": "FREE_TRIAL",
-                    "duration": "ONE_YEAR",
+                    "duration": "ONE_MONTH",
                     "numberOfPeriods": 1
                 ],
                 "relationships": [
