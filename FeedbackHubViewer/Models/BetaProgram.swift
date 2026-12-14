@@ -115,6 +115,9 @@ enum BetaProgram {
     /// 처음 받는 인원 상한.
     static let startingSeats = 20
     static let rulesURL = URL(string: "https://m1zz.github.io/portfolio-github-pages/beta/")!
+    /// 시범 앱 — 클립키보드(2026-12-14 결정). 넓히기 전까지 준비 · 판정은 이 앱을 기준으로 말한다.
+    static let pilotBundleID = "com.Ysoup.TokenMemo"
+    static let pilotName = "클립키보드"
 
     /// 단계 — 기획 문서의 순서 그대로.
     enum Stage: Int, CaseIterable, Comparable {
@@ -164,7 +167,7 @@ enum BetaPrepItem: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .rulesPage: "운영 규칙 페이지 공개"
-        case .pilotApp: "시범 앱 하나 고르기"
+        case .pilotApp: "시범 앱 고르기 — \(BetaProgram.pilotName)"
         case .betaReviewInfo: "TestFlight 테스트 정보 채우기"
         case .externalGroup: "외부 그룹 \"테스터\" + 공개 링크"
         case .community: "소통 창구 하나 만들기"
@@ -179,11 +182,11 @@ enum BetaPrepItem: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .rulesPage: "m1zz.github.io/portfolio-github-pages/beta — 한국어 · 영어"
-        case .pilotApp: "피드백이 자주 오고 2주마다 배포하는 앱. 처음엔 하나만"
-        case .betaReviewInfo: "App Store Connect → TestFlight → 테스트 정보: 베타 앱 설명 · 피드백 이메일 · 연락처 · 개인정보 URL(외부 테스트 심사에 필요)"
-        case .externalGroup: "외부 그룹을 만들고 공개 링크를 켠다. 인원 상한 \(BetaProgram.startingSeats)명, 필요하면 기기 · OS 조건"
+        case .pilotApp: "\(BetaProgram.pilotName)(\(BetaProgram.pilotBundleID))로 정함. 넓히기 전까지 이 앱 하나로 2주기"
+        case .betaReviewInfo: "\(BetaProgram.pilotName) · App Store Connect → TestFlight → 테스트 정보: 베타 앱 설명 · 피드백 이메일 · 연락처 · 개인정보 URL(외부 테스트 심사에 필요)"
+        case .externalGroup: "\(BetaProgram.pilotName)에 외부 그룹을 만들고 공개 링크를 켠다. 인원 상한 \(BetaProgram.startingSeats)명, 필요하면 기기 · OS 조건"
         case .community: "Discord 같은 곳 하나 — 모든 앱의 테스터를 한곳에. 링크는 첫 빌드의 \"테스트할 내용\" 에"
-        case .leeoKitLink: "LeeoKit v3.74(PR #42) 머지 · 태그 → 앱 계약에 beta = LeeoBetaConfig(testFlightURL: 공개 링크)"
+        case .leeoKitLink: "LeeoKit v3.74.0 으로 올리고 \(BetaProgram.pilotName) 계약(ClipKeyboardSpec)에 beta = LeeoBetaConfig(testFlightURL: 공개 링크)"
         case .firstBuild: "외부 그룹에 빌드를 넣고(첫 빌드는 베타 심사, 보통 하루) \"테스트할 내용\" 맨 위에 과제 하나"
         case .coreGroup: "3주기 연속 보고한 사람을 이메일로 다시 초대 — 공개 링크 테스터는 익명이라 연락이 안 된다"
         case .offerCodes: "Pro 평생 상품에 오퍼 코드. 허브 선물 코드 칸의 묶음을 써도 된다"
@@ -194,11 +197,11 @@ enum BetaPrepItem: String, CaseIterable, Identifiable {
     /// 앱 쪽 자료로 확인되면 true. 확인할 수 없는 것은 nil(내가 누른다).
     func autoDone(_ apps: [BetaAppStatus], now: Date) -> Bool? {
         switch self {
-        case .rulesPage: return true
+        case .rulesPage, .pilotApp: return true
         case .externalGroup: return apps.contains { $0.publicGroup != nil }
         case .firstBuild: return apps.contains { $0.hasProgram && $0.hasBuildThisCycle(now: now) }
         case .coreGroup: return apps.contains { $0.coreGroup != nil }
-        case .pilotApp, .betaReviewInfo, .community, .leeoKitLink, .offerCodes, .ambassadorOpen: return nil
+        case .betaReviewInfo, .community, .leeoKitLink, .offerCodes, .ambassadorOpen: return nil
         }
     }
 }
@@ -269,7 +272,7 @@ struct BetaProgramDiagnosis {
             next = firstOpen.title + " — " + firstOpen.detail
         } else {
             switch stage {
-            case .preparing: next = "시범 앱에 외부 그룹을 만들고 공개 링크를 켜세요"
+            case .preparing: next = "\(BetaProgram.pilotName)에 외부 그룹을 만들고 공개 링크를 켜세요"
             case .pilot: next = maxCycle >= 2 ? "2주기를 넘겼습니다 — 보고율이 60% 이상이면 다른 앱으로 넓히세요"
                                               : "다음 빌드의 \"테스트할 내용\" 맨 위에 지난번 고친 것과 새 과제를 적으세요"
             case .expanding: next = "주기마다 보고 없는 테스터를 쉬는 중으로, 3주기 연속 보고자는 핵심 테스터로"
