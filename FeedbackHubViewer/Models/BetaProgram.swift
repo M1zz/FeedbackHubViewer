@@ -121,7 +121,7 @@ enum BetaProgram {
     /// 시범 앱 외부 그룹 "테스터" 의 공개 링크(최대 20명, 2026-12-14 생성).
     static let pilotPublicLink = URL(string: "https://testflight.apple.com/join/KdG9u2g7")!
     /// 모든 앱 테스터가 모이는 곳.
-    static let communityURL = URL(string: "https://discord.gg/mpcH2CaTEY")!
+    static let communityURL = URL(string: "https://discord.gg/5N4Ujzk4GE")!
 
     /// 단계 — 기획 문서의 순서 그대로.
     enum Stage: Int, CaseIterable, Comparable {
@@ -189,7 +189,7 @@ enum BetaPrepItem: String, CaseIterable, Identifiable {
         case .pilotApp: "\(BetaProgram.pilotName)(\(BetaProgram.pilotBundleID))로 정함. 넓히기 전까지 이 앱 하나로 2주기"
         case .betaReviewInfo: "\(BetaProgram.pilotName) · 2026-12-14 채움. App Store Connect → TestFlight → 테스트 정보: 베타 앱 설명 · 피드백 이메일 · 연락처 · 개인정보 URL(외부 테스트 심사에 필요)"
         case .externalGroup: "\(BetaProgram.pilotName)에 외부 그룹을 만들고 공개 링크를 켠다. 인원 상한 \(BetaProgram.startingSeats)명. 링크 \(BetaProgram.pilotPublicLink.absoluteString)"
-        case .community: "Discord \(BetaProgram.communityURL.absoluteString) — 모든 앱의 테스터를 한곳에. English(announcements · beta-reports · chat)와 한국어(공지 · 베타-보고 · 잡담) 카테고리로 나눔. 베타 앱 설명 · \"테스트할 내용\" 에 채널 안내까지 넣었다"
+        case .community: "Discord \(BetaProgram.communityURL.absoluteString) — 모든 앱의 테스터를 한곳에. English(announcements · beta-reports · chat)와 한국어(공지 · 베타-보고 · 잡담) 카테고리로 나눔. 초대 링크는 #announcements 로 들어오고 만료 없음. 공지 두 채널은 리이오만 씀. 베타 앱 설명 · \"테스트할 내용\" 에 채널 안내까지 넣었다"
         case .leeoKitLink: "LeeoKit v3.74.0 · ClipKeyboardSpec.beta 에 공개 링크. 2026.51.1(70)에 들어갔고, App Store 에 나가야 모집 줄이 보인다"
         case .firstBuild: "외부 그룹에 빌드를 넣고(첫 빌드는 베타 심사, 보통 하루) \"테스트할 내용\" 맨 위에 과제 하나"
         case .coreGroup: "3주기 연속 보고한 사람을 이메일로 다시 초대 — 공개 링크 테스터는 익명이라 연락이 안 된다"
