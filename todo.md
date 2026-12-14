@@ -1,5 +1,14 @@
 # todo
 
+## 보상은 평생이 아니라 1년 (2026-12-14)
+- [x] 채택 보상 가게는 연 구독 "1년 무료" 오퍼 코드 묶음(`GiftCodePool.rewardPools`)에서만 — 평생 선물 묶음은 돈 내고 사는 선물 전용
+- [x] App Store Connect 로 연 구독에 "LeeoKit Reward 1Y" 오퍼(FREE_TRIAL · ONE_YEAR)를 만들고 일회용 코드 채우기 (`AppStoreConnect+RewardCodes.swift`)
+- [x] LeeoKit v3.74.1: "Pro 1년" 표시 · 1년 뒤 갱신 안내, 베타 졸업 · 인터뷰 문구 1년 (24개 언어)
+- [x] 규칙 페이지 9개 언어 졸업 보상 1년
+- [ ] 허브 선물 코드 칸에서 "1년 보상" 묶음 채우기 눌러 보기 — 처음이라 API 가 오퍼 모양(가격 · 자격)을 거절할 수 있다, 오류 문구를 보고 고친다
+- [ ] rewardPools 의 상품 ID 는 각 앱 StoreKit 설정 파일에서 옮긴 것 — App Store Connect 와 다르면 채우기에서 "찾지 못했습니다" 가 뜬다
+- [ ] 이미 지갑 레코드가 있는 사람은 옛 항목(평생 묶음)이 남는다 — 다음 채택 때 새로 적힌다. Production 스키마 배포 전이면 운영엔 지갑이 없다
+
 ## 베타 테스터 프로그램 (2026-12-14)
 - [x] 허브 "베타 테스터" 칸(사용자 목소리 무리) — 지금 단계 판정 · 다음 할 일, 앱마다 테스터 · 이번/지난 주기 보고 · 빌드, 준비 체크리스트(iCloud 로 기기 사이 맞춤), 규칙(접힘)
 - [x] App Store Connect TestFlight 읽기: 그룹(계정 전체 한 번) · 테스터 수 · 최근 빌드 · 스크린샷/크래시 피드백 (`AppStoreConnect+TestFlight.swift`)

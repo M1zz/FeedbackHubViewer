@@ -106,9 +106,46 @@ final class GiftCodePool: ObservableObject {
         "com.leeo.StickyPresenter": [("com.leeo.StickyPresenter.mac.plus.lifetime", "Plus")],
     ]
 
-    /// 앱 하나의 묶음 열쇠들. 첫째가 Pro(번들 ID).
+    // MARK: - 보상 묶음 (연 구독 1년 무료)
+
+    /// 채택 · 베타 졸업 · 인터뷰 **보상**은 평생이 아니라 1년까지만(2026-12-14 사용자 결정).
+    /// 그래서 보상은 위의 선물 묶음(평생 해제)을 쓰지 않고, 연 구독 상품에 건 "1년 무료" 오퍼 코드 묶음을 따로 둔다.
+    /// 1년이 지나면 해지하지 않은 사람은 연 구독으로 이어진다 — 앱 쪽 문구가 그것을 알린다.
+    /// 열쇠는 `"<번들>#<연 구독 상품 ID>"`. 표의 상품 ID 는 각 앱의 StoreKit 설정 파일에서 옮겼다.
+    /// 라벨 끝의 `·1y` 는 LeeoKit 이 "Pro 1년" · "Pro (1 year)" 처럼 그 나라 말로 바꿔 보인다.
+    static let rewardPools: [String: [(productID: String, label: String)]] = [
+        "com.Ysoup.TokenMemo": [("com.Ysoup.TokenMemo.plus.yearly", "Plus·1y"), ("com.Ysoup.TokenMemo.pro.yearly", "Pro·1y")],
+        "com.Ysoup.LeaveWise": [("com.Ysoup.LeaveWise.plus.annual", "Plus·1y"), ("com.Ysoup.LeaveWise.pro.yearly", "Pro·1y")],
+        "com.leeo.HandsFreeMetronome": [("com.leeo.HandsFreeMetronome.pro.yearly", "Pro·1y")],
+        "com.xa.toki": [("com.xa.toki.plus.yearly", "Plus·1y"), ("com.xa.toki.pro.yearly", "Pro·1y")],
+        "com.leeo.ReboundJournal": [("com.leeo.ReboundJournal.pro.yearly", "Pro·1y")],
+        "com.leeo.bookmarkshot": [("com.leeo.bookmarkshot.plus.yearly", "Plus·1y"), ("com.leeo.bookmarkshot.pro.yearly", "Pro·1y")],
+        "com.leeo.FootprintDiary": [("com.leeo.FootprintDiary.plus.yearly", "Plus·1y"), ("com.leeo.FootprintDiary.pro.yearly", "Pro·1y")],
+        "com.burningparchment.app": [("com.burningparchment.app.plus.yearly", "Plus·1y"), ("com.burningparchment.app.pro.yearly", "Pro·1y")],
+        "com.ysoup.RoutineCamera": [("com.ysoup.routinecamera.plus.yearly", "Plus·1y"), ("com.ysoup.routinecamera.pro.yearly", "Pro·1y")],
+        "com.leeo.thinkflow": [("com.leeo.thinkflow.pro.yearly", "Pro·1y")],
+        "com.Ysoup.restaurantmap": [("com.Ysoup.restaurantmap.plus.yearly", "Plus·1y"), ("com.Ysoup.restaurantmap.pro.yearly", "Pro·1y")],
+        "com.leeo.slidesnap": [("com.leeo.slidesnap.plus.yearly", "Plus·1y"), ("com.leeo.slidesnap.pro.yearly", "Pro·1y")],
+        "com.devkoan.FireTracker": [("com.devkoan.FireTracker.plus.yearly", "Plus·1y"), ("com.devkoan.FireTracker.pro.yearly", "Pro·1y")],
+        "com.devkoan.StampCamera": [("com.devkoan.StampCamera.plus.yearly", "Plus·1y"), ("com.devkoan.StampCamera.pro.yearly", "Pro·1y")],
+        "com.leeo.PixelMe": [("com.leeo.PixelMe.plus.yearly", "Plus·1y"), ("com.hantam.pro.yearly", "Pro·1y")],
+    ]
+
+    /// 앱 하나의 보상 묶음 열쇠들(연 구독 1년 무료). 싼 등급부터.
+    static func rewardPoolKeys(for bundleID: String) -> [String] {
+        (rewardPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" }
+    }
+
+    /// 보상 묶음(연 구독 1년 무료)의 열쇠인가.
+    static func isReward(_ key: String) -> Bool {
+        let (bundle, product) = split(key)
+        guard let product else { return false }
+        return rewardPools[bundle]?.contains { $0.productID == product } ?? false
+    }
+
+    /// 앱 하나의 묶음 열쇠들. 첫째가 Pro(번들 ID), 그다음 등급 선물, 끝에 보상 묶음.
     static func poolKeys(for bundleID: String) -> [String] {
-        [bundleID] + (tierPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" }
+        [bundleID] + (tierPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" } + rewardPoolKeys(for: bundleID)
     }
 
     /// 열쇠를 번들 ID 와 받는 상품 ID 로. 번들 ID 만이면 상품은 nil(= Pro 를 짐작한다).
@@ -121,7 +158,16 @@ final class GiftCodePool: ObservableObject {
     static func tierLabel(_ key: String) -> String {
         let (bundle, product) = split(key)
         guard let product else { return "Pro" }
-        return tierPools[bundle]?.first { $0.productID == product }?.label ?? product
+        return tierPools[bundle]?.first { $0.productID == product }?.label
+            ?? rewardPools[bundle]?.first { $0.productID == product }?.label
+            ?? product
+    }
+
+    /// 허브 화면에 적는 이름 — 보상 묶음의 `·1y` 를 "1년 보상" 으로.
+    static func displayLabel(_ key: String) -> String {
+        let label = tierLabel(key)
+        guard label.hasSuffix("·1y") else { return label }
+        return "\(label.dropLast(3)) 1년 보상"
     }
 
     // MARK: - App Store Connect 로 채우기
@@ -170,8 +216,15 @@ final class GiftCodePool: ObservableObject {
         // 예비로 두었다가 묶음이 줄면 채운다.
         let need = Self.targetSize - left - reserve(bundleID).count
         if need > 0 {
-            let batch = try await client.makeGiftCodes(appID: app.id, bundleID: appBundle, count: need,
+            let batch: AppStoreConnect.GiftCodeBatch
+            if let product, Self.isReward(bundleID) {
+                // 보상 묶음 — 연 구독에 "1년 무료" 오퍼 코드.
+                batch = try await client.makeRewardCodes(appID: app.id, productID: product, count: need,
+                                                         sandbox: Self.usesSandboxCodes)
+            } else {
+                batch = try await client.makeGiftCodes(appID: app.id, bundleID: appBundle, count: need,
                                                        sandbox: Self.usesSandboxCodes, productID: product)
+            }
             // 먼저 예비에 둔다 — iCloud 에 올리다 실패해도 만든 코드를 잃지 않는다.
             setReserve(reserve(bundleID) + batch.codes, bundleID)
             var map = expiries(bundleID)

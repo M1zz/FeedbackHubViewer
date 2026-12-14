@@ -329,7 +329,7 @@ struct FeedbackDetailView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label(walletText, systemImage: "checkmark.seal.fill")
                 if let tier = store.gifted[feedback.id] {
-                    Label("\(tier) 구독권을 같이 보냈어요 · 사용자 앱의 보낸 의견에서 받아요", systemImage: "gift.fill")
+                    Label("\(Self.readable(tier)) 구독권을 같이 보냈어요 · 사용자 앱의 보낸 의견에서 받아요", systemImage: "gift.fill")
                 }
             }
             .font(.body)
@@ -349,7 +349,7 @@ struct FeedbackDetailView: View {
                     .disabled(replyDraft.trimmed.isEmpty || replyState == .sending)
                 }
                 if !plan.emptyTiers.isEmpty {
-                    Text("\(plan.emptyTiers.joined(separator: " · ")) 선물 코드 묶음이 비어 있어요 · 사용자가 바꾸려 해도 못 받으니 앱 내 구입 화면에서 채워 두세요")
+                    Text("\(plan.emptyTiers.map(Self.readable).joined(separator: " · ")) 보상 코드 묶음이 비어 있어요 · 사용자가 바꾸려 해도 못 받으니 선물 코드 칸에서 채워 두세요")
                         .font(.body)
                         .foregroundStyle(.orange)
                 }
@@ -363,13 +363,18 @@ struct FeedbackDetailView: View {
         guard let wallet else { return "채택함 · 이 사람의 이 앱 채택 \(count)개" }
         let earned = max(wallet.earned, count)
         let spent = wallet.spends.isEmpty ? "아직 안 씀"
-            : "\(wallet.spends.map(\.tier).joined(separator: " · ")) 로 \(wallet.spent)개 씀"
+            : "\(wallet.spends.map { Self.readable($0.tier) }.joined(separator: " · ")) 로 \(wallet.spent)개 씀"
         return "채택함 · 이 사람의 이 앱 채택 \(earned)개 · \(spent) · \(max(0, earned - wallet.spent))개 남음"
     }
 
+    /// 보상 등급 "Pro·1y" → "Pro 1년".
+    static func readable(_ tier: String) -> String {
+        tier.hasSuffix("·1y") ? "\(tier.dropLast(3)) 1년" : tier
+    }
+
     private func planText(_ plan: FeedbackStore.AdoptionPlan) -> String {
-        let prices = plan.adoption.shop.map { "\($0.tier) \($0.cost)개" }.joined(separator: " · ")
-        let tail = prices.isEmpty ? "이 앱엔 바꿀 선물 묶음이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
+        let prices = plan.adoption.shop.map { "\(Self.readable($0.tier)) \($0.cost)개" }.joined(separator: " · ")
+        let tail = prices.isEmpty ? "이 앱엔 연 구독이 없어 바꿀 보상이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
         return "채택하면 이 사람의 \(plan.count)개째 · \(tail)"
     }
 
