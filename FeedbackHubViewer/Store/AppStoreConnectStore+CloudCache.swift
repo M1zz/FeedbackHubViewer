@@ -31,6 +31,8 @@ extension AppStoreConnectStore {
         KeywordStore.qaChecklistFile, KeywordStore.qaTodoFile, KeywordStore.qaRunsFile, KeywordStore.appPlatformsFile,
         KeywordStore.designAuditFile, KeywordStore.serviceMaturityFile, KeywordStore.buyerOddsFile,
         KeywordStore.promoCalendarFile, KeywordStore.competitorReportFile,
+        // 소식 칸의 인사이트 — 맥에서 분석해 적은 것을 아이폰에서도 본다.
+        HubInsights.fileName,
     ]
 
     /// 받은 지 이만큼 안 됐으면 어느 기기가 받았든 다시 묻지 않는다. 리포트 · 상품 · 문구는
