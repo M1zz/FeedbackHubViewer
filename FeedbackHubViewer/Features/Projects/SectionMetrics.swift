@@ -194,7 +194,7 @@ struct SectionMetrics {
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
             // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
             return nil
-        case .operations:
+        case .operations, .beta:
             return nil
         case .feedback:
             guard store.showsBadge(.feedback) else { return nil }
@@ -257,7 +257,7 @@ struct SectionMetrics {
         // 앞 값이 먼저, 같으면 뒤 값으로 — 뒤 값이 앞 값을 넘지 않게 크게 벌린다.
         func then(_ first: Int, _ second: Int) -> Double { Double(first) * 1_000_000 + Double(second) }
         switch section {
-        case .inbox, .news, .stats, .operations: return nil
+        case .inbox, .news, .stats, .operations, .beta: return nil
         case .feedback:
             let items = store.feedback(for: project)
             return then(store.countPending(in: items), items.count)
@@ -301,6 +301,9 @@ struct SectionMetrics {
         case .news:
             let cutoff = news.recentCutoff
             return news.items.filter { $0.foundAt > cutoff && (project == nil || $0.project == project) }.count
+        // 프로그램에 든 앱의 외부 테스터 수.
+        case .beta:
+            return BetaProgramStore.shared.apps.filter(\.hasProgram).reduce(0) { $0 + $1.testers }
         // 지금 사용자에게 보이는 공지.
         case .operations:
             return OperationsCenter.shared.allNotices.filter {
@@ -376,6 +379,8 @@ struct SectionMetrics {
             return count > 0 ? "\(AppFormat.count(count))건" : "아직 없음"
         case .operations:
             return count > 0 ? "보이는 공지 \(count)개" : "보이는 공지 없음"
+        case .beta:
+            return count > 0 ? "테스터 \(count)명" : BetaProgramStore.shared.diagnosis().stage.title
         case .feedback:
             // 안 읽은 수는 뱃지가 말한다 — 여기서 또 적으면 같은 사실이 한 줄에 두 번 있다.
             return "\(count)건"
@@ -587,6 +592,8 @@ struct SectionMetrics {
             return "앱이 필요해지는 때 · 누구에게 · 무엇을 보여 줄까 · 앞으로 12개월"
         case .competitors:
             return "경쟁 앱이 2주 동안 바꾼 것 · 업데이트 · 가격 · 평점 · 설명"
+        case .beta:
+            return BetaProgramStore.shared.diagnosis().headline
         case .operations:
             let live = count(section, project: nil)
             return (live > 0 ? "보이는 공지 \(live)개 · " : "") + "공지 · 킬스위치 · 할인 일정 — 앱을 새로 내지 않고 사용자에게"

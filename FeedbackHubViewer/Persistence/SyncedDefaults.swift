@@ -57,6 +57,8 @@ enum SyncedDefaults {
         InterviewContacts.defaultsKey: nil,
         // App Store 에 없어도 추적하라고 한 앱 — 마지막 쓰기.
         FeedbackStore.trackedAnywayKey: nil,
+        // 베타 테스터 준비 체크리스트 — 뗄 수 있어 마지막 쓰기가 이긴다.
+        BetaProgramStore.doneKey: nil,
     ]
 
     /// `@AppStorage` 로 바로 쓰는 키 — 화면이 `SyncedDefaults.set` 을 부르지 않으니

@@ -49,6 +49,9 @@ final class FeedbackStore: ObservableObject {
         /// 스토어에 남긴 목소리는 나란히 봐야 한다. 허브가 아니라 App Store Connect 를
         /// 읽고, 여기서는 쓰기도 한다(`AppStoreConnect+Reviews.swift`).
         case reviews = "리뷰"
+        /// 베타 테스터 프로그램 — 기획 단계 · 준비 체크리스트 · 앱마다 TestFlight 테스터 · 보고율(`BetaProgramView`).
+        /// 처음부터 모든 앱을 한 화면에 둔다(운영처럼).
+        case beta = "베타 테스터"
         case stats = "통계"
         /// 새 버전이 멀쩡한가 — 초록 · 노랑 · 빨강 판정(`ReleaseHealth`).
         case release = "릴리즈"
@@ -128,12 +131,12 @@ final class FeedbackStore: ObservableObject {
                 #endif
         }
         /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
-        var usesAppList: Bool { self != .inbox && self != .news && self != .operations }
+        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .beta }
         /// 기능 목록에서 이 칸이 놓이는 무리.
         var group: Group {
             switch self {
             case .inbox, .news: .today
-            case .feedback, .reviews: .voice
+            case .feedback, .reviews, .beta: .voice
             case .crashes, .release, .tended, .qa: .quality
             case .stats, .acquisition, .keywords, .charts, .storeAnalytics: .growth
             case .purchases, .giftCodes: .revenue
@@ -205,6 +208,7 @@ final class FeedbackStore: ObservableObject {
             case .experience: return "sparkles"
             case .supporters: return "heart.text.square"
             case .operations: return "antenna.radiowaves.left.and.right"
+            case .beta: return "testtube.2"
             }
         }
     }

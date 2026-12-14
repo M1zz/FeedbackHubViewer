@@ -1,0 +1,88 @@
+//
+//  BetaProgramStore.swift
+//  FeedbackHubViewer
+//
+//  베타 테스터 칸의 가게 — App Store Connect 에서 TestFlight 상태를 읽고, 준비 체크리스트를 기기 사이에 맞춘다.
+//  읽은 것은 디스크에 남기지 않는다. 칸을 열 때 10분이 지났으면 다시 읽는다.
+//
+
+import Foundation
+import Combine
+
+@MainActor
+final class BetaProgramStore: ObservableObject {
+    static let shared = BetaProgramStore()
+
+    /// 체크한 준비 항목 — iCloud 키 · 값 저장소로 기기 사이에 맞춘다(마지막 쓰기가 이긴다, 뗄 수 있어서).
+    nonisolated static let doneKey = "beta-prep-done"
+
+    @Published private(set) var apps: [BetaAppStatus] = []
+    @Published private(set) var isLoading = false
+    @Published private(set) var loadedAt: Date?
+    @Published var lastError: String?
+    @Published private(set) var done: Set<String>
+
+    private var syncObserver: NSObjectProtocol?
+
+    private init() {
+        done = Set(UserDefaults.standard.stringArray(forKey: Self.doneKey) ?? [])
+        syncObserver = NotificationCenter.default.addObserver(forName: SyncedDefaults.changed, object: nil, queue: .main) { [weak self] note in
+            guard (note.userInfo?["keys"] as? [String])?.contains(Self.doneKey) ?? true else { return }
+            MainActor.assumeIsolated {
+                self?.done = Set(UserDefaults.standard.stringArray(forKey: Self.doneKey) ?? [])
+            }
+        }
+    }
+
+    func toggle(_ item: BetaPrepItem) {
+        if done.contains(item.rawValue) { done.remove(item.rawValue) } else { done.insert(item.rawValue) }
+        SyncedDefaults.set(Array(done).sorted(), forKey: Self.doneKey)
+    }
+
+    func diagnosis(now: Date = Date()) -> BetaProgramDiagnosis {
+        BetaProgramDiagnosis.make(apps: apps, done: done, now: now)
+    }
+
+    /// 열 때마다 부른다 — 10분 안에 읽었으면 그대로.
+    func loadIfStale(connect: AppStoreConnectStore) async {
+        if let loadedAt, Date().timeIntervalSince(loadedAt) < 600 { return }
+        await load(connect: connect)
+    }
+
+    func load(connect: AppStoreConnectStore) async {
+        guard let client = connect.client, !isLoading else {
+            if connect.client == nil { lastError = "App Store Connect 키를 넣으면 TestFlight 그룹 · 피드백을 읽습니다" }
+            return
+        }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let byApp = try await client.betaGroups()
+            let since = Date().addingTimeInterval(-2 * BetaProgram.cycleLength)
+            var result: [BetaAppStatus] = []
+            for (bundleID, entry) in byApp {
+                var status = BetaAppStatus(bundleID: bundleID, appID: entry.appID, name: entry.appName, groups: entry.groups)
+                // 내부 그룹만 있는 앱은 프로그램 밖 — 더 묻지 않는다.
+                if status.hasProgram {
+                    do {
+                        for index in status.groups.indices where !status.groups[index].isInternal {
+                            let counts = try await client.betaTesterCounts(groupID: status.groups[index].id)
+                            status.groups[index].testers = counts.all
+                            status.groups[index].emailTesters = counts.email
+                        }
+                        status.latestBuild = try await client.latestBuild(appID: entry.appID)
+                        status.feedback = try await client.betaFeedback(appID: entry.appID, since: since)
+                    } catch {
+                        status.problem = error.localizedDescription
+                    }
+                }
+                result.append(status)
+            }
+            apps = result.sorted { $0.name < $1.name }
+            loadedAt = Date()
+            lastError = nil
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+}

@@ -59,6 +59,7 @@ struct SectionRefresh {
         case .experience: "앱 소개 다시 읽기"
         case .supporters: "후원 건수 새로고침"
         case .operations: "운영 새로고침"
+        case .beta: "TestFlight 다시 읽기"
         }
     }
 
@@ -88,6 +89,7 @@ struct SectionRefresh {
         case .experience: "app-portfolio 의 앱 소개 · vision"
         case .supporters: "App Store Connect 최근 판매(팁 건수) · 상품. 이름은 허브에 적은 것(iCloud)"
         case .operations: "공지 · 킬스위치(iCloud) · 할인 일정(LeeoKit sale.json)"
+        case .beta: "TestFlight 그룹 · 테스터 수 · 최근 빌드 · 피드백(App Store Connect)"
         }
     }
 
@@ -126,6 +128,8 @@ struct SectionRefresh {
             return false
         case .operations:
             return OperationsCenter.shared.isLoading
+        case .beta:
+            return BetaProgramStore.shared.isLoading
         case .design, .marketing, .experience:
             return PortfolioStore.shared.isLoading && section == .experience
         }
@@ -228,6 +232,8 @@ struct SectionRefresh {
             }
         case .operations:
             await OperationsCenter.shared.load(apps: SectionMetrics.keywordProjects(store))
+        case .beta:
+            await BetaProgramStore.shared.load(connect: connect)
         }
     }
 }

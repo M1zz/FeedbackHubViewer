@@ -1,0 +1,312 @@
+//
+//  BetaProgram.swift
+//  FeedbackHubViewer
+//
+//  베타 테스터 프로그램 — 기획과 진행 상황을 한 곳에서.
+//
+//  운영 규칙(공개 페이지 https://m1zz.github.io/portfolio-github-pages/beta/, LeeoKit `LeeoBeta`):
+//    · 2주 배포 주기마다 TestFlight 빌드 → "테스트할 내용" 에 과제 1개 → 테스터가 스크린샷 피드백.
+//    · 두 주기 연속 보고가 없으면 쉬는 중(그룹에서 뺌), 3주기 연속이면 핵심 테스터(이메일 초대),
+//      6주기면 졸업(App Store 버전 평생 이용권 오퍼 코드), 졸업자 중 원하는 사람은 앰배서더.
+//    · App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
+//
+//  화면은 판정 먼저(`BetaProgramDiagnosis`), 숫자는 뒤에, 원본(피드백 목록)은 접는다.
+//
+
+import Foundation
+
+// MARK: - App Store Connect 에서 읽는 것
+
+struct BetaGroupInfo: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let isInternal: Bool
+    let publicLinkEnabled: Bool
+    let publicLink: URL?
+    let publicLinkLimit: Int?
+    let created: Date?
+    var testers: Int
+    var emailTesters: Int
+
+    /// 공개 링크로 받는 외부 그룹 — "테스터".
+    var isPublicTesters: Bool { !isInternal && publicLinkEnabled }
+    /// 이메일로만 받는 외부 그룹 — "핵심 테스터".
+    var isCoreTesters: Bool { !isInternal && !publicLinkEnabled }
+}
+
+struct BetaFeedbackItem: Identifiable, Hashable {
+    enum Kind: String { case screenshot = "스크린샷", crash = "크래시" }
+    let id: String
+    let kind: Kind
+    let date: Date
+    let email: String?
+    let comment: String?
+    let device: String?
+}
+
+struct BetaBuildInfo: Hashable {
+    let build: String
+    let uploaded: Date
+    let expires: Date?
+    let expired: Bool
+}
+
+/// 한 앱의 베타 상태.
+struct BetaAppStatus: Identifiable {
+    let bundleID: String
+    let appID: String
+    let name: String
+    var groups: [BetaGroupInfo]
+    var latestBuild: BetaBuildInfo?
+    /// 최근 두 주기(28일)의 피드백.
+    var feedback: [BetaFeedbackItem] = []
+    /// 테스터 · 피드백을 읽다 실패했으면 그 말.
+    var problem: String?
+
+    var id: String { bundleID }
+    var externalGroups: [BetaGroupInfo] { groups.filter { !$0.isInternal } }
+    var publicGroup: BetaGroupInfo? { groups.first(where: \.isPublicTesters) }
+    var coreGroup: BetaGroupInfo? { groups.first(where: \.isCoreTesters) }
+    var testers: Int { externalGroups.reduce(0) { $0 + $1.testers } }
+    var hasProgram: Bool { !externalGroups.isEmpty }
+
+    /// 프로그램을 시작한 때 — 가장 먼저 만든 외부 그룹.
+    var started: Date? { externalGroups.compactMap(\.created).min() }
+
+    /// 시작하고 몇 번째 주기인가(1부터).
+    func cycle(now: Date) -> Int? {
+        guard let started else { return nil }
+        return Int(now.timeIntervalSince(started) / BetaProgram.cycleLength) + 1
+    }
+
+    func feedback(cycleAgo: Int, now: Date) -> [BetaFeedbackItem] {
+        let end = now.addingTimeInterval(-Double(cycleAgo) * BetaProgram.cycleLength)
+        let start = end.addingTimeInterval(-BetaProgram.cycleLength)
+        return feedback.filter { $0.date > start && $0.date <= end }
+    }
+
+    /// 보고한 사람 수. 공개 링크 테스터는 이메일이 없을 수 있어 그때는 보고 건수로 센다.
+    static func reporters(_ items: [BetaFeedbackItem]) -> Int {
+        let emails = Set(items.compactMap { $0.email?.lowercased() }.filter { !$0.isEmpty })
+        return emails.isEmpty ? items.count : emails.count
+    }
+
+    /// 이번 주기 보고율(0…1). 테스터가 없으면 nil.
+    func reportRate(now: Date) -> Double? {
+        guard testers > 0 else { return nil }
+        return min(1, Double(Self.reporters(feedback(cycleAgo: 0, now: now))) / Double(testers))
+    }
+
+    /// 이번 주기에 TestFlight 빌드를 올렸는가.
+    func hasBuildThisCycle(now: Date) -> Bool {
+        guard let build = latestBuild, !build.expired else { return false }
+        return now.timeIntervalSince(build.uploaded) < BetaProgram.cycleLength
+    }
+}
+
+// MARK: - 규칙
+
+enum BetaProgram {
+    static let cycleLength: TimeInterval = 14 * 86_400
+    /// 이 아래면 과제가 무겁다.
+    static let healthyRate = 0.6
+    static let coreCycles = 3
+    static let graduationCycles = 6
+    /// 처음 받는 인원 상한.
+    static let startingSeats = 20
+    static let rulesURL = URL(string: "https://m1zz.github.io/portfolio-github-pages/beta/")!
+
+    /// 단계 — 기획 문서의 순서 그대로.
+    enum Stage: Int, CaseIterable, Comparable {
+        case preparing, pilot, expanding, graduating, ambassadors
+
+        var title: String {
+            switch self {
+            case .preparing: "준비"
+            case .pilot: "시범 운영"
+            case .expanding: "다른 앱으로 넓히기"
+            case .graduating: "첫 졸업"
+            case .ambassadors: "앰배서더"
+            }
+        }
+        var goal: String {
+            switch self {
+            case .preparing: "규칙 · 그룹 · 앱 안 모집 줄을 갖춘다"
+            case .pilot: "앱 하나, 10~20명으로 2주기를 돌려 보고율을 본다"
+            case .expanding: "보고율이 60% 이상이면 다른 앱에도 공개 링크를 연다"
+            case .graduating: "6주기를 함께한 테스터에게 평생 이용권 오퍼 코드를 보낸다"
+            case .ambassadors: "졸업자 중 원하는 사람이 새 테스터를 돕는다(할당량 없음)"
+            }
+        }
+        static func < (a: Stage, b: Stage) -> Bool { a.rawValue < b.rawValue }
+    }
+}
+
+// MARK: - 내가 준비할 것 (체크리스트)
+
+/// 준비할 것. 앱 쪽에서 확인되는 것은 저절로 체크된다(`autoDone`), 나머지는 내가 누른다.
+enum BetaPrepItem: String, CaseIterable, Identifiable {
+    case rulesPage, pilotApp, betaReviewInfo, externalGroup, community, leeoKitLink,
+         firstBuild, offerCodes, coreGroup, ambassadorOpen
+
+    var id: String { rawValue }
+
+    var stage: BetaProgram.Stage {
+        switch self {
+        case .rulesPage, .pilotApp, .betaReviewInfo, .externalGroup, .community, .leeoKitLink: .preparing
+        case .firstBuild: .pilot
+        case .coreGroup: .expanding
+        case .offerCodes: .graduating
+        case .ambassadorOpen: .ambassadors
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .rulesPage: "운영 규칙 페이지 공개"
+        case .pilotApp: "시범 앱 하나 고르기"
+        case .betaReviewInfo: "TestFlight 테스트 정보 채우기"
+        case .externalGroup: "외부 그룹 \"테스터\" + 공개 링크"
+        case .community: "소통 창구 하나 만들기"
+        case .leeoKitLink: "앱에 모집 줄 켜기 (LeeoKit)"
+        case .firstBuild: "첫 TestFlight 빌드 + 과제 1개"
+        case .coreGroup: "\"핵심 테스터\" 그룹(이메일 초대)"
+        case .offerCodes: "졸업 보상 오퍼 코드 준비"
+        case .ambassadorOpen: "앰배서더 단계 열기"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .rulesPage: "m1zz.github.io/portfolio-github-pages/beta — 한국어 · 영어"
+        case .pilotApp: "피드백이 자주 오고 2주마다 배포하는 앱. 처음엔 하나만"
+        case .betaReviewInfo: "App Store Connect → TestFlight → 테스트 정보: 베타 앱 설명 · 피드백 이메일 · 연락처 · 개인정보 URL(외부 테스트 심사에 필요)"
+        case .externalGroup: "외부 그룹을 만들고 공개 링크를 켠다. 인원 상한 \(BetaProgram.startingSeats)명, 필요하면 기기 · OS 조건"
+        case .community: "Discord 같은 곳 하나 — 모든 앱의 테스터를 한곳에. 링크는 첫 빌드의 \"테스트할 내용\" 에"
+        case .leeoKitLink: "LeeoKit v3.74(PR #42) 머지 · 태그 → 앱 계약에 beta = LeeoBetaConfig(testFlightURL: 공개 링크)"
+        case .firstBuild: "외부 그룹에 빌드를 넣고(첫 빌드는 베타 심사, 보통 하루) \"테스트할 내용\" 맨 위에 과제 하나"
+        case .coreGroup: "3주기 연속 보고한 사람을 이메일로 다시 초대 — 공개 링크 테스터는 익명이라 연락이 안 된다"
+        case .offerCodes: "Pro 평생 상품에 오퍼 코드. 허브 선물 코드 칸의 묶음을 써도 된다"
+        case .ambassadorOpen: "졸업자에게 묻기만 한다. 리뷰 · 별점은 절대 부탁하지 않는다"
+        }
+    }
+
+    /// 앱 쪽 자료로 확인되면 true. 확인할 수 없는 것은 nil(내가 누른다).
+    func autoDone(_ apps: [BetaAppStatus], now: Date) -> Bool? {
+        switch self {
+        case .rulesPage: return true
+        case .externalGroup: return apps.contains { $0.publicGroup != nil }
+        case .firstBuild: return apps.contains { $0.hasProgram && $0.hasBuildThisCycle(now: now) }
+        case .coreGroup: return apps.contains { $0.coreGroup != nil }
+        case .pilotApp, .betaReviewInfo, .community, .leeoKitLink, .offerCodes, .ambassadorOpen: return nil
+        }
+    }
+}
+
+// MARK: - 판정
+
+/// 한 줄 판정 + 다음 할 일. 숫자는 그 뒤.
+struct BetaProgramDiagnosis {
+    enum Tone { case good, warn, bad, neutral }
+
+    struct AppVerdict: Identifiable {
+        let app: BetaAppStatus
+        let tone: Tone
+        let line: String
+        let todo: String?
+        var id: String { app.id }
+    }
+
+    let stage: BetaProgram.Stage
+    let headline: String
+    let next: String
+    let tone: Tone
+    let apps: [AppVerdict]
+
+    static func make(apps all: [BetaAppStatus], done: Set<String>, now: Date) -> BetaProgramDiagnosis {
+        let running = all.filter(\.hasProgram)
+        let verdicts = running.map { verdict($0, now: now) }
+            .sorted { order($0.tone) == order($1.tone) ? $0.app.name < $1.app.name : order($0.tone) < order($1.tone) }
+
+        func isDone(_ item: BetaPrepItem) -> Bool { item.autoDone(all, now: now) ?? done.contains(item.rawValue) }
+        let firstOpen = BetaPrepItem.allCases.first { !isDone($0) }
+        let maxCycle = running.compactMap { $0.cycle(now: now) }.max() ?? 0
+
+        let stage: BetaProgram.Stage
+        if running.isEmpty {
+            stage = .preparing
+        } else if done.contains(BetaPrepItem.ambassadorOpen.rawValue) {
+            stage = .ambassadors
+        } else if maxCycle >= BetaProgram.graduationCycles {
+            stage = .graduating
+        } else if running.count > 1 {
+            stage = .expanding
+        } else {
+            stage = .pilot
+        }
+
+        let testers = running.reduce(0) { $0 + $1.testers }
+        let headline: String
+        let tone: Tone
+        switch stage {
+        case .preparing:
+            let left = BetaPrepItem.allCases.filter { $0.stage == .preparing && !isDone($0) }.count
+            headline = left == 0 ? "준비 끝 — 첫 외부 그룹이 생기면 시범 운영으로 넘어갑니다"
+                                 : "준비 중 — 남은 준비 \(left)개"
+            tone = .neutral
+        default:
+            let bad = verdicts.filter { $0.tone == .bad }.count
+            let warn = verdicts.filter { $0.tone == .warn }.count
+            headline = "\(stage.title) · 앱 \(running.count)개 · 테스터 \(testers)명 · " +
+                (bad > 0 ? "손볼 앱 \(bad)개" : warn > 0 ? "볼 앱 \(warn)개" : "모두 잘 돌아감")
+            tone = bad > 0 ? .bad : warn > 0 ? .warn : .good
+        }
+
+        let next: String
+        if let urgent = verdicts.first(where: { $0.tone == .bad || $0.tone == .warn }), let todo = urgent.todo {
+            next = "\(urgent.app.name): \(todo)"
+        } else if let firstOpen, firstOpen.stage <= max(stage, .pilot) {
+            next = firstOpen.title + " — " + firstOpen.detail
+        } else {
+            switch stage {
+            case .preparing: next = "시범 앱에 외부 그룹을 만들고 공개 링크를 켜세요"
+            case .pilot: next = maxCycle >= 2 ? "2주기를 넘겼습니다 — 보고율이 60% 이상이면 다른 앱으로 넓히세요"
+                                              : "다음 빌드의 \"테스트할 내용\" 맨 위에 지난번 고친 것과 새 과제를 적으세요"
+            case .expanding: next = "주기마다 보고 없는 테스터를 쉬는 중으로, 3주기 연속 보고자는 핵심 테스터로"
+            case .graduating: next = "6주기를 함께한 테스터에게 평생 이용권 오퍼 코드를 보내세요"
+            case .ambassadors: next = "졸업자에게 앰배서더를 원하는지 물어보세요 — 의무 없이"
+            }
+        }
+        return BetaProgramDiagnosis(stage: stage, headline: headline, next: next, tone: tone, apps: verdicts)
+    }
+
+    static func verdict(_ app: BetaAppStatus, now: Date) -> AppVerdict {
+        let cycle = app.cycle(now: now) ?? 1
+        if let problem = app.problem {
+            return AppVerdict(app: app, tone: .warn, line: "읽지 못함 — \(problem)", todo: nil)
+        }
+        if app.publicGroup == nil && app.coreGroup != nil && app.testers == 0 {
+            return AppVerdict(app: app, tone: .bad, line: "외부 그룹은 있지만 공개 링크가 꺼져 있고 테스터가 없음",
+                              todo: "공개 링크를 켜고 앱 계약의 beta 에 넣기")
+        }
+        if app.testers == 0 {
+            return AppVerdict(app: app, tone: .bad, line: "테스터 0명",
+                              todo: "앱 계약의 beta 에 공개 링크를 넣어 모집 줄 켜기")
+        }
+        if !app.hasBuildThisCycle(now: now) {
+            return AppVerdict(app: app, tone: .bad, line: "이번 주기에 TestFlight 빌드가 없음 · \(cycle)주기째",
+                              todo: "빌드를 외부 그룹에 넣고 \"테스트할 내용\" 에 과제 적기")
+        }
+        let rate = app.reportRate(now: now) ?? 0
+        let percent = Int((rate * 100).rounded())
+        if cycle >= 2 && rate < BetaProgram.healthyRate {
+            return AppVerdict(app: app, tone: .warn, line: "이번 주기 보고율 \(percent)% — 과제가 무겁거나 안내가 안 닿음",
+                              todo: "과제를 더 작게, \"문제 없었어요\" 한 줄도 된다고 적기")
+        }
+        return AppVerdict(app: app, tone: .good, line: "\(cycle)주기째 · 테스터 \(app.testers)명 · 이번 주기 보고율 \(percent)%", todo: nil)
+    }
+
+    private static func order(_ tone: Tone) -> Int {
+        switch tone { case .bad: 0; case .warn: 1; case .neutral: 2; case .good: 3 }
+    }
+}
