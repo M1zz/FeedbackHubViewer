@@ -111,6 +111,17 @@ struct AppQuality: Identifiable {
             }
         }
 
+        /// 크래시 · MetricKit 기록의 기기 모델명("iPad15,7" · "iPhone17,2" · "Mac14,2")으로. 모르면 nil.
+        static func fromDevice(_ deviceType: String) -> String? {
+            if deviceType.hasPrefix("iPad") { return "iPadOS" }
+            if deviceType.hasPrefix("iPhone") || deviceType.hasPrefix("iPod") { return "iOS" }
+            if deviceType.hasPrefix("Mac") { return "macOS" }
+            if deviceType.hasPrefix("Watch") { return "watchOS" }
+            if deviceType.hasPrefix("RealityDevice") { return "visionOS" }
+            if deviceType.hasPrefix("AppleTV") { return "tvOS" }
+            return nil
+        }
+
         /// 이 플랫폼 앱을 만드는 바이너리의 플랫폼 — 아이패드는 아이폰과 같은 바이너리라 iOS 결과로 잰다.
         static func binary(of platform: String) -> String {
             platform == "iPadOS" ? "iOS" : platform
@@ -363,7 +374,10 @@ struct AppQuality: Identifiable {
         switch dimension {
         case .stability:
             guard let stability = input.stability else {
-                return pending(dimension, value: "사용 기록 안 옴", hint: "앱이 사용 이벤트를 보내면 잽니다")
+                let hint = input.platform == "iPadOS" && input.platformCount > 1
+                    ? "아이패드는 LeeoKit 3.76.0 이상을 넣은 버전부터 따로 셉니다"
+                    : "앱이 사용 이벤트를 보내면 잽니다"
+                return pending(dimension, value: "사용 기록 안 옴", hint: hint)
             }
             guard stability.installs >= stability.minInstalls else {
                 return pending(dimension, value: "설치 \(stability.installs)대",
