@@ -138,6 +138,8 @@ struct FeedbackHubViewerApp: App {
                     if KeywordCensus.isRequested { await KeywordCensus.run(store: store, keywords: keywords, charts: charts) }
                     // 1개월 보상 묶음 채우기를 한 번 돌린다(샌드박스 코드): -RewardCodeTrial '<번들>#<월 구독 상품>'.
                     if let key = RewardCodeTrial.requestedKey { await RewardCodeTrial.run(key, connect: purchases) }
+                    // App Store 버전의 새로운 기능을 언어마다 채운다: -StoreNotesPush YES — `StoreNotesPush` 참고.
+                    if StoreNotesPush.isRequested { await StoreNotesPush.run(connect: purchases) }
                     #endif
                 }
                 // 그리고 그 뒤로도. 위의 목록은 캐시가 그려진 순간의 것이고,
