@@ -136,6 +136,8 @@ struct FeedbackHubViewerApp: App {
                     }
                     // 다시 짤 키워드 앱과 맡길 글을 화면 없이 뽑는다: -KeywordCensus YES — `KeywordCensus` 참고.
                     if KeywordCensus.isRequested { await KeywordCensus.run(store: store, keywords: keywords, charts: charts) }
+                    // 1개월 보상 묶음 채우기를 한 번 돌린다(샌드박스 코드): -RewardCodeTrial '<번들>#<월 구독 상품>'.
+                    if let key = RewardCodeTrial.requestedKey { await RewardCodeTrial.run(key, connect: purchases) }
                     #endif
                 }
                 // 그리고 그 뒤로도. 위의 목록은 캐시가 그려진 순간의 것이고,
