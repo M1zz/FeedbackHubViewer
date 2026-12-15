@@ -174,8 +174,9 @@ extension FeedbackStore {
         // many *days* the hub has seen, not how many events.
         let axis = UsageRollups.recentDayKeys(31, calendar: calendar)
         let activeAxis = axis
-        let weekKeys = Set(UsageRollups.windowKeys(days: 7, calendar: calendar))
-        let previousWeekKeys = Set(UsageRollups.windowKeys(days: 7, endingDaysAgo: 7,
+        // 끝난 7일(어제까지)과 그 앞 7일. 오늘을 넣으면 덜 찬 창을 꽉 찬 창과 견준다.
+        let weekKeys = Set(UsageRollups.windowKeys(days: 7, endingDaysAgo: 1, calendar: calendar))
+        let previousWeekKeys = Set(UsageRollups.windowKeys(days: 7, endingDaysAgo: 8,
                                                            calendar: calendar))
         // 어제·그제. 오늘을 빼는 이유는 `Traffic.eventsYesterday`에 적어 두었다.
         // DAU가 어느 날인지는 통계 카드와 같은 정의(`ActiveUsers.Span.day`)를 읽는다 —

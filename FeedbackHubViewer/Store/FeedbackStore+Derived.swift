@@ -44,6 +44,8 @@ extension FeedbackStore {
         var availableVersions: [String]?
 
         var trafficByProject: [String: Traffic]?
+        /// 이동 창 활성 선(`rollingActive`). 키는 "앱|창".
+        var rollingActive: [String: [DayCount]] = [:]
         var overallTraffic: Traffic?
         var crashingProjects: [(key: String, displayName: String, total: Int, last7Days: Int)]?
 

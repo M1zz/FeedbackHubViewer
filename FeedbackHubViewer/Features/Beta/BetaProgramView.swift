@@ -124,7 +124,7 @@ struct BetaProgramView: View {
                         } label: {
                             Label("이 앱 베타 자세히 보기", systemImage: "arrow.right.circle")
                         }
-                        .buttonStyle(.link)
+                        .buttonStyle(.borderless)
                     }
                     .padding(.vertical, 10)
                     Divider()
