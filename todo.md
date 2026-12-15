@@ -1345,5 +1345,8 @@
 - [x] 구독 요금제 선물 2단계: 허브가 연 구독 "1년 무료"(LeeoKit Gift 1Y) 묶음을 채움. 클립키보드 Pro 연 구독 샌드박스 100장 확인
 - [x] 구독 요금제 선물 3단계: 클립키보드 선물 상품 4개 + Spec moreGifts + LeeoKit 3.79.0 (ee5940ad)
 - [ ] 클립키보드 다음 버전 심사 때 선물 상품 4개 같이 제출, 운영 묶음 채우기
-- [ ] 구독 요금제 선물 4단계: 나머지 앱 선물 상품 ASC 생성 (app-portfolio/scripts/asc-sub-gifts.py, 표 sub-gifts.json, 허브 묶음은 scripts/gen-sub-gift-pools.py)
-- [ ] 앱마다 Spec moreGifts 에 구독 선물 추가 + LeeoKit 3.79.0, 배포 때 선물 상품 같이 심사
+- [x] 구독 요금제 선물 4단계: 나머지 앱 선물 상품 ASC 생성 (app-portfolio/scripts/asc-sub-gifts.py, 표 sub-gifts.json, 허브 묶음은 scripts/gen-sub-gift-pools.py)
+- [x] 구독 선물 상품 111개 ASC 생성 (모두 제출 준비 완료)
+- [x] 지금 탭: 앱 한 줄 표 + 낮은 요약 카드 (48fd4af)
+- [x] LeeoKit 3.80.0: 업데이트 팝업 없앰, 설정의 한 줄로 (클립키보드 적용)
+- [ ] 앱마다 Spec moreGifts 에 구독 선물 추가 + LeeoKit 3.80.0, 배포 때 선물 상품 같이 심사
