@@ -25,6 +25,8 @@ extension AppStoreConnect {
         let productID: String
         let codes: [String]
         let expires: Date
+        /// 구독 오퍼 코드면 그 오퍼 — "기존 오퍼" · "새 오퍼" 와 Apple 이 받은 자격(예: NEW,EXPIRED,EXISTING).
+        var offer: String? = nil
     }
 
     enum OfferCodeFailure: LocalizedError {

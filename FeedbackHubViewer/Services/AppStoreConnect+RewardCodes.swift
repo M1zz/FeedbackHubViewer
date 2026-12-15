@@ -21,9 +21,9 @@ import Foundation
 
 extension AppStoreConnect {
 
-    /// 허브가 만든 보상 오퍼 코드의 이름 — 다음에 이 이름으로 다시 찾는다. 바꾸지 않는다.
+    /// 허브가 만든 보상 오퍼 코드 이름의 앞부분 — 다음에 이 앞부분으로 다시 찾는다. 바꾸지 않는다.
     static let rewardOfferName = "LeeoKit Reward 1M"
-    /// 연 구독 "1년 무료" 선물 오퍼 코드의 이름. 바꾸지 않는다.
+    /// 연 구독 "1년 무료" 선물 오퍼 코드 이름의 앞부분. 바꾸지 않는다.
     static let yearGiftOfferName = "LeeoKit Gift 1Y"
 
     /// 기간마다 오퍼 코드 이름 — 1개월은 보상과 선물이 같은 오퍼를 쓴다.
@@ -50,7 +50,7 @@ extension AppStoreConnect {
     func makeRewardCodes(appID: String, productID: String, count: Int, sandbox: Bool,
                          duration: String = "ONE_MONTH") async throws -> GiftCodeBatch {
         let subscriptionID = try await subscription(appID: appID, productID: productID)
-        let offerID = try await rewardOffer(subscriptionID: subscriptionID, duration: duration)
+        let (offerID, offer) = try await rewardOffer(subscriptionID: subscriptionID, productID: productID, duration: duration)
 
         let expires = Calendar(identifier: .gregorian)
             .date(byAdding: .day, value: Self.giftCodeLifetimeDays, to: Date()) ?? Date()
@@ -78,7 +78,7 @@ extension AppStoreConnect {
             if status == 404 { continue }
             try check(data, status)
             let codes = GiftCodePool.parseCodes(String(decoding: data, as: UTF8.self))
-            if !codes.isEmpty { return GiftCodeBatch(productID: productID, codes: codes, expires: expires) }
+            if !codes.isEmpty { return GiftCodeBatch(productID: productID, codes: codes, expires: expires, offer: offer) }
         }
         throw OfferCodeFailure.valuesNotReady
     }
@@ -100,14 +100,19 @@ extension AppStoreConnect {
     }
 
     /// 기간에 맞는 오퍼 코드("LeeoKit Reward 1M" · "LeeoKit Gift 1Y") id — 있으면 그것, 없으면 그 기간 무료로 만든다.
-    private func rewardOffer(subscriptionID id: String, duration: String) async throws -> String {
-        let name = Self.subscriptionOfferName(duration: duration)
+    /// 돌려주는 `offer` 는 명령줄 기록용 — "기존 오퍼 [자격]" · "새 오퍼 [자격]".
+    /// Apple 은 오퍼 이름이 앱 안에서 하나뿐이어야 해서(409 "Name is not unique"), 새로 만드는 오퍼는
+    /// 상품 끝을 붙인다("LeeoKit Reward 1M · pro.monthly"). 찾을 때는 이름 앞부분으로 — 예전 이름도 그대로 쓴다.
+    private func rewardOffer(subscriptionID id: String, productID: String,
+                             duration: String) async throws -> (id: String, offer: String) {
+        let base = Self.subscriptionOfferName(duration: duration)
+        let name = "\(base) · \(productID.split(separator: ".").suffix(2).joined(separator: "."))"
         let existing = try await list("v1/subscriptions/\(id)/offerCodes", [
-            "fields[subscriptionOfferCodes]": "name,active",
+            "fields[subscriptionOfferCodes]": "name,active,customerEligibilities",
             "limit": "200"
         ])
-        if let found = existing.data.first(where: { $0.string("name") == name && $0.bool("active") != false }) {
-            return found.id
+        if let found = existing.data.first(where: { $0.string("name")?.hasPrefix(base) == true && $0.bool("active") != false }) {
+            return (found.id, "기존 오퍼 [\((found.strings("customerEligibilities") ?? []).joined(separator: ","))]")
         }
 
         let availability = try await single("v1/subscriptions/\(id)/subscriptionAvailability")
@@ -118,12 +123,14 @@ extension AppStoreConnect {
         // 새 · 만료 · 지금 구독 중인 사람 모두 받게(사용자 기본값) 먼저 해 보고, Apple 이 무료 기간 오퍼에
         // EXISTING 을 받지 않으면(검증 오류 409 · 422) 새 · 만료만으로 다시. 1개월 · 1년 모두 같은 길이다.
         do {
-            return try await createRewardOffer(subscriptionID: id, territories: territories,
-                                               eligibilities: ["NEW", "EXPIRED", "EXISTING"], name: name, duration: duration)
+            let made = try await createRewardOffer(subscriptionID: id, territories: territories,
+                                                   eligibilities: ["NEW", "EXPIRED", "EXISTING"], name: name, duration: duration)
+            return (made, "새 오퍼 [NEW,EXPIRED,EXISTING]")
         } catch Failure.http(let status, let message) where status == 409 || status == 422 {
             print("⚠️ [RewardCodes] \(name): 기존 구독자 자격이 거절돼 새 · 만료만으로 만든다 — \(message ?? "")")
-            return try await createRewardOffer(subscriptionID: id, territories: territories,
-                                               eligibilities: ["NEW", "EXPIRED"], name: name, duration: duration)
+            let made = try await createRewardOffer(subscriptionID: id, territories: territories,
+                                                   eligibilities: ["NEW", "EXPIRED"], name: name, duration: duration)
+            return (made, "새 오퍼 [NEW,EXPIRED] — EXISTING 거절(\(status))")
         }
     }
 

@@ -1355,3 +1355,4 @@
 - [x] 채택 보상을 월 구독이 있는 모든 앱(33개)에 연다 (사용자 결정 12-15): `rewardPools` 는 이제 `monthGiftPools` 그대로, 보상 · 1개월 선물은 한 묶음. Plus · Pro 둘 다 있으면 Plus(5개) 먼저, Pro(10개)
 - [ ] 앱 쪽은 Spec 칸이 필요 없다(지갑 · 묶음 열쇠 · appStoreID 는 허브가 적음). 다만 LeeoKit 3.74.2 아래면 "Pro 1개월" · 한 달 뒤 월 구독 안내가 안 보인다 — 올릴 앱 23개: 무지개 공방(3.60) · 달빛 · 달빛 오락실 · StickyPresenterRemote · tetratint(3.69) · 벅뚜벅뚜 · 퇴사각(3.71) · 걱정주차장 · 그사이에 · 말문 · 밑줄 · 실수100 · 아이일정 · 여울(+Mac) · 오늘의 주접 · 이어생각 · 조물조물 · 질문노트 · 초견 · 펀칭 · 하늘색 · 한땀 · 햇빛바라기(3.72) · StickyPresenter(3.73.3)
 - [ ] 새로 열린 21개 앱의 보상 묶음은 아직 비었을 수 있다 — 허브 선물 코드 칸에서 "1개월 보상 · 선물" 채우기 (채택할 때 빈 묶음은 경고로 보인다)
+- [x] 화면 없이 채우기: `FeedbackHubViewer --fill-gift-codes [1m|1y|all]` — 카드와 같은 `fillFromStore` 를 묶음마다, 한 줄씩(남음 · 만든 장 · 기존/새 오퍼와 받은 자격 · 실패 이유) 표준 오류로 찍고 끝낸다(`GiftCodePool+CommandLine.swift`). 예전 `-autoFillGiftPool` 은 이것으로 바꿈

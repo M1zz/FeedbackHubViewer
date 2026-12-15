@@ -57,6 +57,8 @@ final class GiftCodePool: ObservableObject {
     @Published private(set) var statuses: [String: GiftPoolStatus] = [:]
     @Published private(set) var working: Set<String> = []
     @Published var lastError: [String: String] = [:]
+    /// 마지막 `fillFromStore` 가 한 일 한 줄(만든 장 수 · 오퍼) — `--fill-gift-codes` 기록용.
+    private(set) var lastFill: [String: String] = [:]
 
     private var database: CKDatabase {
         CKContainer(identifier: CloudKitService.containerIdentifier).publicCloudDatabase
@@ -205,6 +207,7 @@ final class GiftCodePool: ObservableObject {
         while working.contains(bundleID) { try? await Task.sleep(nanoseconds: 200_000_000) }
         working.insert(bundleID)
         defer { working.remove(bundleID) }
+        lastFill[bundleID] = nil
         do {
             try await sync(bundleID)
             try await topUpFromStore(bundleID, connect: connect, below: Self.targetSize)
@@ -237,6 +240,7 @@ final class GiftCodePool: ObservableObject {
             }
             // 먼저 예비에 둔다 — iCloud 에 올리다 실패해도 만든 코드를 잃지 않는다.
             setReserve(reserve(bundleID) + batch.codes, bundleID)
+            lastFill[bundleID] = "+\(batch.codes.count)장 만듦 · \(batch.offer ?? "선물 오퍼")"
             var map = expiries(bundleID)
             for code in batch.codes { map[code] = batch.expires }
             setExpiries(map, bundleID)

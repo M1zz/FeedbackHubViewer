@@ -49,6 +49,11 @@ struct FeedbackHubViewerApp: App {
                 .environmentObject(charts)
                 .environmentObject(news)
                 .task {
+                    // 화면 없이 구독 선물 묶음을 채우고 끝낸다: --fill-gift-codes [1m|1y|all] (todo.md)
+                    if let which = GiftCodePool.fillArgument {
+                        await GiftCodePool.shared.fillFromCommandLine(which, connect: purchases)
+                        exit(0)
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()
@@ -62,18 +67,6 @@ struct FeedbackHubViewerApp: App {
                     // each result list are the hub's project keys, and before
                     // the restore there are none.
                     #if DEBUG
-                    // 화면 없이 선물 코드 묶음을 채운다(명령줄에서): -autoFillGiftPool "<열쇠>,<열쇠>"
-                    // 열쇠는 `GiftCodePool.poolKeys(for:)` 의 것. 결과는 표준 출력으로.
-                    if let keys = UserDefaults.standard.string(forKey: "autoFillGiftPool") {
-                        func say(_ line: String) { FileHandle.standardError.write(Data((line + "\n").utf8)) }
-                        for key in keys.split(separator: ",").map(String.init) {
-                            say("🎁 [autoFillGiftPool] \(key) 시작")
-                            await GiftCodePool.shared.fillFromStore(key, connect: purchases)
-                            let status = GiftCodePool.shared.statuses[key]
-                            say("🎁 [autoFillGiftPool] \(key) left=\(status?.left ?? -1) reserve=\(status?.reserve ?? -1) error=\(GiftCodePool.shared.lastError[key] ?? "none")")
-                        }
-                        say("🎁 [autoFillGiftPool] done")
-                    }
                     // 화면 없이 결제 알림 길을 시험한다: -testPurchasePush "<번들 ID>"
                     // Apple 에 운영 시험 알림을 부탁 → Apple 이 서버에 보낸 결과 → 서버가 허브 기록에 남겼나.
                     if let bundleID = UserDefaults.standard.string(forKey: "testPurchasePush"), let client = purchases.client {
