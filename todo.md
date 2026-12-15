@@ -1337,3 +1337,7 @@
 - [x] Discord 정리: 채널 6개 설명, #announcements · #공지 는 리이오만 쓰기, 새 초대 링크 discord.gg/5N4Ujzk4GE (#announcements 로 들어옴, 만료 없음). TestFlight 베타 앱 설명 · 빌드 72 "테스트할 내용" 도 새 링크로
 - [x] Discord 첫 안내 글: #announcements · #공지 에 올리고 고정
 - [ ] Discord #general · #서로나침반-젠-메이플 어떻게 할지 정하기
+- [x] 주간 · 월간 사용자 감소 점검: 허브 집계 누락 없음 (최근 7일 이벤트 1,588명 · 스냅샷 1,587명). 감소는 다운로드가 줄어서
+- [x] LeeoKit v3.77.0: 접속 기록(app_open)은 개발자의 부탁 스위치를 꺼도 보냄, 설명 24개 언어 갱신
+- [ ] 앱마다 LeeoKit 3.77.0 올려 배포 (iPad 따로 세기 3.76.0 도 함께)
+- [ ] iCloud 로그인 안 한 사람은 CloudKit 에 못 써서 안 잡힘. 셀 방법 정하기 (서버 엔드포인트 필요)
