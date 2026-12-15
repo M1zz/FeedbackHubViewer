@@ -302,8 +302,13 @@ struct AppGridHome: View {
         let shown = sorted(filtered(unread))
         // 거르거나 찾는 중이면 가르지 않는다 — 고른 것은 다 보여야 한다.
         let splits = filter == .all && query.trimmingCharacters(in: .whitespaces).isEmpty
-        let busy = splits ? shown.filter(Self.needsLook) : shown
-        let quiet = splits ? shown.filter { !Self.needsLook($0) } : []
+        // 위에 세우는 카드: 활성이 큰 앱 5개(활성 순) + 그 밖에 이슈(급한 것 · 사람이 기다리는 것)가 있는 앱.
+        // 나머지는 "조용한 앱" 으로 접는다.
+        let top = splits ? Array(shown.sorted { ($0.users, $1.name) > ($1.users, $0.name) }.prefix(Self.topCount)) : shown
+        let topIDs = Set(top.map(\.project))
+        let flagged = splits ? shown.filter { !topIDs.contains($0.project) && Self.hasIssue($0) } : []
+        let busy = top + flagged
+        let quiet = splits ? shown.filter { !topIDs.contains($0.project) && !Self.hasIssue($0) } : []
 
         GeometryReader { viewport in
         ScrollView {
@@ -373,6 +378,14 @@ struct AppGridHome: View {
         // 다운로드 선의 재료. 연결이 없으면 아무 일도 하지 않고, 받아 둔 날은 다시 받지 않는다.
         .task { await purchases.loadSales() }
         .task { await purchases.loadReceipts() }
+    }
+
+    /// 홈 맨 위에 늘 세우는 앱 수 — 활성(보는 창: 7일 또는 30일)이 큰 순.
+    static let topCount = 5
+
+    /// 상위 5개 밖이어도 세울 앱인가 — 급한 것(크래시 · 릴리즈 빨강 · 사용 급감)이나 사람이 기다리는 것이 있다.
+    static func hasIssue(_ row: Row) -> Bool {
+        row.signals.contains { $0.kind.tier == .critical || $0.kind.tier == .voice }
     }
 
     /// 카드로 세울 앱인가 — 볼 표시가 있거나, 배포가 막혔거나 때가 됐다. 아니면 "조용한 앱" 으로 접는다.
