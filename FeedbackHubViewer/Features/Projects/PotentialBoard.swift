@@ -28,6 +28,8 @@ struct PotentialBoard: View {
     @AppStorage("potential-target-man") private var targetMan = 100
     @AppStorage("potential-price") private var price = 5_000
     @State private var filter: AppPotential.Kind?
+    @AppStorage("potential-sort") private var sortRaw = BoardSort.verdict.rawValue
+    @AppStorage("potential-sort-reversed") private var sortReversed = false
     /// 켜면 카드마다 목표 풀이와 재료 숫자까지 적는다. 끄면 판정 · 할 일 · 깔때기 · 오를 몫만.
     @AppStorage("potential-show-all") private var showsAll = false
     /// 앱마다 리포트를 받는 동안만 참. 키가 없거나 받을 것이 없는 앱 때문에 "읽는 중" 이 영원히 서지 않게.
@@ -41,7 +43,11 @@ struct PotentialBoard: View {
 
     var body: some View {
         let ranked = AppPotential.rank(apps.map(input))
-        let shown = filter.map { kind in ranked.filter { $0.kind == kind } } ?? ranked
+        let picked = filter.map { kind in ranked.filter { $0.kind == kind } } ?? ranked
+        let shown = (BoardSort(rawValue: sortRaw) ?? .verdict).apply(
+            picked, reversed: sortReversed, project: { $0.input.project }, name: { $0.input.name },
+            users: { AppGridHome.activity($0, store: store, purchases: connect, span: AppGridHome.activitySpan)?.current ?? 0 },
+            downloads: { $0.input.downloads })
         let loading = connect.isConfigured && isFetching
             ? apps.filter { connect.funnels[$0] == nil || connect.funnels[$0]?.isLoading == true }.count
             : 0
@@ -265,6 +271,7 @@ struct PotentialBoard: View {
                 }
                 .padding(.vertical, 1)
             }
+            BoardSortControl(sortRaw: $sortRaw, reversed: $sortReversed)
             Toggle("모든 항목", isOn: $showsAll)
                 .toggleStyle(.switch)
                 .fixedSize()

@@ -40,6 +40,8 @@ struct AppGridHome: View {
     @ObservedObject private var changes = SectionChanges.shared
 
     @AppStorage("home-grid-sort") private var sortRaw = Sort.impact.rawValue
+    /// 고른 차례를 거꾸로(적은 · 오래된 · 이름 끝부터).
+    @AppStorage("home-grid-sort-reversed") private var sortReversed = false
     /// 카드의 숫자(활성 · 다운로드)가 보는 창 — 7일 또는 30일. 사용 급감 · 늘어남 판정도 이 창을 따른다(크래시 · 구매는 일어난 때로 본다).
     @AppStorage(AppGridHome.activitySpanKey) private var activitySpan = 7
     /// 홈의 세 얼굴 — 지금 무슨 일이 났나(`now`) · 어느 앱에 시간을 더 들일까(`potential`) · 멀쩡한가(`quality`).
@@ -65,14 +67,29 @@ struct AppGridHome: View {
 
     private static let space = "app-grid-home"
 
+    /// 앱 줄의 차례. rawValue 는 저장 값이라 바꾸지 않는다 — 화면에 적는 이름은 `title(span:)`.
     enum Sort: String, CaseIterable, Identifiable {
         case impact = "임팩트 큰 순"
-        case change = "많이 변한 순"
+        /// 위의 7일 · 30일 단추를 따른다.
         case users = "사용자 많은 순"
+        case downloads = "다운로드 많은 순"
+        case change = "많이 변한 순"
+        /// 볼 것(급한 것 · 손볼 것) 표시가 많은 앱부터.
+        case issues = "볼 것 많은 순"
+        /// 마지막 배포가 가까운 앱부터.
+        case recentRelease = "최근 배포 순"
         /// 배포한 지 오래된 앱부터 — 2주에 한 번 목표(`ReleaseCadence`).
         case release = "배포 오래된 순"
         case name = "이름순"
         var id: String { rawValue }
+
+        func title(span: Int) -> String {
+            switch self {
+            case .users: return "\(span)일 활성 사용자 많은 순"
+            case .downloads: return "\(span)일 다운로드 많은 순"
+            default: return rawValue
+            }
+        }
     }
 
     enum Filter: Hashable {
@@ -289,7 +306,11 @@ struct AppGridHome: View {
         var direction: Int { (shownActivity ?? shownDownloads)?.delta ?? 0 }
         /// 얼마나 움직였나 — 두 숫자 중 더 크게 움직인 쪽.
         var movement: Double { max(activity?.movement ?? 0, downloads?.movement ?? 0) }
-        var users: Int { activity?.current ?? 0 }
+        /// 위의 7일 · 30일 단추를 따르는 활성 사용자 수.
+        var users: Int { shownActivity?.current ?? 0 }
+        var shownDownloadCount: Int { shownDownloads?.current ?? 0 }
+        /// 볼 것 표시의 무게 — 표시 개수, 같으면 임팩트.
+        var issueCount: Int { issues.count }
     }
 
     var body: some View {
@@ -306,8 +327,8 @@ struct AppGridHome: View {
         // 나머지는 "조용한 앱" 으로 접는다.
         let top = splits ? Array(shown.sorted { ($0.users, $1.name) > ($1.users, $0.name) }.prefix(Self.topCount)) : shown
         let topIDs = Set(top.map(\.project))
-        let flagged = splits ? shown.filter { !topIDs.contains($0.project) && Self.hasIssue($0) } : []
-        let busy = top + flagged
+        // 위에 세울 앱은 고른 차례(정렬) 그대로 늘어놓는다 — 이름순이면 이름순으로.
+        let busy = splits ? shown.filter { topIDs.contains($0.project) || Self.hasIssue($0) } : shown
         let quiet = splits ? shown.filter { !topIDs.contains($0.project) && !Self.hasIssue($0) } : []
 
         GeometryReader { viewport in
@@ -468,19 +489,43 @@ struct AppGridHome: View {
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
+    /// 표 머리 — 누르면 그 칸으로 정렬, 같은 칸을 다시 누르면 거꾸로.
     private var tableHeader: some View {
         HStack(spacing: 12) {
-            Text("앱").frame(width: Self.nameWidth + 34, alignment: .leading)
-            Text("배포").frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
-            Text("\(activitySpan)일 활성").frame(width: Self.metricWidth, alignment: .leading)
-            Text("\(activitySpan)일 다운로드").frame(width: Self.metricWidth, alignment: .leading)
-            Text("볼 것").frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+            headerButton("앱", sort: .name).frame(width: Self.nameWidth + 34, alignment: .leading)
+            headerButton("배포", sort: .recentRelease).frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            headerButton("\(activitySpan)일 활성", sort: .users).frame(width: Self.metricWidth, alignment: .leading)
+            headerButton("\(activitySpan)일 다운로드", sort: .downloads).frame(width: Self.metricWidth, alignment: .leading)
+            headerButton("볼 것", sort: .issues).frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
         }
         .font(.body)
-        .foregroundStyle(.secondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .accessibilityHidden(true)
+    }
+
+    private func headerButton(_ title: String, sort: Sort) -> some View {
+        let current = Sort(rawValue: sortRaw) ?? .impact
+        // 배포 칸은 "최근 배포 순" 과 "배포 오래된 순" 둘 다 이 칸의 정렬로 본다.
+        let isOn = current == sort || (sort == .recentRelease && current == .release)
+        return Button {
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
+                if isOn { sortReversed.toggle() } else { sortRaw = sort.rawValue; sortReversed = false }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                if isOn {
+                    Image(systemName: sortReversed ? "chevron.up" : "chevron.down")
+                }
+            }
+            .foregroundStyle(isOn ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .fontWeight(isOn ? .semibold : .regular)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("\(sort.title(span: activitySpan))으로 정렬 — 다시 누르면 거꾸로")
+        .accessibilityLabel("\(title) 칸으로 정렬")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     private func line(_ row: Row) -> some View {
@@ -822,10 +867,28 @@ struct AppGridHome: View {
     }
 
     private func sorted(_ rows: [Row]) -> [Row] {
+        let ordered = baseSorted(rows)
+        return sortReversed ? ordered.reversed() : ordered
+    }
+
+    private func baseSorted(_ rows: [Row]) -> [Row] {
         let byUsers: (Row, Row) -> Bool = {
-            ($0.users, $0.downloads?.current ?? 0, $1.name) > ($1.users, $1.downloads?.current ?? 0, $0.name)
+            ($0.users, $0.shownDownloadCount, $1.name) > ($1.users, $1.shownDownloadCount, $0.name)
         }
         switch Sort(rawValue: sortRaw) ?? .impact {
+        case .downloads:
+            return rows.sorted { $0.shownDownloadCount != $1.shownDownloadCount ? $0.shownDownloadCount > $1.shownDownloadCount : byUsers($0, $1) }
+        case .issues:
+            return rows.sorted { a, b in
+                if a.issueCount != b.issueCount { return a.issueCount > b.issueCount }
+                return a.impact != b.impact ? a.impact > b.impact : byUsers(a, b)
+            }
+        case .recentRelease:
+            // 오늘 낸 앱부터. 모르는 앱은 맨 뒤.
+            return rows.sorted { a, b in
+                let da = a.cadence?.days ?? Int.max, db = b.cadence?.days ?? Int.max
+                return da != db ? da < db : byUsers(a, b)
+            }
         case .impact:
             return rows.sorted { $0.impact != $1.impact ? $0.impact > $1.impact : byUsers($0, $1) }
         case .change:
@@ -1625,11 +1688,16 @@ struct AppGridHome: View {
     }
 
     private var sortPicker: some View {
-        Picker("차례", selection: $sortRaw) {
-            ForEach(Sort.allCases) { Text($0.rawValue).tag($0.rawValue) }
+        HStack(spacing: 4) {
+            Picker("차례", selection: Binding(get: { sortRaw }, set: { raw in
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { sortRaw = raw; sortReversed = false }
+            })) {
+                ForEach(Sort.allCases) { Text($0.title(span: activitySpan)).tag($0.rawValue) }
+            }
+            .labelsHidden()
+            .fixedSize()
+            SortDirectionButton(reversed: $sortReversed)
         }
-        .labelsHidden()
-        .fixedSize()
     }
 
     private var searchField: some View {
@@ -1901,6 +1969,26 @@ private struct HoverLift: ViewModifier {
             .scaleEffect(isHovered && !isOff ? 1.02 : 1)
             .animation(isOff ? nil : .snappy(duration: 0.18), value: isHovered)
             .onHover { isHovered = $0 }
+    }
+}
+
+/// 정렬을 거꾸로 — 모든 홈 탭이 같은 단추를 쓴다.
+struct SortDirectionButton: View {
+    @Binding var reversed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { reversed.toggle() }
+        } label: {
+            Image(systemName: reversed ? "arrow.up" : "arrow.down")
+                .font(.body)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help(reversed ? "거꾸로 정렬 중 — 누르면 원래대로" : "누르면 거꾸로 정렬")
+        .accessibilityLabel(reversed ? "거꾸로 정렬" : "원래 차례로 정렬")
     }
 }
 

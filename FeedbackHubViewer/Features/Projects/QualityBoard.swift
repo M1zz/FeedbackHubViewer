@@ -28,8 +28,11 @@ import SwiftUI
 struct QualityBoard: View {
     @EnvironmentObject private var store: FeedbackStore
     @EnvironmentObject private var keywords: KeywordStore
+    @EnvironmentObject private var purchases: AppStoreConnectStore
     @ObservedObject private var icons = StoreIcons.shared
     @State private var filter: AppQuality.Grade?
+    @AppStorage("quality-sort") private var sortRaw = BoardSort.verdict.rawValue
+    @AppStorage("quality-sort-reversed") private var sortReversed = false
     /// 지금 보는 쪽.
     @AppStorage("quality-side") private var sideName = AppQuality.Side.felt.rawValue
     private var side: AppQuality.Side { fixedSide ?? AppQuality.Side(rawValue: sideName) ?? .felt }
@@ -46,7 +49,11 @@ struct QualityBoard: View {
         let side = side
         let all = AppQuality.rank(QualityInputs(store: store, keywords: keywords).cards(apps), by: side)
         let ranked = platformFilter.map { p in all.filter { $0.input.platform == p } } ?? all
-        let shown = filter.map { grade in ranked.filter { $0.grade(side) == grade } } ?? ranked
+        let picked = filter.map { grade in ranked.filter { $0.grade(side) == grade } } ?? ranked
+        let shown = (BoardSort(rawValue: sortRaw) ?? .verdict).apply(
+            picked, reversed: sortReversed, project: { $0.input.project }, name: { store.displayName(for: $0.input.project) },
+            users: { AppGridHome.activity($0, store: store, purchases: purchases, span: AppGridHome.activitySpan)?.current ?? 0 },
+            downloads: { _ in 0 })
 
         VStack(alignment: .leading, spacing: 16) {
             if fixedSide == nil { conclusion(ranked) }
@@ -186,6 +193,7 @@ struct QualityBoard: View {
                 }
                 .padding(.vertical, 1)
             }
+            BoardSortControl(sortRaw: $sortRaw, reversed: $sortReversed, options: [.verdict, .users, .name])
             Toggle("모든 항목", isOn: $showsAll)
                 .toggleStyle(.switch)
                 .fixedSize()
