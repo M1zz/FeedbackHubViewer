@@ -54,6 +54,11 @@ struct FeedbackHubViewerApp: App {
                         await GiftCodePool.shared.fillFromCommandLine(which, connect: purchases)
                         exit(0)
                     }
+                    // 화면 없이 진단 탭의 이슈를 적고 끝낸다: --dump-diagnostics (CrashIssue+CommandLine)
+                    if CrashIssue.dumpRequested {
+                        await CrashIssue.dumpFromCommandLine(store: store)
+                        exit(0)
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()
