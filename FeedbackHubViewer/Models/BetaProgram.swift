@@ -34,6 +34,51 @@ struct BetaGroupInfo: Identifiable, Hashable {
     var isCoreTesters: Bool { !isInternal && !publicLinkEnabled }
 }
 
+/// 테스터 한 명.
+struct BetaTesterInfo: Identifiable, Hashable {
+    let id: String
+    let firstName: String?
+    let lastName: String?
+    let email: String?
+    /// EMAIL(이메일 초대) · PUBLIC_LINK(공개 링크).
+    let inviteType: String?
+    /// NOT_INVITED · INVITED · ACCEPTED · INSTALLED · REVOKED.
+    let state: String?
+    var usage: BetaTesterUsage?
+    /// 어느 그룹에서 왔나.
+    var groupName: String = ""
+
+    var name: String? {
+        let full = [firstName, lastName].compactMap { $0?.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && $0.lowercased() != "anonymous" }.joined(separator: " ")
+        return full.isEmpty ? nil : full
+    }
+    var contactEmail: String? {
+        guard let email, email.contains("@"), !email.lowercased().contains("anonymous") else { return nil }
+        return email
+    }
+    var isPublicLink: Bool { inviteType == "PUBLIC_LINK" }
+
+    /// 어디까지 왔나 — 사람 말로.
+    var stateLabel: String {
+        switch state {
+        case "INSTALLED": "설치함"
+        case "ACCEPTED": "초대 수락 · 아직 설치 전"
+        case "INVITED": "초대만 받음"
+        case "REVOKED": "빠짐"
+        case "NOT_INVITED": "초대 전"
+        default: state ?? "알 수 없음"
+        }
+    }
+}
+
+/// 테스터 한 명의 최근 30일.
+struct BetaTesterUsage: Hashable {
+    var sessions = 0
+    var crashes = 0
+    var feedback = 0
+}
+
 struct BetaFeedbackItem: Identifiable, Hashable {
     enum Kind: String { case screenshot = "스크린샷", crash = "크래시" }
     let id: String
@@ -58,6 +103,8 @@ struct BetaAppStatus: Identifiable {
     let name: String
     var groups: [BetaGroupInfo]
     var latestBuild: BetaBuildInfo?
+    /// 외부 그룹 테스터 한 명 한 명.
+    var testerList: [BetaTesterInfo] = []
     /// 최근 두 주기(28일)의 피드백.
     var feedback: [BetaFeedbackItem] = []
     /// 테스터 · 피드백을 읽다 실패했으면 그 말.

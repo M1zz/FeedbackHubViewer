@@ -96,9 +96,16 @@ final class BetaProgramStore: ObservableObject {
                 if status.hasProgram {
                     do {
                         for index in status.groups.indices where !status.groups[index].isInternal {
-                            let counts = try await client.betaTesterCounts(groupID: status.groups[index].id)
-                            status.groups[index].testers = counts.all
-                            status.groups[index].emailTesters = counts.email
+                            let group = status.groups[index]
+                            var testers = try await client.betaTesters(groupID: group.id)
+                            let usage = await client.betaTesterUsage(groupID: group.id)
+                            for i in testers.indices {
+                                testers[i].usage = usage[testers[i].id]
+                                testers[i].groupName = group.name
+                            }
+                            status.groups[index].testers = testers.count
+                            status.groups[index].emailTesters = testers.filter { $0.inviteType == "EMAIL" }.count
+                            status.testerList += testers
                         }
                         status.latestBuild = try await client.latestBuild(appID: entry.appID)
                         status.feedback = try await client.betaFeedback(appID: entry.appID, since: since)

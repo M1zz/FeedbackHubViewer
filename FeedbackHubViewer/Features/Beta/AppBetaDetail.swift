@@ -24,6 +24,7 @@ struct AppBetaDetail: View {
                 if let app = beta.status(for: project), app.hasProgram {
                     header(app)
                     numbers(app)
+                    testers(app)
                     reports(app)
                     groups(app)
                     build(app)
@@ -84,6 +85,99 @@ struct AppBetaDetail: View {
             Text(value).font(.title2.weight(.semibold)).monospacedDigit()
             if let detail { Text(detail).foregroundStyle(.secondary) }
         }
+    }
+
+    // MARK: - 테스터
+
+    private func testers(_ app: BetaAppStatus) -> some View {
+        let list = app.testerList.sorted { ($0.state == "INSTALLED" ? 0 : 1, $0.name ?? "~") < ($1.state == "INSTALLED" ? 0 : 1, $1.name ?? "~") }
+        return Card(title: "테스터 \(list.count)명", systemImage: "person.crop.circle") {
+            if list.isEmpty {
+                Text("아직 아무도 안 들어왔어요.").foregroundStyle(.secondary)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(list) { tester in
+                        testerRow(tester, app: app)
+                            .padding(.vertical, 10)
+                        Divider()
+                    }
+                    if list.contains(where: { $0.contactEmail == nil }) {
+                        anonymousNote.padding(.top, 10)
+                    }
+                }
+            }
+        }
+    }
+
+    private func testerRow(_ tester: BetaTesterInfo, app: BetaAppStatus) -> some View {
+        let reports = app.feedback.filter { item in
+            guard let mail = tester.contactEmail, let from = item.email else { return false }
+            return mail.caseInsensitiveCompare(from) == .orderedSame
+        }
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: tester.state == "INSTALLED" ? "person.crop.circle.badge.checkmark" : "person.crop.circle")
+                .font(.title2)
+                .foregroundStyle(tester.state == "INSTALLED" ? .green : .secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tester.name ?? (tester.isPublicLink ? "익명 테스터" : "이름 없음"))
+                    .fontWeight(.semibold)
+                if let mail = tester.contactEmail {
+                    Text(mail).textSelection(.enabled).foregroundStyle(.secondary)
+                }
+                Text([tester.stateLabel,
+                      tester.isPublicLink ? "공개 링크로 들어옴" : "이메일로 초대함",
+                      tester.groupName.isEmpty ? nil : "그룹 \(tester.groupName)"]
+                    .compactMap { $0 }.joined(separator: " · "))
+                    .foregroundStyle(.secondary)
+                if let usage = tester.usage {
+                    Text("최근 30일 · 세션 \(usage.sessions)번 · 크래시 \(usage.crashes)번 · 보고 \(usage.feedback)건")
+                        .monospacedDigit()
+                } else {
+                    Text("최근 30일 사용 기록 없음").foregroundStyle(.secondary)
+                }
+                if !reports.isEmpty {
+                    Text("이 사람의 보고 \(reports.count)건 · 마지막 \(reports[0].date.formatted(date: .abbreviated, time: .shortened))")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
+            if let mail = tester.contactEmail {
+                VStack(alignment: .trailing, spacing: 6) {
+                    if let url = Self.mailURL(to: mail, app: store.displayName(for: project)) {
+                        Link(destination: url) { Label("메일 쓰기", systemImage: "envelope") }
+                    }
+                    Button { Platform.copyToPasteboard(mail) } label: { Label("주소 복사", systemImage: "doc.on.doc") }
+                        .buttonStyle(.borderless)
+                }
+            }
+        }
+    }
+
+    /// 공개 링크 테스터는 Apple 이 연락처를 주지 않는다 — 닿는 길을 적어 둔다.
+    private var anonymousNote: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("공개 링크로 온 사람은 Apple 이 이름 · 이메일을 알려 주지 않아요. 직접 연락할 길은 셋이에요.", systemImage: "info.circle")
+                .fixedSize(horizontal: false, vertical: true)
+            Text("1. TestFlight \"테스트할 내용\" 과 베타 앱 설명에 디스코드 링크를 적어 두면 그쪽으로 와요.")
+            Text("2. 테스터가 스크린샷 보고를 보낼 때 이메일을 남기면 보고 목록에 주소가 보여요.")
+            Text("3. 꾸준히 보고하는 사람은 이메일 초대(핵심 테스터 그룹)로 다시 모시면 이름과 주소가 생겨요.")
+            HStack {
+                Button { Platform.copyToPasteboard(BetaProgram.communityURL.absoluteString) } label: {
+                    Label("디스코드 링크 복사", systemImage: "doc.on.doc")
+                }
+                Link(destination: BetaProgram.communityURL) { Label("디스코드 열기", systemImage: "bubble.left.and.bubble.right") }
+            }
+        }
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    static func mailURL(to address: String, app: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = address
+        components.queryItems = [URLQueryItem(name: "subject", value: "\(app) 베타 테스트, 함께해 주셔서 고마워요")]
+        return components.url
     }
 
     // MARK: - 보고

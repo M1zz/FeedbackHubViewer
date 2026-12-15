@@ -49,6 +49,45 @@ extension AppStoreConnect {
         return (doc.data.count, email)
     }
 
+    /// 그룹의 테스터 한 명 한 명 — 이름 · 이메일 · 어떻게 왔나 · 어디까지 왔나(초대 · 수락 · 설치).
+    /// 공개 링크로 온 사람은 Apple 이 이름 · 이메일을 비워 둘 수 있다(익명).
+    func betaTesters(groupID: String) async throws -> [BetaTesterInfo] {
+        let doc = try await list("v1/betaGroups/\(groupID)/betaTesters", [
+            "limit": "200",
+            "fields[betaTesters]": "firstName,lastName,email,inviteType,state"
+        ])
+        return doc.data.map { item in
+            BetaTesterInfo(id: item.id, firstName: item.string("firstName"), lastName: item.string("lastName"),
+                           email: item.string("email"), inviteType: item.string("inviteType"),
+                           state: item.string("state"))
+        }
+    }
+
+    /// 그룹 테스터마다 최근 30일 쓴 것 — 세션 · 크래시 · 피드백 수. 테스터 ID → 값.
+    /// 지표가 아직 없거나 읽지 못하면 빈 것(화면은 "기록 없음").
+    func betaTesterUsage(groupID: String) async -> [String: BetaTesterUsage] {
+        guard let (data, status) = try? await send(url("v1/betaGroups/\(groupID)/metrics/betaTesterUsages", [
+            "period": "P30D", "groupBy": "betaTesters", "limit": "200"
+        ])), (200..<300).contains(status),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rows = root["data"] as? [[String: Any]] else { return [:] }
+        var result: [String: BetaTesterUsage] = [:]
+        for row in rows {
+            guard let dimensions = row["dimensions"] as? [String: Any],
+                  let tester = (dimensions["betaTesters"] as? [String: Any])?["data"] as? [String: Any],
+                  let id = tester["id"] as? String else { continue }
+            var usage = BetaTesterUsage()
+            for point in row["dataPoints"] as? [[String: Any]] ?? [] {
+                let values = point["values"] as? [String: Any] ?? [:]
+                usage.sessions += (values["sessionCount"] as? Int) ?? 0
+                usage.crashes += (values["crashCount"] as? Int) ?? 0
+                usage.feedback += (values["feedbackCount"] as? Int) ?? 0
+            }
+            result[id] = usage
+        }
+        return result
+    }
+
     /// 앱의 TestFlight 피드백 — 스크린샷과 크래시 둘 다, `since` 뒤의 것만.
     func betaFeedback(appID: String, since: Date) async throws -> [BetaFeedbackItem] {
         var items: [BetaFeedbackItem] = []
