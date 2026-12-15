@@ -51,6 +51,8 @@ struct AppGridHome: View {
     @State private var showsAllVoices = false
     /// 볼 것이 없는 앱의 카드도 펼쳤나. 기본은 접어 둔다 — 카드 서른 장 중 볼 것이 있는 앱만 먼저.
     @AppStorage("home-shows-quiet") private var showsQuiet = false
+    /// 앱을 한 줄짜리 표로 볼까(기본), 큰 카드로 볼까. 표는 한 화면에 앱 열댓 개가 들어온다.
+    @AppStorage("home-compact-list") private var compactList = true
     /// 누른 요약 카드 — 그 숫자를 앱마다 나눈 시트(`HomeSummaryDetail`).
     @State private var summaryDetail: HomeSummaryDetail.Kind?
     /// 첫 화면에서 연 리뷰 · 피드백 — 한 번 본 것은 다시 펴지 않는다. 줄마다 하나, 최근 500개만 둔다.
@@ -342,11 +344,11 @@ struct AppGridHome: View {
                             .font(.body)
                             .foregroundStyle(.secondary)
                     } else {
-                        grid(busy, in: viewport.size)
+                        apps(busy, in: viewport.size)
                     }
                     if !quiet.isEmpty {
                         quietHeader(quiet.count)
-                        if showsQuiet { grid(quiet, in: viewport.size) }
+                        if showsQuiet { apps(quiet, in: viewport.size) }
                     }
                 }
                 }
@@ -382,6 +384,11 @@ struct AppGridHome: View {
         }
     }
 
+    @ViewBuilder
+    private func apps(_ rows: [Row], in size: CGSize) -> some View {
+        if compactList { table(rows, in: size) } else { grid(rows, in: size) }
+    }
+
     private func grid(_ rows: [Row], in size: CGSize) -> some View {
         LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
             ForEach(rows) { row in
@@ -407,6 +414,134 @@ struct AppGridHome: View {
         }
         // 거르기 · 차례를 바꾸면 카드가 제자리를 찾아 미끄러진다.
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
+    }
+
+    // MARK: - 표 (한 줄에 앱 하나)
+
+    private static let nameWidth: CGFloat = 170
+    private static let metricWidth: CGFloat = 190
+
+    /// 앱 한 줄 — 아이콘 · 이름 · 배포, 활성 · 다운로드(수 · 증감 · 작은 선), 볼 것 뱃지.
+    /// 카드 하나가 차지하던 자리에 앱 열 개가 들어온다. 누르면 카드처럼 그 앱으로.
+    private func table(_ rows: [Row], in size: CGSize) -> some View {
+        VStack(spacing: 0) {
+            tableHeader
+            Divider()
+            LazyVStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                    line(row)
+                        .background(index.isMultiple(of: 2) ? AnyShapeStyle(.clear) : AnyShapeStyle(.quaternary.opacity(0.25)))
+                        .modifier(RowHover())
+                        .onTapGesture(coordinateSpace: .named(Self.space)) { location in
+                            open(row.project, at: location, in: size)
+                        }
+                        .accessibilityAction { store.open(project: row.project, section: nil) }
+                        .contextMenu {
+                            ForEach(row.signals) { signal in
+                                Button("\(signal.kind.label) \(AppFormat.count(signal.count)) 보기") {
+                                    store.open(project: row.project, section: signal.kind.section)
+                                }
+                            }
+                            if !row.signals.isEmpty { Divider() }
+                            Button("통계 열기") { store.open(project: row.project, section: .stats) }
+                            Button("피드백 열기") { store.open(project: row.project, section: .feedback) }
+                            Button("리뷰 열기") { store.open(project: row.project, section: .reviews) }
+                        }
+                }
+            }
+            .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
+        }
+        .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.3)))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    private var tableHeader: some View {
+        HStack(spacing: 12) {
+            Text("앱").frame(width: Self.nameWidth + 34, alignment: .leading)
+            Text("배포").frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            Text("\(activitySpan)일 활성").frame(width: Self.metricWidth, alignment: .leading)
+            Text("\(activitySpan)일 다운로드").frame(width: Self.metricWidth, alignment: .leading)
+            Text("볼 것").frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.body)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ row: Row) -> some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                AppIcon(url: icons.url(for: row.project, keywords: keywords), size: 26)
+                Text(row.name)
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
+                    .frame(width: Self.nameWidth, alignment: .leading)
+            }
+            Group {
+                if let cadence = row.cadence {
+                    Label(cadence.line, systemImage: cadence.systemImage)
+                        .foregroundStyle(cadence.status == .fresh || cadence.status == .unknown
+                                         ? AnyShapeStyle(.secondary) : AnyShapeStyle(cadence.tint))
+                        .help(cadence.line)
+                } else {
+                    Text("–").foregroundStyle(.tertiary)
+                }
+            }
+            .font(.body)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            inlineNumber(row.shownActivity, tint: Self.activityTint)
+            inlineNumber(row.shownDownloads, tint: Self.downloadTint)
+            let badges = row.issues + row.good
+            Group {
+                if badges.isEmpty {
+                    Text("–").foregroundStyle(.tertiary).font(.body)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        chips(badges, project: row.project, compact: false)
+                        chips(badges, project: row.project, compact: true)
+                        chips(badges, project: row.project, compact: true, limit: 3)
+                    }
+                }
+            }
+            .frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .overlay(alignment: .leading) {
+            // 급한 앱은 빨강, 좋은 소식은 초록 — 줄 맨 왼쪽의 가는 띠로.
+            if row.isCritical || !row.good.isEmpty {
+                Rectangle().fill(row.isCritical ? Color.red : Color.green).frame(width: 3)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// 표 칸의 숫자 — 수 · 증감 · 작은 선을 한 줄에.
+    @ViewBuilder
+    private func inlineNumber(_ metric: Metric?, tint: Color) -> some View {
+        HStack(spacing: 6) {
+            if let metric {
+                Text(AppFormat.count(metric.current))
+                    .font(.body.weight(.semibold).monospacedDigit())
+                    .contentTransition(.numericText())
+                    .frame(minWidth: 44, alignment: .trailing)
+                HomeDelta(current: metric.current, previous: metric.previous)
+                    .font(.body.monospacedDigit())
+                    .frame(width: 58, alignment: .leading)
+                Sparkline(points: metric.week, tint: tint)
+                    .frame(height: 22)
+            } else {
+                Text("–").foregroundStyle(.tertiary).font(.body)
+            }
+        }
+        .lineLimit(1)
+        .frame(width: Self.metricWidth, alignment: .leading)
     }
 
     /// 접어 둔 "조용한 앱" 의 머리줄 — 누르면 그 앱들의 카드가 펴진다.
@@ -708,7 +843,26 @@ struct AppGridHome: View {
             let apps = rows.filter { $0.has(kind) }.count
             return apps > 0 ? "\(kind.label) \(apps)" : nil
         }
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
+        // 넓으면 한 줄에 꽉 차게 나누고(오른쪽에 빈칸이 남지 않게), 좁으면 여러 줄로.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { summaryCards(rows, up: up, down: down, critical: critical, criticalKinds: criticalKinds) }
+                .frame(minWidth: 1100)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 10)], spacing: 10) {
+                summaryCards(rows, up: up, down: down, critical: critical, criticalKinds: criticalKinds)
+            }
+        }
+        .sheet(item: $summaryDetail) { kind in
+            HomeSummaryDetail(kind: kind, rows: rows,
+                              total: kind == .activity ? Self.activity(nil, store: store, purchases: purchases, span: activitySpan)
+                                  : kind == .downloads ? totalDownloads(rows) : nil) { project, section in
+                store.open(project: project, section: section)
+            }
+            .environmentObject(keywords)
+        }
+    }
+
+    @ViewBuilder
+    private func summaryCards(_ rows: [Row], up: Int, down: Int, critical: [Row], criticalKinds: [String]) -> some View {
             detailButton(.apps) {
                 figure("앱", value: "\(rows.count)개",
                        bars: [.init(label: "오름", count: up, tint: .green),
@@ -746,15 +900,6 @@ struct AppGridHome: View {
                         .foregroundStyle(critical.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
                 }
             }
-        }
-        .sheet(item: $summaryDetail) { kind in
-            HomeSummaryDetail(kind: kind, rows: rows,
-                              total: kind == .activity ? Self.activity(nil, store: store, purchases: purchases, span: activitySpan)
-                                  : kind == .downloads ? totalDownloads(rows) : nil) { project, section in
-                store.open(project: project, section: section)
-            }
-            .environmentObject(keywords)
-        }
     }
 
     /// 요약 카드 한 장을 단추로 — 누르면 그 숫자를 앱마다 나눈 시트가 뜬다.
@@ -799,7 +944,7 @@ struct AppGridHome: View {
     }
 
     /// 요약 카드 한 장의 높이(안쪽 여백 포함) — 제목 · 큰 수 · 두 줄 설명이 들어가는 만큼.
-    private static let figureHeight: CGFloat = 112
+    private static let figureHeight: CGFloat = 76
 
     static let activityTint = Color.accentColor
     static let downloadTint = Color.orange
@@ -812,17 +957,20 @@ struct AppGridHome: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText())
-                Text(AppFormat.count(metric.current))
-                    .font(.title2.weight(.semibold).monospacedDigit())
-                    .contentTransition(.numericText())
-                HomeDelta(current: metric.current, previous: metric.previous)
-                    .font(.body.monospacedDigit())
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(AppFormat.count(metric.current))
+                        .font(.title3.weight(.semibold).monospacedDigit())
+                        .contentTransition(.numericText())
+                    HomeDelta(current: metric.current, previous: metric.previous)
+                        .font(.body.monospacedDigit())
+                }
+                .fixedSize()
             }
             Sparkline(points: metric.week, tint: tint)
                 .frame(maxWidth: .infinity)
-                .frame(height: 52)
+                .frame(height: 36)
         }
-        .padding(12)
+        .padding(10)
         // 요약 카드는 모두 같은 높이 — 설명이 두 줄로 넘어가는 카드가 혼자 커지지 않게.
         .frame(maxWidth: .infinity, minHeight: Self.figureHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
@@ -839,19 +987,20 @@ struct AppGridHome: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                 Text(value)
-                    .font(.title2.weight(.semibold).monospacedDigit())
+                    .font(.title3.weight(.semibold).monospacedDigit())
                 note()
                     .font(.body.monospacedDigit())
-                    .lineLimit(2)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
             .layoutPriority(1)
             if bars.contains(where: { $0.count > 0 }) {
                 SummaryBars(bars: bars)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
+                    .frame(height: 36)
             }
         }
-        .padding(12)
+        .padding(10)
         // 요약 카드는 모두 같은 높이 — 설명이 두 줄로 넘어가는 카드가 혼자 커지지 않게.
         .frame(maxWidth: .infinity, minHeight: Self.figureHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
@@ -1398,8 +1547,16 @@ struct AppGridHome: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-                .help("카드의 활성 · 다운로드 숫자와 선을 7일 또는 30일로")
+                .help("활성 · 다운로드 숫자와 선을 7일 또는 30일로")
                 sortPicker
+                Picker("보기 모양", selection: $compactList) {
+                    Image(systemName: "list.bullet").tag(true).accessibilityLabel("표")
+                    Image(systemName: "square.grid.2x2").tag(false).accessibilityLabel("카드")
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                .help("앱을 한 줄 표로, 또는 큰 카드로")
             }
             filterBar(rows)
         }
@@ -1730,6 +1887,17 @@ private struct HoverLift: ViewModifier {
             .overlay(RoundedRectangle(cornerRadius: 12).fill(.primary.opacity(isHovered ? 0.05 : 0)).allowsHitTesting(false))
             .scaleEffect(isHovered && !isOff ? 1.02 : 1)
             .animation(isOff ? nil : .snappy(duration: 0.18), value: isHovered)
+            .onHover { isHovered = $0 }
+    }
+}
+
+/// 표의 한 줄 위에 마우스가 오면 살짝 칠한다(카드처럼 뜨지는 않는다 — 줄이 흔들리면 읽기 어렵다).
+private struct RowHover: ViewModifier {
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(Color.accentColor.opacity(isHovered ? 0.08 : 0))
             .onHover { isHovered = $0 }
     }
 }
