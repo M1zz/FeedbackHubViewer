@@ -484,7 +484,7 @@ struct QualityInputs {
     private func activeInstalls7(_ project: String, among installs: Set<String>) -> Int {
         let days = store.days(for: project, audience: .all)
         var seen = Set<String>()
-        for key in UsageRollups.windowKeys(days: 7) {
+        for key in UsageRollups.windowKeys(days: 7, endingDaysAgo: 1) {
             seen.formUnion(days[key]?.installs.intersection(installs) ?? [])
         }
         return seen.count

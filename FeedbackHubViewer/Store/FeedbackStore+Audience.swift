@@ -311,6 +311,27 @@ extension FeedbackStore {
     /// 이 무리의 일 버킷. 설치 집합은 교집합으로 정확히 갈리고, 건수는 0이 된다
     /// (머리말). 아무도 안 남는 날은 통째로 빠지므로 "그 무리가 없던 날"이 0으로
     /// 남지 않는다.
+    /// 활성 숫자(WAU · MAU)와 같은 셈의 선 — 날마다 "그날로 끝나는 `span` 일 창에 한 번이라도 쓴 서로 다른 기기".
+    /// 점은 `span + 1` 개: 첫 점은 앞 창(지난주 · 지난 30일)의 값, 끝 점(어제로 끝나는 창)은 지금 값이라
+    /// 선의 처음과 끝이 옆 숫자의 "지난 → 지금" 과 똑같다. 하루 활성 선을 세우면 숫자는 오르는데 선은
+    /// 내려가는 일이 생겼다(하루 활성의 모양과 창 전체의 서로 다른 기기 수는 다른 것이다).
+    func rollingActive(for project: String?, span: Int) -> [DayCount] {
+        memoized(\.rollingActive, "\(project ?? "*")|\(span)") { computeRollingActive(for: project, span: span) }
+    }
+
+    private func computeRollingActive(for project: String?, span: Int) -> [DayCount] {
+        let days = days(for: project, audience: .all)
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        // 끝난 날로만 — 숫자의 창이 어제로 끝난다(`ActiveUsers.Span.endingDaysAgo`).
+        return (1...(span + 1)).reversed().compactMap { offset in
+            guard let end = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            let count = UsageRollups.windowKeys(days: span, endingDaysAgo: offset, calendar: calendar)
+                .reduce(into: Set<String>()) { $0.formUnion(days[$1]?.installs ?? []) }.count
+            return DayCount(date: end, count: count)
+        }
+    }
+
     func days(for project: String?, audience: Audience) -> [String: UsageDayBucket] {
         let days = rollups.days(for: project, excluding: excludedProjects)
         guard let ids = installIDs(for: project, audience: audience) else { return days }

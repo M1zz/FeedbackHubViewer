@@ -229,6 +229,11 @@ struct AppGridHome: View {
         }
         /// 숫자의 창(일). 활성만 30일로 바꿔 볼 수 있다.
         var span = 7
+        /// 숫자와 같은 셈의 이동 창 선(활성만, `rollingActive`). 있으면 목록 · 카드의 작은 선이 이것을 그린다 —
+        /// 처음이 앞 창 값, 끝이 지금 값이라 숫자의 증감과 선의 방향이 어긋나지 않는다.
+        var rolling: [FeedbackStore.DayCount]? = nil
+        var line: [FeedbackStore.DayCount] { rolling ?? week }
+        var lineIncludesToday: Bool { rolling != nil }
         var delta: Int { current - previous }
         /// 지난주 대비 비율의 크기. 작은 앱의 1 → 2 가 "두 배" 로 맨 위에 서지 않게 분모를
         /// 5 아래로 내리지 않는다.
@@ -592,7 +597,7 @@ struct AppGridHome: View {
                 HomeDelta(current: metric.current, previous: metric.previous)
                     .font(.body.monospacedDigit())
                     .frame(width: 58, alignment: .leading)
-                Sparkline(points: metric.week, tint: tint)
+                Sparkline(points: metric.line, tint: tint, includesToday: metric.lineIncludesToday)
                     .frame(height: 22)
             } else {
                 Text("–").foregroundStyle(.tertiary).font(.body)
@@ -767,17 +772,19 @@ struct AppGridHome: View {
             let points = UsageRollups.recentDayKeys(max(trendDays, span) + 1).map {
                 FeedbackStore.DayCount(date: $0.date, count: days[$0.key]?.installs.count ?? 0)
             }
+            let rolling = store.rollingActive(for: project, span: span)
             guard span != 7 else {
                 return Metric(title: "7일 활성", current: usage.activeInstalls7,
-                              previous: usage.previousActiveInstalls7, points: points)
+                              previous: usage.previousActiveInstalls7, points: points, rolling: rolling)
             }
             // 그 창에 한 번이라도 쓴 서로 다른 기기 — 7일 숫자와 같은 셈을 창만 늘려서.
             func distinct(endingDaysAgo offset: Int) -> Int {
                 UsageRollups.windowKeys(days: span, endingDaysAgo: offset)
                     .reduce(into: Set<String>()) { $0.formUnion(days[$1]?.installs ?? []) }.count
             }
-            return Metric(title: "\(span)일 활성", current: distinct(endingDaysAgo: 0),
-                          previous: distinct(endingDaysAgo: span), points: points, span: span)
+            // 끝난 창(어제까지)과 그 앞 창 — 7일 숫자(`activeInstalls7`)와 같은 끝.
+            return Metric(title: "\(span)일 활성", current: distinct(endingDaysAgo: 1),
+                          previous: distinct(endingDaysAgo: span + 1), points: points, span: span, rolling: rolling)
         }
         // 사용 통계를 안 보내는 앱 — 스토어 분석 리포트를 이미 받아 뒀으면 그 하루 사용 기기로.
         guard let project, case .ready(let analytics)? = purchases.storeAnalytics[project]?.value,
@@ -1042,7 +1049,7 @@ struct AppGridHome: View {
                 }
                 .fixedSize()
             }
-            Sparkline(points: metric.week, tint: tint)
+            Sparkline(points: metric.line, tint: tint, includesToday: metric.lineIncludesToday)
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
         }
@@ -1881,7 +1888,7 @@ struct AppGridHome: View {
                         .font(.body.monospacedDigit())
                 }
                 .fixedSize()
-                Sparkline(points: metric.week, tint: tint)
+                Sparkline(points: metric.line, tint: tint, includesToday: metric.lineIncludesToday)
                     .frame(height: 44)
                     .padding(.top, 4)
             }

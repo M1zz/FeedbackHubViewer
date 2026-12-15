@@ -387,6 +387,7 @@ struct PhoneOverviewView: View {
                                iconURL: icons.url(for: entry.key, keywords: keywords),
                                traffic: store.trafficByProject[entry.key],
                                span: span == 30 ? 30 : 7,
+                               trend: store.rollingActive(for: entry.key, span: span == 30 ? 30 : 7),
                                release: store.releaseLevel(for: entry.key),
                                count: AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: entry.key)?.count ?? 0) },
                                isLate: cadence(entry.key).map { $0.status == .overdue || $0.status == .blocked } ?? false)
@@ -443,6 +444,8 @@ private struct AppRow: View {
     let traffic: FeedbackStore.Traffic?
     /// 쓰는 사람 수가 보는 창 — 7(WAU) 또는 30(MAU).
     var span = 30
+    /// 숫자와 같은 셈의 선(`rollingActive`) — 처음이 앞 창, 끝이 지금 숫자.
+    var trend: [FeedbackStore.DayCount] = []
     let release: ReleaseHealth.Level?
     /// 손볼 것(피드백 · 진단 · 리뷰 · 릴리즈) 수.
     let count: Int
@@ -471,9 +474,10 @@ private struct AppRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let traffic, traffic.hasUsageData {
-                // 숫자와 같은 창의 선 — 하루 활성 설치.
-                Sparkline(points: traffic.activeTrend(days: span),
-                          tint: DeltaPolarity.higherIsBetter.tint(for: change(traffic).delta), fills: false)
+                // 숫자와 같은 셈의 선 — 날마다 그날로 끝나는 창의 활성. 처음과 끝이 "지난 → 지금".
+                Sparkline(points: trend.isEmpty ? traffic.activeTrend(days: span) : trend,
+                          tint: DeltaPolarity.higherIsBetter.tint(for: change(traffic).delta), fills: false,
+                          includesToday: !trend.isEmpty)
                     .frame(width: 52, height: 22)
             }
             if isLate {

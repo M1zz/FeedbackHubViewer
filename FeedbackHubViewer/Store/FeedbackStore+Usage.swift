@@ -208,13 +208,10 @@ extension FeedbackStore {
                 }
             }
 
-            /// 창이 며칠 전에 끝나는가. **DAU는 어제로 끝난다** — 끝나지 않은 오늘을
-            /// 세면 아침마다 0에 가깝고, 사이드바 · 프로젝트 목록 · 비교 화면이 모두
-            /// 이 값을 읽어 어디서나 같은 DAU가 찍힌다(`Traffic.dauYesterday`).
-            /// 주간 · 월간은 오늘까지 — 하루치 모자람이 7일 · 30일 창에서는 작다.
-            var endingDaysAgo: Int {
-                self == .day ? 1 : 0
-            }
+            /// 창이 며칠 전에 끝나는가. **모두 어제로 끝난다** — 끝나지 않은 오늘을 세면
+            /// 하루가 덜 찬 창을 꽉 찬 앞 창과 견주게 된다. 주간 · 월간도 오늘까지 셌더니
+            /// 거의 모든 앱이 늘 ▼ 로 서고 선이 끝에서 꺾였다(2026-12-16). DAU 는 원래 어제였다.
+            var endingDaysAgo: Int { 1 }
 
             var label: String {
                 switch self {
@@ -456,8 +453,9 @@ extension FeedbackStore {
         // The event side of this comes from the day buckets, so it stays
         // correct however far back the hub goes and costs nothing to read.
         let days = self.days(for: project, audience: audience)
-        let thisWeek = UsageRollups.window(days, keys: UsageRollups.windowKeys(days: 7))
-        let lastWeek = UsageRollups.window(days, keys: UsageRollups.windowKeys(days: 7, endingDaysAgo: 7))
+        // 끝난 7일(어제까지)과 그 앞 7일 — `ActiveUsers.Span.endingDaysAgo` 와 같은 창.
+        let thisWeek = UsageRollups.window(days, keys: UsageRollups.windowKeys(days: 7, endingDaysAgo: 1))
+        let lastWeek = UsageRollups.window(days, keys: UsageRollups.windowKeys(days: 7, endingDaysAgo: 8))
         let totalEvents = days.values.reduce(0) { $0 + $1.events }
 
         let value = ProjectUsage(

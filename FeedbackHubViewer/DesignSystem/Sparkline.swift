@@ -22,11 +22,13 @@ struct Sparkline: View {
     var tint: Color = .accentColor
     /// 선 아래를 옅게 채운다. 목록 줄의 작은 선은 선만.
     var fills = true
+    /// 오늘 점도 그린다 — 이동 창 선(`rollingActive`)은 오늘로 끝나는 창이 곧 옆 숫자라 빼면 안 된다.
+    var includesToday = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let samples = Self.samples(points)
+        let samples = Self.samples(points, includesToday: includesToday)
         ZStack {
             if fills { TrendShape(samples: samples, closes: true).fill(tint.opacity(0.18)) }
             TrendShape(samples: samples, closes: false)
@@ -41,13 +43,20 @@ struct Sparkline: View {
 
     /// 끝난 날들의 값을 0~1 로 맞추고, 날 수와 상관없이 같은 수의 표본으로 옮긴다.
     /// 사이는 넘치지 않는 곡선(단조 3차)으로 잇는다 — 봉우리 옆에서 0 아래로 꺼지지 않게.
-    private static func samples(_ points: [FeedbackStore.DayCount]) -> AnimatableVector {
+    private static func samples(_ points: [FeedbackStore.DayCount], includesToday: Bool) -> AnimatableVector {
         let today = Calendar.current.startOfDay(for: Date())
-        let counts = points.filter { $0.date < today }.map { Double($0.count) }
+        let counts = points.filter { includesToday || $0.date < today }.map { Double($0.count) }
         guard counts.count > 1, let peak = counts.max(), peak > 0 else {
             return AnimatableVector(values: Array(repeating: 0, count: sampleCount))
         }
-        let y = counts.map { $0 / peak }
+        // 이동 창 선(오늘 포함)은 값이 늘 크고 하루에 몇 %씩만 움직인다 — 0부터 그리면 옆 숫자가
+        // ▼20% 여도 평평해 보였다. 이 선만 아래를 끌어올려 움직임을 보이되, 범위를 봉우리의 10%보다
+        // 좁히지 않아 1% 흔들림이 절벽처럼 보이지 않게 한다.
+        let floor: Double = {
+            guard includesToday, let low = counts.min() else { return 0 }
+            return max(0, min(low, peak - max(peak - low, peak * 0.1)))
+        }()
+        let y = counts.map { ($0 - floor) / (peak - floor) }
         let last = y.count - 1
         let slope = (0..<last).map { y[$0 + 1] - y[$0] }
         // 점마다의 기울기: 꺾이는 점은 0, 아니면 양옆 기울기의 조화평균.
