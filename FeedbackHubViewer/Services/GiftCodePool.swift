@@ -57,6 +57,8 @@ final class GiftCodePool: ObservableObject {
     @Published private(set) var statuses: [String: GiftPoolStatus] = [:]
     @Published private(set) var working: Set<String> = []
     @Published var lastError: [String: String] = [:]
+    /// 마지막 `fillFromStore` 가 한 일 한 줄(만든 장 수 · 오퍼) — `--fill-gift-codes` 기록용.
+    private(set) var lastFill: [String: String] = [:]
 
     private var database: CKDatabase {
         CKContainer(identifier: CloudKitService.containerIdentifier).publicCloudDatabase
@@ -106,9 +108,52 @@ final class GiftCodePool: ObservableObject {
         "com.leeo.StickyPresenter": [("com.leeo.StickyPresenter.mac.plus.lifetime", "Plus")],
     ]
 
-    /// 앱 하나의 묶음 열쇠들. 첫째가 Pro(번들 ID).
+    // MARK: - 보상 묶음 (월 구독 1개월 무료)
+
+    /// 채택 · 베타 졸업 · 인터뷰 **보상**은 평생이 아니라 1개월(2026-12-14 사용자 결정: 평생 → 1년 → 1개월).
+    /// 그래서 보상은 위의 선물 묶음(평생 해제)을 쓰지 않고, 월 구독 상품에 건 "1개월 무료" 오퍼 코드 묶음을 따로 둔다.
+    /// 월 구독에 거는 까닭: 무료 한 달이 끝나면 해지하지 않은 사람은 그 상품으로 이어지는데, 연 구독이면 한 달 뒤
+    /// 1년 요금이 나간다. 월 구독이 없는 앱은 보상이 없다 — 앱 쪽 문구가 이어지는 것을 알린다.
+    /// 월 구독이 있는 앱은 모두 보상을 준다(2026-12-15 사용자 결정, 12개 앱에서 넓힘). 그래서 보상 묶음은
+    /// 1개월 선물 묶음(`monthGiftPools`, 월 구독 "LeeoKit Reward 1M")과 같은 표 · 같은 묶음이다.
+    /// 열쇠는 `"<번들>#<월 구독 상품 ID>"`. 라벨 끝의 `·1m` 는 LeeoKit 이 "Pro 1개월" 처럼 그 나라 말로 보인다.
+    static var rewardPools: [String: [(productID: String, label: String)]] { monthGiftPools }
+
+    // MARK: - 구독 1년 선물 묶음 (연 구독 1년 무료)
+
+    // 표(monthGiftPools · yearGiftPools)는 GiftCodePool+SubscriptionGifts.swift — scripts/gen-sub-gift-pools.py 가 만든다.
+    // 1개월 선물과 채택 보상은 같은 묶음이다(같은 "1개월 무료" 오퍼 코드).
+
+    /// 1년 선물 라벨의 끝 표시.
+    static let yearGiftSuffix = "·1y"
+
+    /// 이 열쇠의 묶음이 구독에 건 무료 기간 오퍼 코드라면 그 기간(App Store Connect 값). 아니면 nil.
+    static func subscriptionDuration(_ key: String) -> String? {
+        let (bundle, product) = split(key)
+        guard let product else { return nil }
+        if isReward(key) { return "ONE_MONTH" }
+        return yearGiftPools[bundle]?.contains { $0.productID == product } == true ? "ONE_YEAR" : nil
+    }
+
+    /// 보상 등급 라벨의 끝 표시. LeeoKit `LeeoFeedbackRewards.rewardSuffix` 와 같아야 한다.
+    static let rewardSuffix = "·1m"
+
+    /// 앱 하나의 보상 묶음 열쇠들(월 구독 1개월 무료). 싼 등급부터.
+    static func rewardPoolKeys(for bundleID: String) -> [String] {
+        (rewardPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" }
+    }
+
+    /// 보상 묶음(월 구독 1개월 무료)의 열쇠인가.
+    static func isReward(_ key: String) -> Bool {
+        let (bundle, product) = split(key)
+        guard let product else { return false }
+        return rewardPools[bundle]?.contains { $0.productID == product } ?? false
+    }
+
+    /// 앱 하나의 묶음 열쇠들. 첫째가 Pro(번들 ID), 그다음 등급 선물, 보상 · 1개월 선물(한 묶음), 1년 선물.
     static func poolKeys(for bundleID: String) -> [String] {
-        [bundleID] + (tierPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" }
+        [bundleID] + (tierPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" } + rewardPoolKeys(for: bundleID)
+            + (yearGiftPools[bundleID] ?? []).map { "\(bundleID)#\($0.productID)" }
     }
 
     /// 열쇠를 번들 ID 와 받는 상품 ID 로. 번들 ID 만이면 상품은 nil(= Pro 를 짐작한다).
@@ -121,7 +166,20 @@ final class GiftCodePool: ObservableObject {
     static func tierLabel(_ key: String) -> String {
         let (bundle, product) = split(key)
         guard let product else { return "Pro" }
-        return tierPools[bundle]?.first { $0.productID == product }?.label ?? product
+        return tierPools[bundle]?.first { $0.productID == product }?.label
+            ?? rewardPools[bundle]?.first { $0.productID == product }?.label
+            ?? monthGiftPools[bundle]?.first { $0.productID == product }?.label
+            ?? yearGiftPools[bundle]?.first { $0.productID == product }?.label
+            ?? product
+    }
+
+    /// 허브 화면에 적는 이름 — 보상 묶음의 `·1m` 를 "1개월 보상" 으로.
+    static func displayLabel(_ key: String) -> String {
+        let label = tierLabel(key)
+        if label.hasSuffix(yearGiftSuffix) { return "\(label.dropLast(yearGiftSuffix.count)) 1년 선물" }
+        guard label.hasSuffix(rewardSuffix) else { return label }
+        let tier = label.dropLast(rewardSuffix.count)
+        return "\(tier) 1개월 보상 · 선물"
     }
 
     // MARK: - App Store Connect 로 채우기
@@ -149,6 +207,7 @@ final class GiftCodePool: ObservableObject {
         while working.contains(bundleID) { try? await Task.sleep(nanoseconds: 200_000_000) }
         working.insert(bundleID)
         defer { working.remove(bundleID) }
+        lastFill[bundleID] = nil
         do {
             try await sync(bundleID)
             try await topUpFromStore(bundleID, connect: connect, below: Self.targetSize)
@@ -170,10 +229,18 @@ final class GiftCodePool: ObservableObject {
         // 예비로 두었다가 묶음이 줄면 채운다.
         let need = Self.targetSize - left - reserve(bundleID).count
         if need > 0 {
-            let batch = try await client.makeGiftCodes(appID: app.id, bundleID: appBundle, count: need,
+            let batch: AppStoreConnect.GiftCodeBatch
+            if let product, let duration = Self.subscriptionDuration(bundleID) {
+                // 구독 묶음 — 보상 · 1개월 선물은 월 구독 "1개월 무료", 1년 선물은 연 구독 "1년 무료" 오퍼 코드.
+                batch = try await client.makeRewardCodes(appID: app.id, productID: product, count: need,
+                                                         sandbox: Self.usesSandboxCodes, duration: duration)
+            } else {
+                batch = try await client.makeGiftCodes(appID: app.id, bundleID: appBundle, count: need,
                                                        sandbox: Self.usesSandboxCodes, productID: product)
+            }
             // 먼저 예비에 둔다 — iCloud 에 올리다 실패해도 만든 코드를 잃지 않는다.
             setReserve(reserve(bundleID) + batch.codes, bundleID)
+            lastFill[bundleID] = "+\(batch.codes.count)장 만듦 · \(batch.offer ?? "선물 오퍼")"
             var map = expiries(bundleID)
             for code in batch.codes { map[code] = batch.expires }
             setExpiries(map, bundleID)

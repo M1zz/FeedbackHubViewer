@@ -44,20 +44,39 @@ extension FeedbackStore {
         return filled
     }
 
+    /// 설치마다 그 플랫폼 — 설치마다 하나뿐인 사용 스냅샷에서. 아이패드는 LeeoKit 3.76.0 부터 "iPadOS" 로 온다(그 전엔 iOS).
+    func installPlatforms(for project: String) -> [String: String] {
+        Dictionary(snapshots(for: project).compactMap { snap in
+            AppQuality.Platform.normalize(snap.platform).map { (snap.installID, $0) }
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// 품질 탭의 안정성 — 버전별 전 기간 집계에서(`AppQuality.stability`). 안정화 지표와 같은 재료다.
-    func qualityStability(for project: String, liveVersion: String? = nil) -> AppQuality.Stability? {
+    /// `platform` 을 주면 그 플랫폼의 설치(`installs`)와 그 기기의 크래시만 센다.
+    func qualityStability(for project: String, liveVersion: String? = nil,
+                          platform: String? = nil, installs: Set<String>? = nil) -> AppQuality.Stability? {
         let spec = releaseSpec(for: project) ?? .fallback
         let everSeen = Set(eventTallies(for: project).keys.map {
             String($0.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)[0])
         })
-        let diagnostics = crashes(for: project)
-        let sendsDiagnostics = !diagnostics.isEmpty || allMetrics.contains { $0.projectKey == project }
+        let sendsDiagnostics = !crashes(for: project).isEmpty || allMetrics.contains { $0.projectKey == project }
+        let diagnostics = crashes(for: project).filter { report in
+            platform.map { AppQuality.Platform.fromDevice(report.deviceType) == $0 } ?? true
+        }
         var crashReports: [String: Int]?
         if sendsDiagnostics {
             let resolve = ReleaseHealth.versionResolver(for: diagnostics)
             crashReports = Dictionary(grouping: diagnostics.filter { $0.kind == "crash" }, by: resolve).mapValues(\.count)
         }
-        return AppQuality.stability(tallies: rollups.versionTallies[project] ?? [:], liveVersion: liveVersion,
+        var tallies = rollups.versionTallies[project] ?? [:]
+        if let installs {
+            tallies = tallies.compactMapValues { tally in
+                let mine = UsageVersionTally(installs: tally.installs.intersection(installs),
+                                             unstable: tally.unstable.intersection(installs))
+                return mine.installs.isEmpty ? nil : mine
+            }
+        }
+        return AppQuality.stability(tallies: tallies, liveVersion: liveVersion,
                                     minInstalls: spec.thresholds.minInstallsForVerdict,
                                     stabilityKnown: { spec.trustsStability(of: $0, everSeen: everSeen) },
                                     crashReports: crashReports)

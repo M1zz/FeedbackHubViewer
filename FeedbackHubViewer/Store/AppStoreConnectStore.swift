@@ -496,7 +496,10 @@ final class AppStoreConnectStore: ObservableObject {
             requested += 1
             do {
                 let day = try await client.sales(on: date)
-                if Self.keepsDay(key, day) { reportCache[key] = day }
+                // 최근 날의 빈 리포트(404)는 "그날 0건" 이 아니라 Apple 이 아직 안 낸 것이다.
+                // 0 으로 넣으면 7일 창에 빈 하루가 끼어 모든 앱의 다운로드가 한꺼번에 뚝 떨어져 보인다.
+                guard Self.keepsDay(key, day) else { continue }
+                reportCache[key] = day
                 days.append((key, day))
             } catch {
                 // 취소는 그날이 없는 것이 아니다 — 받은 데까지만 그리고, 빈 날로 적지 않는다.

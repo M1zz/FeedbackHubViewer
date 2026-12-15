@@ -25,6 +25,8 @@ struct FeatureListView: View {
     @EnvironmentObject private var news: NewsStore
     /// 본 뒤 바뀐 칸의 뱃지(`SectionChanges`).
     @ObservedObject private var changes = SectionChanges.shared
+    /// 베타 칸 뱃지(새 테스터 보고)가 칸을 열지 않아도 서게.
+    @ObservedObject private var betaReports = BetaProgramStore.shared
     /// 마케팅 칸의 "올렸나요?" 뱃지.
     @ObservedObject private var marketing = MarketingStore.shared
 

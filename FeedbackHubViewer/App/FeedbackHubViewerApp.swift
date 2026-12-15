@@ -49,6 +49,11 @@ struct FeedbackHubViewerApp: App {
                 .environmentObject(charts)
                 .environmentObject(news)
                 .task {
+                    // 화면 없이 구독 선물 묶음을 채우고 끝낸다: --fill-gift-codes [1m|1y|all] (todo.md)
+                    if let which = GiftCodePool.fillArgument {
+                        await GiftCodePool.shared.fillFromCommandLine(which, connect: purchases)
+                        exit(0)
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()
@@ -62,17 +67,13 @@ struct FeedbackHubViewerApp: App {
                     // each result list are the hub's project keys, and before
                     // the restore there are none.
                     #if DEBUG
-                    // 화면 없이 선물 코드 묶음을 채운다(명령줄에서): -autoFillGiftPool "<열쇠>,<열쇠>"
-                    // 열쇠는 `GiftCodePool.poolKeys(for:)` 의 것. 결과는 표준 출력으로.
-                    if let keys = UserDefaults.standard.string(forKey: "autoFillGiftPool") {
-                        func say(_ line: String) { FileHandle.standardError.write(Data((line + "\n").utf8)) }
-                        for key in keys.split(separator: ",").map(String.init) {
-                            say("🎁 [autoFillGiftPool] \(key) 시작")
-                            await GiftCodePool.shared.fillFromStore(key, connect: purchases)
-                            let status = GiftCodePool.shared.statuses[key]
-                            say("🎁 [autoFillGiftPool] \(key) left=\(status?.left ?? -1) reserve=\(status?.reserve ?? -1) error=\(GiftCodePool.shared.lastError[key] ?? "none")")
-                        }
-                        say("🎁 [autoFillGiftPool] done")
+                    // 확인용으로 칸 하나를 바로 연다: -openSection 베타 [-openProject <번들 ID>]
+                    if let raw = UserDefaults.standard.string(forKey: "openSection"),
+                       let section = FeedbackStore.ProjectSection(rawValue: raw) {
+                        store.showsHome = false
+                        store.selectedProject = UserDefaults.standard.string(forKey: "openProject")
+                        store.projectSection = section
+                        store.showsAllAppsDashboard = false
                     }
                     // 화면 없이 결제 알림 길을 시험한다: -testPurchasePush "<번들 ID>"
                     // Apple 에 운영 시험 알림을 부탁 → Apple 이 서버에 보낸 결과 → 서버가 허브 기록에 남겼나.
@@ -136,6 +137,10 @@ struct FeedbackHubViewerApp: App {
                     }
                     // 다시 짤 키워드 앱과 맡길 글을 화면 없이 뽑는다: -KeywordCensus YES — `KeywordCensus` 참고.
                     if KeywordCensus.isRequested { await KeywordCensus.run(store: store, keywords: keywords, charts: charts) }
+                    // 1개월 보상 묶음 채우기를 한 번 돌린다(샌드박스 코드): -RewardCodeTrial '<번들>#<월 구독 상품>'.
+                    if let key = RewardCodeTrial.requestedKey { await RewardCodeTrial.run(key, connect: purchases) }
+                    // App Store 버전의 새로운 기능을 언어마다 채운다: -StoreNotesPush YES — `StoreNotesPush` 참고.
+                    if StoreNotesPush.isRequested { await StoreNotesPush.run(connect: purchases) }
                     #endif
                 }
                 // 그리고 그 뒤로도. 위의 목록은 캐시가 그려진 순간의 것이고,

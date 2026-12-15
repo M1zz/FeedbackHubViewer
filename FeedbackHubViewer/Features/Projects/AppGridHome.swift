@@ -40,6 +40,8 @@ struct AppGridHome: View {
     @ObservedObject private var changes = SectionChanges.shared
 
     @AppStorage("home-grid-sort") private var sortRaw = Sort.impact.rawValue
+    /// 고른 차례를 거꾸로(적은 · 오래된 · 이름 끝부터).
+    @AppStorage("home-grid-sort-reversed") private var sortReversed = false
     /// 카드의 숫자(활성 · 다운로드)가 보는 창 — 7일 또는 30일. 사용 급감 · 늘어남 판정도 이 창을 따른다(크래시 · 구매는 일어난 때로 본다).
     @AppStorage(AppGridHome.activitySpanKey) private var activitySpan = 7
     /// 홈의 세 얼굴 — 지금 무슨 일이 났나(`now`) · 어느 앱에 시간을 더 들일까(`potential`) · 멀쩡한가(`quality`).
@@ -51,6 +53,8 @@ struct AppGridHome: View {
     @State private var showsAllVoices = false
     /// 볼 것이 없는 앱의 카드도 펼쳤나. 기본은 접어 둔다 — 카드 서른 장 중 볼 것이 있는 앱만 먼저.
     @AppStorage("home-shows-quiet") private var showsQuiet = false
+    /// 앱을 한 줄짜리 표로 볼까(기본), 큰 카드로 볼까. 표는 한 화면에 앱 열댓 개가 들어온다.
+    @AppStorage("home-compact-list") private var compactList = true
     /// 누른 요약 카드 — 그 숫자를 앱마다 나눈 시트(`HomeSummaryDetail`).
     @State private var summaryDetail: HomeSummaryDetail.Kind?
     /// 첫 화면에서 연 리뷰 · 피드백 — 한 번 본 것은 다시 펴지 않는다. 줄마다 하나, 최근 500개만 둔다.
@@ -63,14 +67,29 @@ struct AppGridHome: View {
 
     private static let space = "app-grid-home"
 
+    /// 앱 줄의 차례. rawValue 는 저장 값이라 바꾸지 않는다 — 화면에 적는 이름은 `title(span:)`.
     enum Sort: String, CaseIterable, Identifiable {
         case impact = "임팩트 큰 순"
-        case change = "많이 변한 순"
+        /// 위의 7일 · 30일 단추를 따른다.
         case users = "사용자 많은 순"
+        case downloads = "다운로드 많은 순"
+        case change = "많이 변한 순"
+        /// 볼 것(급한 것 · 손볼 것) 표시가 많은 앱부터.
+        case issues = "볼 것 많은 순"
+        /// 마지막 배포가 가까운 앱부터.
+        case recentRelease = "최근 배포 순"
         /// 배포한 지 오래된 앱부터 — 2주에 한 번 목표(`ReleaseCadence`).
         case release = "배포 오래된 순"
         case name = "이름순"
         var id: String { rawValue }
+
+        func title(span: Int) -> String {
+            switch self {
+            case .users: return "\(span)일 활성 사용자 많은 순"
+            case .downloads: return "\(span)일 다운로드 많은 순"
+            default: return rawValue
+            }
+        }
     }
 
     enum Filter: Hashable {
@@ -287,7 +306,11 @@ struct AppGridHome: View {
         var direction: Int { (shownActivity ?? shownDownloads)?.delta ?? 0 }
         /// 얼마나 움직였나 — 두 숫자 중 더 크게 움직인 쪽.
         var movement: Double { max(activity?.movement ?? 0, downloads?.movement ?? 0) }
-        var users: Int { activity?.current ?? 0 }
+        /// 위의 7일 · 30일 단추를 따르는 활성 사용자 수.
+        var users: Int { shownActivity?.current ?? 0 }
+        var shownDownloadCount: Int { shownDownloads?.current ?? 0 }
+        /// 볼 것 표시의 무게 — 표시 개수, 같으면 임팩트.
+        var issueCount: Int { issues.count }
     }
 
     var body: some View {
@@ -300,8 +323,13 @@ struct AppGridHome: View {
         let shown = sorted(filtered(unread))
         // 거르거나 찾는 중이면 가르지 않는다 — 고른 것은 다 보여야 한다.
         let splits = filter == .all && query.trimmingCharacters(in: .whitespaces).isEmpty
-        let busy = splits ? shown.filter(Self.needsLook) : shown
-        let quiet = splits ? shown.filter { !Self.needsLook($0) } : []
+        // 위에 세우는 카드: 활성이 큰 앱 5개(활성 순) + 그 밖에 이슈(급한 것 · 사람이 기다리는 것)가 있는 앱.
+        // 나머지는 "조용한 앱" 으로 접는다.
+        let top = splits ? Array(shown.sorted { ($0.users, $1.name) > ($1.users, $0.name) }.prefix(Self.topCount)) : shown
+        let topIDs = Set(top.map(\.project))
+        // 위에 세울 앱은 고른 차례(정렬) 그대로 늘어놓는다 — 이름순이면 이름순으로.
+        let busy = splits ? shown.filter { topIDs.contains($0.project) || Self.hasIssue($0) } : shown
+        let quiet = splits ? shown.filter { !topIDs.contains($0.project) && !Self.hasIssue($0) } : []
 
         GeometryReader { viewport in
         ScrollView {
@@ -342,11 +370,11 @@ struct AppGridHome: View {
                             .font(.body)
                             .foregroundStyle(.secondary)
                     } else {
-                        grid(busy, in: viewport.size)
+                        apps(busy, in: viewport.size)
                     }
                     if !quiet.isEmpty {
                         quietHeader(quiet.count)
-                        if showsQuiet { grid(quiet, in: viewport.size) }
+                        if showsQuiet { apps(quiet, in: viewport.size) }
                     }
                 }
                 }
@@ -373,6 +401,14 @@ struct AppGridHome: View {
         .task { await purchases.loadReceipts() }
     }
 
+    /// 홈 맨 위에 늘 세우는 앱 수 — 활성(보는 창: 7일 또는 30일)이 큰 순.
+    static let topCount = 5
+
+    /// 상위 5개 밖이어도 세울 앱인가 — 급한 것(크래시 · 릴리즈 빨강 · 사용 급감)이나 사람이 기다리는 것이 있다.
+    static func hasIssue(_ row: Row) -> Bool {
+        row.signals.contains { $0.kind.tier == .critical || $0.kind.tier == .voice }
+    }
+
     /// 카드로 세울 앱인가 — 볼 표시가 있거나, 배포가 막혔거나 때가 됐다. 아니면 "조용한 앱" 으로 접는다.
     static func needsLook(_ row: Row) -> Bool {
         if !row.signals.isEmpty { return true }
@@ -380,6 +416,11 @@ struct AppGridHome: View {
         case .blocked?, .overdue?, .soon?: return true
         case .inFlight?, .fresh?, .unknown?, nil: return false
         }
+    }
+
+    @ViewBuilder
+    private func apps(_ rows: [Row], in size: CGSize) -> some View {
+        if compactList { table(rows, in: size) } else { grid(rows, in: size) }
     }
 
     private func grid(_ rows: [Row], in size: CGSize) -> some View {
@@ -407,6 +448,158 @@ struct AppGridHome: View {
         }
         // 거르기 · 차례를 바꾸면 카드가 제자리를 찾아 미끄러진다.
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
+    }
+
+    // MARK: - 표 (한 줄에 앱 하나)
+
+    private static let nameWidth: CGFloat = 170
+    private static let metricWidth: CGFloat = 190
+
+    /// 앱 한 줄 — 아이콘 · 이름 · 배포, 활성 · 다운로드(수 · 증감 · 작은 선), 볼 것 뱃지.
+    /// 카드 하나가 차지하던 자리에 앱 열 개가 들어온다. 누르면 카드처럼 그 앱으로.
+    private func table(_ rows: [Row], in size: CGSize) -> some View {
+        VStack(spacing: 0) {
+            tableHeader
+            Divider()
+            LazyVStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                    line(row)
+                        .background(index.isMultiple(of: 2) ? AnyShapeStyle(.clear) : AnyShapeStyle(.quaternary.opacity(0.25)))
+                        .modifier(RowHover())
+                        .onTapGesture(coordinateSpace: .named(Self.space)) { location in
+                            open(row.project, at: location, in: size)
+                        }
+                        .accessibilityAction { store.open(project: row.project, section: nil) }
+                        .contextMenu {
+                            ForEach(row.signals) { signal in
+                                Button("\(signal.kind.label) \(AppFormat.count(signal.count)) 보기") {
+                                    store.open(project: row.project, section: signal.kind.section)
+                                }
+                            }
+                            if !row.signals.isEmpty { Divider() }
+                            Button("통계 열기") { store.open(project: row.project, section: .stats) }
+                            Button("피드백 열기") { store.open(project: row.project, section: .feedback) }
+                            Button("리뷰 열기") { store.open(project: row.project, section: .reviews) }
+                        }
+                }
+            }
+            .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
+        }
+        .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.3)))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    /// 표 머리 — 누르면 그 칸으로 정렬, 같은 칸을 다시 누르면 거꾸로.
+    private var tableHeader: some View {
+        HStack(spacing: 12) {
+            headerButton("앱", sort: .name).frame(width: Self.nameWidth + 34, alignment: .leading)
+            headerButton("배포", sort: .recentRelease).frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            headerButton("\(activitySpan)일 활성", sort: .users).frame(width: Self.metricWidth, alignment: .leading)
+            headerButton("\(activitySpan)일 다운로드", sort: .downloads).frame(width: Self.metricWidth, alignment: .leading)
+            headerButton("볼 것", sort: .issues).frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.body)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+    }
+
+    private func headerButton(_ title: String, sort: Sort) -> some View {
+        let current = Sort(rawValue: sortRaw) ?? .impact
+        // 배포 칸은 "최근 배포 순" 과 "배포 오래된 순" 둘 다 이 칸의 정렬로 본다.
+        let isOn = current == sort || (sort == .recentRelease && current == .release)
+        return Button {
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
+                if isOn { sortReversed.toggle() } else { sortRaw = sort.rawValue; sortReversed = false }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                if isOn {
+                    Image(systemName: sortReversed ? "chevron.up" : "chevron.down")
+                }
+            }
+            .foregroundStyle(isOn ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .fontWeight(isOn ? .semibold : .regular)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("\(sort.title(span: activitySpan))으로 정렬 — 다시 누르면 거꾸로")
+        .accessibilityLabel("\(title) 칸으로 정렬")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func line(_ row: Row) -> some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                AppIcon(url: icons.url(for: row.project, keywords: keywords), size: 26)
+                Text(row.name)
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
+                    .frame(width: Self.nameWidth, alignment: .leading)
+            }
+            Group {
+                if let cadence = row.cadence {
+                    Label(cadence.line, systemImage: cadence.systemImage)
+                        .foregroundStyle(cadence.status == .fresh || cadence.status == .unknown
+                                         ? AnyShapeStyle(.secondary) : AnyShapeStyle(cadence.tint))
+                        .help(cadence.line)
+                } else {
+                    Text("–").foregroundStyle(.tertiary)
+                }
+            }
+            .font(.body)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
+            inlineNumber(row.shownActivity, tint: Self.activityTint)
+            inlineNumber(row.shownDownloads, tint: Self.downloadTint)
+            let badges = row.issues + row.good
+            Group {
+                if badges.isEmpty {
+                    Text("–").foregroundStyle(.tertiary).font(.body)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        chips(badges, project: row.project, compact: false)
+                        chips(badges, project: row.project, compact: true)
+                        chips(badges, project: row.project, compact: true, limit: 3)
+                    }
+                }
+            }
+            .frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .overlay(alignment: .leading) {
+            // 급한 앱은 빨강, 좋은 소식은 초록 — 줄 맨 왼쪽의 가는 띠로.
+            if row.isCritical || !row.good.isEmpty {
+                Rectangle().fill(row.isCritical ? Color.red : Color.green).frame(width: 3)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// 표 칸의 숫자 — 수 · 증감 · 작은 선을 한 줄에.
+    @ViewBuilder
+    private func inlineNumber(_ metric: Metric?, tint: Color) -> some View {
+        HStack(spacing: 6) {
+            if let metric {
+                Text(AppFormat.count(metric.current))
+                    .font(.body.weight(.semibold).monospacedDigit())
+                    .contentTransition(.numericText())
+                    .frame(minWidth: 44, alignment: .trailing)
+                HomeDelta(current: metric.current, previous: metric.previous)
+                    .font(.body.monospacedDigit())
+                    .frame(width: 58, alignment: .leading)
+                Sparkline(points: metric.week, tint: tint)
+                    .frame(height: 22)
+            } else {
+                Text("–").foregroundStyle(.tertiary).font(.body)
+            }
+        }
+        .lineLimit(1)
+        .frame(width: Self.metricWidth, alignment: .leading)
     }
 
     /// 접어 둔 "조용한 앱" 의 머리줄 — 누르면 그 앱들의 카드가 펴진다.
@@ -674,10 +867,28 @@ struct AppGridHome: View {
     }
 
     private func sorted(_ rows: [Row]) -> [Row] {
+        let ordered = baseSorted(rows)
+        return sortReversed ? ordered.reversed() : ordered
+    }
+
+    private func baseSorted(_ rows: [Row]) -> [Row] {
         let byUsers: (Row, Row) -> Bool = {
-            ($0.users, $0.downloads?.current ?? 0, $1.name) > ($1.users, $1.downloads?.current ?? 0, $0.name)
+            ($0.users, $0.shownDownloadCount, $1.name) > ($1.users, $1.shownDownloadCount, $0.name)
         }
         switch Sort(rawValue: sortRaw) ?? .impact {
+        case .downloads:
+            return rows.sorted { $0.shownDownloadCount != $1.shownDownloadCount ? $0.shownDownloadCount > $1.shownDownloadCount : byUsers($0, $1) }
+        case .issues:
+            return rows.sorted { a, b in
+                if a.issueCount != b.issueCount { return a.issueCount > b.issueCount }
+                return a.impact != b.impact ? a.impact > b.impact : byUsers(a, b)
+            }
+        case .recentRelease:
+            // 오늘 낸 앱부터. 모르는 앱은 맨 뒤.
+            return rows.sorted { a, b in
+                let da = a.cadence?.days ?? Int.max, db = b.cadence?.days ?? Int.max
+                return da != db ? da < db : byUsers(a, b)
+            }
         case .impact:
             return rows.sorted { $0.impact != $1.impact ? $0.impact > $1.impact : byUsers($0, $1) }
         case .change:
@@ -708,7 +919,26 @@ struct AppGridHome: View {
             let apps = rows.filter { $0.has(kind) }.count
             return apps > 0 ? "\(kind.label) \(apps)" : nil
         }
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
+        // 넓으면 한 줄에 꽉 차게 나누고(오른쪽에 빈칸이 남지 않게), 좁으면 여러 줄로.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { summaryCards(rows, up: up, down: down, critical: critical, criticalKinds: criticalKinds) }
+                .frame(minWidth: 1100)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 10)], spacing: 10) {
+                summaryCards(rows, up: up, down: down, critical: critical, criticalKinds: criticalKinds)
+            }
+        }
+        .sheet(item: $summaryDetail) { kind in
+            HomeSummaryDetail(kind: kind, rows: rows,
+                              total: kind == .activity ? Self.activity(nil, store: store, purchases: purchases, span: activitySpan)
+                                  : kind == .downloads ? totalDownloads(rows) : nil) { project, section in
+                store.open(project: project, section: section)
+            }
+            .environmentObject(keywords)
+        }
+    }
+
+    @ViewBuilder
+    private func summaryCards(_ rows: [Row], up: Int, down: Int, critical: [Row], criticalKinds: [String]) -> some View {
             detailButton(.apps) {
                 figure("앱", value: "\(rows.count)개",
                        bars: [.init(label: "오름", count: up, tint: .green),
@@ -746,15 +976,6 @@ struct AppGridHome: View {
                         .foregroundStyle(critical.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
                 }
             }
-        }
-        .sheet(item: $summaryDetail) { kind in
-            HomeSummaryDetail(kind: kind, rows: rows,
-                              total: kind == .activity ? Self.activity(nil, store: store, purchases: purchases, span: activitySpan)
-                                  : kind == .downloads ? totalDownloads(rows) : nil) { project, section in
-                store.open(project: project, section: section)
-            }
-            .environmentObject(keywords)
-        }
     }
 
     /// 요약 카드 한 장을 단추로 — 누르면 그 숫자를 앱마다 나눈 시트가 뜬다.
@@ -799,7 +1020,7 @@ struct AppGridHome: View {
     }
 
     /// 요약 카드 한 장의 높이(안쪽 여백 포함) — 제목 · 큰 수 · 두 줄 설명이 들어가는 만큼.
-    private static let figureHeight: CGFloat = 112
+    private static let figureHeight: CGFloat = 76
 
     static let activityTint = Color.accentColor
     static let downloadTint = Color.orange
@@ -812,17 +1033,20 @@ struct AppGridHome: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText())
-                Text(AppFormat.count(metric.current))
-                    .font(.title2.weight(.semibold).monospacedDigit())
-                    .contentTransition(.numericText())
-                HomeDelta(current: metric.current, previous: metric.previous)
-                    .font(.body.monospacedDigit())
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(AppFormat.count(metric.current))
+                        .font(.title3.weight(.semibold).monospacedDigit())
+                        .contentTransition(.numericText())
+                    HomeDelta(current: metric.current, previous: metric.previous)
+                        .font(.body.monospacedDigit())
+                }
+                .fixedSize()
             }
             Sparkline(points: metric.week, tint: tint)
                 .frame(maxWidth: .infinity)
-                .frame(height: 52)
+                .frame(height: 36)
         }
-        .padding(12)
+        .padding(10)
         // 요약 카드는 모두 같은 높이 — 설명이 두 줄로 넘어가는 카드가 혼자 커지지 않게.
         .frame(maxWidth: .infinity, minHeight: Self.figureHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
@@ -839,19 +1063,20 @@ struct AppGridHome: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                 Text(value)
-                    .font(.title2.weight(.semibold).monospacedDigit())
+                    .font(.title3.weight(.semibold).monospacedDigit())
                 note()
                     .font(.body.monospacedDigit())
-                    .lineLimit(2)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
             .layoutPriority(1)
             if bars.contains(where: { $0.count > 0 }) {
                 SummaryBars(bars: bars)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
+                    .frame(height: 36)
             }
         }
-        .padding(12)
+        .padding(10)
         // 요약 카드는 모두 같은 높이 — 설명이 두 줄로 넘어가는 카드가 혼자 커지지 않게.
         .frame(maxWidth: .infinity, minHeight: Self.figureHeight, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.45)))
@@ -1398,8 +1623,16 @@ struct AppGridHome: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-                .help("카드의 활성 · 다운로드 숫자와 선을 7일 또는 30일로")
+                .help("활성 · 다운로드 숫자와 선을 7일 또는 30일로")
                 sortPicker
+                Picker("보기 모양", selection: $compactList) {
+                    Image(systemName: "list.bullet").tag(true).accessibilityLabel("표")
+                    Image(systemName: "square.grid.2x2").tag(false).accessibilityLabel("카드")
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                .help("앱을 한 줄 표로, 또는 큰 카드로")
             }
             filterBar(rows)
         }
@@ -1455,11 +1688,16 @@ struct AppGridHome: View {
     }
 
     private var sortPicker: some View {
-        Picker("차례", selection: $sortRaw) {
-            ForEach(Sort.allCases) { Text($0.rawValue).tag($0.rawValue) }
+        HStack(spacing: 4) {
+            Picker("차례", selection: Binding(get: { sortRaw }, set: { raw in
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { sortRaw = raw; sortReversed = false }
+            })) {
+                ForEach(Sort.allCases) { Text($0.title(span: activitySpan)).tag($0.rawValue) }
+            }
+            .labelsHidden()
+            .fixedSize()
+            SortDirectionButton(reversed: $sortReversed)
         }
-        .labelsHidden()
-        .fixedSize()
     }
 
     private var searchField: some View {
@@ -1730,6 +1968,37 @@ private struct HoverLift: ViewModifier {
             .overlay(RoundedRectangle(cornerRadius: 12).fill(.primary.opacity(isHovered ? 0.05 : 0)).allowsHitTesting(false))
             .scaleEffect(isHovered && !isOff ? 1.02 : 1)
             .animation(isOff ? nil : .snappy(duration: 0.18), value: isHovered)
+            .onHover { isHovered = $0 }
+    }
+}
+
+/// 정렬을 거꾸로 — 모든 홈 탭이 같은 단추를 쓴다.
+struct SortDirectionButton: View {
+    @Binding var reversed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { reversed.toggle() }
+        } label: {
+            Image(systemName: reversed ? "arrow.up" : "arrow.down")
+                .font(.body)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help(reversed ? "거꾸로 정렬 중 — 누르면 원래대로" : "누르면 거꾸로 정렬")
+        .accessibilityLabel(reversed ? "거꾸로 정렬" : "원래 차례로 정렬")
+    }
+}
+
+/// 표의 한 줄 위에 마우스가 오면 살짝 칠한다(카드처럼 뜨지는 않는다 — 줄이 흔들리면 읽기 어렵다).
+private struct RowHover: ViewModifier {
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(Color.accentColor.opacity(isHovered ? 0.08 : 0))
             .onHover { isHovered = $0 }
     }
 }

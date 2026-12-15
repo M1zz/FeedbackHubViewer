@@ -183,6 +183,9 @@ final class NewsStore: ObservableObject {
             }
         }
 
+        // 분석해 둔 해석 — 기준선 없이 처음 본 것은 다 알린다(쓴 사람이 알리려고 쓴 것이다).
+        extra += HubInsights.load(CacheFile.url(HubInsights.fileName).flatMap { try? Data(contentsOf: $0) }, now: now)
+
         var fresh: [NewsItem] = []
         for batch in batches where batch.ready {
             if memory.baselined.insert(batch.group).inserted {

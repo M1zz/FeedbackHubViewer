@@ -27,7 +27,7 @@ struct GiftCodePoolCard: View {
                 VStack(alignment: .leading, spacing: 24) {
                     ForEach(keys, id: \.self) { key in
                         if keys.count > 1 {
-                            Text(GiftCodePool.tierLabel(key)).font(.headline)
+                            Text(GiftCodePool.displayLabel(key)).font(.headline)
                         }
                         single(key)
                     }
@@ -49,7 +49,7 @@ struct GiftCodePoolCard: View {
     private func name(_ key: String) -> String {
         let (bundle, product) = GiftCodePool.split(key)
         let app = store.displayName(for: bundle)
-        return product == nil ? app : "\(app) · \(GiftCodePool.tierLabel(key))"
+        return product == nil ? app : "\(app) · \(GiftCodePool.displayLabel(key))"
     }
 
     private func load() async {

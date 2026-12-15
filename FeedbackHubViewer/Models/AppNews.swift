@@ -53,6 +53,8 @@ enum NewsKind: String, Codable, CaseIterable {
     case referralNew, referralSurge, reviewGlowing, reviewNewTerritory
     // 이정표
     case installMilestone, dailyInstallRecord, dauRecord, newCountry
+    // 분석 — 허브 데이터를 읽고 사람이(또는 Claude 가) 쓴 해석(`HubInsights`)
+    case insight
 
     var category: NewsCategory {
         switch self {
@@ -60,6 +62,7 @@ enum NewsKind: String, Codable, CaseIterable {
         case .versionLive, .chartEntered, .chartBest, .storeSurge, .keywordTop10, .keywordRefresh, .chartDropped, .versionInReview: .store
         case .referralNew, .referralSurge, .reviewGlowing, .reviewNewTerritory: .people
         case .installMilestone, .dailyInstallRecord, .dauRecord, .newCountry: .milestone
+        case .insight: .insight
         }
     }
 
@@ -85,6 +88,7 @@ enum NewsKind: String, Codable, CaseIterable {
         case .dailyInstallRecord: "arrow.down.app.fill"
         case .dauRecord: "person.3.fill"
         case .newCountry: "mappin.and.ellipse"
+        case .insight: "lightbulb.fill"
         }
     }
 
@@ -99,7 +103,7 @@ enum NewsKind: String, Codable, CaseIterable {
         case .storeSurge: .storeAnalytics
         case .keywordTop10, .keywordRefresh: .keywords
         case .referralNew, .referralSurge: .acquisition
-        case .installMilestone, .dailyInstallRecord, .dauRecord, .newCountry: .stats
+        case .installMilestone, .dailyInstallRecord, .dauRecord, .newCountry, .insight: .stats
         }
     }
 }
@@ -129,7 +133,7 @@ extension NewsKind {
     var tone: NewsTone {
         switch self {
         case .releaseRed, .newCrash, .versionRejected, .reviewLowCluster, .chartDropped: .bad
-        case .versionInReview, .keywordRefresh: .neutral
+        case .versionInReview, .keywordRefresh, .insight: .neutral
         case .versionLive, .chartEntered, .chartBest, .storeSurge, .keywordTop10,
              .referralNew, .referralSurge, .reviewGlowing, .reviewNewTerritory,
              .installMilestone, .dailyInstallRecord, .dauRecord, .newCountry: .good
@@ -145,7 +149,7 @@ extension NewsKind {
             .releaseRed, .versionRejected, .reviewLowCluster, .newCrash,
             .chartEntered, .storeSurge, .referralNew,
             .installMilestone, .chartBest, .keywordTop10, .keywordRefresh, .referralSurge, .reviewGlowing, .versionLive,
-            .dailyInstallRecord, .dauRecord, .reviewNewTerritory
+            .dailyInstallRecord, .dauRecord, .reviewNewTerritory, .insight
         ]
         return order.firstIndex(of: self)
     }
@@ -173,6 +177,7 @@ extension NewsKind {
         case .dailyInstallRecord: "하루 설치 최고"
         case .dauRecord: "하루 사용자 최고"
         case .newCountry: "새 나라 설치"
+        case .insight: "인사이트"
         }
     }
 
@@ -214,6 +219,7 @@ extension NewsKind {
         case .installMilestone: "기념으로 알려도 좋아요"
         case .dailyInstallRecord, .dauRecord: "그날 무슨 일이 있었는지 보세요"
         case .newCountry: "통계에서 나라별로 보세요"
+        case .insight: "본문의 할 일부터 하나 골라 보세요"
         }
     }
 }
@@ -299,6 +305,7 @@ enum NewsCategory: String, CaseIterable, Identifiable {
     case store = "스토어"
     case people = "사람들"
     case milestone = "이정표"
+    case insight = "인사이트"
     var id: String { rawValue }
 
     /// 같은 날 안에서의 차례 — 경고가 맨 위.
@@ -310,6 +317,7 @@ enum NewsCategory: String, CaseIterable, Identifiable {
         case .store: .blue
         case .people: .orange
         case .milestone: .green
+        case .insight: .purple
         }
     }
 }

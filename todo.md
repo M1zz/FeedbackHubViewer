@@ -1,5 +1,30 @@
 # todo
 
+## 보상은 평생이 아니라 1개월 (2026-12-14, 1년에서 다시 줄임)
+- [x] 채택 보상 가게는 월 구독 "1개월 무료" 오퍼 코드 묶음(`GiftCodePool.rewardPools`)에서만 — 평생 선물 묶음은 돈 내고 사는 선물 전용
+- [x] 월 구독이 없는 앱(낫마템포 · 두번알림 · 불타는내인생 등)은 보상 없음. 12-15 부터 월 구독이 있는 앱은 모두 보상 (아래 12/14 저녁 절)
+- [x] App Store Connect 로 월 구독에 "LeeoKit Reward 1M" 오퍼(FREE_TRIAL · ONE_MONTH)를 만들고 일회용 코드 채우기 (`AppStoreConnect+RewardCodes.swift`)
+- [x] LeeoKit v3.74.2: "Pro 1개월" 표시 · 한 달 뒤 월 구독 안내, 베타 졸업 · 인터뷰 문구 1개월 (24개 언어)
+- [x] 규칙 페이지 9개 언어 졸업 보상 1개월
+- [x] 허브 선물 코드 칸에서 "1개월 보상" 묶음 채우기 눌러 보기 — 12-15 `--fill-gift-codes` 로 운영 채움, 오퍼 모양 그대로 받아들여짐
+- [ ] rewardPools 상품 ID 는 각 앱 StoreKit 설정 파일에서 옮긴 것 — App Store Connect 와 다르면 "찾지 못했습니다"
+- [x] 클립키보드 빌드 72(LeeoKit 3.74.2)를 "테스터" 그룹에 넣고 베타 심사 제출 (12/14 22시대 제출, 수출 규정 비면제 암호화 없음)
+
+## 베타 테스터 프로그램 (2026-12-14)
+- [x] 허브 "베타 테스터" 칸(사용자 목소리 무리) — 지금 단계 판정 · 다음 할 일, 앱마다 테스터 · 이번/지난 주기 보고 · 빌드, 준비 체크리스트(iCloud 로 기기 사이 맞춤), 규칙(접힘)
+- [x] App Store Connect TestFlight 읽기: 그룹(계정 전체 한 번) · 테스터 수 · 최근 빌드 · 스크린샷/크래시 피드백 (`AppStoreConnect+TestFlight.swift`)
+- [x] 공개 규칙 페이지 https://m1zz.github.io/portfolio-github-pages/beta/ (한국어 · 영어)
+- [x] LeeoKit 모집 줄 · 테스터 배지 PR #42 (v3.74 예정)
+- [ ] 허브를 다시 켜서 베타 테스터 칸 확인 — 피드백 API 가 403 이면 키 역할(App Manager 이상) 확인
+- [x] LeeoKit PR #42 머지 · 태그 v3.74.0 (모집 모달 · 카드 꼴 통일 포함)
+- [x] 시범 앱 = 클립키보드(com.Ysoup.TokenMemo) — 허브 체크리스트 · 판정이 이 앱 기준
+- [x] 클립키보드 TestFlight 테스트 정보(영어 미국): 베타 앱 설명 · 피드백 이메일 · 마케팅 · 개인정보 URL · 심사 연락처 · 심사 메모
+- [x] 외부 그룹 "테스터" + 공개 링크 https://testflight.apple.com/join/KdG9u2g7 (최대 20명). 빈 그룹 "out" 은 그대로 둠
+- [x] 소통 창구 Discord https://discord.gg/mpcH2CaTEY — 베타 앱 설명 · 테스트할 내용 · 허브 상수(communityURL)
+- [x] 클립키보드 LeeoKit 3.74.0 + ClipKeyboardSpec.beta, 버전 2026.51.1(70) 업로드 (422cc6d8)
+- [x] ~~빌드 70~~ 빌드 72 로 대신 냄 — 2026.50.3 은 이미 스토어에 나가 있어 베타 심사에 못 낸다
+- [ ] 2026.51.1 을 App Store 심사에 내기(사용자 결정) — 나가야 모집 줄 · 제안 창이 보인다
+
 ## 품질 등급은 내가 일해서 바꿀 수 있는 칸만 (2026-12-08)
 - [x] 등급을 정하는 칸: 안정성 · 실행 속도 · 멈춤 · 지원 응답 · 핵심 기능 · 기기 테스트 · QA 체크. 만족도 · 온보딩은 줄과 색만 보이고 등급에서 뺌
 - [x] 안정성은 스토어에 나가 있는 버전에서만 — 지난 버전의 기록은 고칠 수 없다(옛 버전의 한 대 때문에 나쁨이던 앱이 있었다)
@@ -1301,3 +1326,33 @@
 - [x] LeeoKit PR #25 · #28(읽음 확인) 합치고 v3.59.0 태그 (2026-12-01)
 - [ ] 앱들 LeeoKit 을 v3.59.0 으로 올리기
 - [ ] 실제 기기에서 채택 → 지갑 → 바꾸기 → 코드 사용 한 바퀴
+
+## 12/14 저녁
+- [x] 1개월 보상 코드 시험 (-RewardCodeTrial, 클립키보드 Pro 월 구독, 샌드박스 100장 성공)
+- [x] 클립키보드 2026.51.1 App Store 심사 제출 (빌드 72, 25개 언어 릴리즈 노트는 -StoreNotesPush)
+- [x] 배포 타임라인 점선을 격주 토요일로
+- [x] 소식 칸 인사이트 (hub-insights.json) 첫 분석 6건
+- [ ] 베타 주기 지키기: 알림 방법 정하기 (캘린더는 안 씀, 배포 반복 일정 10개 지움. 허브 배포 타임라인 · 소식으로)
+- [x] Discord 채널 나누기: English(announcements · beta-reports · chat), 한국어(공지 · 베타-보고 · 잡담)
+- [x] Discord 정리: 채널 6개 설명, #announcements · #공지 는 리이오만 쓰기, 새 초대 링크 discord.gg/5N4Ujzk4GE (#announcements 로 들어옴, 만료 없음). TestFlight 베타 앱 설명 · 빌드 72 "테스트할 내용" 도 새 링크로
+- [x] Discord 첫 안내 글: #announcements · #공지 에 올리고 고정
+- [x] (지움) Discord #general · #서로나침반-젠-메이플 어떻게 할지 정하기
+- [x] 주간 · 월간 사용자 감소 점검: 허브 집계 누락 없음 (최근 7일 이벤트 1,588명 · 스냅샷 1,587명). 감소는 다운로드가 줄어서
+- [x] LeeoKit v3.77.0: 접속 기록(app_open)은 개발자의 부탁 스위치를 꺼도 보냄, 설명 24개 언어 갱신
+- [ ] 앱마다 LeeoKit 3.78.0 올려 배포 (3.76 iPad 따로 세기 · 3.77 접속 기록 · 3.78 Siri 팝업 없앰)
+- [ ] iCloud 로그인 안 한 사람은 CloudKit 에 못 써서 안 잡힘. 셀 방법 정하기 (서버 엔드포인트 필요)
+- [x] 구독 요금제 선물 1단계: LeeoKit v3.79.0 (LeeoGiftConfig.term month · year, 자동 갱신 안내, 24개 언어)
+- [x] 구독 요금제 선물 2단계: 허브가 연 구독 "1년 무료"(LeeoKit Gift 1Y) 묶음을 채움. 클립키보드 Pro 연 구독 샌드박스 100장 확인
+- [x] 구독 요금제 선물 3단계: 클립키보드 선물 상품 4개 + Spec moreGifts + LeeoKit 3.79.0 (ee5940ad)
+- [ ] 클립키보드 다음 버전 심사 때 선물 상품 4개 같이 제출, 운영 묶음 채우기
+- [x] 구독 요금제 선물 4단계: 나머지 앱 선물 상품 ASC 생성 (app-portfolio/scripts/asc-sub-gifts.py, 표 sub-gifts.json, 허브 묶음은 scripts/gen-sub-gift-pools.py)
+- [x] 구독 선물 상품 111개 ASC 생성 (모두 제출 준비 완료)
+- [x] 지금 탭: 앱 한 줄 표 + 낮은 요약 카드 (48fd4af)
+- [x] LeeoKit 3.80.0: 업데이트 팝업 없앰, 설정의 한 줄로 (클립키보드 적용)
+- [ ] 앱마다 Spec moreGifts 에 구독 선물 추가 + LeeoKit 3.81.0(Preflight gift.termMismatch), 배포 때 선물 상품 같이 심사
+- [x] 1개월 선물 길 점검: 월 구독이 있는 앱 모두(monthGiftPools 52묶음)가 "LeeoKit Reward 1M" 으로 채워진다, 보상 묶음과 같은 열쇠면 한 묶음
+- [x] 운영에서 처음 오퍼를 만들 때 기존 구독자(EXISTING) 자격이 받아들여지는지 로그 보기 — 12-15 1개월 · 1년 새 오퍼 모두 NEW,EXPIRED,EXISTING 그대로 받아들여짐(거절 0)
+- [x] 채택 보상을 월 구독이 있는 모든 앱(33개)에 연다 (사용자 결정 12-15): `rewardPools` 는 이제 `monthGiftPools` 그대로, 보상 · 1개월 선물은 한 묶음. Plus · Pro 둘 다 있으면 Plus(5개) 먼저, Pro(10개)
+- [ ] 앱 쪽은 Spec 칸이 필요 없다(지갑 · 묶음 열쇠 · appStoreID 는 허브가 적음). 다만 LeeoKit 3.74.2 아래면 "Pro 1개월" · 한 달 뒤 월 구독 안내가 안 보인다 — 올릴 앱 23개: 무지개 공방(3.60) · 달빛 · 달빛 오락실 · StickyPresenterRemote · tetratint(3.69) · 벅뚜벅뚜 · 퇴사각(3.71) · 걱정주차장 · 그사이에 · 말문 · 밑줄 · 실수100 · 아이일정 · 여울(+Mac) · 오늘의 주접 · 이어생각 · 조물조물 · 질문노트 · 초견 · 펀칭 · 하늘색 · 한땀 · 햇빛바라기(3.72) · StickyPresenter(3.73.3)
+- [x] (12-15 채움: 1개월 52묶음 · 1년 59묶음 모두 100장) 새로 열린 21개 앱의 보상 묶음은 아직 비었을 수 있다 — 허브 선물 코드 칸에서 "1개월 보상 · 선물" 채우기 (채택할 때 빈 묶음은 경고로 보인다)
+- [x] 화면 없이 채우기: `FeedbackHubViewer --fill-gift-codes [1m|1y|all]` — 카드와 같은 `fillFromStore` 를 묶음마다, 한 줄씩(남음 · 만든 장 · 기존/새 오퍼와 받은 자격 · 실패 이유) 표준 오류로 찍고 끝낸다(`GiftCodePool+CommandLine.swift`). 예전 `-autoFillGiftPool` 은 이것으로 바꿈

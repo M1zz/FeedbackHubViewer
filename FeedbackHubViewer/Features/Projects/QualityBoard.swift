@@ -9,7 +9,9 @@
 //  항목과 등급만 카드에 보인다. 그 쪽에서 가장 나쁜 항목이 카드의 등급이다(`decidesGrade` 가 아닌 칸은 참고).
 //
 //  같은 앱이 여러 애플 플랫폼(iOS · macOS · watchOS · visionOS · tvOS)을 지원하면 **플랫폼마다 카드가
-//  따로**다 — 테스트를 플랫폼마다 따로 하게. 기기 테스트 · 커버리지는 그 플랫폼의 결과, 나머지는 앱 전체.
+//  따로**다 — 테스트를 플랫폼마다 따로 하게. 기기 테스트 · 커버리지는 그 플랫폼의 결과, 안정성 · 실행 속도 ·
+//  멈춤 · 활성 설치도 그 플랫폼 설치(사용 스냅샷의 플랫폼) · 그 기기(크래시 기록의 모델명)의 것, 나머지는 앱 전체.
+//  아이패드는 LeeoKit 3.76.0 부터 사용 기록에 "iPadOS" 로 온다 — 그 전 설치는 iOS 카드에 든다.
 //  플랫폼은 사용 기록(설치마다 보낸 OS)과 테스트 결과(`scripts/device-qa.py` 가 플랫폼마다 쓴 줄)를 합쳐 안다.
 //
 //  카드는 **손볼 항목(나쁨 · 주의)만** 줄로 적고 나머지는 "좋음 3 · 판정 전 4" 한 줄로 접는다 — 열 줄을
@@ -26,8 +28,11 @@ import SwiftUI
 struct QualityBoard: View {
     @EnvironmentObject private var store: FeedbackStore
     @EnvironmentObject private var keywords: KeywordStore
+    @EnvironmentObject private var purchases: AppStoreConnectStore
     @ObservedObject private var icons = StoreIcons.shared
     @State private var filter: AppQuality.Grade?
+    @AppStorage("quality-sort") private var sortRaw = BoardSort.verdict.rawValue
+    @AppStorage("quality-sort-reversed") private var sortReversed = false
     /// 지금 보는 쪽.
     @AppStorage("quality-side") private var sideName = AppQuality.Side.felt.rawValue
     private var side: AppQuality.Side { fixedSide ?? AppQuality.Side(rawValue: sideName) ?? .felt }
@@ -44,7 +49,11 @@ struct QualityBoard: View {
         let side = side
         let all = AppQuality.rank(QualityInputs(store: store, keywords: keywords).cards(apps), by: side)
         let ranked = platformFilter.map { p in all.filter { $0.input.platform == p } } ?? all
-        let shown = filter.map { grade in ranked.filter { $0.grade(side) == grade } } ?? ranked
+        let picked = filter.map { grade in ranked.filter { $0.grade(side) == grade } } ?? ranked
+        let shown = (BoardSort(rawValue: sortRaw) ?? .verdict).apply(
+            picked, reversed: sortReversed, project: { $0.input.project }, name: { store.displayName(for: $0.input.project) },
+            users: { AppGridHome.activity($0, store: store, purchases: purchases, span: AppGridHome.activitySpan)?.current ?? 0 },
+            downloads: { _ in 0 })
 
         VStack(alignment: .leading, spacing: 16) {
             if fixedSide == nil { conclusion(ranked) }
@@ -184,6 +193,7 @@ struct QualityBoard: View {
                 }
                 .padding(.vertical, 1)
             }
+            BoardSortControl(sortRaw: $sortRaw, reversed: $sortReversed, options: [.verdict, .users, .name])
             Toggle("모든 항목", isOn: $showsAll)
                 .toggleStyle(.switch)
                 .fixedSize()
@@ -249,8 +259,10 @@ struct QualityBoard: View {
                 }
             }
             if showsAll {
-                if app.input.platformCount > 1, side == .tended {
-                    Text("기기 테스트 · 커버리지는 \(app.input.platform) 결과, 나머지는 앱 전체")
+                if app.input.platformCount > 1 {
+                    Text(side == .tended
+                         ? "기기 테스트 · 커버리지는 \(app.input.platform) 결과, 나머지는 앱 전체"
+                         : "안정성 · 실행 속도 · 멈춤은 \(app.input.platform) 기기만, 나머지는 앱 전체")
                         .font(.body)
                         .foregroundStyle(.tertiary)
                 }
@@ -367,12 +379,21 @@ struct QualityInputs {
         var input = AppQuality.Input(project: project, name: store.displayName(for: project))
         input.platform = platform
         input.platformCount = platformCount
-        input.active7 = store.usage(for: project).activeInstalls7
+        let liveVersion = keywords.storeApp(for: project)?.version
+        // 여러 플랫폼이면 사용자가 겪는 숫자도 그 플랫폼 것만 — 카드마다 같은 숫자가 반복되지 않게.
+        let split = platformCount > 1
+        if split {
+            let mine = Set(store.installPlatforms(for: project).filter { $0.value == platform }.keys)
+            input.active7 = activeInstalls7(project, among: mine)
+            input.stability = store.qualityStability(for: project, liveVersion: liveVersion, platform: platform, installs: mine)
+        } else {
+            input.active7 = store.usage(for: project).activeInstalls7
+            input.stability = store.qualityStability(for: project, liveVersion: liveVersion)
+        }
 
-        input.stability = store.qualityStability(for: project, liveVersion: keywords.storeApp(for: project)?.version)
-
-        let versions = store.releaseHealth(for: project).map { $0.recent.isEmpty ? [$0.latest] : $0.recent } ?? []
-        let pooled = recentPerformance(project)
+        // 버전별 성능은 앱 전체 값이라 여러 플랫폼이면 건너뛰고 이 플랫폼 기기의 최근 30일로 잰다.
+        let versions = split ? [] : store.releaseHealth(for: project).map { $0.recent.isEmpty ? [$0.latest] : $0.recent } ?? []
+        let pooled = recentPerformance(project, platform: split ? platform : nil)
         let minSamples = ReleaseHealth.performanceMinSamples
         if let version = versions.first(where: { ($0.performance?.samples ?? 0) >= minSamples }) {
             input.launchMs = version.performance?.launchMs
@@ -450,11 +471,22 @@ struct QualityInputs {
         return nil
     }
 
-    /// 최근 30일 이 앱의 성능 한 줄들(모든 버전). 한 장도 없으면 nil.
-    private func recentPerformance(_ project: String) -> ReleaseHealth.Performance? {
+    /// 최근 30일 이 앱의 성능 한 줄들(모든 버전). `platform` 을 주면 그 플랫폼 기기의 것만. 한 장도 없으면 nil.
+    private func recentPerformance(_ project: String, platform: String? = nil) -> ReleaseHealth.Performance? {
         let since = Date().addingTimeInterval(-30 * 86_400)
-        return ReleaseHealth.Performance(store.allMetrics.filter {
-            $0.projectKey == project && ($0.happenedAt ?? .distantPast) >= since
+        return ReleaseHealth.Performance(store.allMetrics.filter { report in
+            report.projectKey == project && (report.happenedAt ?? .distantPast) >= since
+                && (platform.map { AppQuality.Platform.fromDevice(report.deviceType) == $0 } ?? true)
         })
+    }
+
+    /// 지난 7일 활동한 설치 중 `installs` 에 든 것 — 일 버킷의 설치 집합을 합쳐 센다.
+    private func activeInstalls7(_ project: String, among installs: Set<String>) -> Int {
+        let days = store.days(for: project, audience: .all)
+        var seen = Set<String>()
+        for key in UsageRollups.windowKeys(days: 7) {
+            seen.formUnion(days[key]?.installs.intersection(installs) ?? [])
+        }
+        return seen.count
     }
 }

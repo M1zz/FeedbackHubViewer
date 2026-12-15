@@ -311,10 +311,17 @@ final class SectionChanges: ObservableObject {
         // 유입은 다운로드 수가 날마다 바뀌어 한마디를 그대로 쓰면 매일 뱃지가 선다.
         // 지난주보다 줄었는지만 본다 — 줄기 시작한 날 한 번 알린다.
         if section == .acquisition {
-            guard case .ready(let funnel)? = metrics.purchases.funnels[project]?.value, funnel.instances > 0,
-                  let inflow = AcquisitionDiagnosis.inflow(daily: funnel.daily.mapValues(\.firstDownloads))
-            else { return metrics.label(section, project: project) }
-            return inflow.isFalling ? "지난주보다 줄어듦" : "줄지 않음"
+            // 깔때기를 아직 못 불러왔으면 말이 없다(`isBlank`). 예전엔 "30일 37건" 으로 갈음했는데,
+            // 불러온 때와 못 불러온 때 말의 꼴이 달라 켤 때마다 바뀐 것으로 세어졌다.
+            return acquisitionInflow(project, metrics: metrics)?.isFalling == true ? acquisitionFalling : acquisitionSteady
+        }
+        if section == .charts {
+            // 앱 목록 한마디("🇰🇷 12위 · 🇯🇵 40위 +2")는 순위가 날마다 흔들리고 나라 차례가 바뀌어
+            // 볼 일 없이 뱃지가 섰다. 볼 일은 어느 나라에서 10위 안에 든 것 하나 — 그 나라들만 적는다.
+            guard let trackId = metrics.keywords.trackId(for: project) else { return chartsNoTop }
+            let top = metrics.charts.history.bestByCountry(for: trackId)
+                .filter { $0.rank <= chartsTopRank }.map(\.slot.country).sorted()
+            return top.isEmpty ? chartsNoTop : chartsTopPrefix + top.map(ChartStorefronts.flag).joined(separator: " · ")
         }
         return metrics.label(section, project: project)
     }
@@ -325,7 +332,9 @@ final class SectionChanges: ObservableObject {
     static func isBlank(_ section: FeedbackStore.ProjectSection, project: String,
                         metrics: SectionMetrics) -> Bool {
         switch section {
-        case .stats, .acquisition:
+        case .acquisition:
+            return acquisitionInflow(project, metrics: metrics) == nil
+        case .stats:
             return metrics.count(section, project: project) == 0
         case .charts:
             return metrics.charts.history.lastScan == nil || metrics.keywords.trackId(for: project) == nil
@@ -410,7 +419,34 @@ final class SectionChanges: ObservableObject {
     /// 뱃지 · 띠 · 앱 목록이 같은 셈을 쓴다.
     static func weight(_ section: FeedbackStore.ProjectSection, before: String, after: String) -> Int {
         guard before != after else { return 0 }
-        return lines(section, before: before, after: after).count
+        switch section {
+        case .acquisition:
+            // 줄기 시작한 날 한 번만. 다시 늘어난 것 · 예전 꼴의 말에서 넘어온 것은 세지 않는다.
+            return before == acquisitionSteady && after == acquisitionFalling ? 1 : 0
+        case .charts:
+            // 새로 10위 안에 든 나라가 있을 때만. 10위 밖으로 밀린 것은 차트 칸을 열면 보인다.
+            let was = Set(chartFlags(before)), now = chartFlags(after)
+            return now.contains { !was.contains($0) } ? 1 : 0
+        default:
+            return lines(section, before: before, after: after).count
+        }
+    }
+
+    static let acquisitionFalling = "지난주보다 줄어듦"
+    static let acquisitionSteady = "줄지 않음"
+    static let chartsTopRank = 10
+    static let chartsTopPrefix = "10위 안: "
+    static let chartsNoTop = "10위 안 없음"
+
+    private static func acquisitionInflow(_ project: String, metrics: SectionMetrics) -> AcquisitionDiagnosis.Inflow? {
+        guard case .ready(let funnel)? = metrics.purchases.funnels[project]?.value, funnel.instances > 0 else { return nil }
+        return AcquisitionDiagnosis.inflow(daily: funnel.daily.mapValues(\.firstDownloads))
+    }
+
+    /// "10위 안: 🇯🇵 · 🇰🇷" → ["🇯🇵", "🇰🇷"]. 다른 꼴이면 빈 것.
+    private static func chartFlags(_ signature: String) -> [String] {
+        guard signature.hasPrefix(chartsTopPrefix) else { return [] }
+        return signature.dropFirst(chartsTopPrefix.count).components(separatedBy: " · ")
     }
 
     // MARK: - 무엇이 바뀌었나

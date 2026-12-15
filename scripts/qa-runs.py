@@ -28,7 +28,7 @@ def app_bundle(repo):
                glob.glob(os.path.join(repo, "*", "*.xcodeproj", "project.pbxproj")):
         with open(pbx, errors="ignore") as f:
             found.update(re.findall(r'PRODUCT_BUNDLE_IDENTIFIER = "?([^";$]+)"?;', f.read()))
-    apps = [b for b in found if not re.search(r"tests?$", b, re.I)]
+    apps = [b for b in found if "." in b and not re.search(r"tests?$", b, re.I)]   # 점 없는 값("NO" 등)은 번들이 아니다
     return min(apps, key=len) if apps else None
 
 

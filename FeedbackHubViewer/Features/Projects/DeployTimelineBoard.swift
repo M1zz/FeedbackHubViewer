@@ -7,7 +7,7 @@
 //
 //   · 줄: 아이콘 · 이름 · 점들(버전 하나에 점 하나) · 기간 안에 낸 수 · 마지막 배포가 며칠 전인가.
 //   · 차례: 기간 안에 많이 낸 앱부터. 한 번도 안 낸 앱은 맨 아래에 빈 줄로 선다 — 쉰 것도 보여야 한다.
-//   · 격자: 달 경계(실선)와 2주 배포 주기의 시작(점선, 그날의 날짜를 축에 적는다).
+//   · 격자: 달 경계(실선)와 격주 토요일(점선 — 2주 배포 주기의 둘째 토요일, 그날의 날짜를 축에 적는다).
 //   · 점에 마우스를 올리거나 누르면 그 위에 버전과 날짜.
 //
 //  재료는 버전 기록(`VersionHistoryBoard`)과 같다 — 안정화 지표가 받아 둔 "나간 버전 전부". 날짜는
@@ -183,10 +183,12 @@ struct DeployTimelineBoard: View {
         return result
     }
 
-    /// 기간 안의 2주 배포 주기가 시작하는 날들(`DeployCalendar`) — 주기마다 선 하나.
+    /// 기간 안의 격주 토요일 — 2주 배포 주기(`DeployCalendar`)의 둘째 토요일마다 선 하나.
+    /// 주기의 시작(월요일)이 아니라 주기가 끝나 가는 토요일에 그어, 그때까지 냈는지를 본다.
     fileprivate static func cycleStarts(start: Date, end: Date) -> [Date] {
         let calendar = Calendar.current
-        var day = DeployCalendar.cycleStart(containing: start)
+        var day = DeployCalendar.date(slot: 12, cycleStart: DeployCalendar.cycleStart(containing: start))
+        if day > start, let earlier = calendar.date(byAdding: .day, value: -14, to: day) { day = earlier }
         var result: [Date] = []
         while day <= end {
             if day >= start { result.append(day) }
@@ -228,7 +230,7 @@ private struct Track: View {
                         .frame(width: 1.5)
                         .offset(x: Self.dot / 2 + width * DeployTimelineBoard.position(month, start: start, end: end))
                 }
-                // 2주 배포 주기의 시작 — 달 경계는 실선, 이것은 점선.
+                // 격주 토요일 — 달 경계는 실선, 이것은 점선.
                 ForEach(DeployTimelineBoard.cycleStarts(start: start, end: end), id: \.self) { half in
                     // 점선 — 옅은 실선은 배경에 묻혀 보이지 않았다.
                     VerticalDashes()

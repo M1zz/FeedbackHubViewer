@@ -401,6 +401,8 @@ struct ProjectSectionView: View {
             ExperienceView(project: project)
         case .operations:
             OperationsView()
+        case .beta:
+            BetaProgramView(project: project)
         }
     }
 }
