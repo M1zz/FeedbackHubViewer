@@ -22,6 +22,13 @@ extension AppStoreConnect {
 
     /// 허브가 만든 보상 오퍼 코드의 이름 — 다음에 이 이름으로 다시 찾는다. 바꾸지 않는다.
     static let rewardOfferName = "LeeoKit Reward 1M"
+    /// 연 구독 "1년 무료" 선물 오퍼 코드의 이름. 바꾸지 않는다.
+    static let yearGiftOfferName = "LeeoKit Gift 1Y"
+
+    /// 기간마다 오퍼 코드 이름 — 1개월은 보상과 선물이 같은 오퍼를 쓴다.
+    static func subscriptionOfferName(duration: String) -> String {
+        duration == "ONE_YEAR" ? yearGiftOfferName : rewardOfferName
+    }
 
     enum RewardCodeFailure: LocalizedError {
         case noSubscription(String)
@@ -38,9 +45,11 @@ extension AppStoreConnect {
     }
 
     /// 월 구독에 "1개월 무료" 일회용 코드를 적어도 `count` 장 만들어 값까지 받는다(Apple 묶음 크기로 올림).
-    func makeRewardCodes(appID: String, productID: String, count: Int, sandbox: Bool) async throws -> GiftCodeBatch {
+    /// `duration` 은 App Store Connect 의 무료 기간 값 — "ONE_MONTH"(보상 · 1개월 선물) · "ONE_YEAR"(1년 선물).
+    func makeRewardCodes(appID: String, productID: String, count: Int, sandbox: Bool,
+                         duration: String = "ONE_MONTH") async throws -> GiftCodeBatch {
         let subscriptionID = try await subscription(appID: appID, productID: productID)
-        let offerID = try await rewardOffer(subscriptionID: subscriptionID)
+        let offerID = try await rewardOffer(subscriptionID: subscriptionID, duration: duration)
 
         let expires = Calendar(identifier: .gregorian)
             .date(byAdding: .day, value: Self.giftCodeLifetimeDays, to: Date()) ?? Date()
@@ -90,12 +99,13 @@ extension AppStoreConnect {
     }
 
     /// "LeeoKit Reward 1M" 오퍼 코드 id — 있으면 그것, 없으면 1개월 무료로 만든다.
-    private func rewardOffer(subscriptionID id: String) async throws -> String {
+    private func rewardOffer(subscriptionID id: String, duration: String) async throws -> String {
+        let name = Self.subscriptionOfferName(duration: duration)
         let existing = try await list("v1/subscriptions/\(id)/offerCodes", [
             "fields[subscriptionOfferCodes]": "name,active",
             "limit": "200"
         ])
-        if let found = existing.data.first(where: { $0.string("name") == Self.rewardOfferName && $0.bool("active") != false }) {
+        if let found = existing.data.first(where: { $0.string("name") == name && $0.bool("active") != false }) {
             return found.id
         }
 
@@ -107,15 +117,15 @@ extension AppStoreConnect {
         // 지금 구독 중인 사람도 받게(EXISTING) 먼저 해 보고, Apple 이 무료 체험에 그것을 받지 않으면 빼고 다시.
         do {
             return try await createRewardOffer(subscriptionID: id, territories: territories,
-                                               eligibilities: ["NEW", "EXPIRED", "EXISTING"])
+                                               eligibilities: ["NEW", "EXPIRED", "EXISTING"], name: name, duration: duration)
         } catch Failure.http(409, _) {
             return try await createRewardOffer(subscriptionID: id, territories: territories,
-                                               eligibilities: ["NEW", "EXPIRED"])
+                                               eligibilities: ["NEW", "EXPIRED"], name: name, duration: duration)
         }
     }
 
     private func createRewardOffer(subscriptionID id: String, territories: [String],
-                                   eligibilities: [String]) async throws -> String {
+                                   eligibilities: [String], name: String, duration: String) async throws -> String {
         let included: [[String: Any]] = territories.sorted().map { territory in
             [
                 "type": "subscriptionOfferCodePrices",
@@ -129,11 +139,11 @@ extension AppStoreConnect {
             "data": [
                 "type": "subscriptionOfferCodes",
                 "attributes": [
-                    "name": Self.rewardOfferName,
+                    "name": name,
                     "customerEligibilities": eligibilities,
                     "offerEligibility": "STACK_WITH_INTRO_OFFERS",
                     "offerMode": "FREE_TRIAL",
-                    "duration": "ONE_MONTH",
+                    "duration": duration,
                     "numberOfPeriods": 1
                 ],
                 "relationships": [
