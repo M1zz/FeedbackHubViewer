@@ -273,7 +273,7 @@ struct AppBetaDetail: View {
     private var notStarted: some View {
         Card(title: "\(store.displayName(for: project)) · 베타 안 함", systemImage: "testtube.2") {
             VStack(alignment: .leading, spacing: 10) {
-                Text("이 앱에는 TestFlight 외부 그룹이 없어요. 시작하려면:")
+                Text("이 앱에는 베타 테스터 그룹(\"\(BetaProgram.testersGroupName)\")이 없어요. 다른 외부 그룹(초대손님 등)에 있는 사람은 여기서 세지 않아요. 시작하려면:")
                 Label("App Store Connect → TestFlight → 외부 그룹 \"테스터\" 를 만들고 공개 링크를 켜기 (상한 \(BetaProgram.startingSeats)명)", systemImage: "1.circle")
                 Label("앱 계약의 beta 에 공개 링크와 늘 써 볼 것 · 이번 업데이트에서 특히 볼 것 적기 (LeeoKit 3.84)", systemImage: "2.circle")
                 Label("빌드를 외부 그룹에 넣고 \"테스트할 내용\" 에 같은 목록 적기 (첫 빌드는 베타 심사)", systemImage: "3.circle")

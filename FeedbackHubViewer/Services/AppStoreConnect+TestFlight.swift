@@ -95,13 +95,14 @@ extension AppStoreConnect {
                              ("betaFeedbackCrashSubmissions", .crash)] {
             let doc = try await list("v1/apps/\(appID)/\(path)", [
                 "limit": "200",
-                "fields[\(path)]": "createdDate,comment,email,deviceModel"
+                "fields[\(path)]": "createdDate,comment,email,deviceModel,tester"
             ])
             for item in doc.data {
                 guard let date = Self.parseDate(item.string("createdDate")), date >= since else { continue }
                 items.append(BetaFeedbackItem(id: item.id, kind: kind, date: date,
                                               email: item.string("email"), comment: item.string("comment"),
-                                              device: item.string("deviceModel")))
+                                              device: item.string("deviceModel"),
+                                              testerID: item.relationships?["tester"]?.data?.id))
             }
         }
         return items.sorted { $0.date > $1.date }

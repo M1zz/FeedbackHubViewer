@@ -95,7 +95,7 @@ final class BetaProgramStore: ObservableObject {
                 // 내부 그룹만 있는 앱은 프로그램 밖 — 더 묻지 않는다.
                 if status.hasProgram {
                     do {
-                        for index in status.groups.indices where !status.groups[index].isInternal {
+                        for index in status.groups.indices where status.groups[index].isProgram {
                             let group = status.groups[index]
                             var testers = try await client.betaTesters(groupID: group.id)
                             let usage = await client.betaTesterUsage(groupID: group.id)
@@ -108,7 +108,10 @@ final class BetaProgramStore: ObservableObject {
                             status.testerList += testers
                         }
                         status.latestBuild = try await client.latestBuild(appID: entry.appID)
+                        // 앱의 TestFlight 보고는 모든 테스터 것이다 — 프로그램 테스터가 보낸 것만 남긴다.
+                        let program = Set(status.testerList.map(\.id))
                         status.feedback = try await client.betaFeedback(appID: entry.appID, since: since)
+                            .filter { $0.testerID.map(program.contains) ?? false }
                     } catch {
                         status.problem = error.localizedDescription
                     }

@@ -28,10 +28,13 @@ struct BetaGroupInfo: Identifiable, Hashable {
     var testers: Int
     var emailTesters: Int
 
-    /// 공개 링크로 받는 외부 그룹 — "테스터".
-    var isPublicTesters: Bool { !isInternal && publicLinkEnabled }
-    /// 이메일로만 받는 외부 그룹 — "핵심 테스터".
-    var isCoreTesters: Bool { !isInternal && !publicLinkEnabled }
+    /// 베타 프로그램이 새로 만든 외부 그룹 "테스터" — 앱 안 모집 카드 · 설정 줄이 이 그룹의 공개 링크를 연다.
+    /// 이름으로 가린다: 외부 그룹이 다 프로그램은 아니다(전부터 있던 "초대손님" 같은 그룹은 세지 않는다).
+    var isPublicTesters: Bool { !isInternal && name == BetaProgram.testersGroupName }
+    /// 프로그램의 "핵심 테스터" — 꾸준히 보고한 사람을 이메일로 다시 모신 그룹.
+    var isCoreTesters: Bool { !isInternal && name == BetaProgram.coreGroupName }
+    /// 베타 프로그램의 그룹인가. 이 그룹에 든 사람만 테스터로 센다.
+    var isProgram: Bool { isPublicTesters || isCoreTesters }
 }
 
 /// 테스터 한 명.
@@ -87,6 +90,8 @@ struct BetaFeedbackItem: Identifiable, Hashable {
     let email: String?
     let comment: String?
     let device: String?
+    /// 보낸 테스터. 프로그램 테스터의 보고만 남길 때 쓴다.
+    var testerID: String? = nil
 }
 
 struct BetaBuildInfo: Hashable {
@@ -111,7 +116,8 @@ struct BetaAppStatus: Identifiable {
     var problem: String?
 
     var id: String { bundleID }
-    var externalGroups: [BetaGroupInfo] { groups.filter { !$0.isInternal } }
+    /// 베타 프로그램 그룹만. 내부 그룹과 따로 초대한 외부 그룹(지인 · 동료)은 프로그램이 아니다.
+    var externalGroups: [BetaGroupInfo] { groups.filter(\.isProgram) }
     var publicGroup: BetaGroupInfo? { groups.first(where: \.isPublicTesters) }
     var coreGroup: BetaGroupInfo? { groups.first(where: \.isCoreTesters) }
     var testers: Int { externalGroups.reduce(0) { $0 + $1.testers } }
@@ -158,6 +164,10 @@ struct BetaAppStatus: Identifiable {
 
 enum BetaProgram {
     static let cycleLength: TimeInterval = 14 * 86_400
+    /// 베타 프로그램 그룹 이름(App Store Connect 에서 이 이름으로 만든다).
+    static let testersGroupName = "테스터"
+    /// 꾸준히 보고한 사람을 이메일로 다시 모시는 그룹 이름.
+    static let coreGroupName = "핵심 테스터"
     /// 프로그램을 연 날. 주기는 이날보다 앞서 세지 않는다.
     static let launchedAt = ISO8601DateFormatter().date(from: "2026-12-14T00:00:00+09:00")!
     /// 이 아래면 과제가 무겁다.
@@ -317,9 +327,11 @@ struct BetaProgramDiagnosis {
         default:
             let bad = verdicts.filter { $0.tone == .bad }.count
             let warn = verdicts.filter { $0.tone == .warn }.count
+            let waiting = verdicts.filter { $0.tone == .neutral }.count
             headline = "\(stage.title) · 앱 \(running.count)개 · 테스터 \(testers)명 · " +
-                (bad > 0 ? "손볼 앱 \(bad)개" : warn > 0 ? "볼 앱 \(warn)개" : "모두 잘 돌아감")
-            tone = bad > 0 ? .bad : warn > 0 ? .warn : .good
+                (bad > 0 ? "손볼 앱 \(bad)개" : warn > 0 ? "볼 앱 \(warn)개"
+                 : testers == 0 ? "아직 신청한 사람 없음" : waiting > 0 ? "모으는 중 \(waiting)개" : "모두 잘 돌아감")
+            tone = bad > 0 ? .bad : warn > 0 ? .warn : (testers == 0 || waiting > 0) ? .neutral : .good
         }
 
         let next: String
@@ -346,7 +358,7 @@ struct BetaProgramDiagnosis {
             return AppVerdict(app: app, tone: .warn, line: "읽지 못함 — \(problem)", todo: nil)
         }
         if app.publicGroup == nil && app.coreGroup != nil && app.testers == 0 {
-            return AppVerdict(app: app, tone: .bad, line: "외부 그룹은 있지만 공개 링크가 꺼져 있고 테스터가 없음",
+            return AppVerdict(app: app, tone: .bad, line: "핵심 테스터 그룹만 있고 공개 링크 그룹이 없음",
                               todo: "공개 링크를 켜고 앱 계약의 beta 에 넣기")
         }
         if app.testers == 0 {
