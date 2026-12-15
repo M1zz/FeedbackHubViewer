@@ -41,6 +41,7 @@ struct SectionMetrics {
         Memo.watch(keywords.objectWillChange, of: keywords)
         Memo.watch(purchases.objectWillChange, of: purchases)
         Memo.watch(SectionChanges.shared.objectWillChange, of: SectionChanges.shared)
+        Memo.watch(BetaProgramStore.shared.objectWillChange, of: BetaProgramStore.shared)
     }
 
     @MainActor
@@ -194,8 +195,12 @@ struct SectionMetrics {
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
             // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
             return nil
-        case .operations, .beta:
+        case .operations:
             return nil
+        case .beta:
+            // 테스터가 보낸 새 보고(TestFlight 스크린샷 · 크래시) — 베타 칸을 열면 지워진다.
+            let fresh = BetaProgramStore.shared.newReports(for: project)
+            return fresh > 0 ? Badge(count: fresh, systemImage: "testtube.2", tint: .red, name: "새 테스터 보고") : nil
         case .feedback:
             guard store.showsBadge(.feedback) else { return nil }
             let unread = store.unreadCount(for: project)
@@ -257,7 +262,11 @@ struct SectionMetrics {
         // 앞 값이 먼저, 같으면 뒤 값으로 — 뒤 값이 앞 값을 넘지 않게 크게 벌린다.
         func then(_ first: Int, _ second: Int) -> Double { Double(first) * 1_000_000 + Double(second) }
         switch section {
-        case .inbox, .news, .stats, .operations, .beta: return nil
+        case .inbox, .news, .stats, .operations: return nil
+        // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
+        case .beta:
+            guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
+            return then(app.hasProgram ? 1 : 0, app.testers)
         case .feedback:
             let items = store.feedback(for: project)
             return then(store.countPending(in: items), items.count)
@@ -303,7 +312,9 @@ struct SectionMetrics {
             return news.items.filter { $0.foundAt > cutoff && (project == nil || $0.project == project) }.count
         // 프로그램에 든 앱의 외부 테스터 수.
         case .beta:
-            return BetaProgramStore.shared.apps.filter(\.hasProgram).reduce(0) { $0 + $1.testers }
+            return BetaProgramStore.shared.apps.filter(\.hasProgram)
+                .filter { project == nil || $0.bundleID.caseInsensitiveCompare(project!) == .orderedSame }
+                .reduce(0) { $0 + $1.testers }
         // 지금 사용자에게 보이는 공지.
         case .operations:
             return OperationsCenter.shared.allNotices.filter {
@@ -380,7 +391,11 @@ struct SectionMetrics {
         case .operations:
             return count > 0 ? "보이는 공지 \(count)개" : "보이는 공지 없음"
         case .beta:
-            return count > 0 ? "테스터 \(count)명" : BetaProgramStore.shared.diagnosis().stage.title
+            guard let project else { return count > 0 ? "테스터 \(count)명" : BetaProgramStore.shared.diagnosis().stage.title }
+            guard BetaProgramStore.shared.loadedAt != nil else { return "TestFlight 읽는 중" }
+            guard let app = BetaProgramStore.shared.status(for: project), app.hasProgram else { return "베타 안 함" }
+            guard app.testers > 0 else { return "모집 중 · 테스터 0명" }
+            return "\(app.cycle(now: Date()) ?? 1)주기 · 테스터 \(app.testers)명"
         case .feedback:
             // 안 읽은 수는 뱃지가 말한다 — 여기서 또 적으면 같은 사실이 한 줄에 두 번 있다.
             return "\(count)건"

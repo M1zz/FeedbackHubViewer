@@ -131,7 +131,8 @@ final class FeedbackStore: ObservableObject {
                 #endif
         }
         /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
-        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .beta }
+        /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
+        var usesAppList: Bool { self != .inbox && self != .news && self != .operations }
         /// 기능 목록에서 이 칸이 놓이는 무리.
         var group: Group {
             switch self {

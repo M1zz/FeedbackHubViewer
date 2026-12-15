@@ -402,7 +402,7 @@ struct ProjectSectionView: View {
         case .operations:
             OperationsView()
         case .beta:
-            BetaProgramView()
+            BetaProgramView(project: project)
         }
     }
 }

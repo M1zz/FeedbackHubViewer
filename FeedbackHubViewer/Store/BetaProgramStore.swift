@@ -39,6 +39,36 @@ final class BetaProgramStore: ObservableObject {
         SyncedDefaults.set(Array(done).sorted(), forKey: Self.doneKey)
     }
 
+    /// 한 앱의 베타 상태. 허브의 앱 열쇠(번들 ID)와 대소문자를 가리지 않고 맞춘다.
+    func status(for project: String) -> BetaAppStatus? {
+        apps.first { $0.bundleID.caseInsensitiveCompare(project) == .orderedSame }
+    }
+
+    // MARK: 새 보고 (사이드바 뱃지)
+
+    nonisolated static let seenKey = "beta-feedback-seen-at"
+
+    /// 베타 칸을 마지막으로 본 때. 처음이면 지금 — 켜자마자 지난 보고가 다 뱃지로 서지 않게.
+    var seenAt: Date {
+        if let date = UserDefaults.standard.object(forKey: Self.seenKey) as? Date { return date }
+        let now = Date()
+        UserDefaults.standard.set(now, forKey: Self.seenKey)
+        return now
+    }
+
+    /// 베타 칸을 본 뒤 들어온 테스터 보고(스크린샷 · 크래시). 앱 하나만 물으면 그 앱 것만.
+    func newReports(for bundleID: String? = nil) -> Int {
+        let since = seenAt
+        return apps.filter { bundleID == nil || $0.bundleID.caseInsensitiveCompare(bundleID!) == .orderedSame }
+            .reduce(0) { $0 + $1.feedback.filter { $0.date > since }.count }
+    }
+
+    /// 베타 칸을 열었다 — 지금까지의 보고는 본 것으로.
+    func markSeen() {
+        UserDefaults.standard.set(Date(), forKey: Self.seenKey)
+        objectWillChange.send()
+    }
+
     func diagnosis(now: Date = Date()) -> BetaProgramDiagnosis {
         BetaProgramDiagnosis.make(apps: apps, done: done, now: now)
     }

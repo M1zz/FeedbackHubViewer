@@ -65,6 +65,8 @@ final class AlertWatcher: ObservableObject {
     func check() async {
         guard let store, let purchases, store.notificationsEnabled else { return }
         await store.load(mode: .incremental)
+        // 테스터 보고도 같이 — 베타 칸 뱃지가 칸을 열지 않아도 서게. 10분 안에 읽었으면 그대로.
+        await BetaProgramStore.shared.loadIfStale(connect: purchases)
         guard store.alertKinds.contains(.review), purchases.isConfigured else { return }
         let apps = store.allProjectKeys.filter { !store.isExcluded($0) }
         await purchases.loadReviews(bundleIDs: apps)

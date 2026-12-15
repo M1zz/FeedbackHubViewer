@@ -70,8 +70,11 @@ struct BetaAppStatus: Identifiable {
     var testers: Int { externalGroups.reduce(0) { $0 + $1.testers } }
     var hasProgram: Bool { !externalGroups.isEmpty }
 
-    /// 프로그램을 시작한 때 — 가장 먼저 만든 외부 그룹.
-    var started: Date? { externalGroups.compactMap(\.created).min() }
+    /// 프로그램을 시작한 때 — 가장 먼저 만든 외부 그룹. 다만 프로그램(2026-12-14)보다 앞서 만든
+    /// 그룹은 그날부터 센다 — 예전에 만들어 둔 그룹 때문에 "31주기째" · "첫 졸업" 으로 잘못 서던 것.
+    var started: Date? {
+        externalGroups.compactMap(\.created).min().map { max($0, BetaProgram.launchedAt) }
+    }
 
     /// 시작하고 몇 번째 주기인가(1부터).
     func cycle(now: Date) -> Int? {
@@ -108,6 +111,8 @@ struct BetaAppStatus: Identifiable {
 
 enum BetaProgram {
     static let cycleLength: TimeInterval = 14 * 86_400
+    /// 프로그램을 연 날. 주기는 이날보다 앞서 세지 않는다.
+    static let launchedAt = ISO8601DateFormatter().date(from: "2026-12-14T00:00:00+09:00")!
     /// 이 아래면 과제가 무겁다.
     static let healthyRate = 0.6
     static let coreCycles = 3
@@ -298,8 +303,10 @@ struct BetaProgramDiagnosis {
                               todo: "공개 링크를 켜고 앱 계약의 beta 에 넣기")
         }
         if app.testers == 0 {
-            return AppVerdict(app: app, tone: .bad, line: "테스터 0명",
-                              todo: "앱 계약의 beta 에 공개 링크를 넣어 모집 줄 켜기")
+            // 공개 링크는 열렸고 아직 아무도 안 왔다 — 잘못이 아니라 모으는 중. 앱 안 모집 카드는
+            // 그 링크를 넣은 버전이 App Store 에 나가야 뜬다(허브는 앱 코드를 못 본다).
+            return AppVerdict(app: app, tone: .neutral, line: "모집 중 · 아직 테스터 0명",
+                              todo: "앱 계약의 beta 에 이 공개 링크를 넣은 버전이 나갔는지 확인 · 피드백 답장 끝에 링크 붙이기")
         }
         if !app.hasBuildThisCycle(now: now) {
             return AppVerdict(app: app, tone: .bad, line: "이번 주기에 TestFlight 빌드가 없음 · \(cycle)주기째",

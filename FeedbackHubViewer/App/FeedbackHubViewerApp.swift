@@ -67,6 +67,14 @@ struct FeedbackHubViewerApp: App {
                     // each result list are the hub's project keys, and before
                     // the restore there are none.
                     #if DEBUG
+                    // 확인용으로 칸 하나를 바로 연다: -openSection 베타 [-openProject <번들 ID>]
+                    if let raw = UserDefaults.standard.string(forKey: "openSection"),
+                       let section = FeedbackStore.ProjectSection(rawValue: raw) {
+                        store.showsHome = false
+                        store.selectedProject = UserDefaults.standard.string(forKey: "openProject")
+                        store.projectSection = section
+                        store.showsAllAppsDashboard = false
+                    }
                     // 화면 없이 결제 알림 길을 시험한다: -testPurchasePush "<번들 ID>"
                     // Apple 에 운영 시험 알림을 부탁 → Apple 이 서버에 보낸 결과 → 서버가 허브 기록에 남겼나.
                     if let bundleID = UserDefaults.standard.string(forKey: "testPurchasePush"), let client = purchases.client {

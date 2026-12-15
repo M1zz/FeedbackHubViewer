@@ -15,9 +15,23 @@ struct BetaProgramView: View {
     @EnvironmentObject private var connect: AppStoreConnectStore
     @ObservedObject private var beta = BetaProgramStore.shared
     @ObservedObject private var icons = StoreIcons.shared
+    /// 앱을 골랐으면 그 앱 하나의 베타, 아니면 프로그램 전체.
+    var project: String? = nil
 
     var body: some View {
+        Group {
+            if let project { AppBetaDetail(project: project) } else { overview }
+        }
+        .task {
+            await beta.loadIfStale(connect: connect)
+            beta.markSeen()
+            await icons.resolve(beta.apps.map(\.bundleID), keywords: keywords)
+        }
+    }
+
+    private var overview: some View {
         let diagnosis = beta.diagnosis()
+        return Group {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 verdict(diagnosis)
@@ -32,9 +46,6 @@ struct BetaProgramView: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .task {
-            await beta.loadIfStale(connect: connect)
-            await icons.resolve(beta.apps.map(\.bundleID), keywords: keywords)
         }
     }
 
@@ -106,8 +117,14 @@ struct BetaProgramView: View {
                             Spacer(minLength: 8)
                             numbers(verdict.app)
                         }
-                        DisclosureGroup("그룹 · 빌드 · 피드백") { raw(verdict.app) }
-                            .foregroundStyle(.secondary)
+                        Button {
+                            store.selectedProject = store.allProjectKeys.first {
+                                $0.caseInsensitiveCompare(verdict.app.bundleID) == .orderedSame
+                            } ?? verdict.app.bundleID
+                        } label: {
+                            Label("이 앱 베타 자세히 보기", systemImage: "arrow.right.circle")
+                        }
+                        .buttonStyle(.link)
                     }
                     .padding(.vertical, 10)
                     Divider()
