@@ -1335,5 +1335,5 @@
 - [ ] 베타 주기 지키기: 알림 방법 정하기 (캘린더는 안 씀, 배포 반복 일정 10개 지움. 허브 배포 타임라인 · 소식으로)
 - [x] Discord 채널 나누기: English(announcements · beta-reports · chat), 한국어(공지 · 베타-보고 · 잡담)
 - [x] Discord 정리: 채널 6개 설명, #announcements · #공지 는 리이오만 쓰기, 새 초대 링크 discord.gg/5N4Ujzk4GE (#announcements 로 들어옴, 만료 없음). TestFlight 베타 앱 설명 · 빌드 72 "테스트할 내용" 도 새 링크로
-- [ ] Discord 첫 안내 글 (영어 · 한국어 초안 확인 뒤 올리기)
+- [x] Discord 첫 안내 글: #announcements · #공지 에 올리고 고정
 - [ ] Discord #general · #서로나침반-젠-메이플 어떻게 할지 정하기
