@@ -1341,3 +1341,7 @@
 - [x] LeeoKit v3.77.0: 접속 기록(app_open)은 개발자의 부탁 스위치를 꺼도 보냄, 설명 24개 언어 갱신
 - [ ] 앱마다 LeeoKit 3.78.0 올려 배포 (3.76 iPad 따로 세기 · 3.77 접속 기록 · 3.78 Siri 팝업 없앰)
 - [ ] iCloud 로그인 안 한 사람은 CloudKit 에 못 써서 안 잡힘. 셀 방법 정하기 (서버 엔드포인트 필요)
+- [x] 구독 요금제 선물 1단계: LeeoKit v3.79.0 (LeeoGiftConfig.term month · year, 자동 갱신 안내, 24개 언어)
+- [x] 구독 요금제 선물 2단계: 허브가 연 구독 "1년 무료"(LeeoKit Gift 1Y) 묶음을 채움. 클립키보드 Pro 연 구독 샌드박스 100장 확인
+- [ ] 구독 요금제 선물 3단계 시범 (클립키보드): 선물 소모성 상품 4개 만들기 (gift.plus.monthly · gift.plus.yearly · gift.pro.monthly · gift.pro.yearly, 값은 요금제와 같게) → Spec moreGifts → 묶음 채우기 → 다음 버전에 상품 심사
+- [ ] 구독 요금제 선물 4단계: 구독 있는 나머지 앱(약 37개)에 같은 방식으로. 월 · 연만(주간 제외)
