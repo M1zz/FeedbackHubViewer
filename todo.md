@@ -1336,12 +1336,14 @@
 - [x] Discord 채널 나누기: English(announcements · beta-reports · chat), 한국어(공지 · 베타-보고 · 잡담)
 - [x] Discord 정리: 채널 6개 설명, #announcements · #공지 는 리이오만 쓰기, 새 초대 링크 discord.gg/5N4Ujzk4GE (#announcements 로 들어옴, 만료 없음). TestFlight 베타 앱 설명 · 빌드 72 "테스트할 내용" 도 새 링크로
 - [x] Discord 첫 안내 글: #announcements · #공지 에 올리고 고정
-- [ ] Discord #general · #서로나침반-젠-메이플 어떻게 할지 정하기
+- [x] (지움) Discord #general · #서로나침반-젠-메이플 어떻게 할지 정하기
 - [x] 주간 · 월간 사용자 감소 점검: 허브 집계 누락 없음 (최근 7일 이벤트 1,588명 · 스냅샷 1,587명). 감소는 다운로드가 줄어서
 - [x] LeeoKit v3.77.0: 접속 기록(app_open)은 개발자의 부탁 스위치를 꺼도 보냄, 설명 24개 언어 갱신
 - [ ] 앱마다 LeeoKit 3.78.0 올려 배포 (3.76 iPad 따로 세기 · 3.77 접속 기록 · 3.78 Siri 팝업 없앰)
 - [ ] iCloud 로그인 안 한 사람은 CloudKit 에 못 써서 안 잡힘. 셀 방법 정하기 (서버 엔드포인트 필요)
 - [x] 구독 요금제 선물 1단계: LeeoKit v3.79.0 (LeeoGiftConfig.term month · year, 자동 갱신 안내, 24개 언어)
 - [x] 구독 요금제 선물 2단계: 허브가 연 구독 "1년 무료"(LeeoKit Gift 1Y) 묶음을 채움. 클립키보드 Pro 연 구독 샌드박스 100장 확인
-- [ ] 구독 요금제 선물 3단계 시범 (클립키보드): 선물 소모성 상품 4개 만들기 (gift.plus.monthly · gift.plus.yearly · gift.pro.monthly · gift.pro.yearly, 값은 요금제와 같게) → Spec moreGifts → 묶음 채우기 → 다음 버전에 상품 심사
-- [ ] 구독 요금제 선물 4단계: 구독 있는 나머지 앱(약 37개)에 같은 방식으로. 월 · 연만(주간 제외)
+- [x] 구독 요금제 선물 3단계: 클립키보드 선물 상품 4개 + Spec moreGifts + LeeoKit 3.79.0 (ee5940ad)
+- [ ] 클립키보드 다음 버전 심사 때 선물 상품 4개 같이 제출, 운영 묶음 채우기
+- [ ] 구독 요금제 선물 4단계: 나머지 앱 선물 상품 ASC 생성 (app-portfolio/scripts/asc-sub-gifts.py, 표 sub-gifts.json, 허브 묶음은 scripts/gen-sub-gift-pools.py)
+- [ ] 앱마다 Spec moreGifts 에 구독 선물 추가 + LeeoKit 3.79.0, 배포 때 선물 상품 같이 심사
