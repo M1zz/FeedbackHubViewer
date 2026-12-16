@@ -252,8 +252,7 @@ extension PeopleTiers {
     /// 앱 하나 또는 여러 앱을 더해서. 설치 ID 는 앱마다 따로라 더해도 같은 사람을 두 번 세지 않는다 —
     /// 말을 건넨 사람만은 여러 앱에 쓴 사람이 앱마다 한 번씩 들어간다.
     init(_ reports: [FanReport]) {
-        self.init(installs: reports.reduce(0) { $0 + $1.installs },
-                  active30: reports.reduce(0) { $0 + $1.active30 },
+        self.init(active30: reports.reduce(0) { $0 + $1.active30 },
                   active7: reports.reduce(0) { $0 + $1.active7 },
                   real: reports.reduce(0) { $0 + $1.habitual + $1.regular },
                   speakers: reports.reduce(0) { $0 + $1.speakers })

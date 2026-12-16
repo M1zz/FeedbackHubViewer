@@ -27,8 +27,7 @@ struct FanReport: Identifiable {
     /// 8~14일 연 설치 — 단골.
     var regular = 0
 
-    /// 사람 무리(`PeopleTiers`) — 허브가 본 전체 설치 · 30일 사용 · 7일 사용 · 말을 건넨 사람.
-    var installs = 0
+    /// 사람 무리(`PeopleTiers`) — 30일 사용 · 7일 사용 · 말을 건넨 사람. 떠난 설치는 세지 않는다.
     var active30 = 0
     var active7 = 0
     /// 피드백 · 한마디 · 설문을 한 번이라도 보낸 사람(iCloud 사용자).
@@ -82,7 +81,6 @@ extension FeedbackStore {
         }
 
         let usage = self.usage(for: project)
-        report.installs = usage.installs
         report.active30 = usage.active30
         report.active7 = usage.active7
 

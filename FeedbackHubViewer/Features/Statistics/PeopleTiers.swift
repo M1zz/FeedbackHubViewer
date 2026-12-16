@@ -2,8 +2,8 @@
 //  PeopleTiers.swift
 //  FeedbackHubViewer
 //
-//  사람 무리를 네모칸으로 — 전체 설치 안에 한 달 사용, 그 안에 이번 주 사용, 그 안에 진짜 사용자,
-//  그 안에 말을 건넨 사람. 칸 하나가 한 사람(많으면 몇 사람)이고, 가장 안쪽 무리의 색으로 칠한다.
+//  사람 무리를 네모칸으로 — 한 달 사용 안에 이번 주 사용, 그 안에 진짜 사용자, 그 안에 말을 건넨 사람.
+//  떠난 사람(30일 넘게 안 연 설치)은 세지 않는다 — 설치 누적은 늘기만 해서 지금 있는 사람을 가린다. 칸 하나가 한 사람(많으면 몇 사람)이고, 가장 안쪽 무리의 색으로 칠한다.
 //  숫자 표보다 "얼마나 좁아지는가" 가 한눈에 보인다.
 //
 
@@ -22,11 +22,10 @@ struct PeopleTiers: View {
     /// 칸을 이보다 많이 그리지 않는다 — 넘으면 칸 하나가 여러 사람이다.
     private let maxCells = 600
 
-    init(installs: Int, active30: Int, active7: Int, real: Int, speakers: Int) {
+    init(active30: Int, active7: Int, real: Int, speakers: Int) {
         // 안쪽 무리가 바깥보다 클 수는 없다(창이 하루 이틀 다를 뿐) — 그림은 바깥에 맞춰 자른다.
-        let a30 = min(active30, installs), a7 = min(active7, a30), r = min(real, a30), s = min(speakers, max(r, a7))
+        let a30 = active30, a7 = min(active7, a30), r = min(real, a30), s = min(speakers, max(r, a7))
         tiers = [
-            Tier(name: "전체 설치", count: installs, color: .gray.opacity(0.25), note: "허브가 본 설치"),
             Tier(name: "한 달 사용", count: a30, color: .blue.opacity(0.55), note: "30일 안에 한 번이라도"),
             Tier(name: "이번 주 사용", count: a7, color: .teal, note: "7일 안에"),
             Tier(name: "진짜 사용자", count: r, color: .pink, note: "28일 중 8일 넘게"),

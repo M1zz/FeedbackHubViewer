@@ -321,7 +321,8 @@ struct SectionMetrics {
                 $0.notice.phase() == .live && (project == nil || $0.board == project || $0.board == OperationsCenter.allApps)
             }.count
         case .feedback: return store.feedback(for: project).count
-        case .stats: return store.usage(for: project).installs
+        // 지금 남은 사람 — 30일 안에 한 번이라도 연 설치. 설치 누적은 떠난 사람까지 늘기만 한다.
+        case .stats: return store.usage(for: project).active30
         // 빨강인 앱 수. 한 앱이면 0 아니면 1.
         case .release: return releaseRedCount(project)
         case .acquisition:
@@ -405,7 +406,7 @@ struct SectionMetrics {
             // 안 읽은 수는 뱃지가 말한다 — 여기서 또 적으면 같은 사실이 한 줄에 두 번 있다.
             return "\(count)건"
         case .stats:
-            return count > 0 ? "설치 \(AppFormat.count(count))대" : "사용 통계 없음"
+            return count > 0 ? "한 달 사용 \(AppFormat.count(count))명" : "사용 통계 없음"
         case .release:
             guard let project else {
                 return count > 0 ? "빨강 \(count)개" : "빨강 없음"
@@ -526,9 +527,9 @@ struct SectionMetrics {
             guard usage.hasUsageData else {
                 return "사용 통계 없음 · 피드백 \(store.feedback(for: project).count)건"
             }
-            // 절대값 하나로는 열어 볼 이유가 안 된다. 설치 수는 규모라 그대로
-            // 두고, 움직이는 두 값(사람·건수)은 지난주와 견준 결과를 붙인다.
-            var text = "설치 \(AppFormat.count(usage.installs))대"
+            // 절대값 하나로는 열어 볼 이유가 안 된다. 한 달 사용은 규모라 그대로
+            // 두고, 움직이는 두 값(사람·건수)은 지난주와 견준 결과를 붙인다. 떠난 설치는 세지 않는다.
+            var text = "한 달 사용 \(AppFormat.count(usage.active30))명"
             text += " · 7일 사용자 \(usage.activeInstalls7)명\(Self.change(usage.activeInstalls7, usage.previousActiveInstalls7))"
             text += " · 7일 사용 \(AppFormat.count(usage.events7))건\(Self.change(usage.events7, usage.previousEvents7))"
             return text
