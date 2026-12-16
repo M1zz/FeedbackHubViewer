@@ -262,7 +262,7 @@ struct SectionMetrics {
         // 앞 값이 먼저, 같으면 뒤 값으로 — 뒤 값이 앞 값을 넘지 않게 크게 벌린다.
         func then(_ first: Int, _ second: Int) -> Double { Double(first) * 1_000_000 + Double(second) }
         switch section {
-        case .inbox, .news, .stats, .operations: return nil
+        case .inbox, .news, .stats, .operations, .fans: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -364,6 +364,9 @@ struct SectionMetrics {
             guard let project else { return report.apps.filter { !$0.moves.isEmpty }.count }
             return report.app(project)?.moves.count ?? 0
         case .supporters: return SupportersStore.shared.supporters(for: project).count
+        case .fans:
+            guard let project else { return store.fanProjects.filter { store.fanReport(for: $0).verdict == .yes }.count }
+            return store.fanReport(for: project).habitual
         case .experience:
             guard let project else {
                 return store.projectCounts.filter { AppExperience.of($0.key) != nil }.count
@@ -469,6 +472,9 @@ struct SectionMetrics {
             return AppExperience.of(project) == nil ? "아직 안 그림" : "경험 \(count)가지"
         case .supporters:
             return count > 0 ? "\(count)명" : "아직 없음"
+        case .fans:
+            guard let project else { return "팬이 있는 앱 \(count)개" }
+            return store.fanReport(for: project).verdict.rawValue
         }
     }
 
@@ -617,6 +623,8 @@ struct SectionMetrics {
             return AppExperience.of(project)?.dream ?? "사용자가 꿈꿀 수 있는 모습 · 줘야 하는 경험"
         case .supporters:
             return "이 앱을 여기까지 오게 해 준 분들 · 함께 만든 분과 후원해 준 분 · 지금은 허브에만"
+        case .fans:
+            return "이 앱 없이는 안 되는 사람이 있나 · 28일 중 쓴 날 · 없으면 안 돼요 · 돌아온 목소리"
         case .storeAnalytics:
             guard purchases.isConfigured else { return "App Store Connect 키를 넣으면 Apple 이 모은 분석 리포트가 나옵니다" }
             guard let project else {

@@ -61,6 +61,8 @@ final class FeedbackStore: ObservableObject {
         /// App Store Connect 분석 리포트 — 세션 · 설치와 삭제 · 다운로드 구성 · 스토어 행동 ·
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
+        /// 이 앱에 팬이 있나 — 쓰는 날 곡선 · "없으면 안 돼요" · 돌아온 목소리(`FanReport`, `FansView`).
+        case fans = "팬"
         case crashes = "진단"
         /// 내가 일하면 바로 바뀌는 품질 — 답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 낼 이유 …
         /// (`AppQuality.Side.tended`, `QualityTendedView`). 릴리즈 · 진단은 사용자가 겪는 쪽이다.
@@ -111,7 +113,7 @@ final class FeedbackStore: ObservableObject {
         var host: ProjectSection {
             switch self {
             case .crashes: .release
-            case .storeAnalytics: .stats
+            case .storeAnalytics, .fans: .stats
             case .keywords, .charts: .acquisition
             case .giftCodes: .purchases
             case .promoCalendar, .competitors: .marketing
@@ -139,7 +141,7 @@ final class FeedbackStore: ObservableObject {
             case .inbox, .news: .today
             case .feedback, .reviews, .beta: .voice
             case .crashes, .release, .tended, .qa: .quality
-            case .stats, .acquisition, .keywords, .charts, .storeAnalytics: .growth
+            case .stats, .acquisition, .keywords, .charts, .storeAnalytics, .fans: .growth
             case .purchases, .giftCodes: .revenue
             case .marketing, .promoCalendar, .competitors: .marketing
             case .design, .experience, .supporters: .build
@@ -194,6 +196,7 @@ final class FeedbackStore: ObservableObject {
             case .release: return "stethoscope"
             case .acquisition: return "point.3.connected.trianglepath.dotted"
             case .storeAnalytics: return "chart.xyaxis.line"
+            case .fans: return "heart.circle"
             case .crashes: return "exclamationmark.triangle"
             case .tended: return AppQuality.Side.tended.systemImage
             case .qa: return "checklist.checked"

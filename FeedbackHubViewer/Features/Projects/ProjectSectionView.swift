@@ -391,6 +391,8 @@ struct ProjectSectionView: View {
             DesignDocsView(project: project)
         case .storeAnalytics:
             StoreAnalyticsView(project: project)
+        case .fans:
+            FansView(project: project)
         case .marketing:
             MarketingView(project: project)
         case .promoCalendar:

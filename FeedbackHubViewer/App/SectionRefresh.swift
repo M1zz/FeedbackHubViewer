@@ -58,6 +58,7 @@ struct SectionRefresh {
         case .competitors: "경쟁사 보고서 다시 읽기"
         case .experience: "앱 소개 다시 읽기"
         case .supporters: "후원 건수 새로고침"
+        case .fans: "팬 다시 세기"
         case .operations: "운영 새로고침"
         case .beta: "TestFlight 다시 읽기"
         }
@@ -88,6 +89,7 @@ struct SectionRefresh {
         case .competitors: "경쟁사 보고서(scripts/competitor-watch.py 가 2주마다 만든 것)"
         case .experience: "app-portfolio 의 앱 소개 · vision"
         case .supporters: "App Store Connect 최근 판매(팁 건수) · 상품. 이름은 허브에 적은 것(iCloud)"
+        case .fans: "사용 현황 · 피드백"
         case .operations: "공지 · 킬스위치(iCloud) · 할인 일정(LeeoKit sale.json)"
         case .beta: "TestFlight 그룹 · 테스터 수 · 최근 빌드 · 피드백(App Store Connect)"
         }
@@ -98,7 +100,7 @@ struct SectionRefresh {
         switch section {
         case .inbox:
             return store.isRefreshing || appKeys.contains { connect.reviewFeeds[$0]?.isLoading == true }
-        case .feedback, .stats, .crashes, .tended, .qa:
+        case .feedback, .stats, .crashes, .tended, .qa, .fans:
             return store.isRefreshing
         case .release:
             return store.isRefreshing || project.map { connect.reviewFeeds[$0]?.isLoading == true } == true
@@ -155,7 +157,7 @@ struct SectionRefresh {
             } else {
                 await connect.loadReviews(bundleIDs: appKeys, force: true)
             }
-        case .stats:
+        case .stats, .fans:
             await store.load(.numbers)
         case .release:
             if let project {
