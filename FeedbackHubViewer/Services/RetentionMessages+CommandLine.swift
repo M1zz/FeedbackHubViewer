@@ -105,8 +105,15 @@ enum RetentionCommandLine {
                 if all.isEmpty { unknown.append("\(upload.app): 자동 갱신 구독이 없음") }
                 let subs = all.filter { wanted.isEmpty || wanted.contains($0.productID) }.map(\.id)
                 let existing = try await client.retentionMessages(appID: app.id)
-                let skip = existing.isEmpty ? nil
-                    : "이미 메시지가 있어 만들지 않음: " + existing.map { "\($0.referenceName) (\($0.id))" }.joined(separator: ", ")
+                // 해지 메시지 심사는 iOS 제출 묶음으로 낸다 — iOS 판이 없는 맥 전용 앱은 낼 곳이 없다.
+                let platforms = Set(try await client.list("v1/apps/\(app.id)/appStoreVersions",
+                                                          ["fields[appStoreVersions]": "platform", "limit": "200"]).data
+                    .compactMap { $0.string("platform") })
+                let skip: String? = if !platforms.contains("IOS") {
+                    "iOS 판이 없는 앱(\(platforms.sorted().joined(separator: ", "))) — 해지 메시지를 iOS 심사로 낼 수 없어 건너뜀"
+                } else if !existing.isEmpty {
+                    "이미 메시지가 있어 만들지 않음: " + existing.map { "\($0.referenceName) (\($0.id))" }.joined(separator: ", ")
+                } else { nil }
                 let locales = Set(try await client.appLocales(appID: app.id))
                 let extra = upload.localizations.keys.filter { !locales.contains($0) }.sorted()
                 if !extra.isEmpty { say("⚠️ \(app.name): 앱 스토어 언어에 없는 로케일 \(extra.joined(separator: ", "))") }

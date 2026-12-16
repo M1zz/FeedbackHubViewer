@@ -64,11 +64,11 @@ struct FeedbackHubViewerApp: App {
                         exit(await RetentionCommandLine.dump(client: purchases.client))
                     }
                     if let path = RetentionCommandLine.uploadPath {
-                        exit(await RetentionCommandLine.upload(path: path, dry: RetentionCommandLine.isDry, client: purchases.client))
-                    }
-                    // 심사 · 빌드 소식을 ntfy 로: --setup-webhooks [--dry] (ASCWebhooks+CommandLine)
-                    if ASCWebhooks.setupRequested {
-                        exit(await ASCWebhooks.setup(dry: RetentionCommandLine.isDry, client: purchases.client))
+                        // 화면의 task 는 창이 바뀌면 취소된다(실제로 39번째 앱에서 '취소됨' 으로 멈췄다).
+                        // 오래 걸리는 올리기는 창과 상관없는 task 로 돌린다.
+                        let client = purchases.client
+                        Task { exit(await RetentionCommandLine.upload(path: path, dry: RetentionCommandLine.isDry, client: client)) }
+                        return
                     }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.

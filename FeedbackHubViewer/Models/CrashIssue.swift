@@ -47,6 +47,9 @@ struct CrashIssue: Identifiable, Hashable {
     /// 갈라 볼 수 없는 옛 형식 레코드 묶음인가.
     let isLegacy: Bool
 
+    /// 앱 자신의 실행 파일 이름(`appBinary(in:)`). 모르면 nil.
+    var appBinary: String? = nil
+
     var count: Int { reports.count }
     var delta: Int { last7Days - previous7Days }
 
@@ -75,17 +78,34 @@ struct CrashIssue: Identifiable, Hashable {
     /// 어디서 났나, 사람 말로. 죽은 자리에서부터 프레임을 훑어 처음 알아보는 곳.
     /// 앱 자신의 코드가 보이면 그것이 먼저다 — 고칠 수 있는 곳이 거기다.
     var area: String? {
-        Self.area(of: reports.first?.frames ?? [])
+        Self.area(of: reports.first?.frames ?? [], appBinary: appBinary)
     }
 
-    static func area(of frames: [CrashReport.Frame]) -> String? {
+    /// 앱 자신의 실행 파일 이름 — 이 앱의 스택들에서 `dyld` 바로 앞(`main`)에 선 바이너리.
+    /// 모르면(뿌리가 잘린 스택만 있으면) nil 이고, 그때는 "앱 코드" 라고 말하지 않는다.
+    /// 예전에는 "아는 시스템 이름이 아니면 앱 코드" 로 봐서 TextInputUI · GeoServices ·
+    /// _MapKit_SwiftUI 같은 시스템 프레임워크가 앱 코드로 나왔다.
+    static func appBinary(in reports: [CrashReport]) -> String? {
+        var counts: [String: Int] = [:]
+        for frames in reports.lazy.map(\.frames) {
+            for (frame, next) in zip(frames, frames.dropFirst()) where next.binary == "dyld" {
+                let name = frame.binary
+                guard name != "?", name != "dyld", !frame.isSystem, !name.hasSuffix(".dylib") else { continue }
+                counts[name, default: 0] += 1
+            }
+        }
+        return counts.max { $0.value < $1.value }?.key
+    }
+
+    static func area(of frames: [CrashReport.Frame], appBinary: String?) -> String? {
         let leafSide = Array(frames.prefix(40))
         // 앱 프레임이라도 dyld 바로 앞의 것은 `main` 이다 — 어느 스택에나 있어 아무 말도 안 한다.
-        let ownCode = leafSide.indices.contains { index in
-            let frame = leafSide[index]
-            let isMain = index + 1 < frames.count && frames[index + 1].binary == "dyld"
-            return !frame.isSystem && frame.binary != "?" && !frame.binary.isEmpty && !isMain
-        }
+        let ownCode = appBinary.map { app in
+            leafSide.indices.contains { index in
+                let isMain = index + 1 < frames.count && frames[index + 1].binary == "dyld"
+                return leafSide[index].binary == app && !isMain
+            }
+        } ?? false
         if ownCode { return "앱 코드에서" }
         for frame in leafSide {
             if let place = places.first(where: { place in place.binaries.contains { frame.binary.hasPrefix($0) } }) {
@@ -138,6 +158,7 @@ struct CrashIssue: Identifiable, Hashable {
         let weekAgo = now.addingTimeInterval(-7 * 86_400)
         let twoWeeksAgo = now.addingTimeInterval(-14 * 86_400)
 
+        let appBinary = appBinary(in: reports)
         return Dictionary(grouping: reports, by: \.fingerprint).map { fingerprint, group in
             let sorted = group.sorted {
                 ($0.happenedAt ?? .distantPast) > ($1.happenedAt ?? .distantPast)
@@ -164,7 +185,8 @@ struct CrashIssue: Identifiable, Hashable {
                 devices: tally(\.deviceType).map { (device: $0.0, count: $0.1) },
                 osVersions: tally(\.osVersion).map { (os: $0.0, count: $0.1) },
                 variants: Set(group.map(\.variantKey)).count,
-                isLegacy: sorted.first?.isLegacyStack ?? false
+                isLegacy: sorted.first?.isLegacyStack ?? false,
+                appBinary: appBinary
             )
         }
         .sorted { lhs, rhs in
