@@ -117,6 +117,7 @@ struct AppListView: View {
             badge: metrics.badge(section, project: project),
             release: section == .release ? project.flatMap(store.releaseLevel(for:)) : nil,
             stats: section == .stats ? StatsGlance(traffic: traffic, cycle: project.flatMap(store.usageCycle(for:))) : nil,
+            fan: section == .fans ? project.map { store.fanReport(for: $0).verdict } : nil,
             isSelected: isSelected)
 
         if pushes {
@@ -281,6 +282,8 @@ private struct AppRow: View {
     var elsewhere: String? = nil
     let release: ReleaseHealth.Level?
     let stats: StatsGlance?
+    /// 팬 칸에서 이 앱의 판정 — 줄 오른쪽에 색 동그라미로.
+    var fan: FanReport.Verdict? = nil
     let isSelected: Bool
 
     var body: some View {
@@ -320,6 +323,9 @@ private struct AppRow: View {
             if let badge, badge.action == nil {
                 CountBadge(count: badge.count, systemImage: badge.systemImage,
                            tint: badge.tint, name: badge.name)
+            }
+            if let fan {
+                VerdictBadge(verdict: fan, size: 26)
             }
             if let stats, stats.traffic.hasUsageData {
                 VStack(alignment: .trailing, spacing: 3) {

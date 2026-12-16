@@ -39,21 +39,23 @@ struct FansView: View {
             .padding(Platform.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardSurface()
-            Text("팬이 있는 앱 \(reports.filter { $0.verdict == .yes }.count) · 싹이 보이는 앱 \(reports.filter { $0.verdict == .budding }.count) · 앱 \(reports.count)")
-                .font(.hubCallout)
-                .foregroundStyle(.secondary)
+            VerdictBar(reports: reports)
             ForEach(reports) { report in
                 Button { store.open(project: report.project, section: .fans) } label: {
                     HStack(spacing: 10) {
+                        VerdictBadge(verdict: report.verdict, size: 30)
                         AppChip(project: report.project, size: 24)
-                        VerdictTag(verdict: report.verdict)
                         Spacer(minLength: 8)
-                        Text(summary(report))
-                            .font(.hubCallout.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                        FanSignals(report: report)
                     }
                     .padding(10)
+                    .padding(.leading, 4)
+                    .overlay(alignment: .leading) {
+                        // 줄 왼쪽 가장자리의 색 — 훑어볼 때 판정이 색으로 먼저 보인다.
+                        UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 12)
+                            .fill(report.verdict.tint)
+                            .frame(width: 5)
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -61,36 +63,101 @@ struct FansView: View {
             }
         }
     }
-
-    private func summary(_ r: FanReport) -> String {
-        var parts = ["습관 \(r.habitual)/\(r.active)"]
-        if r.usefulAnswers > 0 { parts.append("없으면 안 돼요 \(r.mustHave)/\(r.usefulAnswers)") }
-        if r.voices > 0 { parts.append("목소리 \(r.voices)") }
-        return parts.joined(separator: " · ")
-    }
 }
 
-private extension FanReport.Verdict {
+/// 판정은 색으로 읽는다 — 초록 팬이 있다 · 노랑 싹이 보인다 · 회색 아직.
+extension FanReport.Verdict {
+    static let shown: [FanReport.Verdict] = [.yes, .budding, .notYet]
     var rank: Int {
         switch self { case .yes: 3; case .budding: 2; case .notYet: 1; case .unknown: 0 }
     }
     var tint: Color {
-        switch self { case .yes: .pink; case .budding: .orange; case .notYet: .secondary; case .unknown: .secondary }
+        switch self { case .yes: .green; case .budding: .yellow; case .notYet: .gray.opacity(0.45); case .unknown: .gray.opacity(0.25) }
     }
     var systemImage: String {
-        switch self { case .yes: "heart.fill"; case .budding: "leaf.fill"; case .notYet: "circle.dashed"; case .unknown: "questionmark.circle" }
+        switch self { case .yes: "heart.fill"; case .budding: "leaf.fill"; case .notYet: "circle.dashed"; case .unknown: "questionmark" }
     }
 }
 
-private struct VerdictTag: View {
+/// 판정 하나 — 색을 채운 동그라미에 흰 그림. 이름은 마우스를 올리면 · 음성 안내로.
+struct VerdictBadge: View {
     let verdict: FanReport.Verdict
+    var size: CGFloat = 30
+
     var body: some View {
-        Label(verdict.rawValue, systemImage: verdict.systemImage)
-            .font(.hubCallout.weight(.semibold))
-            .foregroundStyle(verdict.tint)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(verdict.tint.opacity(0.14), in: Capsule())
+        Image(systemName: verdict.systemImage)
+            .font(.system(size: size * 0.48, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(verdict.tint, in: Circle())
+            .help(verdict.rawValue)
+            .accessibilityLabel(verdict.rawValue)
+    }
+}
+
+/// 모든 앱의 판정을 한 막대로 — 초록이 길수록 팬이 있는 앱이 많다. 아래 범례에 수.
+private struct VerdictBar: View {
+    let reports: [FanReport]
+
+    var body: some View {
+        let counts = Dictionary(grouping: reports, by: \.verdict).mapValues(\.count)
+        let total = max(1, reports.count)
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geo in
+                HStack(spacing: 3) {
+                    ForEach(FanReport.Verdict.shown, id: \.self) { verdict in
+                        if let n = counts[verdict], n > 0 {
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(verdict.tint)
+                                .frame(width: max(6, (geo.size.width - 6) * Double(n) / Double(total)))
+                        }
+                    }
+                }
+            }
+            .frame(height: 22)
+            HStack(spacing: 16) {
+                ForEach(FanReport.Verdict.shown, id: \.self) { verdict in
+                    HStack(spacing: 6) {
+                        VerdictBadge(verdict: verdict, size: 18)
+                        Text("\(counts[verdict] ?? 0)").font(.title3.weight(.semibold).monospacedDigit())
+                    }
+                    .help(verdict.rawValue)
+                }
+            }
+        }
+        .padding(Platform.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(FanReport.Verdict.shown.map { "\($0.rawValue) \(counts[$0] ?? 0)개" }.joined(separator: ", "))
+    }
+}
+
+/// 줄 오른쪽 — 세 신호를 그림과 숫자로: 습관이 된 사람 몫(막대) · 없으면 안 돼요 · 돌아온 목소리.
+private struct FanSignals: View {
+    let report: FanReport
+
+    var body: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 6) {
+                Image(systemName: "flame.fill").foregroundStyle(.orange)
+                MeterBar(ratio: report.habitualShare ?? 0, height: 8, tint: .orange).frame(width: 60)
+                Text("\(report.habitual)").font(.hubCallout.monospacedDigit())
+            }
+            .help("15일 넘게 연 사람 \(report.habitual) / 28일에 한 번이라도 연 사람 \(report.active)")
+            if report.usefulAnswers > 0 {
+                Label("\(report.mustHave)", systemImage: "heart.fill")
+                    .foregroundStyle(report.mustHave > 0 ? .pink : .secondary)
+                    .help("'없으면 안 돼요' \(report.mustHave) / 쓸모 답 \(report.usefulAnswers)")
+            }
+            if report.voices > 0 {
+                Label("\(report.voices)", systemImage: "bubble.left.and.bubble.right.fill")
+                    .foregroundStyle(.indigo)
+                    .help("돌아온 목소리 — 두 번 넘게 쓴 사람 · 다른 앱에도 쓴 사람 · 팁 · 인터뷰")
+            }
+        }
+        .font(.hubCallout.monospacedDigit())
+        .labelStyle(.titleAndIcon)
     }
 }
 
@@ -99,10 +166,18 @@ private struct FanDetail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 10) {
-                AppChip(project: report.project, size: 30, font: .title3.weight(.semibold))
-                VerdictTag(verdict: report.verdict)
+            HStack(spacing: 14) {
+                VerdictBadge(verdict: report.verdict, size: 56)
+                VStack(alignment: .leading, spacing: 4) {
+                    AppChip(project: report.project, size: 30, font: .title3.weight(.semibold))
+                    Text(report.verdict.rawValue)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(report.verdict == .yes ? Color.green : report.verdict == .budding ? Color.orange : Color.secondary)
+                }
             }
+            .padding(Platform.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(report.verdict.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
             card("사람 무리") { PeopleTiers(report) }
             card("쓰는 날 · 지난 28일") {
                 HStack(spacing: 24) {
