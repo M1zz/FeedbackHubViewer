@@ -59,6 +59,13 @@ struct FeedbackHubViewerApp: App {
                         await CrashIssue.dumpFromCommandLine(store: store)
                         exit(0)
                     }
+                    // 화면 없이 해지 메시지를 보거나 올리고 끝낸다: --dump-retention · --upload-retention <json> [--dry]
+                    if RetentionCommandLine.dumpRequested {
+                        exit(await RetentionCommandLine.dump(client: purchases.client))
+                    }
+                    if let path = RetentionCommandLine.uploadPath {
+                        exit(await RetentionCommandLine.upload(path: path, dry: RetentionCommandLine.isDry, client: purchases.client))
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()
