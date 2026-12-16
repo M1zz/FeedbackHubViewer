@@ -517,7 +517,7 @@ struct FeedbackRow: View {
             HStack(alignment: .center, spacing: 8) {
                 UnreadDot(isUnread: isUnread)
                 if showsProject {
-                    Tag(text: projectLabel, systemImage: "square.grid.2x2")
+                    AppChip(project: feedback.projectKey)
                 }
                 if let rating = feedback.rating {
                     StarRatingView(rating: rating)

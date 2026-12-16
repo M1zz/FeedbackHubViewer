@@ -170,8 +170,8 @@ struct CrashIssueRow: View {
                 .accessibilityLabel("최근 14일 하루 건수")
 
             HStack(spacing: 6) {
-                if let projectLabel {
-                    Tag(text: projectLabel, tint: .secondary, font: .hubCaption2)
+                if projectLabel != nil, let key = issue.reports.first?.projectKey {
+                    AppChip(project: key, size: 16, font: .hubCaption.weight(.semibold))
                 }
                 Tag(text: issue.cause.label,
                     tint: issue.cause.isWatchdog ? .orange : .red, font: .hubCaption2)

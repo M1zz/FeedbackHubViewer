@@ -547,7 +547,7 @@ struct ReviewCard: View {
                 Button {
                     onOpenApp?()
                 } label: {
-                    Tag(text: appName, systemImage: "square.grid.2x2", isCompact: true)
+                    if let project { AppChip(project: project) } else { Tag(text: appName, systemImage: "square.grid.2x2", isCompact: true) }
                 }
                 .buttonStyle(.plain)
                 .help("이 앱의 리뷰로 갑니다")

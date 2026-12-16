@@ -292,16 +292,12 @@ struct InboxView: View {
     }
 
     private func appHeader(_ group: AppGroup) -> some View {
-        var parts: [String] = []
-        if !group.reviews.isEmpty { parts.append("리뷰 \(group.reviews.count)") }
-        if !group.bugs.isEmpty { parts.append("버그 \(group.bugs.count)") }
-        if !group.others.isEmpty { parts.append("피드백 \(group.others.count)") }
+        // 앱은 아이콘 · 굵은 이름으로, 남은 일은 색 태그로 — 회색 "버그 1" 은 눈에 안 들어왔다.
         return HStack(spacing: 8) {
-            Text(store.displayName(for: group.project))
-                .font(.headline)
-            Text(parts.joined(separator: " · "))
-                .font(.body)
-                .foregroundStyle(.secondary)
+            AppChip(project: group.project, size: 28, font: .headline)
+            if !group.bugs.isEmpty { CountTag(label: "버그", count: group.bugs.count, tint: .red) }
+            if !group.reviews.isEmpty { CountTag(label: "리뷰", count: group.reviews.count, tint: .orange) }
+            if !group.others.isEmpty { CountTag(label: "피드백", count: group.others.count, tint: .blue) }
             Spacer(minLength: 8)
             Button("앱 열기") { store.open(project: group.project, section: .feedback) }
                 .buttonStyle(.borderless)
@@ -316,7 +312,7 @@ struct InboxView: View {
         let review = item.review
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Tag(text: store.displayName(for: item.project), systemImage: "square.grid.2x2")
+                AppChip(project: item.project)
                 StarRatingView(rating: review.rating)
                 if review.isNew {
                     Tag(text: "새 리뷰", systemImage: "circle.fill", tint: .red)

@@ -260,8 +260,7 @@ struct FeedbackDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Label(projectLabel, systemImage: "square.grid.2x2")
-                    .font(.title3.weight(.semibold))
+                AppChip(project: feedback.projectKey, size: 26, font: .title3.weight(.semibold))
                 if feedback.isVoice {
                     VoiceTags(feedback: feedback, font: .hubSubheadline)
                 } else if feedback.isSurvey {
