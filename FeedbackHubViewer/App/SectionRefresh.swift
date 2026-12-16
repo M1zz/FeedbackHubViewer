@@ -59,6 +59,7 @@ struct SectionRefresh {
         case .experience: "앱 소개 다시 읽기"
         case .supporters: "후원 건수 새로고침"
         case .fans: "팬 다시 세기"
+        case .searchTraffic: "검색 유입 새로고침"
         case .operations: "운영 새로고침"
         case .beta: "TestFlight 다시 읽기"
         }
@@ -90,6 +91,7 @@ struct SectionRefresh {
         case .experience: "app-portfolio 의 앱 소개 · vision"
         case .supporters: "App Store Connect 최근 판매(팁 건수) · 상품. 이름은 허브에 적은 것(iCloud)"
         case .fans: "사용 현황 · 피드백"
+        case .searchTraffic: "구글 서치 콘솔 · App Store 캠페인"
         case .operations: "공지 · 킬스위치(iCloud) · 할인 일정(LeeoKit sale.json)"
         case .beta: "TestFlight 그룹 · 테스터 수 · 최근 빌드 · 피드백(App Store Connect)"
         }
@@ -100,6 +102,8 @@ struct SectionRefresh {
         switch section {
         case .inbox:
             return store.isRefreshing || appKeys.contains { connect.reviewFeeds[$0]?.isLoading == true }
+        case .searchTraffic:
+            return SearchConsoleStore.shared.isLoading
         case .feedback, .stats, .crashes, .tended, .qa, .fans:
             return store.isRefreshing
         case .release:
@@ -159,6 +163,9 @@ struct SectionRefresh {
             }
         case .stats, .fans:
             await store.load(.numbers)
+        case .searchTraffic:
+            await SearchConsoleStore.shared.load(force: true)
+            for key in project.map({ [$0] }) ?? appKeys { await connect.loadReferrals(bundleID: key, force: true) }
         case .release:
             if let project {
                 Task {

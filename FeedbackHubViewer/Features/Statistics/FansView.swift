@@ -32,6 +32,13 @@ struct FansView: View {
             .filter { $0.verdict != .unknown }
             .sorted { ($0.verdict.rank, $0.habitual, $0.voices) > ($1.verdict.rank, $1.habitual, $1.voices) }
         return VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("사람 무리 · 모든 앱").font(.headline)
+                PeopleTiers(reports)
+            }
+            .padding(Platform.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface()
             Text("팬이 있는 앱 \(reports.filter { $0.verdict == .yes }.count) · 싹이 보이는 앱 \(reports.filter { $0.verdict == .budding }.count) · 앱 \(reports.count)")
                 .font(.hubCallout)
                 .foregroundStyle(.secondary)
@@ -96,6 +103,7 @@ private struct FanDetail: View {
                 AppChip(project: report.project, size: 30, font: .title3.weight(.semibold))
                 VerdictTag(verdict: report.verdict)
             }
+            card("사람 무리") { PeopleTiers(report) }
             card("쓰는 날 · 지난 28일") {
                 HStack(spacing: 24) {
                     figure("\(report.habitual)", "15일 넘게", tint: .pink)
@@ -163,4 +171,18 @@ private struct FanDetail: View {
     }
 
     private func percent(_ value: Double) -> String { "\(Int((value * 100).rounded()))%" }
+}
+
+extension PeopleTiers {
+    /// 앱 하나 또는 여러 앱을 더해서. 설치 ID 는 앱마다 따로라 더해도 같은 사람을 두 번 세지 않는다 —
+    /// 말을 건넨 사람만은 여러 앱에 쓴 사람이 앱마다 한 번씩 들어간다.
+    init(_ reports: [FanReport]) {
+        self.init(installs: reports.reduce(0) { $0 + $1.installs },
+                  active30: reports.reduce(0) { $0 + $1.active30 },
+                  active7: reports.reduce(0) { $0 + $1.active7 },
+                  real: reports.reduce(0) { $0 + $1.habitual + $1.regular },
+                  speakers: reports.reduce(0) { $0 + $1.speakers })
+    }
+
+    init(_ report: FanReport) { self.init([report]) }
 }

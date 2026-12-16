@@ -58,6 +58,8 @@ final class FeedbackStore: ObservableObject {
         /// 사람이 앱에 어떻게 닿고 어디서 새는가 — 앱 리포의 유입 지도로 판정한다
         /// (`Models/Acquisition.swift`).
         case acquisition = "유입"
+        /// 구글 검색 → 내 사이트 → App Store → 다운로드, 답변 페이지 주제마다(`SearchTrafficView`, `SearchFunnel`).
+        case searchTraffic = "검색 유입"
         /// App Store Connect 분석 리포트 — 세션 · 설치와 삭제 · 다운로드 구성 · 스토어 행동 ·
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
@@ -113,8 +115,8 @@ final class FeedbackStore: ObservableObject {
         var host: ProjectSection {
             switch self {
             case .crashes: .release
-            case .storeAnalytics, .fans: .stats
-            case .keywords, .charts: .acquisition
+            case .storeAnalytics: .stats
+            case .keywords, .charts, .searchTraffic: .acquisition
             case .giftCodes: .purchases
             case .promoCalendar, .competitors: .marketing
             case .experience: .design
@@ -141,7 +143,7 @@ final class FeedbackStore: ObservableObject {
             case .inbox, .news: .today
             case .feedback, .reviews, .beta: .voice
             case .crashes, .release, .tended, .qa: .quality
-            case .stats, .acquisition, .keywords, .charts, .storeAnalytics, .fans: .growth
+            case .stats, .acquisition, .keywords, .charts, .storeAnalytics, .fans, .searchTraffic: .growth
             case .purchases, .giftCodes: .revenue
             case .marketing, .promoCalendar, .competitors: .marketing
             case .design, .experience, .supporters: .build
@@ -197,6 +199,7 @@ final class FeedbackStore: ObservableObject {
             case .acquisition: return "point.3.connected.trianglepath.dotted"
             case .storeAnalytics: return "chart.xyaxis.line"
             case .fans: return "heart.circle"
+            case .searchTraffic: return "magnifyingglass.circle"
             case .crashes: return "exclamationmark.triangle"
             case .tended: return AppQuality.Side.tended.systemImage
             case .qa: return "checklist.checked"

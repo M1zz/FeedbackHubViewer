@@ -27,6 +27,13 @@ struct FanReport: Identifiable {
     /// 8~14일 연 설치 — 단골.
     var regular = 0
 
+    /// 사람 무리(`PeopleTiers`) — 허브가 본 전체 설치 · 30일 사용 · 7일 사용 · 말을 건넨 사람.
+    var installs = 0
+    var active30 = 0
+    var active7 = 0
+    /// 피드백 · 한마디 · 설문을 한 번이라도 보낸 사람(iCloud 사용자).
+    var speakers = 0
+
     var mustHave = 0
     var usefulAnswers = 0
     var repeatSenders = 0
@@ -74,7 +81,13 @@ extension FeedbackStore {
             if count >= FanReport.habitualDays { report.habitual += 1 } else if count >= FanReport.regularDays { report.regular += 1 }
         }
 
+        let usage = self.usage(for: project)
+        report.installs = usage.installs
+        report.active30 = usage.active30
+        report.active7 = usage.active7
+
         let mine = feedback(for: project)
+        report.speakers = Set(mine.map { $0.creatorID ?? $0.id }).count
         let useful = mine.compactMap(\.usefulness)
         report.usefulAnswers = useful.count
         report.mustHave = useful.filter { $0 == 3 }.count
