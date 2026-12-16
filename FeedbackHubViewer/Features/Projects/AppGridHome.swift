@@ -1956,7 +1956,7 @@ enum HomeMode: String, CaseIterable, Identifiable {
     case now = "지금"
     /// 깔때기를 업계 평균과 견줘 어느 앱에 시간을 더 들일지(`PotentialBoard`).
     case potential = "잠재력"
-    /// 안정성 · 속도 · 별점 · 지원 응답을 공개 기준과 견준 서비스 품질(`QualityBoard`).
+    /// 안정성 · 속도 · 별점 · 답장률을 공개 기준과 견준 서비스 품질(`QualityBoard`).
     case quality = "품질"
     /// 앱 전부를 그래프에 아이콘으로 찍어 견준다(`AppChartsBoard`).
     case charts = "차트"

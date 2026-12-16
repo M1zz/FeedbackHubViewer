@@ -62,7 +62,7 @@ final class FeedbackStore: ObservableObject {
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
         case crashes = "진단"
-        /// 내가 일하면 바로 바뀌는 품질 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 낼 이유 …
+        /// 내가 일하면 바로 바뀌는 품질 — 답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 낼 이유 …
         /// (`AppQuality.Side.tended`, `QualityTendedView`). 릴리즈 · 진단은 사용자가 겪는 쪽이다.
         case tended = "내가 가꿀 것"
         /// 분리된 QA 세션이 앱을 검사한 기록 — 통과 · 실패 · 의심 · 못 본 것(`QARunsView`, `QARuns.swift`).
@@ -490,6 +490,8 @@ final class FeedbackStore: ObservableObject {
     /// Which triage decisions the list shows (see `FeedbackTriage.swift`).
     /// Defaults to 확인 필요: deciding a feedback takes it out of the list, and
     /// the "처리한 피드백 보기" switch at the bottom of the list brings it back.
+    /// 목록이 보이는 종류. 피드백만 처리 상태(확인 필요 · 처리함)로 거르고, 한마디 · 설문은 다 보인다.
+    @Published var kindFilter: Feedback.Kind = .feedback
     @Published var statusFilter: FeedbackStatusFilter = .pending {
         didSet {
             guard statusFilter != oldValue else { return }
@@ -1763,10 +1765,18 @@ final class FeedbackStore: ObservableObject {
     /// Still waiting on a decision inside the current project scope.
     var scopedPendingCount: Int { countPending(in: scopedFeedback) }
     /// Already decided inside the current project scope.
-    var scopedHandledCount: Int { scopedFeedback.count - scopedPendingCount }
+    var scopedHandledCount: Int { scopedFeedback.filter(\.needsReply).count - scopedPendingCount }
 
+    /// 할 일로 남은 피드백 수. 한마디 · 설문은 답장하지 않으니 세지 않는다.
     func countPending(in items: [Feedback]) -> Int {
-        items.reduce(0) { $0 + (isHandled($1) ? 0 : 1) }
+        items.reduce(0) { $0 + ($1.needsReply && !isHandled($1) ? 1 : 0) }
+    }
+
+    /// 답장률 — 답장해야 하는 피드백(한마디 · 설문 빼고) 중 답장을 보낸 몫. 없으면 nil.
+    func replyRate(in items: [Feedback]) -> (replied: Int, total: Int)? {
+        let due = items.filter(\.needsReply)
+        guard !due.isEmpty else { return nil }
+        return (due.filter(isReplied).count, due.count)
     }
 
     private func persistTriage() {

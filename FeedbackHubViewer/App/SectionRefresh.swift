@@ -191,7 +191,7 @@ struct SectionRefresh {
         case .qa:
             keywords.reloadRepoKeywords()
         case .tended:
-            // 지원 응답은 피드백에서, 나머지는 레포 폴더의 결과 파일에서 온다.
+            // 답장률은 피드백에서, 나머지는 레포 폴더의 결과 파일에서 온다.
             keywords.reloadRepoKeywords()
             await store.load(.feedback)
         case .keywords:

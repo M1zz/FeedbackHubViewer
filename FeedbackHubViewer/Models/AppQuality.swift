@@ -21,7 +21,7 @@
 //             좋음 < 1초 · 나쁨 ≥ 5초  Apple 은 문턱을 공개하지 않는다 — 허브 기준
 //    만족도   (25010 사용 품질)      App Store 평균 별점
 //             좋음 ≥ 4.5 · 나쁨 < 4.0  업계 관례(4점 아래는 받기 전환이 크게 떨어진다)
-//    지원 응답 (서비스 품질)          3일 넘은 피드백 중 처리(반영 · 답장)한 몫
+//    답장률 (서비스 품질)            3일 넘은 피드백(한마디 · 설문 빼고) 중 답장을 보낸 몫
 //             좋음 ≥ 90% · 나쁨 < 50%  공인 기준 없음 — 허브 기준
 //    기기 테스트 (25010 기능 적합성)  연결한 아이폰에서 단위 · UI 테스트와 설치하고 켜 보기
 //             좋음 켜지고 실패 0 · 나쁨 못 켜짐이나 실패 1개 이상 · 주의 빌드 못 함  허브 기준
@@ -50,7 +50,7 @@
 //  **품질은 두 쪽으로 나눠 본다**(`Side`, 2026-12-08) — 적신호의 성격이 달라 섞어 세지 않는다.
 //    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩. 쓰는 사람의 기기와 손에서 온 숫자다.
 //                      이미 사람에게 일어난 일이라, 고쳐서 다음 버전이 나가야 바뀐다.
-//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지.
+//    내가 가꿀 것      답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지.
 //                      내 책상에서 재는 숫자다.
 //                      피드백에 답하고 테스트 · QA 를 통과시키면 오늘 바뀐다.
 //  카드의 등급은 쪽마다 따로다. 별점과 온보딩 통과율은 쓰는 사람이 정하는 결과라 겪는 쪽의 등급에만 들어간다.
@@ -235,7 +235,7 @@ struct AppQuality: Identifiable {
         var note: String {
             switch self {
             case .felt: return "쓰는 사람의 기기에서 온 숫자 — 안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩"
-            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지"
+            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지"
             }
         }
     }
@@ -245,7 +245,7 @@ struct AppQuality: Identifiable {
         case launch = "실행 속도"
         case hang = "멈춤"
         case rating = "만족도"
-        case support = "지원 응답"
+        case support = "답장률"
         case core = "핵심 기능"
         case onboarding = "온보딩"
         case deviceTest = "기기 테스트"
@@ -434,14 +434,14 @@ struct AppQuality: Identifiable {
                 return pending(dimension, value: "피드백 없음", hint: "최근 90일 받은 피드백이 없습니다")
             }
             guard input.supportTotal >= Standard.minFeedback else {
-                return pending(dimension, value: "\(input.supportTotal)건 중 \(input.supportHandled)건",
+                return pending(dimension, value: "\(input.supportTotal)건 중 \(input.supportHandled)건 답장",
                                hint: "\(Standard.minFeedback)건부터 판정")
             }
             let share = Double(input.supportHandled) / Double(input.supportTotal)
             return Score(dimension: dimension,
                          grade: higherIsBetter(share, good: Standard.supportGood, bad: Standard.supportBad),
                          value: "\(Int((share * 100).rounded()))%",
-                         basis: "\(input.supportTotal)건 중 \(input.supportHandled)건")
+                         basis: "피드백 \(input.supportTotal)건 중 \(input.supportHandled)건 답장")
         case .deviceTest:
             guard let test = input.deviceTest else {
                 return pending(dimension, value: "안 잼",

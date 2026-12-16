@@ -66,6 +66,10 @@ struct FeedbackHubViewerApp: App {
                     if let path = RetentionCommandLine.uploadPath {
                         exit(await RetentionCommandLine.upload(path: path, dry: RetentionCommandLine.isDry, client: purchases.client))
                     }
+                    // 심사 · 빌드 소식을 ntfy 로: --setup-webhooks [--dry] (ASCWebhooks+CommandLine)
+                    if ASCWebhooks.setupRequested {
+                        exit(await ASCWebhooks.setup(dry: RetentionCommandLine.isDry, client: purchases.client))
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()

@@ -65,10 +65,11 @@ struct InboxView: View {
             .sorted { $0.review.createdDate > $1.review.createdDate }
     }
 
-    /// 처리하지 않은 피드백 전부, 새것부터. 버그와 나머지로 나눈다.
+    /// 처리하지 않은 피드백(답장할 것) 전부, 새것부터. 버그와 나머지로 나눈다.
     private var pending: (bugs: [Feedback], others: [Feedback]) {
+        // 할 일은 답장할 피드백뿐 — 한마디 · 설문은 피드백 칸에서 따로 읽는다.
         let items = store.feedback(for: nil)
-            .filter { !store.isHandled($0) }
+            .filter { $0.needsReply && !store.isHandled($0) }
             .sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
         return (items.filter(\.isBugReport), items.filter { !$0.isBugReport })
     }

@@ -4,7 +4,7 @@
 //
 //  홈의 세 번째 얼굴 — 품질을 두 쪽으로 나눠 본다(`AppQuality.Side`).
 //    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩 — 쓰는 사람의 기기에서 온 숫자
-//    내가 가꿀 것      지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지 — 내가 일하면 바뀌는 숫자
+//    내가 가꿀 것      답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지 — 내가 일하면 바뀌는 숫자
 //  두 쪽의 적신호는 성격이 달라 섞어 세지 않는다. 맨 위 두 칸이 쪽마다 나쁨 · 주의를 따로 세고, 고른 쪽의
 //  항목과 등급만 카드에 보인다. 그 쪽에서 가장 나쁜 항목이 카드의 등급이다(`decidesGrade` 가 아닌 칸은 참고).
 //
@@ -335,7 +335,7 @@ struct QualityBoard: View {
             Text("기본 피처 · 권장 피처는 app-portfolio 의 서비스 숙성도 체크리스트로 scripts/service-maturity.py 가 매긴 것입니다(--sync 를 붙이면 소스를 다시 읽어 잽니다). 기본은 모든 앱이 갖출 것이라 빠진 것이 있으면 먼저 할 일이고, 권장은 그다음 차례입니다. 줄에 마우스를 올리면 빠진 것이 다 보입니다.")
             Text("낼 이유는 app-portfolio 의 \"누가 왜 돈을 낼까\" 에 앱마다 손으로 쓴 예상입니다(scripts/buyer-odds.py 가 옮깁니다). 매출로 잰 값이 아니고, 앱이 얼마나 알려졌는지도 들어 있지 않습니다. 줄에는 약한 곳(안 낼 이유)이나 무엇을 바꾸면 낼지를 적고, 마우스를 올리면 누가 · 지갑을 여는 순간 · 왜 내나가 다 보입니다.")
             Text("핵심 기능은 릴리즈 건강의 핵심 행동(스펙 coreAction, 없으면 통계에서 고른 가치 행동), 온보딩은 지난 30일 새 설치가 onboarding_completed · _skipped 같은 이벤트를 보냈는지입니다.")
-            Text("안정성은 스토어에 나가 있는 버전(그 버전의 전 기간 설치 — 지난 버전의 기록은 고칠 수 없어 재지 않습니다), 성능은 다섯 대가 모인 가장 새 버전이고 없으면 최근 30일 모든 버전, 만족도는 모든 나라 가게의 별점을 합친 것, 지원 응답은 최근 90일 중 받은 지 3일 지난 피드백입니다.")
+            Text("안정성은 스토어에 나가 있는 버전(그 버전의 전 기간 설치 — 지난 버전의 기록은 고칠 수 없어 재지 않습니다), 성능은 다섯 대가 모인 가장 새 버전이고 없으면 최근 30일 모든 버전, 만족도는 모든 나라 가게의 별점을 합친 것, 답장률은 최근 90일 중 받은 지 3일 지난 피드백(한마디 · 설문 빼고)에 답장을 보낸 몫입니다.")
         }
         .font(.body)
         .foregroundStyle(.tertiary)
@@ -450,14 +450,15 @@ struct QualityInputs {
             input.ratingCount = app.ratingCount
         }
 
-        // 최근 90일, 받은 지 3일이 지난 피드백 — 막 온 것은 아직 답할 차례가 아니다. 설문 응답 · 응원 한 마디는 뺀다.
+        // 답장률: 최근 90일, 받은 지 3일이 지난 피드백 중 답장을 보낸 몫 — 막 온 것은 아직 답할 차례가 아니다.
+        // 한마디 · 설문은 답장하지 않으니 빼고, 피드백은 반드시 답장하므로 "반영 안 함" 으로만 둔 것은 답장으로 세지 않는다.
         let now = Date()
         let support = store.feedback(for: project).filter { item in
-            guard !item.isVoice, !item.isTipNote, !item.isSurvey, let created = item.createdAt else { return false }
+            guard item.needsReply, let created = item.createdAt else { return false }
             return created >= now.addingTimeInterval(-90 * 86_400) && created <= now.addingTimeInterval(-3 * 86_400)
         }
         input.supportTotal = support.count
-        input.supportHandled = support.filter(store.isHandled).count
+        input.supportHandled = support.filter(store.isReplied).count
         return input
     }
 

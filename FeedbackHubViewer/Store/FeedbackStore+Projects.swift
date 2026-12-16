@@ -342,11 +342,11 @@ extension FeedbackStore {
     /// 풀고, 그러면 상세 칸이 닫힌다 — "처리 완료"를 보다가 확인 필요로 되돌리는
     /// 순간 상세가 사라졌다. 다른 줄을 고르면 그때 빠진다.
     func filteredFeedback(keeping keptID: Feedback.ID?) -> [Feedback] {
-        var items = scopedFeedback
+        var items = scopedFeedback.filter { $0.kind == kindFilter || $0.id == keptID }
 
         // 처리한 피드백은 기본적으로 목록에서 빠진다. 통계는 `scopedFeedback`을
-        // 그대로 쓰므로 숫자에서는 사라지지 않는다.
-        if statusFilter != .all {
+        // 그대로 쓰므로 숫자에서는 사라지지 않는다. 한마디 · 설문은 처리할 것이 아니라 다 보인다.
+        if statusFilter != .all && kindFilter == .feedback {
             items = items.filter { $0.id == keptID || statusFilter.accepts(status(of: $0), replied: isReplied($0)) }
         }
 

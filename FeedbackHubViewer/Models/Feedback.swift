@@ -58,6 +58,34 @@ struct Feedback: HubRecord, Codable {
         }
     }
 
+    // MARK: - 종류 — 답장할 것과 아닌 것
+
+    /// 사용자가 스스로 쓴 피드백만 답장을 기다린다. 앱이 먼저 물은 한 문장 · 팁 뒤의 응원 한 마디(한마디)와
+    /// 설문 답은 읽고 모으는 것이라 할 일 · 답장률에 들지 않는다.
+    enum Kind: String, CaseIterable, Identifiable {
+        case feedback = "피드백"
+        case note = "한마디"
+        case survey = "설문"
+
+        var id: String { rawValue }
+        var systemImage: String {
+            switch self {
+            case .feedback: "envelope"
+            case .note: "quote.bubble"
+            case .survey: "list.bullet.clipboard"
+            }
+        }
+    }
+
+    var kind: Kind {
+        if isSurvey { return .survey }
+        if isVoice || isTipNote { return .note }
+        return .feedback
+    }
+
+    /// 답장해야 하는 것 — 피드백뿐이다.
+    var needsReply: Bool { kind == .feedback }
+
     // MARK: - 한 문장 의견 (LeeoVoice)
 
     /// 앱이 먼저 물어 받은 한 문장. 사용자가 스스로 쓴 피드백과 다르게 보인다.

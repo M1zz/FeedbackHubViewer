@@ -254,6 +254,7 @@ struct FeedbackListView: View {
     private var list: some View {
         #if os(macOS)
         List(selection: $selection) {
+            kindSection
             statusSection
             ForEach(store.filteredFeedback(keeping: selection)) { feedback in
                 triageAffordances(row(for: feedback).tag(feedback.id), for: feedback)
@@ -263,16 +264,17 @@ struct FeedbackListView: View {
         // Rebuilt when the filter flips: rows swapped into a live List keep the
         // height the list measured for what was there before, which clips a
         // three-line row down to its first line.
-        .id(store.statusFilter)
+        .id("\(store.kindFilter.rawValue)·\(store.statusFilter.rawValue)")
         #else
         List {
+            kindSection
             statusSection
             ForEach(store.filteredFeedback) { feedback in
                 triageAffordances(row(for: feedback), for: feedback)
             }
             handledSwitch
         }
-        .id(store.statusFilter)
+        .id("\(store.kindFilter.rawValue)·\(store.statusFilter.rawValue)")
         #endif
     }
 
@@ -282,7 +284,7 @@ struct FeedbackListView: View {
     @ViewBuilder
     private var handledSwitch: some View {
         let showingPending = store.statusFilter == .pending
-        if store.scopedHandledCount > 0 || !showingPending {
+        if store.kindFilter == .feedback && (store.scopedHandledCount > 0 || !showingPending) {
             Section {
                 Button {
                     // Deliberately not animated: swapping the whole list
@@ -346,6 +348,33 @@ struct FeedbackListView: View {
         .tint(status == .dismissed ? .gray : status.tint)
     }
 
+    /// 피드백 · 한마디 · 설문을 나눠 본다. 피드백만 답장할 것이라 답장률이 붙는다.
+    private var kindSection: some View {
+        let scoped = store.scopedFeedback
+        let counts = Dictionary(grouping: scoped, by: \.kind).mapValues(\.count)
+        return Section {
+            Picker("종류", selection: $store.kindFilter) {
+                ForEach(Feedback.Kind.allCases) { kind in
+                    Text("\(kind.rawValue) \(counts[kind] ?? 0)").tag(kind)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            Group {
+                if store.kindFilter == .feedback {
+                    if let rate = store.replyRate(in: scoped) {
+                        Text("답장률 \(Int((Double(rate.replied) / Double(rate.total) * 100).rounded()))% · \(rate.total)건 중 \(rate.replied)건 답장")
+                    }
+                } else {
+                    Text(store.kindFilter == .note ? "한마디는 답장하지 않아요 · 할 일과 답장률에 들지 않습니다"
+                                                   : "설문 답은 답장하지 않아요 · 할 일과 답장률에 들지 않습니다")
+                }
+            }
+            .font(.hubCaption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
     @ViewBuilder
     private var statusSection: some View {
         if let error = store.errorMessage {
@@ -368,6 +397,8 @@ struct FeedbackListView: View {
     private var emptyMessage: String {
         if let notice = store.noticeMessage { return notice }
         if store.scopedFeedback.isEmpty { return "표시할 피드백이 없습니다." }
+        if store.kindFilter == .note { return "받은 한마디가 없습니다." }
+        if store.kindFilter == .survey { return "받은 설문 답이 없습니다." }
         if store.statusFilter == .pending {
             return "확인이 필요한 피드백이 없습니다. 모두 처리했습니다."
         }
