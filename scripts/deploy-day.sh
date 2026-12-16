@@ -96,5 +96,8 @@ claude -p --dangerously-skip-permissions > $log 2>&1 <<EOF
 5. 맨 마지막 줄은 결과 한 줄만, 앱마다 " / " 로 이어서: "<앱> · v<버전> · 빌드 <n> · <결과> · <사람이 할 일 또는 없음>"
 EOF
 
+# 오늘 배포까지 끝난 뒤의 LeeoKit 배포 현황(허브 홈 LeeoKit 탭). 파일만 읽는다.
+python3 "${0:A:h}/leeokit-status.py" >/dev/null 2>&1
+
 result=$(grep -v '^\s*$' $log | tail -1)
 notify "배포 날 · $today" "${result:0:200}"

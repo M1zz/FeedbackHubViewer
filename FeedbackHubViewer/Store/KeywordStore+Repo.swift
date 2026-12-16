@@ -145,7 +145,8 @@ extension KeywordStore {
                                  (BuyerOdds.relativePath, KeywordStore.buyerOddsFile),
                                  (PromoCalendar.relativePath, KeywordStore.promoCalendarFile),
                                  (CompetitorReport.relativePath, KeywordStore.competitorReportFile),
-                                 (AppPlatforms.relativePath, KeywordStore.appPlatformsFile)] {
+                                 (AppPlatforms.relativePath, KeywordStore.appPlatformsFile),
+                                 (LeeoKitStatus.relativePath, KeywordStore.leeoKitStatusFile)] {
                 if let data = try? Data(contentsOf: folder.appendingPathComponent(path)) {
                     CacheFile.mirror(data, named: name)
                 }

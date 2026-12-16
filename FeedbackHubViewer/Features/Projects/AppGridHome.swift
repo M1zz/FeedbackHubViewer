@@ -360,6 +360,8 @@ struct AppGridHome: View {
                     DeployBoards(rows: all)
                 } else if modeRaw == HomeMode.purchases.rawValue {
                     PurchaseHistoryBoard()
+                } else if modeRaw == HomeMode.leeoKit.rawValue {
+                    LeeoKitBoard(rows: all)
                 } else {
                 summary(self.unread(all, freshOnly: true, keepsRead: true))
                 urgent(all)
@@ -1964,6 +1966,8 @@ enum HomeMode: String, CaseIterable, Identifiable {
     case calendar = "배포"
     /// 들어온 결제 · 환불 전부를 날짜 순으로(`PurchaseHistoryBoard`).
     case purchases = "결제"
+    /// 앱마다 레포 · 스토어에 든 LeeoKit 이 최신에서 얼마나 뒤인가(`LeeoKitBoard`).
+    case leeoKit = "LeeoKit"
     var id: String { rawValue }
 }
 
