@@ -2,20 +2,29 @@
 //  LeeoKitBoard.swift
 //  FeedbackHubViewer
 //
-//  홈의 LeeoKit 탭 — 최신 LeeoKit 이 앱마다 레포까지 왔나, 스토어(사용자 손)까지 나갔나.
-//  최신은 초록, 뒤처진 것은 주황과 "몇 버전 뒤". 스토어가 레포보다 뒤면 배포하면 따라온다.
-//  스토어에 가장 오래된 것을 가진 앱이 위다. 재료는 `LeeoKitStatus`(`scripts/leeokit-status.py`).
+//  홈의 LeeoKit 탭 — 최신 LeeoKit 이 앱마다 레포까지 왔나, 스토어(사용자 손)까지 나갔나, 그리고 LeeoKit 이
+//  해 주는 기능이 몇 앱의 사용자에게 닿았나.
+//
+//  맨 위 숫자 세 칸(최신 · 레포 · 스토어), 버전마다 앱 수 그래프(스토어 · 레포를 나란히 — 둘의 틈이 배포할 몫),
+//  그 아래 두 보기:
+//   - 앱: 할 일별로 묶는다 — 배포만 하면 최신 · 레포부터 올리기 · 배포 기록 없음 · 스토어까지 최신.
+//   - 기능: LeeoKit README 의 절마다 한 장. 그 기능이 든 버전이 레포 · 스토어에 와 있는 앱 수.
+//     기능 대부분은 LeeoKit 만 올리면 켜지므로 "든 버전이 왔나" 로 센다. 누르면 스토어에 아직 없는 앱.
+//  재료는 `LeeoKitStatus`(`scripts/leeokit-status.py`).
 //
 
+import Charts
 import SwiftUI
 
 struct LeeoKitBoard: View {
     /// 홈이 이미 만든 앱 줄 — 이름과 번들 id 의 대소문자를 여기서 얻는다.
     let rows: [AppGridHome.Row]
 
-    @EnvironmentObject private var store: FeedbackStore
     @EnvironmentObject private var keywords: KeywordStore
     @ObservedObject private var icons = StoreIcons.shared
+    @AppStorage("leeokit-board") private var view = "apps"
+    /// 펼쳐 본 기능 카드.
+    @State private var openFeature: String?
 
     private struct Line: Identifiable {
         let id: String
@@ -25,14 +34,53 @@ struct LeeoKitBoard: View {
         let repo: String?
     }
 
+    /// 앱이 지금 할 일. 차례가 곧 목록의 차례다.
+    private enum Stage: CaseIterable {
+        case deployOnly, bumpRepo, unknown, done
+
+        var title: String {
+            switch self {
+            case .deployOnly: "배포만 하면 최신"
+            case .bumpRepo: "레포부터 올리기"
+            case .unknown: "스토어 버전의 배포 기록 없음"
+            case .done: "스토어까지 최신"
+            }
+        }
+        var systemImage: String {
+            switch self {
+            case .deployOnly: "paperplane.fill"
+            case .bumpRepo: "arrow.up.circle.fill"
+            case .unknown: "questionmark.circle.fill"
+            case .done: "checkmark.seal.fill"
+            }
+        }
+        var tint: Color {
+            switch self {
+            case .deployOnly: .blue
+            case .bumpRepo: .orange
+            case .unknown: .secondary
+            case .done: .green
+            }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if let status = keywords.leeoKitStatus, let latest = status.latest {
                 let lines = lines(status)
-                header(status, latest: latest, lines: lines)
-                VStack(spacing: 6) {
-                    columnTitles
-                    ForEach(lines) { row($0, status: status) }
+                summary(status, latest: latest, lines: lines)
+                distribution(status, latest: latest, lines: lines)
+                Picker("LeeoKit 보기", selection: $view) {
+                    Text("앱").tag("apps")
+                    Text("기능").tag("features")
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                if view == "features" {
+                    features(status, lines: lines)
+                } else {
+                    stages(status, latest: latest, lines: lines)
                 }
             } else {
                 Label("아직 모은 것이 없습니다. 맥에서 scripts/leeokit-status.py 를 돌리면 채워집니다.",
@@ -47,74 +95,235 @@ struct LeeoKitBoard: View {
 
     private func lines(_ status: LeeoKitStatus) -> [Line] {
         let byBundle = Dictionary(rows.map { ($0.project.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
-        let lines = status.apps.map { app -> Line in
+        return status.apps.map { app in
             let row = byBundle[app.bundleID.lowercased()]
             let live = row.flatMap { keywords.storeApp(for: $0.project)?.version }
             return Line(id: app.bundleID, project: row?.project, name: row?.name ?? app.repo,
                         shipped: app.shipped(liveVersion: live), repo: app.leeoKit)
         }
-        // 스토어에 가장 오래된 것을 가진 앱부터. 모르는 것은 맨 아래.
+        .sorted { $0.name < $1.name }
+    }
+
+    private func stage(_ line: Line, latest: String) -> Stage {
+        if line.shipped?.leeoKit == latest { return .done }
+        if line.repo != latest { return .bumpRepo }
+        return line.shipped == nil ? .unknown : .deployOnly
+    }
+
+    // MARK: 맨 위 숫자
+
+    private func summary(_ status: LeeoKitStatus, latest: String, lines: [Line]) -> some View {
+        let total = lines.count
+        let repo = lines.filter { $0.repo == latest }.count
+        let store = lines.filter { $0.shipped?.leeoKit == latest }.count
+        return HStack(spacing: 12) {
+            tile("최신 LeeoKit", value: latest, note: "모은 날 \(status.generatedAt.prefix(10))", tint: .primary, ratio: nil)
+            tile("레포가 최신", value: "\(repo) / \(total)", note: "올려 둔 앱", tint: .accentColor,
+                 ratio: total > 0 ? Double(repo) / Double(total) : 0)
+            tile("스토어가 최신", value: "\(store) / \(total)", note: "사용자 손에 있는 앱", tint: .green,
+                 ratio: total > 0 ? Double(store) / Double(total) : 0)
+        }
+    }
+
+    private func tile(_ title: String, value: String, note: String, tint: Color, ratio: Double?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.body.weight(.semibold)).foregroundStyle(.secondary)
+            Text(value).font(.figure(.largeTitle)).foregroundStyle(tint)
+            if let ratio {
+                MeterBar(ratio: ratio, height: 8, tint: tint)
+            }
+            Text(note).font(.body).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .padding(16)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: 버전 분포
+
+    private struct Bar: Identifiable {
+        let version: String
+        let place: String
+        let apps: Int
+        var id: String { version + place }
+    }
+
+    private func distribution(_ status: LeeoKitStatus, latest: String, lines: [Line]) -> some View {
+        let store = Dictionary(grouping: lines.compactMap(\.shipped?.leeoKit)) { $0 }.mapValues(\.count)
+        let repo = Dictionary(grouping: lines.compactMap(\.repo)) { $0 }.mapValues(\.count)
+        let versions = Set(store.keys).union(repo.keys)
+            .sorted { LeeoKitStatus.parts($0).lexicographicallyPrecedes(LeeoKitStatus.parts($1)) }
+        let bars = versions.flatMap { version in
+            [Bar(version: version, place: "스토어", apps: store[version] ?? 0),
+             Bar(version: version, place: "레포", apps: repo[version] ?? 0)]
+        }
+        let unknown = lines.filter { $0.shipped == nil }.count
+        return Card(title: "버전마다 앱 수", systemImage: "chart.bar.fill") {
+            Chart(bars) { bar in
+                BarMark(x: .value("LeeoKit", bar.version), y: .value("앱", bar.apps))
+                    .foregroundStyle(by: .value("어디", bar.place))
+                    .position(by: .value("어디", bar.place))
+            }
+            .chartForegroundStyleScale(["스토어": Color.green, "레포": Color.accentColor])
+            .chartXAxis {
+                AxisMarks { value in
+                    AxisValueLabel {
+                        if let version = value.as(String.self) {
+                            Text(version).fontWeight(version == latest ? .bold : .regular)
+                        }
+                    }
+                }
+            }
+            .frame(height: 180)
+            if unknown > 0 {
+                Text("스토어 칸에서 \(unknown)개 앱은 빠졌습니다 — 스토어 버전의 배포 기록이 레포에 없습니다.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: 앱 — 할 일별 묶음
+
+    private func stages(_ status: LeeoKitStatus, latest: String, lines: [Line]) -> some View {
+        let grouped = Dictionary(grouping: lines) { stage($0, latest: latest) }
+        return VStack(alignment: .leading, spacing: 20) {
+            ForEach(Stage.allCases, id: \.self) { stage in
+                if let members = grouped[stage], !members.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 8) {
+                            Label(stage.title, systemImage: stage.systemImage)
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(stage.tint)
+                            Text("\(members.count)").font(.figure(.title3)).foregroundStyle(.secondary)
+                        }
+                        LazyVGrid(columns: HubGrid.columns, spacing: 8) {
+                            ForEach(sorted(members, status: status)) { appRow($0, status: status) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// 묶음 안에서는 스토어가 가장 뒤인 앱부터.
+    private func sorted(_ lines: [Line], status: LeeoKitStatus) -> [Line] {
         let rank = { (line: Line) in status.behind(line.shipped?.leeoKit) ?? -1 }
         return lines.sorted { rank($0) == rank($1) ? $0.name < $1.name : rank($0) > rank($1) }
     }
 
-    private func header(_ status: LeeoKitStatus, latest: String, lines: [Line]) -> some View {
-        let repoDone = lines.filter { $0.repo == latest }.count
-        let storeDone = lines.filter { $0.shipped?.leeoKit == latest }.count
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("LeeoKit \(latest)").font(.title3.weight(.semibold))
-            Text("레포 최신 \(repoDone) / \(lines.count) · 스토어 최신 \(storeDone) / \(lines.count)")
-                .font(.title3.monospacedDigit())
-            Text("모은 날 \(String(status.generatedAt.prefix(10)))")
-                .font(.body)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var columnTitles: some View {
+    private func appRow(_ line: Line, status: LeeoKitStatus) -> some View {
         HStack(spacing: 10) {
-            Text("앱").frame(maxWidth: .infinity, alignment: .leading)
-            Text("스토어").frame(width: 150, alignment: .trailing)
-            Text("레포").frame(width: 110, alignment: .trailing)
-        }
-        .font(.body.weight(.semibold))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 10)
-    }
-
-    private func row(_ line: Line, status: LeeoKitStatus) -> some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 10) {
-                AppIcon(url: line.project.flatMap { icons.url(for: $0, keywords: keywords) }, size: 28)
-                Text(line.name).font(.body.weight(.semibold)).lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            version(line.shipped?.leeoKit, status: status)
+            AppIcon(url: line.project.flatMap { icons.url(for: $0, keywords: keywords) }, size: 32)
+            Text(line.name).font(.body.weight(.semibold)).lineLimit(1)
+            Spacer(minLength: 8)
+            versionTag(line.shipped?.leeoKit, place: "스토어", status: status)
                 .help(line.shipped.map { "앱 \($0.appVersion) (빌드 \($0.build)) · \($0.date) 배포" }
                       ?? "스토어 버전의 배포 기록을 레포에서 못 찾았습니다")
-                .frame(width: 150, alignment: .trailing)
-            version(line.repo, status: status)
-                .frame(width: 110, alignment: .trailing)
+            Image(systemName: "arrow.left").foregroundStyle(.tertiary)
+            versionTag(line.repo, place: "레포", status: status)
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.03)))
+        .cardSurface(radius: 10)
         .accessibilityElement(children: .combine)
     }
 
-    /// 최신이면 초록, 뒤면 주황과 몇 버전 뒤, 모르면 흐린 줄표.
-    @ViewBuilder
-    private func version(_ value: String?, status: LeeoKitStatus) -> some View {
-        if let value {
-            let behind = status.behind(value)
-            HStack(spacing: 6) {
-                Text(value).font(.body.weight(.semibold).monospacedDigit())
-                if let behind, behind > 0 {
-                    Text("\(behind) 뒤").font(.body.monospacedDigit())
+    /// 최신이면 초록, 뒤면 주황과 몇 버전 뒤, 모르면 회색.
+    private func versionTag(_ value: String?, place: String, status: LeeoKitStatus) -> some View {
+        let behind = status.behind(value)
+        let tint: Color? = behind == 0 ? .green : behind == nil ? nil : .orange
+        let text = value.map { version in behind.map { $0 > 0 ? "\(version) · \($0) 뒤" : version } ?? version } ?? "모름"
+        return Tag(text: "\(place) \(text)", tint: tint, font: .body.monospacedDigit())
+    }
+
+    // MARK: 기능
+
+    private func features(_ status: LeeoKitStatus, lines: [Line]) -> some View {
+        let features = (status.features ?? []).sorted { a, b in
+            switch (a.since, b.since) {
+            case let (x?, y?): LeeoKitStatus.parts(y).lexicographicallyPrecedes(LeeoKitStatus.parts(x))
+            case (_?, nil): true
+            case (nil, _?): false
+            case (nil, nil): a.name < b.name
+            }
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("LeeoKit 이 해 주는 \(features.count)가지 — 새로 들어온 것부터. 그 기능이 든 LeeoKit 이 와 있는 앱 수입니다.")
+                .font(.body)
+                .foregroundStyle(.secondary)
+            LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
+                ForEach(features) { featureCard($0, lines: lines) }
+            }
+        }
+    }
+
+    private func featureCard(_ feature: LeeoKitStatus.Feature, lines: [Line]) -> some View {
+        let total = lines.count
+        let inStore = lines.filter { LeeoKitStatus.includes($0.shipped?.leeoKit, since: feature.since) }
+        let inRepo = lines.filter { LeeoKitStatus.includes($0.repo, since: feature.since) }.count
+        let isOpen = openFeature == feature.id
+        return Button {
+            withAnimation(.snappy) { openFeature = isOpen ? nil : feature.id }
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(feature.name).font(.headline)
+                    Spacer(minLength: 8)
+                    Tag(text: feature.since.map { "v\($0)" } ?? "처음부터", tint: feature.since == nil ? nil : .accentColor)
+                }
+                Text(feature.summary)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(isOpen ? nil : 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let symbol = feature.symbol {
+                    Text(symbol).font(.body.monospaced()).foregroundStyle(.tertiary)
+                }
+                reach("스토어", count: inStore.count, total: total, tint: .green)
+                reach("레포", count: inRepo, total: total, tint: .accentColor)
+                if isOpen {
+                    missing(lines.filter { line in !inStore.contains { $0.id == line.id } })
                 }
             }
-            .foregroundStyle(behind == 0 ? .green : behind == nil ? .secondary : .orange)
+            .frame(maxWidth: .infinity, minHeight: 180, alignment: .topLeading)
+            .padding(16)
+            .cardSurface()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(isOpen ? "접기" : "스토어에 아직 없는 앱 보기")
+    }
+
+    private func reach(_ place: String, count: Int, total: Int, tint: Color) -> some View {
+        HStack(spacing: 8) {
+            Text(place).font(.body).foregroundStyle(.secondary).frame(width: 44, alignment: .leading)
+            MeterBar(ratio: total > 0 ? Double(count) / Double(total) : 0, height: 8, tint: tint)
+            Text("\(count) / \(total)").font(.body.monospacedDigit()).frame(minWidth: 56, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// 스토어에 아직 이 기능이 없는 앱.
+    @ViewBuilder
+    private func missing(_ lines: [Line]) -> some View {
+        if lines.isEmpty {
+            Label("모든 앱의 사용자에게 닿았습니다", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
         } else {
-            Text("—").font(.body).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("스토어에 아직 없는 앱 \(lines.count)").font(.body.weight(.semibold))
+                FlowLayout(spacing: 6) {
+                    ForEach(lines) { line in
+                        HStack(spacing: 4) {
+                            AppIcon(url: line.project.flatMap { icons.url(for: $0, keywords: keywords) }, size: 20)
+                            Text(line.name).font(.body)
+                        }
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Color.secondary.opacity(0.1), in: Capsule())
+                    }
+                }
+            }
         }
     }
 }

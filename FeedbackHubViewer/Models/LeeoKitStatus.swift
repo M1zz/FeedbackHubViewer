@@ -34,12 +34,36 @@ struct LeeoKitStatus: Decodable, Equatable {
         }
     }
 
+    /// LeeoKit README 의 한 절 — 무엇을 해 주는가.
+    struct Feature: Decodable, Equatable, Identifiable {
+        var name: String
+        /// `LeeoCelebration` 처럼 코드에서 부르는 이름. 절 제목에 없으면 nil.
+        var symbol: String?
+        /// 들어온 LeeoKit 버전. 처음부터 있던 것은 nil.
+        var since: String?
+        var summary: String
+        var id: String { name }
+    }
+
     var generatedAt: String
     /// 낮은 것부터.
     var tags: [String]
+    /// 옛 파일에는 없다.
+    var features: [Feature]?
     var apps: [App]
 
     var latest: String? { tags.last }
+
+    /// `version` 에 `since` 기능이 들었나. 버전을 모르면 false, 처음부터 있던 기능은 true.
+    static func includes(_ version: String?, since: String?) -> Bool {
+        guard let version else { return false }
+        guard let since else { return true }
+        return parts(version).lexicographicallyPrecedes(parts(since)) == false
+    }
+
+    static func parts(_ version: String) -> [Int] {
+        version.split(separator: ".").map { Int($0) ?? 0 }
+    }
 
     /// 번들 id(소문자) → 앱.
     var byBundle: [String: App] {
