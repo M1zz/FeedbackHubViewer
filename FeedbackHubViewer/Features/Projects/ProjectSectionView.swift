@@ -197,10 +197,10 @@ struct ProjectSectionView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// 사이드바가 뱃지를 세는 범위 — 앱 하나로 보는 중이면 그 앱, 모든 앱으로 보는 중이면 nil.
+    /// 사이드바가 뱃지를 세는 범위 — 맥 · 아이패드 사이드바는 늘 모든 앱(nil).
     /// 아이폰은 밀려 들어온 화면의 앱 그대로.
     private var sidebarScope: String? {
-        store.usesStackNavigation ? project : store.focusedApp
+        store.usesStackNavigation ? project : nil
     }
 
     /// 뱃지가 선 곳으로 가는 길 — 사이드바의 숫자가 지금 보는 탭 · 앱이 아닌 곳의 것일 때, 어느

@@ -410,18 +410,6 @@ final class FeedbackStore: ObservableObject {
         let project: String
     }
 
-    /// 맥 · 아이패드의 "앱 하나로 보기". 고르면 앱 목록 칸을 걷고, 기능 목록이 이 앱의
-    /// 숫자로 바뀐다 — 기능을 넘겨도 앱이 그대로라 한 앱을 리뷰 · 통계 · 진단으로 넘겨 본다.
-    @Published var focusedApp: String? = UserDefaults.standard.string(forKey: "focused-app") {
-        didSet {
-            UserDefaults.standard.set(focusedApp, forKey: "focused-app")
-            if let focusedApp {
-                selectedProject = focusedApp
-                if !projectSection.usesAppList { projectSection = .feedback }
-            }
-        }
-    }
-
     // Navigation
 
     /// 지금 고른 기능. 화면의 첫 단계다 — 앱은 그 안에서 고른다.
@@ -452,11 +440,6 @@ final class FeedbackStore: ObservableObject {
     /// have to be spelled out at each call site.
     func open(project: String?, section: ProjectSection? = nil) {
         showsHome = false
-        // 맥 · 아이패드: 앱이 걸린 링크는 늘 그 앱 하나로 보는 상태로 연다 — 어느 모드로 갈지
-        // 헤아리지 않아도 되게. 전체(nil)로 가는 링크면 앱 하나로 보기를 푼다.
-        if !usesStackNavigation, focusedApp != project {
-            focusedApp = project == Feedback.unclassifiedProject ? nil : project
-        }
         selectedProject = project
         if let section {
             projectSection = section
@@ -486,9 +469,8 @@ final class FeedbackStore: ObservableObject {
     /// 카드 · 링크 · 사이드바 어느 것으로든 어딘가로 들어가면 꺼진다.
     @Published var showsHome = true
 
-    /// 홈으로. 앱 하나로 보던 중이면 그 고름도 푼다 — 모든 앱을 펴 놓고 한 앱이 골라진 채 남지 않게.
+    /// 홈으로.
     func goHome() {
-        focusedApp = nil
         showsHome = true
     }
     @Published var selectedVersion: String? = nil     // nil == all versions

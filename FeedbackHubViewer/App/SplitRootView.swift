@@ -65,15 +65,10 @@ struct SplitRootView: View {
         // 사이드바에서 칸이나 앱을 고르면 홈에서 나간다. 같은 칸을 다시 누른 것은 줄의 단추가
         // 직접 끈다(`FeatureListView`).
         .onChange(of: store.projectSection) { store.showsHome = false }
-        // 앱을 고를 때만 — 고름을 푸는 것은 홈으로 가는 길이기도 하다(`goHome`).
-        .onChange(of: store.focusedApp) { _, app in if app != nil { store.showsHome = false } }
         // The app screen sits beside the app list here rather than on top of
         // it, so cross-screen links re-scope the column instead of pushing
         // (see `FeedbackStore.open(project:section:)`).
         .task { store.usesStackNavigation = false }
-        .task(id: store.focusedApp) {
-            if let app = store.focusedApp { store.selectedProject = app }
-        }
         #if os(macOS)
         .toolbar { macToolbarContent }
         #endif
@@ -103,8 +98,7 @@ struct SplitRootView: View {
     /// 둘 다 가게(`store`)에 적힌다.
     private var contentColumn: some View {
         HStack(spacing: 0) {
-            // 앱 하나로 보는 중이면 앱 목록 칸은 걷는다 — 앱은 사이드바 맨 위에서 이미 골랐다.
-            if store.projectSection.usesAppList && store.focusedApp == nil {
+            if store.projectSection.usesAppList {
                 AppListView(section: store.projectSection)
                     .frame(width: Self.appListWidth)
                 Divider()
@@ -233,7 +227,7 @@ struct SplitRootView: View {
 
     /// 앱을 고르는 칸에서 "전체 앱"을 골랐나.
     private var isAllApps: Bool {
-        store.projectSection.usesAppList && store.focusedApp == nil && store.selectedProject == nil
+        store.projectSection.usesAppList && store.selectedProject == nil
     }
 
     /// 가운데에 전체 대시보드를 세울까.

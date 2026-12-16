@@ -146,7 +146,7 @@ struct SectionMetrics {
     /// 합이라, 칸을 열어도 그 숫자가 어느 탭 · 어느 앱의 것인지 보이지 않으면 길을 잃는다
     /// (유입에 1 이 섰는데 그것이 키워드 탭의 다른 앱 것일 때). 큰 것부터.
     ///
-    /// `scope` 는 사이드바가 보는 범위 — 앱 하나로 보는 중이면 그 앱, 아니면 nil(모든 앱).
+    /// `scope` 는 사이드바가 보는 범위 — 아이폰은 밀려 들어온 앱, 맥 · 아이패드는 nil(모든 앱).
     func badgeTrail(_ host: FeedbackStore.ProjectSection, scope: String?) -> [BadgeStop] {
         var stops: [BadgeStop] = []
         for member in host.members {
