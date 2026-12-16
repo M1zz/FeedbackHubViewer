@@ -383,7 +383,8 @@ struct FeedbackListView: View {
                         status: status,
                         isReplied: store.isReplied(feedback),
                         isReplyRead: store.replyReadAt(feedback) != nil,
-                        note: store.note(for: feedback))
+                        note: store.note(for: feedback),
+                        sender: store.senderLine(for: feedback))
                 #if os(iOS)
                 // A plain tap target rather than a `NavigationLink`: a link
                 // inside the row would draw its own chevron next to the List's,
@@ -459,6 +460,8 @@ struct FeedbackRow: View {
     let note: String
     /// 앱별로 묶인 목록(할 일)에서는 머리글이 이미 앱 이름을 말한다.
     var showsProject = true
+    /// 보낸 사람 — "사용자 3F9A · 3번째"(`FeedbackStore.senderLine`). 모르면 nil.
+    var sender: String? = nil
 
     // A phone row has no detail column beside it, so it carries a little more
     // of the body text and every badge the record has.
@@ -503,6 +506,9 @@ struct FeedbackRow: View {
                 if !feedback.screenshotKeys.isEmpty {
                     Tag(text: "사진 \(feedback.screenshotKeys.count)", systemImage: "photo", tint: .purple,
                         font: .hubCaption2.weight(.medium))
+                }
+                if let sender {
+                    Tag(text: sender, systemImage: "person.fill", tint: .indigo, font: .hubCaption2.weight(.medium))
                 }
                 Spacer(minLength: 4)
                 Text(dateLabel)

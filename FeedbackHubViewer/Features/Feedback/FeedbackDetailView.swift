@@ -288,7 +288,20 @@ struct FeedbackDetailView: View {
             Text(feedback.createdAtDisplay)
                 .font(.body)
                 .foregroundStyle(.secondary)
+            if let sender = store.sender(of: feedback), let ordinal = store.senderOrdinal(of: feedback) {
+                Label(senderText(sender, ordinal: ordinal), systemImage: "person.fill")
+                    .font(.body)
+                    .foregroundStyle(.indigo)
+                    .textSelection(.enabled)
+            }
         }
+    }
+
+    /// "사용자 3F9A · 이 사람의 3번째 피드백 · 모두 5개 · 앱 2개".
+    private func senderText(_ sender: FeedbackStore.Sender, ordinal: Int) -> String {
+        guard sender.feedback.count > 1 else { return "\(sender.label) · 이 사람의 첫 피드백" }
+        let apps = sender.apps > 1 ? " · 앱 \(sender.apps)개" : ""
+        return "\(sender.label) · 이 사람의 \(ordinal)번째 피드백 · 모두 \(sender.feedback.count)개\(apps)"
     }
 
     /// Reply that lands in the sender's app (Settings > 보낸 의견). Works
@@ -360,11 +373,12 @@ struct FeedbackDetailView: View {
     /// "채택함 · 이 사람의 이 앱 채택 7개 · 5개 씀 · 2개 남음".
     private var walletText: String {
         let count = store.adoptedCount(sameSenderAs: feedback)
-        guard let wallet else { return "채택함 · 이 사람의 이 앱 채택 \(count)개" }
+        let mine = store.adoptionOrdinal(of: feedback).map { "내 \($0)번째 채택" } ?? "채택함"
+        guard let wallet else { return "\(mine) · 이 사람의 이 앱 채택 \(count)개" }
         let earned = max(wallet.earned, count)
         let spent = wallet.spends.isEmpty ? "아직 안 씀"
             : "\(wallet.spends.map { Self.readable($0.tier) }.joined(separator: " · ")) 로 \(wallet.spent)개 씀"
-        return "채택함 · 이 사람의 이 앱 채택 \(earned)개 · \(spent) · \(max(0, earned - wallet.spent))개 남음"
+        return "\(mine) · 이 사람의 이 앱 채택 \(earned)개 · \(spent) · \(max(0, earned - wallet.spent))개 남음"
     }
 
     /// 보상 등급 "Pro·1m" → "Pro 1개월".
@@ -376,7 +390,8 @@ struct FeedbackDetailView: View {
     private func planText(_ plan: FeedbackStore.AdoptionPlan) -> String {
         let prices = plan.adoption.shop.map { "\(Self.readable($0.tier)) \($0.cost)개" }.joined(separator: " · ")
         let tail = prices.isEmpty ? "이 앱엔 월 구독이 없어 바꿀 보상이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
-        return "채택하면 이 사람의 \(plan.count)개째 · \(tail)"
+        let ordinal = store.senderOrdinal(of: feedback).map { "이 사람의 \($0)번째 피드백 · " } ?? ""
+        return "\(ordinal)채택하면 내 \(store.adoptedFeedback.count + 1)번째 채택 · 이 사람의 이 앱 \(plan.count)개째 · \(tail)"
     }
 
     /// 사용자가 이 답장을 읽은 시각 — 허브의 읽음 확인. 스토어가 10분마다 새로 보니 여기 상태로 두지 않는다.

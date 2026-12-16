@@ -430,7 +430,8 @@ struct InboxView: View {
                         isUnread: store.isUnread(feedback),
                         status: store.status(of: feedback),
                         note: store.note(for: feedback),
-                        showsProject: false)
+                        showsProject: false,
+                        sender: store.senderLine(for: feedback))
                 #if os(iOS)
                 .contentShape(Rectangle())
                 .onTapGesture { store.push(feedback) }

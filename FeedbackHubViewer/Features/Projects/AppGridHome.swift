@@ -325,7 +325,10 @@ struct AppGridHome: View {
         // 읽음으로 가린 것은 앱 카드에서도 뺀다. 요약 카드는 빼지 않는다 — 읽음은 볼 일 목록에서
         // 치우는 것이지 일어난 일이 없어지는 것이 아니다. 구매를 읽었다고 "좋은 소식 없음" 이 되면 틀린 말이다.
         let unread = unread(all, freshOnly: false)
-        let shown = sorted(filtered(unread))
+        // 종류 칩을 고르면 읽은 것까지 보인다 — 칩의 숫자가 읽은 것도 세므로, 빼면 "사용 급감 7" 을 눌러도
+        // "여기에 맞는 앱이 없습니다" 가 떴다. 읽음은 기본 목록에서 치우는 것이지 고른 것을 숨기는 것이 아니다.
+        let isKindFilter = if case .kind = filter { true } else { false }
+        let shown = sorted(filtered(isKindFilter ? all : unread))
         // 거르거나 찾는 중이면 가르지 않는다 — 고른 것은 다 보여야 한다.
         let splits = filter == .all && query.trimmingCharacters(in: .whitespaces).isEmpty
         // 위에 세우는 카드: 활성이 큰 앱 5개(활성 순) + 그 밖에 이슈(급한 것 · 사람이 기다리는 것)가 있는 앱.

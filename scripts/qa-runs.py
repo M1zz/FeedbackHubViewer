@@ -32,6 +32,16 @@ def app_bundle(repo):
     return min(apps, key=len) if apps else None
 
 
+def read_report(folder, limit=20000):
+    """QA 세션이 쓴 보고서(report.md) 전문 — 너무 길면 앞부분만."""
+    try:
+        with open(os.path.join(folder, "report.md"), errors="ignore") as f:
+            text = f.read()
+    except OSError:
+        return None
+    return text if len(text) <= limit else text[:limit] + "\n\n…(뒤는 레포의 보고서에)"
+
+
 def main():
     try:
         with open(OUT) as f:
@@ -59,6 +69,8 @@ def main():
             "suspects": result.get("suspects", []),
             "failures": result.get("failures", []),
             "notChecked": result.get("notChecked", []),
+            "checks": result.get("checks", []),
+            "report": read_report(os.path.dirname(path)),
             "device": result.get("device"),
             "locales": result.get("locales"),
             "recordedAt": datetime.fromtimestamp(os.path.getmtime(path), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -68,6 +80,8 @@ def main():
         app["runs"] = [r for r in app["runs"] if (r.get("date"), r.get("commit")) != (run["date"], run["commit"])]
         app["runs"].append(run)
         app["runs"] = sorted(app["runs"], key=lambda r: r.get("recordedAt", ""), reverse=True)[:KEEP]
+        for older in app["runs"][1:]:   # 보고서 전문은 가장 새 실행에만 둔다 — 아이폰까지 가는 파일이 커지지 않게
+            older.pop("report", None)
     report = {"generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
               "apps": sorted(known.values(), key=lambda a: a["folder"])}
     with open(OUT, "w") as f:
