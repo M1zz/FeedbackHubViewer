@@ -125,6 +125,8 @@ struct UnreadDot: View {
 /// `pending`, so untouched rows stay as clean as they were.
 struct StatusChip: View {
     let status: FeedbackStatus
+    /// 한마디 · 설문은 처리함을 "확인함" 이라 부른다.
+    var kind: Feedback.Kind = .feedback
     var showsLabel = true
 
     var body: some View {
@@ -144,14 +146,14 @@ struct StatusChip: View {
             .padding(.vertical, 2)
             .background(status.tint.opacity(0.15), in: Capsule())
             .foregroundStyle(status.tint)
-            .accessibilityLabel(status.label)
+            .accessibilityLabel(status.label(for: kind))
         }
     }
 
     private func chip(withLabel: Bool) -> some View {
         HStack(spacing: 3) {
             Image(systemName: status.systemImage)
-            if withLabel { Text(status.label) }
+            if withLabel { Text(status.label(for: kind)) }
         }
     }
 }

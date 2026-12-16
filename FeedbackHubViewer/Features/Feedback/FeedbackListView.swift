@@ -45,7 +45,7 @@ struct FeedbackListView: View {
                                                  set: { if !$0 { bulkStatus = nil } }),
                             titleVisibility: .visible) {
             if let status = bulkStatus {
-                Button(status.actionLabel) {
+                Button(status.actionLabel(for: store.kindFilter)) {
                     withAnimation { store.setStatusForFiltered(status) }
                     bulkStatus = nil
                 }
@@ -56,7 +56,7 @@ struct FeedbackListView: View {
 
     private var bulkPrompt: String {
         guard let status = bulkStatus else { return "" }
-        return "표시된 \(store.filteredFeedback.count)건을 '\(status.label)'으로 표시할까요?"
+        return "표시된 \(store.filteredFeedback.count)건을 '\(status.label(for: store.kindFilter))'으로 표시할까요?"
     }
 
     // MARK: - Controls
@@ -187,14 +187,16 @@ struct FeedbackListView: View {
                     Button {
                         bulkStatus = .applied
                     } label: {
-                        Label("표시된 \(store.filteredFeedback.count)건 모두 반영함",
+                        Label("표시된 \(store.filteredFeedback.count)건 모두 \(FeedbackStatus.applied.label(for: store.kindFilter))",
                               systemImage: FeedbackStatus.applied.systemImage)
                     }
-                    Button {
-                        bulkStatus = .dismissed
-                    } label: {
-                        Label("표시된 \(store.filteredFeedback.count)건 모두 반영 안 함",
-                              systemImage: FeedbackStatus.dismissed.systemImage)
+                    if store.kindFilter == .feedback {
+                        Button {
+                            bulkStatus = .dismissed
+                        } label: {
+                            Label("표시된 \(store.filteredFeedback.count)건 모두 반영 안 함",
+                                  systemImage: FeedbackStatus.dismissed.systemImage)
+                        }
                     }
                 }
             }
@@ -318,14 +320,16 @@ struct FeedbackListView: View {
                 swipeButton(to: status == .applied ? .pending : .applied, for: feedback)
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                swipeButton(to: status == .dismissed ? .pending : .dismissed, for: feedback)
+                if feedback.kind == .feedback {
+                    swipeButton(to: status == .dismissed ? .pending : .dismissed, for: feedback)
+                }
             }
             .contextMenu {
-                ForEach(FeedbackStatus.allCases.filter { $0 != status }) { option in
+                ForEach(FeedbackStatus.choices(for: feedback.kind).filter { $0 != status }) { option in
                     Button {
                         setStatus(option, for: feedback)
                     } label: {
-                        Label(option.actionLabel, systemImage: option.systemImage)
+                        Label(option.actionLabel(for: feedback.kind), systemImage: option.systemImage)
                     }
                 }
                 if store.isUnread(feedback) {
@@ -343,7 +347,7 @@ struct FeedbackListView: View {
         Button {
             setStatus(status, for: feedback)
         } label: {
-            Label(status.label, systemImage: status.systemImage)
+            Label(status.label(for: feedback.kind), systemImage: status.systemImage)
         }
         .tint(status == .dismissed ? .gray : status.tint)
     }
@@ -448,7 +452,7 @@ struct FeedbackListView: View {
                 // 붙박여 있어 넓어질 자리가 없고, 그 안에서 이름은 "반…"이
                 // 된다 — 음성 안내는 아래 `accessibilityLabel`이 온전히 읽는다.
                 if !typeSize.isAccessibilitySize {
-                    Text(status.isHandled ? status.label : "반영함")
+                    Text((status.isHandled ? status : .applied).label(for: feedback.kind))
                         .font(.hubCaption2)
                 }
             }
@@ -460,8 +464,8 @@ struct FeedbackListView: View {
         }
         .buttonStyle(.borderless)
         .help(status.isHandled ? "확인 필요로 되돌리고 목록에 다시 보이게 합니다"
-                               : "반영함으로 표시하고 목록에서 감춥니다")
-        .accessibilityLabel(status.isHandled ? "확인 필요로 되돌리기" : "반영함으로 표시")
+                               : "\(FeedbackStatus.applied.label(for: feedback.kind))으로 표시하고 목록에서 감춥니다")
+        .accessibilityLabel(status.isHandled ? "확인 필요로 되돌리기" : FeedbackStatus.applied.actionLabel(for: feedback.kind))
     }
 
     /// Deciding the selected row hides it, and a `List` fills the gap by moving
@@ -522,7 +526,7 @@ struct FeedbackRow: View {
                 if let rating = feedback.rating {
                     StarRatingView(rating: rating)
                 }
-                StatusChip(status: status)
+                StatusChip(status: status, kind: feedback.kind)
                 if feedback.isVoice {
                     VoiceTags(feedback: feedback)
                 }
