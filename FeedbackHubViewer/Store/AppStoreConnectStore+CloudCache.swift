@@ -28,7 +28,7 @@ extension AppStoreConnectStore {
         "analytics-results", "analytics-coverage", "analytics-scans", "referral-ledger",
         // 품질 탭 — 별점 합계와, 맥만 읽을 수 있는 레포의 시험 결과(`KeywordStore+Quality.swift`).
         KeywordStore.storeRatingsFile, KeywordStore.deviceTestsFile, KeywordStore.testCoverageFile,
-        KeywordStore.qaChecklistFile, KeywordStore.qaTodoFile, KeywordStore.qaRunsFile, KeywordStore.appPlatformsFile,
+        KeywordStore.qaChecklistFile, KeywordStore.qaTodoFile, KeywordStore.qaRunsFile, KeywordStore.appPlatformsFile, KeywordStore.appIconsFile,
         KeywordStore.designAuditFile, KeywordStore.serviceMaturityFile, KeywordStore.buyerOddsFile,
         KeywordStore.promoCalendarFile, KeywordStore.competitorReportFile, KeywordStore.leeoKitStatusFile,
         // 소식 칸의 인사이트 — 맥에서 분석해 적은 것을 아이폰에서도 본다.

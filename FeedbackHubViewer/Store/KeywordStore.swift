@@ -94,6 +94,8 @@ final class KeywordStore: ObservableObject {
     @Published var qaRuns: [String: QARunApp] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).
     @Published var appPlatforms: [String: [String]] = [:]
+    /// 같은 폴더의 `docs/app-icons.json` — 스토어에 아직 없는 앱의 아이콘, 번들 id(소문자) → 그림 파일(`AppIcons.swift`).
+    @Published var localIcons: [String: URL] = [:]
     /// 같은 폴더의 `docs/leeokit-status.json` — 앱마다 레포 · 스토어의 LeeoKit 버전(`LeeoKitStatus.swift`).
     @Published var leeoKitStatus: LeeoKitStatus?
     /// 나라 가게마다 받은 별점 — 품질 탭의 만족도(`KeywordStore+Quality.swift`).

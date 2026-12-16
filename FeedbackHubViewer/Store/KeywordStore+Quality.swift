@@ -49,6 +49,7 @@ extension KeywordStore {
     nonisolated static let promoCalendarFile = "promo-calendar"
     nonisolated static let competitorReportFile = "competitor-report"
     nonisolated static let appPlatformsFile = "app-platforms"
+    nonisolated static let appIconsFile = "app-icons"
     nonisolated static let leeoKitStatusFile = "leeokit-status"
 
     /// 별점은 하루에 크게 움직이지 않는다.
@@ -84,6 +85,8 @@ extension KeywordStore {
         if competitorReport != rivals { competitorReport = rivals }
         let platforms = AppPlatforms.load(CacheFile.url(Self.appPlatformsFile).flatMap { try? Data(contentsOf: $0) })
         if appPlatforms != platforms { appPlatforms = platforms }
+        let icons = AppIcons.load(CacheFile.url(Self.appIconsFile).flatMap { try? Data(contentsOf: $0) })
+        if localIcons != icons { localIcons = icons }
         let kit = LeeoKitStatus.load(CacheFile.url(Self.leeoKitStatusFile).flatMap { try? Data(contentsOf: $0) })
         if leeoKitStatus != kit { leeoKitStatus = kit }
     }
