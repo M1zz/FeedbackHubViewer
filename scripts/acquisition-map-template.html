@@ -80,7 +80,7 @@ function draw(a){const r=a?{...a.r}:{...all},sh=a&&a.s;
  const bad=a&&Object.keys(K).filter(k=>s(k)==='cut').map(k=>K[k]),no=a&&Object.keys(K).filter(k=>s(k)==='none').map(k=>K[k]);
  $('fact').innerHTML=a?`<strong>${esc(a.n)}</strong> (${esc(a.t)})${a.url?` · <a href="${esc(a.url)}">소개 페이지</a>`:''} · <a href="https://apps.apple.com/app/id${esc(a.id)}">App Store</a><br>${bad.length?'끊긴 길: '+bad.join(', ')+'. ':''}${no.length?'없는 길: '+no.join(', ')+'.':'없는 길이 없습니다.'}${sh?` 참고로 ${D.shareDay} 까지 5주쯤 첫 설치는 ${sh[0].toLocaleString()}건이었습니다.`:''}`:'앱을 고르면 그 앱의 길만 보입니다.'}
 $('title').textContent=done>link?`글 ${done}개를 올렸지만 ${done-link}개는 앱으로 가는 주소가 없습니다`:`올린 글 ${done}개는 모두 앱으로 이어집니다. ${quiet.length}개 앱은 아직 글이 없습니다`;
-$('lead').textContent=`소개 페이지부터 App Store 까지는 ${N}개 앱 모두 이어져 있습니다. 끊긴 곳은 그 앞입니다. ${quiet.length}개 앱은 밖에서 부르는 글이 아직 하나도 없습니다.`;
+$('lead').textContent=`소개 페이지부터 App Store 까지는 ${N}개 앱 모두 이어져 있습니다. ${done>link?`끊긴 곳은 그 앞입니다. ${quiet.length}개 앱은 밖에서 부르는 글이 아직 하나도 없습니다.`:`남은 빈칸은 올리지 않은 초안 ${T.com.wait}개와 글이 없는 앱입니다.`}`;
 $('app').innerHTML='<option value="">모든 앱</option>'+A.map(a=>`<option>${esc(a.n)}</option>`).join('');
 const show=n=>{$('app').value=n;draw(A.find(a=>a.n===n))},step=d=>{const v=['',...A.map(a=>a.n)],i=v.indexOf($('app').value);show(v[(i+d+v.length)%v.length])};
 $('app').onchange=e=>show(e.target.value);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
