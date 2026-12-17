@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>앱 유입 설계도</title>
+<meta name="claude:search" content="앱마다 사람이 들어오는 길과 다시 부르는 장치를 지도처럼 그린 유입 설계도. 앱을 고르면 채널, 소개 페이지, App Store, 앱, 알림으로 이어지는 선이 이어짐, 약함, 끊김, 없음으로 바뀐다. 모든 앱을 한 표로 견주고 먼저 이을 곳을 보여 준다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--land:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#153441);--ink:light-dark(#13242e,#eaf3f1);--soft:light-dark(#4b5f69,#a9bcc2);--line:light-dark(#d4d6c4,#2b4550);--cut:light-dark(#d6127e,#ff6db5);--weak:light-dark(#a8551b,#eda66b);--card:light-dark(#ffffff,#122731)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.55 Overpass,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+section,header,footer{padding:clamp(24px,3.5vw,52px) max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--sea);padding-bottom:20px}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.12;font-weight:900;margin:0 0 12px;max-width:20em;text-wrap:balance}
+h2{font-size:clamp(23px,2.8vw,32px);line-height:1.2;font-weight:900;margin:0 0 8px}
+p{margin:0 0 14px;max-width:44em}.sub{color:var(--soft)}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+select,button{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);padding:0 14px}
+select{font-weight:700;max-width:100%}button{cursor:pointer}:focus-visible{outline:3px solid var(--cut);outline-offset:2px}
+#map{background:var(--sea);padding-top:0}.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:940px;height:auto}
+svg text{font-family:inherit;fill:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:10px 0 0}.key span{display:inline-flex;align-items:center;gap:8px}.key svg{width:44px;min-width:44px}
+#fact{margin:16px 0 0;font-size:16px}
+ol{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:0}
+ol li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:1.5px solid var(--ink)}
+ol b.big{font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:800;color:var(--cut)}ol strong{display:block;font-size:18px}ol p{margin:4px 0 0}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}th{font-weight:700;text-align:center;vertical-align:bottom;padding:6px 4px;font-size:13px;line-height:1.3;border-bottom:1.5px solid var(--ink)}
+th:first-child,td:first-child{text-align:left;width:10.5em}td{padding:0 4px;text-align:center;border-bottom:1px solid var(--line);height:40px}
+td button{all:unset;cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;width:100%}td button:hover{text-decoration:underline}td button:focus-visible{outline:3px solid var(--cut)}
+.m{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle;font-size:0}
+.ok{background:var(--ink)}.weak{border:4px solid var(--weak)}.cut{background:linear-gradient(45deg,transparent 41%,var(--cut) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--cut) 41% 59%,transparent 59%)}.none{width:10px;height:2px;border-radius:0;background:var(--line)}
+footer{background:var(--sea);font-size:14px}footer p{max-width:60em}a{color:inherit}
+@media(max-width:600px){ol li{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1 id="title"></h1><p id="lead"></p>
+<div class="pick"><label for="app">앱 고르기</label><select id="app"></select><button id="prev" type="button">이전 앱</button><button id="next" type="button">다음 앱</button></div></header>
+<section id="map"><div class="scroll" id="draw" tabindex="0" aria-label="유입 지도"></div>
+<div class="key" id="key"></div><p id="fact"></p></section>
+<section><h2>먼저 이을 곳</h2><p class="sub">이미 만들어 둔 것을 잇는 일이 위에 있습니다. 새로 만드는 일은 그다음입니다.</p><ol id="todo"></ol></section>
+<section><h2>앱마다 어느 길이 비어 있나</h2><p class="sub">밖에서 부르는 길이 적은 앱부터입니다. 이름을 누르면 위 지도가 그 앱으로 바뀝니다.</p><div class="scroll" tabindex="0" aria-label="앱별 길 표"><table id="grid"></table></div></section>
+<footer><p id="src"></p></footer>
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const A=D.apps,N=A.length,T=D.tot,S={ok:'이어짐',weak:'약함',cut:'끊김',none:'없음'};
+const K={ig:'인스타',th:'스레드',x:'X',com:'커뮤니티 · 쇼츠',how:'사용법 글',page:'소개 페이지',fam:'내 앱끼리 추천',friend:'친구 소개',clip:'앱 클립 · 초대',noti:'정한 때 알림',push:'서버 푸시',widget:'위젯',siri:'Siri · 단축어',spot:'아이폰 검색'};
+const cnt=(k,s)=>A.filter(a=>a.r[k][0]===s).length,has=k=>N-cnt(k,'none');
+const OUT=['ig','th','x','how'],quiet=A.filter(a=>OUT.every(k=>a.r[k][0]==='none'));
+const back=a=>a.r.noti[0]==='ok'||a.r.push[0]==='ok'||a.r.widget[0]==='ok',mute=A.filter(a=>!back(a));
+const done=T.ig.done+T.th.done+T.x.done,link=T.ig.link+T.th.link+T.x.link;
+const all={ig:['cut',`글 ${T.ig.done}개, 눌러 갈 주소 0개`],th:['weak',`글 ${T.th.done}개 중 ${T.th.link}개에 주소`],x:['weak',`글 ${T.x.done}개 중 ${T.x.link}개에 주소`],com:['cut',`초안 ${T.com.wait}개, 올린 글 ${T.com.done}개`],
+how:['weak',`영어 ${D.how}편, ${has('how')}개 앱만`],page:['ok',`${cnt('page','ok')}개 앱 모두 영어`],store:['ok',`${N}개 앱`],fam:[D.pt?'ok':'weak',`${has('fam')}개 앱${D.pt?'':', 세지 못함'}`],friend:['weak',`${has('friend')}개 앱, 세지 못함`],clip:['weak',`${has('clip')}개 앱`],
+noti:['weak',`${cnt('noti','ok')}개 앱`],push:['weak',`${has('push')}개 앱`],widget:['weak',`${has('widget')}개 앱`],siri:['ok',`${has('siri')}개 앱`],spot:['weak',`${has('spot')}개 앱`]};
+const short={none:'없음'};
+const L=['ig','seo','th','x','com','how','as','fam','friend','clip'],R=['noti','push','widget','siri','spot'];
+const path=(x1,y1,x2,y2)=>`M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}`;
+const wrap=(s,n)=>{const o=[''];for(const w of s.split(' '))(o[o.length-1]+w).length>n&&o[o.length-1]?o.push(w):o[o.length-1]+=(o[o.length-1]?' ':'')+w;return o};
+function edge(x1,y1,x2,y2,s){const c={ok:'var(--ink)',weak:'var(--weak)',cut:'var(--cut)',none:'var(--soft)'}[s],mx=(x1+x2)/2,my=(y1+y2)/2;
+ return `<path d="${path(x1,y1,x2-(s==='none'?0:7),y2)}" fill="none" stroke="${c}" stroke-width="${{ok:3,weak:3,cut:3,none:1.2}[s]}" ${s==='weak'?'stroke-dasharray="9 6"':s==='none'?'stroke-dasharray="1 7" stroke-linecap="round"':''} ${s==='cut'?'opacity=".55"':''}/>`+
+ (s==='cut'?`<circle cx="${mx}" cy="${my}" r="12" fill="var(--sea)"/><path d="M${mx-7} ${my-7}l14 14m0-14l-14 14" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`:s==='none'?'':`<path d="M${x2-9} ${y2-6}L${x2} ${y2}L${x2-9} ${y2+6}z" fill="${c}"/>`)}
+function node(x,y,w,h,name,note,s){const c={cut:'var(--cut)',weak:'var(--weak)'}[s]||'var(--ink)',off=s==='none';
+ const ls=wrap(note,Math.floor(w/11.5)).slice(0,3),top=y+h/2-(ls.length*16)/2+1;
+ return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${off?'none':'var(--card)'}" stroke="${off?'var(--soft)':c}" stroke-width="${off?1.2:2}" ${off?'stroke-dasharray="4 4"':''}/><text x="${x+13}" y="${top}" font-size="15" font-weight="700" ${off?'opacity=".7"':''}>${esc(name)}</text>${ls.map((l,i)=>`<text x="${x+13}" y="${top+18+i*16}" font-size="13" style="fill:${off?'var(--soft)':c}">${esc(l)}</text>`).join('')}</g>`}
+function draw(a){const r=a?{...a.r}:{...all},sh=a&&a.s;
+ r.seo=['ok',a?'앱 이름 · 기능으로 찾은 사람':'사이트맵에 올라간 페이지'];r.as=sh?['ok',`첫 설치의 검색 ${sh[1]['검색']||0}%, 둘러보기 ${sh[1]['둘러보기']||0}%`]:['ok',a?'출처 몫 자료 없음':'첫 설치의 검색 14%, 둘러보기 75%'];
+ const nm={...K,seo:'구글 검색',as:'App Store 검색 · 둘러보기'},gap=70,h=60,y=i=>34+i*gap,yl=k=>y(L.indexOf(k))+h/2,W=1200,H=34+L.length*gap+4;
+ const px=400,sx=620,ax=815,rx=980,pY=y(.25),sY=y(5.2),aY=y(4.2),bh=92;let e='',n='';
+ const s=k=>r[k][0],to={ig:'p',th:'s',x:'s',com:'s',how:'s',seo:'p',as:'s',fam:'s',friend:'s',clip:'a'};
+ const inS=['th','x','com','how','as','fam','friend'],inP=['ig','seo'];
+ for(const k of L){const t=to[k];if(t==='p')e+=edge(252,yl(k),px,pY+30+inP.indexOf(k)*34,s(k));else if(t==='s')e+=edge(252,yl(k),sx,sY+8+inS.indexOf(k)*13,s(k));else{const c={ok:'var(--ink)',weak:'var(--weak)'}[s(k)],Y=yl(k),X=ax+48,B=aY+bh;
+  e+=`<path d="M252 ${Y}H${X-90}Q${X} ${Y} ${X} ${B+8}" fill="none" stroke="${c||'var(--soft)'}" stroke-width="${c?3:1.2}" ${s(k)==='weak'?'stroke-dasharray="9 6"':c?'':'stroke-dasharray="1 7" stroke-linecap="round"'}/>`+(c?`<path d="M${X-6} ${B+10}L${X} ${B+1}L${X+6} ${B+10}z" fill="${c}"/>`:'')}}
+ e+=edge(px+150,pY+46,sx,sY-8+8,s('page'));e+=edge(sx+140,sY+46,ax,aY+46,s('store'));
+ R.forEach((k,i)=>e+=edge(rx,y(i*1.75+.7)+h/2,ax+96,aY+14+i*16,s(k)).replace(/<path d="M[\d.-]+ [\d.-]+L[^"]*z"[^>]*>/,''));
+ R.forEach((k,i)=>{if(s(k)!=='none'){const c=s(k)==='ok'?'var(--ink)':'var(--weak)',Y=aY+14+i*16;e+=`<path d="M${ax+105} ${Y-6}L${ax+96} ${Y}L${ax+105} ${Y+6}z" fill="${c}"/>`}});
+ for(const k of L)n+=node(8,yl(k)-h/2,244,h,nm[k],r[k][1].replace('글 속 주소는 눌리지 않아 ',''),s(k));
+ n+=node(px,pY,150,bh,'소개 페이지',a?r.page[1]:r.page[1],s('page'))+node(sx,sY,140,bh+6,'App Store',r.store[1],s('store'))+node(ax,aY,96,bh,'앱','처음 열기','ok');
+ R.forEach((k,i)=>n+=node(rx,y(i*1.75+.7),212,h,nm[k],r[k][1],s(k)));
+ const hd=(x,t)=>`<text x="${x}" y="18" font-size="14" font-weight="700" style="fill:var(--soft)">${t}</text>`;
+ $('draw').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(a?a.n:'모든 앱')}의 유입 지도. ${esc(Object.keys(K).map(k=>K[k]+' '+S[r[k][0]]).join(', '))}">${hd(8,'밖에서 부르기')}${hd(px,'설득하기')}${hd(sx,'받기')}${hd(ax,'쓰기')}${hd(rx,'다시 부르기')}${e}${n}</svg>`;
+ const bad=a&&Object.keys(K).filter(k=>s(k)==='cut').map(k=>K[k]),no=a&&Object.keys(K).filter(k=>s(k)==='none').map(k=>K[k]);
+ $('fact').innerHTML=a?`<strong>${esc(a.n)}</strong> (${esc(a.t)})${a.url?` · <a href="${esc(a.url)}">소개 페이지</a>`:''} · <a href="https://apps.apple.com/app/id${esc(a.id)}">App Store</a><br>${bad.length?'끊긴 길: '+bad.join(', ')+'. ':''}${no.length?'없는 길: '+no.join(', ')+'.':'없는 길이 없습니다.'}${sh?` 참고로 ${D.shareDay} 까지 5주쯤 첫 설치는 ${sh[0].toLocaleString()}건이었습니다.`:''}`:'앱을 고르면 그 앱의 길만 보입니다.'}
+$('title').textContent=`글 ${done}개를 올렸지만 ${done-link}개는 앱으로 가는 주소가 없습니다`;
+$('lead').textContent=`소개 페이지부터 App Store 까지는 ${N}개 앱 모두 이어져 있습니다. 끊긴 곳은 그 앞입니다. ${quiet.length}개 앱은 밖에서 부르는 글이 아직 하나도 없습니다.`;
+$('app').innerHTML='<option value="">모든 앱</option>'+A.map(a=>`<option>${esc(a.n)}</option>`).join('');
+const show=n=>{$('app').value=n;draw(A.find(a=>a.n===n))},step=d=>{const v=['',...A.map(a=>a.n)],i=v.indexOf($('app').value);show(v[(i+d+v.length)%v.length])};
+$('app').onchange=e=>show(e.target.value);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('key').innerHTML=Object.keys(S).map(s=>`<span><svg viewBox="0 0 44 26" aria-hidden="true">${edge(2,13,42,13,s)}</svg>${{ok:'이어짐',weak:'약함: 일부만 있거나 세지 못함',cut:'끊김: 만들었지만 앱까지 못 감',none:'없음'}[s]}</span>`).join('');
+const names=a=>a.map(x=>x.n).join(', ');
+$('todo').innerHTML=[
+[`${T.ig.done}개`,'인스타 프로필 링크를 앱 모음 페이지로','인스타는 글 속 주소가 눌리지 않아 프로필 링크가 유일한 길입니다. 지금 어디로 이어지는지는 기록이 없어 직접 봐야 합니다.'],
+[`${T.th.done+T.x.done-T.th.link-T.x.link}개`,'스레드 · X 글에 소개 페이지 주소 넣기','새 글부터 영어 소개 페이지나 꼬리표가 붙은 스토어 주소를 답글로 답니다. 이미 올린 글에도 답글로 달 수 있습니다.'],
+...(D.pt?[]:[[`${has('fam')}개 앱`,'앱끼리 추천 링크에 제공자 번호 채우기','family-apps.json 의 providerToken 이 비어 있어, 추천으로 온 사람을 Apple 이 세지 않습니다. 한 줄을 채우면 이미 나간 앱에도 적용됩니다.']]),
+[`${T.com.wait}개`,'써 둔 커뮤니티 · 쇼츠 · 블로그 초안 내보내기','레딧, 디스콰이엇, 네이버 블로그, 유튜브 쇼츠 초안이 쌓여 있고 올린 글은 '+T.com.done+'개입니다.'],
+[`${quiet.length}개 앱`,'첫 글이나 사용법 글 만들기',names(quiet)],
+[`${mute.length}개 앱`,'다시 부를 이유 찾기','정한 때 알림, 서버 푸시, 위젯이 모두 없습니다. 쓸 때만 여는 도구라면 없어도 됩니다. '+names(mute)]
+].map(([b,t,p])=>`<li><b class="big">${esc(b)}</b><div><strong>${esc(t)}</strong><p class="sub">${esc(p)}</p></div></li>`).join('');
+const C=Object.keys(K),score=a=>C.slice(0,9).reduce((n,k)=>n+({ok:2,weak:1}[a.r[k][0]]||0),0);
+$('grid').innerHTML='<thead><tr><th>앱</th>'+C.map(k=>`<th scope="col">${K[k]}</th>`).join('')+'</tr></thead><tbody>'+[...A].sort((a,b)=>score(a)-score(b)||a.n.localeCompare(b.n,'ko')).map(a=>`<tr><td><button type="button" data-n="${esc(a.n)}">${esc(a.n)}</button></td>`+C.map(k=>`<td title="${esc(K[k]+': '+a.r[k][1])}"><span class="m ${a.r[k][0]}">${S[a.r[k][0]]}</span></td>`).join('')+'</tr>').join('')+'</tbody>';
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.n);$('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+$('src').textContent=`${D.day} 에 앱 코드, 소개 페이지, 홍보 기록, App Store 공개 정보를 읽어 그렸습니다. 장치는 코드에 있는지만 봤고 실제로 잘 도는지는 확인하지 않았습니다. 서버 푸시는 받을 준비가 됐다는 뜻이며 홍보 푸시를 보낸다는 뜻이 아닙니다. 글 속 주소는 홍보 기록 기준이라 올린 뒤 답글로 단 주소는 빠졌을 수 있습니다. 출처 몫은 ${D.shareDay} 에 정리한 자료이고 앱마다 기간이 다릅니다. 아직 스토어에 없어 뺀 앱: ${D.later.join(', ')}.`;
+draw();
+}</script></body></html>
