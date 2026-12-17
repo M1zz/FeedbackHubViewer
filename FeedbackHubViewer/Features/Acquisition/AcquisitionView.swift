@@ -32,6 +32,7 @@ struct AcquisitionView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    AcquisitionBlueprintButton(project: project)
                     ForEach(AcquisitionCatalog.failures) { failure in
                         Card(title: "유입 지도를 못 읽었습니다", systemImage: "exclamationmark.triangle") {
                             Text("\(failure.file): \(failure.reason)")

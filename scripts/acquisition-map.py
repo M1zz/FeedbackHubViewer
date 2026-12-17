@@ -3,7 +3,8 @@
 
     python3 scripts/acquisition-map.py [나갈 파일.html]
 
-숫자가 아니라 "길이 있나 · 이어졌나 · 끊겼나" 를 본다. 손으로 적은 상태는 없다. 모두 아래에서 읽는다.
+숫자가 아니라 "길이 있나 · 이어졌나 · 끊겼나" 를 본다. 파일을 안 적으면 허브 유입 탭이 여는 그림을 다시 그린다.
+상태는 모두 아래에서 읽고, 손으로 적는 것은 빈칸에 만들 것(scripts/acquisition-plan.txt)뿐이다.
   앱 레포 코드와 소개 페이지(Auto/*), 홍보 기록(marketing-seed.json), 사용법 글(m1zz-site/howto/en),
   앱끼리 추천 짝(LeeoKit/family-apps.json), 스토어 공개 정보(iTunes lookup), 출처 몫(docs/who-stays-*.md).
 """
@@ -31,7 +32,7 @@ SHARE = {"Clip Keyboard": "클립키보드", "Dalbit": "달빛", "Hantam": "한�
 CODE = {"cal": r"UNCalendarNotificationTrigger", "noti": r"UNMutableNotificationContent", "push": r"registerForRemoteNotifications|aps-environment",
         "widget": r"StaticConfiguration\(|AppIntentConfiguration\(|ActivityConfiguration\(", "siri": r":\s*AppShortcutsProvider",
         "spot": r"CSSearchableItem\(|IndexedEntity", "clip": r"on-demand-install-capable|appclips:", "invite": r"CKShare\b|inviteURL|inviteLink|InviteLink",
-        "share": r"LeeoShareApp", "kit": r"import LeeoKit"}
+        "share": r"LeeoShare(App|Text)", "kit": r"import LeeoKit"}
 CODE = {k: re.compile(v) for k, v in CODE.items()}
 SKIP = {"build", ".build", "DerivedData", "Pods", "SourcePackages", "node_modules", ".git", "docs", ".claude", "worktrees"}
 
@@ -45,6 +46,26 @@ def scan(d):
                 t = (Path(p) / f).read_text(errors="ignore")
                 hit |= {k for k, c in CODE.items() if k not in hit and c.search(t)}
     return hit
+
+
+def plan():
+    """scripts/acquisition-plan.txt — 빈칸에 무엇을 만들지. {앱: {칸: 글}}, 글이 "-" 로 시작하면 만들지 않는 이유."""
+    out, cur = {}, None
+    for l in (REPO / "scripts/acquisition-plan.txt").read_text().splitlines():
+        l = l.strip()
+        if l.startswith("["):
+            cur = out.setdefault(l[1:-1], {})
+        elif l and l[0] != "#":
+            k, v = l.split(": ", 1)
+            cur[k] = v
+    return out
+
+
+def counts_friend(d):
+    """친구 소개 링크에 꼬리표가 붙는 LeeoKit(3.88.1 부터)인가."""
+    v = [tuple(map(int, x.split("."))) for f in d.glob("*.xcodeproj/project.pbxproj")
+         for x in re.findall(r'LeeoKit\.git";\s*requirement = \{[^}]*?minimumVersion = (\d+\.\d+\.\d+)', f.read_text(errors="ignore"))]
+    return bool(v) and max(v) >= (3, 88, 1)
 
 
 def lookup(ids):
@@ -116,7 +137,7 @@ def main():
     with ThreadPoolExecutor(4) as ex:
         scans = dict(zip(dirs, ex.map(scan, dirs.values())))
 
-    apps, later = [], []
+    apps, later, plans = [], [], plan()
     for n, d in sorted(dirs.items()):
         s, i = scans[n], track.get(n)
         r = store.get(i)
@@ -131,33 +152,40 @@ def main():
         def sns(k, where):
             e = po.get(k, {"done": 0, "link": 0, "wait": 0})
             if not e["done"]:
-                return ["none", f"올린 글 없음" + (f", 초안 {e['wait']}개" if e["wait"] else "")]
+                return ["none", f"써 둔 초안 {e['wait']}개 올리기" if e["wait"] else "첫 글 쓰고 올리기"]
             if not e["link"]:
                 return ["cut", f"글 {e['done']}개, 이어진 글 0개"]
             return ["ok" if e["link"] == e["done"] else "weak", f"글 {e['done']}개 중 {e['link']}개가 {where}"]
         o["ig"] = sns("ig", "프로필 링크로 이어짐")
         o["th"], o["x"] = sns("th", "앱 주소로 이어짐"), sns("x", "앱 주소로 이어짐")
         w = po.get("com", {}).get("wait", 0); dn = po.get("com", {}).get("done", 0)
-        o["com"] = ["ok", f"글 {dn}개"] if dn else ["cut", f"초안 {w}개를 써 두고 올리지 않음"] if w else ["none", "초안도 없음"]
+        o["com"] = ["ok", f"글 {dn}개"] if dn else ["weak", f"써 둔 초안 {w}개 올리기"] if w else ["none", "커뮤니티에 소개 글 쓰기"]
         o["how"] = ["ok", f"영어 사용법 글 {howto[i]}편이 앱으로 잇는다"] if i in howto else ["none", "이 앱으로 잇는 사용법 글 없음"]
         o["page"] = (["none", "소개 페이지 없음"] if not pg else ["ok", "첫 주소 영어, 다운로드 버튼 있음"] if pg["en"] and pg["cta"]
                      else ["weak", "첫 주소가 영어가 아님" if pg["cta"] else "다운로드 버튼에 꼬리표 없음"])
         en = "EN" in r["languageCodesISO2A"]
-        o["store"] = ["ok", "영어 지원"] if en else ["weak", "스토어에 나간 앱이 한국어뿐이라 영어 손님이 받아도 못 쓴다"]
+        o["store"] = ["ok", "영어 지원"] if en else ["weak", "영어판 만들기, 지금은 한국어뿐"]
         k = pairs_in.get(f.get("id"), 0)
-        o["fam"] = ["weak" if not fam.get("providerToken") else "ok", f"내 앱 {k}곳이 추천" + ("" if fam.get("providerToken") else ", 세지 못함")] if k else ["none", "추천해 주는 내 앱 없음"]
-        o["friend"] = ["weak", "소개 버튼 있음, 세지 못함"] if "share" in s else ["none", "소개 버튼 없음"]
+        o["fam"] = ["weak" if not fam.get("providerToken") else "ok", f"내 앱 {k}곳이 추천" + ("" if fam.get("providerToken") else ", 세지 못함")] if k else ["none", "추천해 줄 내 앱 정하기"]
+        o["friend"] = ["none", "설정에 소개하기 한 줄 넣기"] if "share" not in s else ["ok", "보낸 링크로 온 설치를 셈"] if counts_friend(d) else ["weak", "있지만 세지 못함, LeeoKit 올리기"]
         o["clip"] = ["ok", "앱 클립 · 초대" if {"clip", "invite"} <= s else "앱 클립" if "clip" in s else "함께 쓰기 초대"] if s & {"clip", "invite"} else ["none", "쓰면서 남을 데려오는 길 없음"]
         o["noti"] = ["ok", "정한 날 · 시각에 알림"] if "cal" in s else ["weak", "쓰는 도중 알림뿐, 안 여는 사람은 못 부름"] if "noti" in s else ["none", "다시 부르는 알림 없음"]
         o["push"] = ["ok", "서버 푸시 받을 준비가 됨"] if "push" in s else ["none", "서버 푸시 없음"]
         o["widget"] = ["ok", "위젯 있음"] if "widget" in s else ["none", "위젯 없음"]
         o["siri"] = ["ok", "Siri · 단축어 있음"] if "siri" in s else ["none", "Siri · 단축어 없음"]
         o["spot"] = ["ok", "아이폰 검색에 나옴"] if "spot" in s else ["none", "아이폰 검색에 안 나옴"]
-        apps.append({"n": n, "id": i, "t": r["trackName"], "url": pg and pg["url"], "r": o, "s": share.get(n)})
+        # 비어 있는 칸은 "없음" 으로 두지 않고 만들 것을 제안한다. 만들지 않기로 한 칸만 skip.
+        for k, v in o.items():
+            p = plans.get(n, {}).get(k) or plans["*"].get(k, "")
+            if v[0] == "none":
+                o[k] = ["skip", p[2:]] if p.startswith("- ") else ["make", p or v[1]]
+            elif v[0] == "weak" and p:
+                o[k] = ["ok", v[1]] if p.startswith("- ") else ["weak", p]
+        apps.append({"n": n, "b": r["bundleId"], "id": i, "t": r["trackName"], "url": pg and pg["url"], "r": o, "s": share.get(n)})
     tot = {k: {f: sum(p.get(k, {}).get(f, 0) for p in posts.values()) for f in ("done", "link", "wait")} for k in ("ig", "th", "x", "com")}
     data = {"apps": apps, "later": later, "tot": tot, "how": sum(1 for _ in (SITE / "howto/en").glob("*/index.html")),
             "day": date.today().isoformat(), "shareDay": shares_from.stem[-10:], "pt": bool(fam.get("providerToken"))}
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/acquisition-map.html")
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "FeedbackHubViewer/Blueprints/acquisition-map.html"   # 허브 유입 탭의 설계도
     t = (HERE / "acquisition-map-template.html").read_text()
     out.write_text(t.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     print("앱", len(apps), "· 아직 스토어에 없음", later, "· 글", tot)
@@ -167,8 +195,8 @@ def main():
             c[a["r"][k][0]] = c.get(a["r"][k][0], 0) + 1
         print(f"  {k:7}", c)
     print("출처 몫 못 붙인 앱", [a["n"] for a in apps if not a["s"]])
-    print("밖에서 부르는 글이 하나도 없는 앱", [a["n"] for a in apps if all(a["r"][k][0] == "none" for k in ("ig", "th", "x", "how"))])
-    print("다시 부르는 장치가 없는 앱", [a["n"] for a in apps if a["r"]["noti"][0] != "ok" and all(a["r"][k][0] == "none" for k in ("push", "widget"))])
+    print("밖에서 부르는 글이 하나도 없는 앱", [a["n"] for a in apps if all(a["r"][k][0] in ("make", "skip") for k in ("ig", "th", "x", "how"))])
+    print("다시 부르는 장치가 없는 앱", [a["n"] for a in apps if a["r"]["noti"][0] != "ok" and all(a["r"][k][0] in ("make", "skip") for k in ("push", "widget"))])
     print("페이지 문제", [(a["n"], a["r"]["page"][1]) for a in apps if a["r"]["page"][0] != "ok"])
     print(out)
 
