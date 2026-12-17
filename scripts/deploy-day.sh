@@ -88,6 +88,8 @@ claude -p --dangerously-skip-permissions > $log 2>&1 <<EOF
    \`/Applications/DeployBar.app/Contents/MacOS/DeployBar --ready\` 로 보고, 거절됐으면 이유를 한 줄 적는다.
 1. 그 번들 ID 의 레포와 DeployBar 앱 이름(\`--ready\` 에 나온 그대로)을 찾는다. 레포에서 \`git pull --ff-only\`.
 2. 지난 배포 뒤 바뀐 것이 없으면 배포하지 않고 "변경 없음" 으로 끝낸다.
+   LeeoKit 버전만 올라간 것(Package.resolved · pbxproj 의 LeeoKit 줄뿐인 커밋)과 문서 · 소개 페이지 · 스크린샷만 바뀐 것도
+   "변경 없음" 으로 친다(사용자, 2026-12-17). 앱 화면 · 기능 코드나 아이콘이 바뀌었을 때만 낸다.
 3. ~/CLAUDE.md 의 '배포 실행' 0 · 0-1 (LeeoKit 최신 · 모든 플랫폼 빌드)과 '버전 번호' · '릴리즈 노트 작성 규칙'을 지킨다.
    릴리즈노트는 \`DeployBar --todo <앱>\` 의 다음 번호 절에 지난 배포 뒤 커밋을 사용자 말로, LOCALES 모든 언어로.
    레포에서 고칠 수 있는 막힘은 묻지 않고 고쳐 커밋 · 푸시한다 — 사용자가 이 배포를 맡겼다.
