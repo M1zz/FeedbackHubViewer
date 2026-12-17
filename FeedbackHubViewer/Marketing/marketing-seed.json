@@ -6804,5 +6804,41 @@
   "stage": "posted",
   "body": "",
   "bodyEn": ""
+ },
+ {
+  "id": "d6555271-8900-54b2-8dfd-ab7cbf4de527",
+  "project": "com.Ysoup.restaurantmap",
+  "kind": "post",
+  "channel": "인스타그램",
+  "title": "Do you know what you like to eat? (taste map)",
+  "angle": "https://www.instagram.com/p/DhDtMeUkrzg/ [프로필 링크 안내 2026-12-18]",
+  "plannedAt": "2026-12-18T00:00:00Z",
+  "stage": "posted",
+  "body": "",
+  "bodyEn": "Do you know what you actually like to eat?\n\nFive stars don't say why. Note how each meal tasted, and your places settle on a map from light to rich, mild to spicy. Then see where you really sit.\n\nInsaeng Matjip, free for up to 30 places."
+ },
+ {
+  "id": "72b6a05f-8ca7-513c-8361-dee87fcd91f3",
+  "project": "com.Ysoup.restaurantmap",
+  "kind": "post",
+  "channel": "스레드",
+  "title": "Do you know what you like to eat? (taste map)",
+  "angle": "https://www.threads.com/@lee25_ios/post/DhDs_nUn9Lt [글에 앱 주소 있음, ct=threads-matjip-1218]",
+  "plannedAt": "2026-12-18T00:00:00Z",
+  "stage": "posted",
+  "body": "",
+  "bodyEn": "Do you know what you actually like to eat?\n\nFive stars don't say why. Note how each meal tasted, and your places settle on a map from light to rich, mild to spicy. Then see where you really sit.\n\nInsaeng Matjip, free for up to 30 places."
+ },
+ {
+  "id": "ce98a6eb-7393-58f1-b370-986e321b685a",
+  "project": "com.Ysoup.restaurantmap",
+  "kind": "post",
+  "channel": "X",
+  "title": "Do you know what you like to eat? (taste map)",
+  "angle": "https://x.com/leeoios/status/2133613406750126160 [글에 앱 주소 있음, ct=x-matjip-1218]",
+  "plannedAt": "2026-12-18T00:00:00Z",
+  "stage": "posted",
+  "body": "",
+  "bodyEn": "Do you know what you actually like to eat?\n\nFive stars don't say why. Note how each meal tasted, and your places settle on a map from light to rich, mild to spicy. Then see where you really sit.\n\nInsaeng Matjip, free for up to 30 places."
  }
 ]
