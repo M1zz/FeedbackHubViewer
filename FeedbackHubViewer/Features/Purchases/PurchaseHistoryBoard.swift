@@ -47,6 +47,13 @@ struct PurchaseHistoryBoard: View {
                 if shown.isEmpty {
                     Text("아직 들어온 결제가 없습니다.").foregroundStyle(.secondary)
                 }
+                // 분석 — 모든 앱을 볼 때만. 한 앱의 칸은 바로 위 카드들이 그 앱의 돈을 이미 말한다.
+                if project == nil, !shown.isEmpty {
+                    PurchaseInsightsCard(insights: PurchaseInsights(
+                        shown.map { .init(receipt: $0, krw: converted($0)?.krw) },
+                        appName: { store.displayName(for: $0) }))
+                    Text("들어온 순서대로").font(.title3.weight(.semibold))
+                }
                 ForEach(days, id: \.key) { day, items in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
