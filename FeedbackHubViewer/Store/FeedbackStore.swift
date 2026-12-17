@@ -78,6 +78,9 @@ final class FeedbackStore: ObservableObject {
         case keywords = "키워드"
         /// 나라마다 App Store 인기 차트 몇 위인가 — 공개 차트 피드를 읽는다(`ChartStore`).
         case charts = "차트"
+        /// 들어온 결제 · 환불 전부를 날짜 순으로(`PurchaseHistoryBoard`) — 맥 홈 · 아이폰 탭의 '결제' 와 같은 것.
+        /// 소식처럼 처음부터 모든 앱을 한 화면에 둔다.
+        case payments = "결제"
         /// App Store Connect에 걸린 상품과 판매 — 키워드처럼 허브 밖을 읽는다
         /// (`AppStoreConnectStore`).
         case purchases = "앱 내 구입"
@@ -136,7 +139,7 @@ final class FeedbackStore: ObservableObject {
         }
         /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .inbox && self != .news && self != .operations }
+        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .payments }
         /// 기능 목록에서 이 칸이 놓이는 무리.
         var group: Group {
             switch self {
@@ -144,7 +147,7 @@ final class FeedbackStore: ObservableObject {
             case .feedback, .reviews, .beta: .voice
             case .crashes, .release, .tended, .qa: .quality
             case .stats, .acquisition, .keywords, .charts, .storeAnalytics, .fans, .searchTraffic: .growth
-            case .purchases, .giftCodes: .revenue
+            case .payments, .purchases, .giftCodes: .revenue
             case .marketing, .promoCalendar, .competitors: .marketing
             case .design, .experience, .supporters: .build
             case .operations: .operations
@@ -171,7 +174,8 @@ final class FeedbackStore: ObservableObject {
                 #if os(macOS)
                 sections
                 #else
-                sections.filter { $0 != .design }
+                // 결제는 아이폰에 제 탭이 있다(`PhoneTab.purchases`).
+                sections.filter { $0 != .design && !(UIDevice.current.userInterfaceIdiom == .phone && $0 == .payments) }
                 #endif
             }
             var systemImage: String {
@@ -205,7 +209,8 @@ final class FeedbackStore: ObservableObject {
             case .qa: return "checklist.checked"
             case .keywords: return "magnifyingglass"
             case .charts: return "list.number"
-            case .purchases: return "creditcard"
+            case .payments: return "creditcard"
+            case .purchases: return "bag"
             case .giftCodes: return "gift"
             case .reviews: return "star.bubble"
             case .design: return "pencil.and.ruler"

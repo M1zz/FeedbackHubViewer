@@ -88,6 +88,16 @@ extension AppStoreConnect {
         return result
     }
 
+    /// 공개 링크를 연 횟수 · 최근 30일. 읽지 못하면 nil(화면은 "—").
+    func betaLinkViews(groupID: String) async -> Int? {
+        guard let (data, status) = try? await send(url("v1/betaGroups/\(groupID)/metrics/publicLinkUsages", [:])),
+              (200..<300).contains(status),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rows = root["data"] as? [[String: Any]] else { return nil }
+        let points = rows.flatMap { $0["dataPoints"] as? [[String: Any]] ?? [] }
+        return points.reduce(0) { $0 + (($1["values"] as? [String: Any])?["viewCount"] as? Int ?? 0) }
+    }
+
     /// 앱의 TestFlight 피드백 — 스크린샷과 크래시 둘 다, `since` 뒤의 것만.
     func betaFeedback(appID: String, since: Date) async throws -> [BetaFeedbackItem] {
         var items: [BetaFeedbackItem] = []

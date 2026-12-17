@@ -23,6 +23,7 @@ struct AppBetaDetail: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let app = beta.status(for: project), app.hasProgram {
                     header(app)
+                    Card(title: "지원과 참여", systemImage: "person.2") { BetaRecruitFigures(apps: [app]) }
                     numbers(app)
                     testers(app)
                     reports(app)

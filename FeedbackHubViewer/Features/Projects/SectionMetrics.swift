@@ -195,7 +195,7 @@ struct SectionMetrics {
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
             // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
             return nil
-        case .operations:
+        case .operations, .payments:
             return nil
         case .beta:
             // 테스터가 보낸 새 보고(TestFlight 스크린샷 · 크래시) — 베타 칸을 열면 지워진다.
@@ -262,7 +262,7 @@ struct SectionMetrics {
         // 앞 값이 먼저, 같으면 뒤 값으로 — 뒤 값이 앞 값을 넘지 않게 크게 벌린다.
         func then(_ first: Int, _ second: Int) -> Double { Double(first) * 1_000_000 + Double(second) }
         switch section {
-        case .inbox, .news, .stats, .operations, .fans, .searchTraffic: return nil
+        case .inbox, .news, .stats, .operations, .payments, .fans, .searchTraffic: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -315,6 +315,11 @@ struct SectionMetrics {
             return BetaProgramStore.shared.apps.filter(\.hasProgram)
                 .filter { project == nil || $0.bundleID.caseInsensitiveCompare(project!) == .orderedSame }
                 .reduce(0) { $0 + $1.testers }
+        // 최근 7일에 들어온 결제(환불은 뺀다).
+        case .payments:
+            let since = Date().addingTimeInterval(-7 * 86_400)
+            return purchases.receipts.filter { (project == nil || $0.key == project) && !store.isExcluded($0.key) }
+                .values.joined().filter { $0.isPaid && $0.occurredAt > since }.count
         // 지금 사용자에게 보이는 공지.
         case .operations:
             return OperationsCenter.shared.allNotices.filter {
@@ -396,8 +401,15 @@ struct SectionMetrics {
             return count > 0 ? "\(AppFormat.count(count))건" : "아직 없음"
         case .operations:
             return count > 0 ? "보이는 공지 \(count)개" : "보이는 공지 없음"
+        case .payments:
+            return count > 0 ? "최근 7일 \(count)건" : "최근 7일 없음"
         case .beta:
-            guard let project else { return count > 0 ? "테스터 \(count)명" : BetaProgramStore.shared.diagnosis().stage.title }
+            guard let project else {
+                let apps = BetaProgramStore.shared.apps.filter(\.hasProgram)
+                guard !apps.isEmpty else { return BetaProgramStore.shared.diagnosis().stage.title }
+                let applied = store.betaInterest(for: apps).map { "지원 \($0.joined)명 · " } ?? ""
+                return applied + "테스트 중 \(apps.reduce(0) { $0 + $1.activeTesters })명"
+            }
             guard BetaProgramStore.shared.loadedAt != nil else { return "TestFlight 읽는 중" }
             guard let app = BetaProgramStore.shared.status(for: project), app.hasProgram else { return "베타 안 함" }
             guard app.testers > 0 else { return "모집 중 · 테스터 0명" }
@@ -620,6 +632,8 @@ struct SectionMetrics {
             return "경쟁 앱이 2주 동안 바꾼 것 · 업데이트 · 가격 · 평점 · 설명"
         case .beta:
             return BetaProgramStore.shared.diagnosis().headline
+        case .payments:
+            return "모든 앱의 결제 · 환불을 날짜 순으로"
         case .operations:
             let live = count(section, project: nil)
             return (live > 0 ? "보이는 공지 \(live)개 · " : "") + "공지 · 킬스위치 · 할인 일정 — 앱을 새로 내지 않고 사용자에게"

@@ -104,6 +104,9 @@ final class BetaProgramStore: ObservableObject {
                                 testers[i].groupName = group.name
                             }
                             status.groups[index].testers = testers.count
+                            if group.publicLinkEnabled {
+                                status.groups[index].linkViews = await client.betaLinkViews(groupID: group.id)
+                            }
                             status.groups[index].emailTesters = testers.filter { $0.inviteType == "EMAIL" }.count
                             status.testerList += testers
                         }
