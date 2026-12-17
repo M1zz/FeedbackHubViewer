@@ -47,7 +47,8 @@ const cnt=(k,s)=>A.filter(a=>a.r[k][0]===s).length,has=k=>N-cnt(k,'none');
 const OUT=['ig','th','x','how'],quiet=A.filter(a=>OUT.every(k=>a.r[k][0]==='none'));
 const back=a=>a.r.noti[0]==='ok'||a.r.push[0]==='ok'||a.r.widget[0]==='ok',mute=A.filter(a=>!back(a));
 const done=T.ig.done+T.th.done+T.x.done,link=T.ig.link+T.th.link+T.x.link;
-const all={ig:['cut',`글 ${T.ig.done}개, 눌러 갈 주소 0개`],th:['weak',`글 ${T.th.done}개 중 ${T.th.link}개에 주소`],x:['weak',`글 ${T.x.done}개 중 ${T.x.link}개에 주소`],com:['cut',`초안 ${T.com.wait}개, 올린 글 ${T.com.done}개`],
+const sns=(k,w)=>[!T[k].link?'cut':T[k].link<T[k].done?'weak':'ok',`글 ${T[k].done}개 중 ${T[k].link}개 ${w}`];
+const all={ig:sns('ig','프로필 링크로'),th:sns('th','주소 있음'),x:sns('x','주소 있음'),com:['cut',`초안 ${T.com.wait}개, 올린 글 ${T.com.done}개`],
 how:['weak',`영어 ${D.how}편, ${has('how')}개 앱만`],page:['ok',`${cnt('page','ok')}개 앱 모두 영어`],store:['ok',`${N}개 앱`],fam:[D.pt?'ok':'weak',`${has('fam')}개 앱${D.pt?'':', 세지 못함'}`],friend:['weak',`${has('friend')}개 앱, 세지 못함`],clip:['weak',`${has('clip')}개 앱`],
 noti:['weak',`${cnt('noti','ok')}개 앱`],push:['weak',`${has('push')}개 앱`],widget:['weak',`${has('widget')}개 앱`],siri:['ok',`${has('siri')}개 앱`],spot:['weak',`${has('spot')}개 앱`]};
 const short={none:'없음'};
@@ -71,14 +72,14 @@ function draw(a){const r=a?{...a.r}:{...all},sh=a&&a.s;
  e+=edge(px+150,pY+46,sx,sY-8+8,s('page'));e+=edge(sx+140,sY+46,ax,aY+46,s('store'));
  R.forEach((k,i)=>e+=edge(rx,y(i*1.75+.7)+h/2,ax+96,aY+14+i*16,s(k)).replace(/<path d="M[\d.-]+ [\d.-]+L[^"]*z"[^>]*>/,''));
  R.forEach((k,i)=>{if(s(k)!=='none'){const c=s(k)==='ok'?'var(--ink)':'var(--weak)',Y=aY+14+i*16;e+=`<path d="M${ax+105} ${Y-6}L${ax+96} ${Y}L${ax+105} ${Y+6}z" fill="${c}"/>`}});
- for(const k of L)n+=node(8,yl(k)-h/2,244,h,nm[k],r[k][1].replace('글 속 주소는 눌리지 않아 ',''),s(k));
+ for(const k of L)n+=node(8,yl(k)-h/2,244,h,nm[k],r[k][1],s(k));
  n+=node(px,pY,150,bh,'소개 페이지',a?r.page[1]:r.page[1],s('page'))+node(sx,sY,140,bh+6,'App Store',r.store[1],s('store'))+node(ax,aY,96,bh,'앱','처음 열기','ok');
  R.forEach((k,i)=>n+=node(rx,y(i*1.75+.7),212,h,nm[k],r[k][1],s(k)));
  const hd=(x,t)=>`<text x="${x}" y="18" font-size="14" font-weight="700" style="fill:var(--soft)">${t}</text>`;
  $('draw').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(a?a.n:'모든 앱')}의 유입 지도. ${esc(Object.keys(K).map(k=>K[k]+' '+S[r[k][0]]).join(', '))}">${hd(8,'밖에서 부르기')}${hd(px,'설득하기')}${hd(sx,'받기')}${hd(ax,'쓰기')}${hd(rx,'다시 부르기')}${e}${n}</svg>`;
  const bad=a&&Object.keys(K).filter(k=>s(k)==='cut').map(k=>K[k]),no=a&&Object.keys(K).filter(k=>s(k)==='none').map(k=>K[k]);
  $('fact').innerHTML=a?`<strong>${esc(a.n)}</strong> (${esc(a.t)})${a.url?` · <a href="${esc(a.url)}">소개 페이지</a>`:''} · <a href="https://apps.apple.com/app/id${esc(a.id)}">App Store</a><br>${bad.length?'끊긴 길: '+bad.join(', ')+'. ':''}${no.length?'없는 길: '+no.join(', ')+'.':'없는 길이 없습니다.'}${sh?` 참고로 ${D.shareDay} 까지 5주쯤 첫 설치는 ${sh[0].toLocaleString()}건이었습니다.`:''}`:'앱을 고르면 그 앱의 길만 보입니다.'}
-$('title').textContent=`글 ${done}개를 올렸지만 ${done-link}개는 앱으로 가는 주소가 없습니다`;
+$('title').textContent=done>link?`글 ${done}개를 올렸지만 ${done-link}개는 앱으로 가는 주소가 없습니다`:`올린 글 ${done}개는 모두 앱으로 이어집니다. ${quiet.length}개 앱은 아직 글이 없습니다`;
 $('lead').textContent=`소개 페이지부터 App Store 까지는 ${N}개 앱 모두 이어져 있습니다. 끊긴 곳은 그 앞입니다. ${quiet.length}개 앱은 밖에서 부르는 글이 아직 하나도 없습니다.`;
 $('app').innerHTML='<option value="">모든 앱</option>'+A.map(a=>`<option>${esc(a.n)}</option>`).join('');
 const show=n=>{$('app').value=n;draw(A.find(a=>a.n===n))},step=d=>{const v=['',...A.map(a=>a.n)],i=v.indexOf($('app').value);show(v[(i+d+v.length)%v.length])};
@@ -86,8 +87,7 @@ $('app').onchange=e=>show(e.target.value);$('prev').onclick=()=>step(-1);$('next
 $('key').innerHTML=Object.keys(S).map(s=>`<span><svg viewBox="0 0 44 26" aria-hidden="true">${edge(2,13,42,13,s)}</svg>${{ok:'이어짐',weak:'약함: 일부만 있거나 세지 못함',cut:'끊김: 만들었지만 앱까지 못 감',none:'없음'}[s]}</span>`).join('');
 const names=a=>a.map(x=>x.n).join(', ');
 $('todo').innerHTML=[
-[`${T.ig.done}개`,'인스타 프로필 링크를 앱 모음 페이지로','인스타는 글 속 주소가 눌리지 않아 프로필 링크가 유일한 길입니다. 지금 어디로 이어지는지는 기록이 없어 직접 봐야 합니다.'],
-[`${T.th.done+T.x.done-T.th.link-T.x.link}개`,'스레드 · X 글에 소개 페이지 주소 넣기','새 글부터 영어 소개 페이지나 꼬리표가 붙은 스토어 주소를 답글로 답니다. 이미 올린 글에도 답글로 달 수 있습니다.'],
+...(done>link?[[`${done-link}개`,'주소 없는 글 잇기','스레드 · X 는 소개 페이지 주소를 답글로, 인스타는 설명 글에 프로필 링크 안내를 넣습니다.']]:[]),
 ...(D.pt?[]:[[`${has('fam')}개 앱`,'앱끼리 추천 링크에 제공자 번호 채우기','family-apps.json 의 providerToken 이 비어 있어, 추천으로 온 사람을 Apple 이 세지 않습니다. 한 줄을 채우면 이미 나간 앱에도 적용됩니다.']]),
 [`${T.com.wait}개`,'써 둔 커뮤니티 · 쇼츠 · 블로그 초안 내보내기','레딧, 디스콰이엇, 네이버 블로그, 유튜브 쇼츠 초안이 쌓여 있고 올린 글은 '+T.com.done+'개입니다.'],
 [`${quiet.length}개 앱`,'첫 글이나 사용법 글 만들기',names(quiet)],
@@ -96,6 +96,6 @@ $('todo').innerHTML=[
 const C=Object.keys(K),score=a=>C.slice(0,9).reduce((n,k)=>n+({ok:2,weak:1}[a.r[k][0]]||0),0);
 $('grid').innerHTML='<thead><tr><th>앱</th>'+C.map(k=>`<th scope="col">${K[k]}</th>`).join('')+'</tr></thead><tbody>'+[...A].sort((a,b)=>score(a)-score(b)||a.n.localeCompare(b.n,'ko')).map(a=>`<tr><td><button type="button" data-n="${esc(a.n)}">${esc(a.n)}</button></td>`+C.map(k=>`<td title="${esc(K[k]+': '+a.r[k][1])}"><span class="m ${a.r[k][0]}">${S[a.r[k][0]]}</span></td>`).join('')+'</tr>').join('')+'</tbody>';
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.n);$('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
-$('src').textContent=`${D.day} 에 앱 코드, 소개 페이지, 홍보 기록, App Store 공개 정보를 읽어 그렸습니다. 장치는 코드에 있는지만 봤고 실제로 잘 도는지는 확인하지 않았습니다. 서버 푸시는 받을 준비가 됐다는 뜻이며 홍보 푸시를 보낸다는 뜻이 아닙니다. 글 속 주소는 홍보 기록 기준이라 올린 뒤 답글로 단 주소는 빠졌을 수 있습니다. 출처 몫은 ${D.shareDay} 에 정리한 자료이고 앱마다 기간이 다릅니다. 아직 스토어에 없어 뺀 앱: ${D.later.join(', ')}.`;
+$('src').textContent=`${D.day} 에 앱 코드, 소개 페이지, 홍보 기록, App Store 공개 정보를 읽어 그렸습니다. 장치는 코드에 있는지만 봤고 실제로 잘 도는지는 확인하지 않았습니다. 서버 푸시는 받을 준비가 됐다는 뜻이며 홍보 푸시를 보낸다는 뜻이 아닙니다. 글은 홍보 기록 기준이고 내려간 글은 뺐습니다. 여러 앱을 묶은 글은 앱마다 하나로 셉니다. 출처 몫은 ${D.shareDay} 에 정리한 자료이고 앱마다 기간이 다릅니다. 아직 스토어에 없어 뺀 앱: ${D.later.join(', ')}.`;
 draw();
 }</script></body></html>

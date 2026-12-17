@@ -93,9 +93,12 @@ def main():
         c = x["channel"]
         k = "ig" if c.startswith("인스타") else {"스레드": "th", "X": "x"}.get(c, "com")
         e = posts.setdefault(x["project"].lower().removesuffix("-tap"), {}).setdefault(k, {"done": 0, "link": 0, "wait": 0})
-        if x["stage"] == "posted":
+        t = " ".join(x.get(f) or "" for f in ("body", "bodyEn", "angle"))
+        if "[내려간 글" in t:
+            continue
+        if x["stage"] == "posted":   # 올린 뒤에 이은 것은 angle 에 [답글 주소 …] · [글에 앱 주소 있음 …] · [프로필 링크 안내 …] 로 적는다
             e["done"] += 1
-            e["link"] += bool(re.search(r"apps\.apple\.com|m1zz\.github\.io", (x.get("body") or "") + (x.get("bodyEn") or "")))
+            e["link"] += bool(re.search(r"apps\.apple\.com|m1zz\.github\.io|\[(글에 앱 주소 있음|프로필 링크 안내)", t))
         else:
             e["wait"] += 1
     howto = {}
@@ -129,13 +132,11 @@ def main():
             e = po.get(k, {"done": 0, "link": 0, "wait": 0})
             if not e["done"]:
                 return ["none", f"올린 글 없음" + (f", 초안 {e['wait']}개" if e["wait"] else "")]
-            if k == "ig":
-                return ["cut", f"글 {e['done']}개. 글 속 주소는 눌리지 않아 {where}"]
             if not e["link"]:
-                return ["cut", f"글 {e['done']}개, 주소가 든 글 0개"]
-            return ["ok" if e["link"] == e["done"] else "weak", f"글 {e['done']}개 중 {e['link']}개에 스토어 주소"]
-        o["ig"] = sns("ig", "프로필 링크가 유일한 길")
-        o["th"], o["x"] = sns("th", ""), sns("x", "")
+                return ["cut", f"글 {e['done']}개, 이어진 글 0개"]
+            return ["ok" if e["link"] == e["done"] else "weak", f"글 {e['done']}개 중 {e['link']}개가 {where}"]
+        o["ig"] = sns("ig", "프로필 링크로 이어짐")
+        o["th"], o["x"] = sns("th", "앱 주소로 이어짐"), sns("x", "앱 주소로 이어짐")
         w = po.get("com", {}).get("wait", 0); dn = po.get("com", {}).get("done", 0)
         o["com"] = ["ok", f"글 {dn}개"] if dn else ["cut", f"초안 {w}개를 써 두고 올리지 않음"] if w else ["none", "초안도 없음"]
         o["how"] = ["ok", f"영어 사용법 글 {howto[i]}편이 앱으로 잇는다"] if i in howto else ["none", "이 앱으로 잇는 사용법 글 없음"]
