@@ -1,0 +1,49 @@
+# 만든 과정 글의 글감. 앱 | 영어 제목(안) | 줄거리 | 근거가 되는 기록
+# 근거는 그 앱 레포의 커밋이다. "?" 로 시작하면 기록만으로는 모자라 본인 이야기가 필요한 것.
+하늘색 | A day does not have forty-eight colours | 하늘을 시각으로 모으게 했다가 색으로 바꿨다. 실제 하늘에는 마흔여덟 가지 색이 없다는 것을 알고 판을 다시 짰다 | 2026-08-10~23
+벅뚜벅뚜 | A map that only knows where I have walked | 일기에서 백지 지도로 바꾼 이유, 점의 색을 2년에 걸쳐 바래게 한 이유 | 2026-08-19~09-04
+그사이에 | You have two pans but only one pair of hands | 타이머를 냄비마다 놓는 것으로는 모자랐다. 손은 하나라는 규칙과, 밀려도 되는 일을 나눈 설계 | 2026-07-20~09-24
+두번알림 | The double ring I built, shipped and took back | 이중 링 타이머를 만들고 같은 날 되돌리기까지, 그리고 조용하던 알림을 고친 이야기 | 2026-08-22~09-03
+아이일정 | The calendar photo was sideways | 눕혀 찍은 일정표에서 한 건도 못 읽던 문제와 180도 뒤집힌 방향을 고르던 문제 | 2026-07-11~08-20
+마이파이 | The code that checked the Wi-Fi was cutting it off | 성공한 연결을 끊던 것은 확인하는 코드였다 | 2026-08-03~17
+욕망의 무지개 | A step is ready when its condition is met | 할 일을 몇 % 로 쪼개다가 시작할 수 있는 조건으로 쪼갠 이유 | 2026-08-01~09-18
+음력날짜계산기 | Why a birthday should never say D+1 | 해마다 돌아오는 날은 지나면 다음 해를 세야 한다. 음력 저장과 1년 되돌이 버그 | 2026-07-21~11-25
+조물조물 | Turn the phone and the toys roll back home | 화면을 돌릴 때 장난감이 떨어져 굴러 제자리를 찾게 한 사흘 | 2026-12-05~09
+디자인실습 | Let the learner hit the mistake first | 설명을 먼저 읽히던 앱을 실수부터 겪게 하는 워크북으로 다시 지었다 | 2026-08-18~09-04
+일본길찾기 | The board never shows your stop | 전광판에는 내릴 역이 없다. 노선 20개에서 85개로, 카메라로 열차를 확인하기까지 | 2026-10-20~11-30
+한국길찾기 | Which way is the train going? | 긴 여정 목록을 지우고 지금 할 일 하나만 남긴 나흘 | 2026-05-25~06-22
+돈꼬마트 | Is the store open tomorrow? | 기능을 줄이고 모두 무료로 돌린 뒤 휴무일만 크게 보이게 했다 | 2026-06-24~10-07
+링롱 | A doorbell that failed only in the real world | 개발 때는 울리던 초인종이 실제 환경에서는 전부 실패한 이유 | 2026-12-01~10
+보내죠 | Collecting party photos without asking anyone to install | 가까이서 못 보내면 iCloud 로 넘어가게 하고, 초대 없이 열린 앱 클립을 다듬은 이야기 | 2026-09-21~12-02
+서로나침반 | Two phones, one direction | 마주본 순간을 심장 박동으로 바꾸고, 가까이 있을 때 서로 못 찾던 문제를 고쳤다 | 2026-07-28~12-15
+모찌모 | Teaching a pebble to talk | 회고 앱이 말을 걸게 하려고 목소리 · 진동 · 말투를 하나씩 붙인 사흘 | 2026-07-27~29
+쿨타임 | Cooldowns for shopping | 게임의 쿨타임을 지출에 옮겼다. 서명한 빌드가 켜자마자 죽던 문제도 함께 | 2025-12-02~2026-11-14
+이어생각 | Stop in the middle of a sentence | 다시 들어왔을 때 어제의 맥락이 보이게 한 카드, 나 혼자 쓰는 SNS 로 바꾼 이유 | 2026-06-02~11-18
+초견 | Two bars are enough | 카메라로 악보를 읽는 실험, 건반 입력, 흥얼거려 고치기까지 | 2026-06-07~11-22
+펀칭 | A sticker that keeps the second before the shutter | 우표를 뜯는 손맛, 그다음 움직이는 우표, 그다음 오려내기 | 2026-06-07~11-15
+낫마템포 | A metronome you can talk to | 말로 시작 · 정지, 처음 마이크를 허락하면 죽던 문제, 악기 소리로 멈추기 | 2026-06-18~11-05
+불타는내인생 | What to do with the ash | 타고 남은 재를 사람이 만들게 했다가 한 달 · 한 주를 여는 항아리로 바꿨다 | 2026-05-13~09-29
+퇴사각 | What was that salary really worth? | 과거 월급의 실제 값어치를 19개 나라로 셈하고, 켜자마자 죽던 문제를 고쳤다 | 2026-06-04~12-07
+세끼 | When friends could not see the photo | 친구와 함께 쓰게 한 뒤 막히던 것들: 사진 · 시각 · 차단 · 초대 | 2026-07-26~10-19
+여울 | Three days should look longer than one | 실제 지난 시간만큼 벌어지는 줄. 이름을 결에서 여울로 바꾸기까지 | 2026-09-04~11-10
+클립키보드 | People who only ever use the keyboard | 앱을 열지 않고 키보드만 쓰는 사람을 뒤늦게 세고, 첫 실행을 다시 만들었다 | 2023-05-14~2026-09-13
+골드위크 | Two screens, two different numbers | 홈과 사용 내역이 다른 휴가 일수를 보이던 문제를 한 곳으로 모았다 | 2025-12-02~2026-08-16
+밑줄 | Underlining a photo of a page | 휘고 기운 책장을 펴서 손가락으로 그은 문장만 옮기기 | 2026-07-20~11-21
+말문 | A day you can rehearse | 100개 단어에서 시작해 대화 뼈대로, 다시 하루 시간표로 | 2026-04-28~09-09
+일행 | Big letters for what is already decided | 서버 없이 일정을 맞추고, 정해진 것을 가장 크게 보이게 했다 | 2026-11-20~12-16
+인생맛집 | The map that would not let go | 앱을 닫을 때 지도가 붙잡아 죽던 문제와 핀 한 겹을 걷어낸 이야기 | 2025-11-23~2026-12-05
+내 장사 점검 | Start with the number you already know | 항목을 하나씩 적게 하지 않고 전체 금액부터 감으로 적게 했다 | 2026-12-05~11
+햇빛바라기 | Counting sunlight without a sensor running all day | 센서를 계속 켜지 않고 바깥에 있던 시간을 재기까지 | 2026-02-08~12-01
+한땀 | From pixel art to beads | 픽셀 편집기에서 기능을 걷어내고 비즈 도안 앱으로 이름까지 바꿨다 | 2023-06-01~2026-11-25
+조주기능사실기 | Checking forty recipes against the official list | 협회 레시피와 하나씩 대조해 가니쉬 두 개를 고쳤다 | 2026-10-27~12-07
+달빛 | Four years of one moon | 2022년 팀으로 시작한 소리 앱이 달 하나로 다 하게 되기까지 | 2022-05-22~2026-08-21
+StickyPresenter | The timer my Mac could not let me reach | 발표 중 손이 닿지 않는 맥의 타이머를 아이폰 리모컨과 손목 진동으로 | 2026-04-17~11-05
+질문노트 | One sheet, two columns | 강의 질문을 시점과 함께 적다가 코넬 노트 한 장으로 모았다 | 2026-07-25~12-07
+달빛 오락실 | Fifteen phones and no internet | 가까운 폰끼리 이은 파티게임을 15명까지 늘리고, 끊길 때 죽던 문제를 고쳤다 | 2026-07-12~12-07
+tetratint | A colour tool a colour-blind person can use | 색 도구를 색을 구별하기 어려운 사람도 쓰게 만든 첫날의 고침 | 2026-07-10~12-03
+걱정주차장 | ? Parking a worry | 걱정을 미루는 것이 왜 통하는지 처음에 설명하고 직접 해 보게 했다. 왜 만들었는지는 기록에 없다 | 2026-09-18~23
+쑥쑥용돈 | ? A central bank at the kitchen table | 우리 집 화폐라는 생각이 어디서 왔는지, 아이와 써 본 이야기가 필요하다 | 2026-07-12~16
+우리집 가정법원 | ? Court is in session, at dinner | 다툼을 재판 놀이로 바꾼 까닭과 해 본 이야기가 필요하다 | 2026-07-12~16
+팔랑북 | ? Trace it, flip it, watch it move | 아이가 그린 것만 남기는 까닭. 아이와 써 본 이야기가 필요하다 | 2026-07-08~11-09
+오늘의 주접 | ? 641 ways to be told you are great | 363개에서 641개로 늘린 문구. 어떻게 골랐는지가 필요하다 | 2023-07-04~2026-12-04
+실수100 | ? A hundred mistakes, one at a time | 실수 100가지를 어디서 모았는지가 필요하다 | 2026-02-25~11-17
