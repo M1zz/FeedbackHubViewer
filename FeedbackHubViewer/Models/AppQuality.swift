@@ -12,6 +12,9 @@
 //             나쁨 < 98.91%         Google Play Android vitals "나쁜 동작" 문턱 — 사용자 체감 크래시율 1.09%
 //             지난 버전의 기록은 고칠 수 없어 재지 않는다. 끊긴 설치가 한 대뿐이고 그 버전에 크래시 보고도
 //             없으면 좋음 — 고칠 자리가 없다(전원이 나갔거나 시스템이 정리한 한 번일 수 있다)
+//             끊긴 설치가 여러 대여도 진단이 오는 앱인데 그 버전에 크래시 보고가 0건이면 주의까지만 —
+//             끊긴 실행은 뒤에서 깨운 실행을 시스템이 정리한 것도 같은 모양으로 온다(2026-12-18, 불타는 내인생:
+//             몇 주 만에 돌아온 첫날에만 왔고 콜스택은 전 기간 0건). 콜스택이 와야 나쁨이다
 //    실행 속도 (25010 성능 효율성)   첫 화면까지 걸린 시간(MetricKit, 가운데 값)
 //             사용자 기기 값이 없으면 연결한 기기에서 개발 빌드로 잰 값 — 실제보다 느려, 좋음(실행) · 멈춤 없음만 읽고
 //             그 밖은 판정하지 않는다
@@ -31,6 +34,7 @@
 //             허브 기준(릴리즈 건강과 같은 문턱)
 //    온보딩   (25010 사용 품질)      지난 30일 새 설치 중 온보딩을 끝내거나 건너뛰고 들어온 몫
 //             좋음 ≥ 80% · 나쁨 < 50%  공인 기준 없음 — 허브 기준
+//             새 설치는 통과를 알릴 수 있던 설치만 — 설치일이 창 앞인 옛 설치, 이벤트를 싣기 전 버전을 쓴 설치는 뺀다
 //    QA 체크  (25010 기능 적합성)  QA 로테이션 체크리스트를 매긴 결과(Claude 가 먼저 본 결과지)
 //             좋음 매긴 항목에 실패 0 · 나쁨 스토어 버전에서 실패 · 주의 지난 버전에서 실패이거나
 //             레포에서 고쳤지만 아직 다시 매기지 않음(고쳤는지 다시 볼 것)
@@ -283,7 +287,7 @@ struct AppQuality: Identifiable {
         /// 기준 한 줄 — 화면의 각 줄에 작게.
         var standard: String {
             switch self {
-            case .stability: return "스토어 버전에서 — 좋음 99% 이상 · 나쁨 98.91% 아래. 끊긴 설치가 한 대뿐이고 크래시 보고가 없으면 좋음 (Instabug · Google Play vitals)"
+            case .stability: return "스토어 버전에서 — 좋음 99% 이상 · 나쁨 98.91% 아래. 크래시 보고가 없으면 끊긴 설치 한 대는 좋음, 여러 대는 주의까지 (Instabug · Google Play vitals)"
             case .launch: return "좋음 0.4초 이하 · 나쁨 5초 이상. 개발 빌드로 잰 값은 그 사이면 판정 안 함 (Apple WWDC19 · Google Play vitals)"
             case .hang: return "시간당 좋음 1초 아래 · 나쁨 5초 이상 (허브 기준, Apple 은 문턱 미공개)"
             case .rating: return "좋음 4.5 이상 · 나쁨 4.0 아래 (업계 관례)"
@@ -389,10 +393,16 @@ struct AppQuality: Identifiable {
             }
             // 한 대의 한 번은 고칠 자리가 없다 — 크래시 보고(콜스택)가 있거나 두 대부터 문제로 본다.
             let isLone = stability.troubled == 1 && stability.crashReports == 0
+            // 끊긴 실행은 "켰는데 끝까지 못 갔다" 만 안다 — 뒤에서 깨운 실행을 시스템이 정리한 것도 같은 모양으로 온다.
+            // 진단이 오는 앱인데 그 버전에 콜스택이 한 건도 없으면 고칠 자리를 모르는 것이라 주의까지만 올린다.
+            let isUnproven = !stability.isEstimate && stability.troubled > 1
+                && stability.crashReports == 0 && stability.diagnosticsArrive
+            let measured = higherIsBetter(rate, good: Standard.crashFreeGood, bad: Standard.crashFreeBad)
             let basis = ["\(stability.version) 버전", stability.isEstimate ? "크래시 보고로 어림" : nil,
-                         isLone ? "끊긴 설치 한 대 · 크래시 보고 없음" : nil].compactMap { $0 }
+                         isLone ? "끊긴 설치 한 대 · 크래시 보고 없음" : nil,
+                         isUnproven ? "끊긴 설치 \(stability.troubled)대 · 크래시 보고 없음" : nil].compactMap { $0 }
             return Score(dimension: dimension,
-                         grade: isLone ? .good : higherIsBetter(rate, good: Standard.crashFreeGood, bad: Standard.crashFreeBad),
+                         grade: isLone ? .good : (isUnproven ? max(measured, .warning) : measured),
                          value: String(format: "%.2f%%", rate * 100), basis: basis.joined(separator: " · "))
         case .launch:
             guard let ms = input.launchMs else {
@@ -571,6 +581,8 @@ struct AppQuality: Identifiable {
         /// 곤란을 겪은 설치 수(끊긴 실행을 보낸 설치, 어림이면 크래시 보고 수)와 그 버전의 크래시 보고 수.
         var troubled = 0
         var crashReports = 0
+        /// 이 앱의 진단(크래시 · MetricKit)이 허브에 오는가. 안 오는 앱의 크래시 보고 0건은 모르는 것이다.
+        var diagnosticsArrive = false
     }
 
     /// 크래시 없는 설치 — **스토어에 나가 있는 버전**(`liveVersion`)에서. 지난 버전의 기록은 이제 고칠 수 없어
@@ -597,6 +609,7 @@ struct AppQuality: Identifiable {
         guard let tally = tallies[version], result.installs >= minInstalls else { return result }
         let count = Double(tally.installs.count)
         result.crashReports = crashReports?[version] ?? 0
+        result.diagnosticsArrive = crashReports != nil
         if stabilityKnown(version) {
             result.troubled = tally.unstable.count
             result.rate = (count - Double(tally.unstable.count)) / count
@@ -615,7 +628,16 @@ struct AppQuality: Identifiable {
     /// 앱이 통과 이벤트를 한 번도 안 보냈으면 nil — 0% 가 아니라 모르는 것이다.
     /// 통과 이벤트가 처음 온 날부터 센다 — 그 전의 새 설치는 이벤트를 싣기 전 버전이라 통과를 알릴 길이 없었다.
     /// (이벤트를 실은 지 며칠 안 된 앱이 "새 설치 3,231대 중 92대" 로 나쁨이 됐다.)
-    static func onboarding(_ buckets: [String: UsageDayBucket], today: String, windowStart: String) -> Onboarding? {
+    ///
+    /// **통과를 알릴 수 있던 설치만 센다**(2026-12-18, 낫마템포가 "19대 중 9대" 로 나쁨 — 진짜 새 설치는 9대 중 9대였다).
+    ///  - `installedEarlier`: 설치일이 창보다 앞인 설치. 허브가 처음 본 날이 창 안일 뿐 새 설치가 아니다 —
+    ///    오래 안 쓰다 돌아온 사람은 온보딩을 보지 않는다.
+    ///  - `versions`: 버전별 설치. 통과 이벤트를 실은 첫 버전보다 옛 버전을 쓴 설치는 뺀다 — 옛 버전은 알릴 길이 없고,
+    ///    거기서 온보딩을 끝내고 올린 사람은 새 버전에서 다시 보지 않는다. 첫 버전은 통과한 설치들이 쓴
+    ///    가장 새 버전 가운데 가장 옛것으로 어림한다(실제보다 새 쪽으로만 어긋나 표본이 줄 뿐 판정은 안 틀린다).
+    static func onboarding(_ buckets: [String: UsageDayBucket], today: String, windowStart: String,
+                           installedEarlier: Set<String> = [],
+                           versions: [String: UsageVersionTally] = [:]) -> Onboarding? {
         let passNames: Set<String> = ["onboarding_complete", "onboarding_completed", "onboarding_done",
                                       "onboarding_finished", "onboarding_skipped", "onboarding_skip"]
         let skipNames: Set<String> = ["onboarding_skipped", "onboarding_skip"]
@@ -630,7 +652,13 @@ struct AppQuality: Identifiable {
             for install in buckets[key]?.installs ?? [] where firstSeen[install] == nil { firstSeen[install] = key }
         }
         let start = max(windowStart, firstPassed)
+        var everPassed = Set<String>()
+        for key in tracked {
+            for (name, installs) in buckets[key]?.eventInstalls ?? [:] where passNames.contains(name) { everPassed.formUnion(installs) }
+        }
         let fresh = Set(firstSeen.filter { $0.value > firstDay && $0.value >= start && $0.value < today }.keys)
+            .subtracting(installedEarlier)
+            .subtracting(usedBeforeEvent(versions, passers: everPassed))
 
         var passed = Set<String>(), skipped = Set<String>()
         for key in tracked where key >= start {
@@ -640,6 +668,18 @@ struct AppQuality: Identifiable {
             }
         }
         return Onboarding(newInstalls: fresh.count, passed: passed.count, skipped: skipped.count)
+    }
+
+    /// 통과 이벤트를 실은 첫 버전보다 옛 버전을 쓴 적 있는 설치. 버전 집계가 없거나 통과한 설치가 거기 없으면 비어 있다.
+    private static func usedBeforeEvent(_ versions: [String: UsageVersionTally], passers: Set<String>) -> Set<String> {
+        let oldestFirst = versions.keys.sorted { ReleaseHealth.isOlder($0, than: $1) }
+        var newestOf: [String: String] = [:]
+        for version in oldestFirst {
+            for install in versions[version]?.installs.intersection(passers) ?? [] { newestOf[install] = version }
+        }
+        guard let since = newestOf.values.min(by: { ReleaseHealth.isOlder($0, than: $1) }) else { return [] }
+        return oldestFirst.filter { ReleaseHealth.isOlder($0, than: since) }
+            .reduce(into: Set<String>()) { $0.formUnion(versions[$1]?.installs ?? []) }
     }
 
     /// 찾은 곳 가운데 아직 안 고친 곳. 눈에 띔 · 보통만 값으로 세고 사소함은 근거에 적는다.
