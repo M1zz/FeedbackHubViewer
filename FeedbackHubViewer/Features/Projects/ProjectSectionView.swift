@@ -371,6 +371,8 @@ struct ProjectSectionView: View {
             AcquisitionView(project: project)
         case .acquisitionMap:
             AcquisitionBlueprintView(project: project)
+        case .makerTopics:
+            AcquisitionBlueprintView(resource: "maker-topics", missing: "scripts/maker-topics-board.py 로 그립니다", project: nil)
         case .reports:
             TeamReportsView()
         case .crashes:

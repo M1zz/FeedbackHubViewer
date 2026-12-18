@@ -48,15 +48,17 @@ struct AcquisitionBlueprintButton: View {
 
 /// 유입 설계도 칸 — 그림을 화면 가득. 앱은 그림 안에서 고른다.
 struct AcquisitionBlueprintView: View {
+    var resource = "acquisition-map"
+    var missing = "scripts/acquisition-map.py 로 다시 그립니다"
     var project: String?
 
     var body: some View {
-        if let file = Bundle.main.url(forResource: "acquisition-map", withExtension: "html") {
+        if let file = Bundle.main.url(forResource: resource, withExtension: "html") {
             AcquisitionBlueprintWeb(file: file, project: project)
                 .ignoresSafeArea(edges: .bottom)
         } else {
-            ContentUnavailableView("유입 설계도가 없습니다", systemImage: "point.topleft.down.to.point.bottomright.curvepath",
-                                   description: Text("scripts/acquisition-map.py 로 다시 그립니다"))
+            ContentUnavailableView("그림이 없습니다", systemImage: "point.topleft.down.to.point.bottomright.curvepath",
+                                   description: Text(missing))
         }
     }
 }

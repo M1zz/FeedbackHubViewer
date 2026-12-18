@@ -58,9 +58,6 @@ struct MarketingView: View {
                     // 만든 과정 글(48편 × 언어)은 자료 목록에 풀지 않고 현황 한 장으로 본다.
                     AcquisitionBlueprintButton(title: "만든 과정 글", resource: "maker-notes", systemImage: "doc.text.magnifyingglass")
                         .font(.body)
-                    // 커밋 기록에서 캔 글감. 그림은 레포에 없고 이 Mac 에서 그려 묶는다(`scripts/maker-topics-board.py`) — 없으면 단추도 없다.
-                    AcquisitionBlueprintButton(title: "만들 글", resource: "maker-topics", systemImage: "list.bullet.rectangle")
-                        .font(.body)
                     Menu {
                         Button("모든 채널 \(shelved.count)") { channel = nil }
                         ForEach(channels, id: \.0) { name, count in
