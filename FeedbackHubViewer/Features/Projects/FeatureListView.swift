@@ -29,9 +29,12 @@ struct FeatureListView: View {
     @ObservedObject private var betaReports = BetaProgramStore.shared
     /// 마케팅 칸의 "올렸나요?" 뱃지.
     @ObservedObject private var marketing = MarketingStore.shared
+    /// 보고서를 열어 보면 결정할 것 뱃지가 내려가게 — 값이 바뀌면 사이드바를 다시 그린다.
+    @AppStorage(SectionMetrics.seenReportKey) private var seenDaily = ""
 
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases, design: design, charts: charts, news: news)
+        let _ = seenDaily
 
         List {
             if CloudKitEnvironment.current == .development {
@@ -58,8 +61,7 @@ struct FeatureListView: View {
                     Button {
                         store.goHome()
                     } label: {
-                        HomeRow(appCount: store.projectCounts.filter { $0.key != Feedback.unclassifiedProject }.count,
-                                isSelected: store.showsHome)
+                        HomeRow(todo: metrics.todoTotal, isSelected: store.showsHome)
                     }
                     .buttonStyle(.plain)
                     .listRowBackground(Rectangle().fill(store.showsHome ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(.clear)))
@@ -104,7 +106,17 @@ struct FeatureListView: View {
                     row(section, metrics: metrics)
                 }
             } header: {
-                Text(group.rawValue)
+                // 부서마다 할 일 합 — 어느 부서부터 볼지가 머리글에서 보이게.
+                let todo = metrics.todoCount(group)
+                HStack {
+                    Text(group.rawValue)
+                    Spacer()
+                    if todo > 0 {
+                        Text("할 일 \(AppFormat.count(todo))")
+                            .monospacedDigit()
+                            .foregroundStyle(.red)
+                    }
+                }
             }
         }
     }
@@ -116,7 +128,7 @@ struct FeatureListView: View {
             store.projectSection = section
         } label: {
             FeatureRow(section: section,
-                       detail: metrics.label(section, project: nil),
+                       detail: metrics.sidebarNote(section),
                        badge: metrics.hostBadge(section, project: nil),
                        isSelected: isSelected)
         }
@@ -137,7 +149,8 @@ struct FeatureListView: View {
 /// 기능 한 줄: 아이콘 · 이름 · 전체 앱 기준 한마디 · 손볼 것 뱃지.
 /// 사이드바 맨 위 "모든 앱 한눈에" — `FeatureRow` 와 같은 자리 · 같은 크기.
 private struct HomeRow: View {
-    let appCount: Int
+    /// 모든 칸의 할 일 합 — 사이드바 뱃지들의 합.
+    let todo: Int
     let isSelected: Bool
 
     var body: some View {
@@ -150,9 +163,9 @@ private struct HomeRow: View {
                 Text("모든 앱 한눈에")
                     .font(.body)
                     .fontWeight(isSelected ? .semibold : .regular)
-                Text("앱 \(AppFormat.count(appCount))개")
-                    .font(.hubCaption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                Text(todo > 0 ? "할 일 \(AppFormat.count(todo))" : "할 일 없음")
+                    .font(.hubCaption.monospacedDigit().weight(todo > 0 ? .semibold : .regular))
+                    .foregroundStyle(todo > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
             }
             Spacer(minLength: 4)
         }
@@ -165,7 +178,8 @@ private struct HomeRow: View {
 
 struct FeatureRow: View {
     let section: FeedbackStore.ProjectSection
-    let detail: String
+    /// 이름 아래 한마디. nil 이면 이름만 — 사이드바는 할 일이 있을 때만 적는다.
+    let detail: String?
     let badge: SectionMetrics.Badge?
     let isSelected: Bool
 
@@ -179,10 +193,12 @@ struct FeatureRow: View {
                 Text(section.listTitle)
                     .font(.body)
                     .fontWeight(isSelected ? .semibold : .regular)
-                Text(detail)
-                    .font(.hubCaption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                if let detail {
+                    Text(detail)
+                        .font(.hubCaption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
             }
             Spacer(minLength: 4)
             if let badge {

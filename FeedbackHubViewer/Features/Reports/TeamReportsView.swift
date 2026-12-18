@@ -12,6 +12,8 @@ import SwiftUI
 struct TeamReportsView: View {
     @EnvironmentObject private var keywords: KeywordStore
     @AppStorage("reports.weekly") private var weekly = false
+    /// 열어 본 마지막 일간 보고서 — 사이드바의 결정할 것 뱃지를 내린다.
+    @AppStorage(SectionMetrics.seenReportKey) private var seenDaily = ""
     /// 고른 보고서. nil 이면 가장 새것.
     @State private var pickedID: String?
 
@@ -79,6 +81,10 @@ struct TeamReportsView: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: weekly) { pickedID = nil }
+        // 열어 봤으면 결정할 것 뱃지를 내린다 — 열어 둔 채 새 보고서가 와도.
+        .task(id: SectionMetrics.latestDaily(keywords)?.id) {
+            if let id = SectionMetrics.latestDaily(keywords)?.id { seenDaily = id }
+        }
     }
 
     /// 부서는 사이드바 차례로, 보고서에 없는 부서도 "특이 없음" 으로 세운다 — 빠진 것인지 없는 것인지 읽히게.

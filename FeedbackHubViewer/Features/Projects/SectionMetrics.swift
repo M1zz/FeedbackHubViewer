@@ -197,6 +197,9 @@ struct SectionMetrics {
             return nil
         case .operations, .payments:
             return nil
+        case .reports:
+            // 부서 보고서의 결정할 것 — 앱으로 가르지 않는다. 보고서 칸을 열면 내려간다.
+            return project == nil ? decisionsBadge() : nil
         case .beta:
             // 테스터가 보낸 새 보고(TestFlight 스크린샷 · 크래시) — 베타 칸을 열면 지워진다.
             let fresh = BetaProgramStore.shared.newReports(for: project)
@@ -706,7 +709,7 @@ struct SectionMetrics {
         return purchases.reviewFeeds[project]?.reviews.count ?? 0
     }
 
-    private func unansweredReviews(_ project: String?) -> Int {
+    func unansweredReviews(_ project: String?) -> Int {
         guard let project else { return purchases.reviewFeeds.values.reduce(0) { $0 + $1.unanswered } }
         return purchases.unansweredReviews(for: project)
     }
