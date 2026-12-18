@@ -2,3 +2,5 @@
 # 원글(m1zz.github.io/notes)은 사이트 레포에서 읽으니 적지 않는다. 여기에는 그 밖의 곳만 한 줄씩 더한다.
 # 곳: 그 언어의 블로그는 blog (en Medium · ko 티스토리 · 나머지는 scripts/maker-notes-board.py 의 BLOG), 알린 곳은 x · threads · instagram 처럼 이름 그대로.
 # 다시 그리기: python3 scripts/maker-notes-board.py
+2026-12-18 | catchslide-finding-the-slide | en | blog | https://medium.com/@mizzking75/a-slide-is-just-a-rectangle-finding-it-was-the-hard-part-7ef923852ccd
+2026-12-18 | catchslide-finding-the-slide | ko | blog | https://leeo75.tistory.com/39
