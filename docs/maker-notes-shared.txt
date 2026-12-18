@@ -1,0 +1,4 @@
+# 만든 과정 글을 어디까지 내보냈나. 날짜 | 글(slug) | 언어 | 곳 | 주소
+# 원글(m1zz.github.io/notes)은 사이트 레포에서 읽으니 적지 않는다. 여기에는 그 밖의 곳만 한 줄씩 더한다.
+# 곳: 그 언어의 블로그는 blog (en Medium · ko 티스토리 · 나머지는 scripts/maker-notes-board.py 의 BLOG), 알린 곳은 x · threads · instagram 처럼 이름 그대로.
+# 다시 그리기: python3 scripts/maker-notes-board.py

@@ -4,6 +4,7 @@
 //
 //  유입 설계도 — 앱마다 사람이 들어오는 길과 다시 부르는 장치. 없는 길은 점선으로 만들 것을 제안한다.
 //  그림은 `Blueprints/acquisition-map.html`, 다시 그리기는 `scripts/acquisition-map.py`.
+//  만든 과정 글 현황(`Blueprints/maker-notes.html`, `scripts/maker-notes-board.py`)도 같은 단추로 연다.
 //
 
 import SwiftUI
@@ -11,22 +12,22 @@ import WebKit
 
 /// 유입 탭 맨 위의 단추. 앱을 고른 채로 누르면 그 앱의 길부터 보인다.
 struct AcquisitionBlueprintButton: View {
-    let project: String?
+    var title = "유입 설계도"
+    var resource = "acquisition-map"
+    var systemImage = "point.topleft.down.to.point.bottomright.curvepath"
+    var project: String?
     @State private var isShowing = false
 
-    private static let file = Bundle.main.url(forResource: "acquisition-map", withExtension: "html")
-
     var body: some View {
-        if let file = Self.file {
+        if let file = Bundle.main.url(forResource: resource, withExtension: "html") {
             Button { isShowing = true } label: {
-                Label("유입 설계도", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                Label(title, systemImage: systemImage)
             }
-            .buttonStyle(.borderedProminent)
             .sheet(isPresented: $isShowing) {
                 NavigationStack {
                     AcquisitionBlueprintWeb(file: file, project: project)
                         .ignoresSafeArea(edges: .bottom)
-                        .navigationTitle("유입 설계도")
+                        .navigationTitle(title)
                         #if os(iOS)
                         .navigationBarTitleDisplayMode(.inline)
                         #endif
