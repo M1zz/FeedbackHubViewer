@@ -262,7 +262,12 @@ struct SectionMetrics {
         // 앞 값이 먼저, 같으면 뒤 값으로 — 뒤 값이 앞 값을 넘지 않게 크게 벌린다.
         func then(_ first: Int, _ second: Int) -> Double { Double(first) * 1_000_000 + Double(second) }
         switch section {
-        case .inbox, .news, .stats, .operations, .payments, .fans, .searchTraffic, .acquisitionMap, .makerTopics, .reports: return nil
+        // 팬이 있는 앱부터, 그다음 싹이 보이는 앱 — 같으면 습관처럼 쓰는 사람이 많은 앱.
+        case .fans:
+            let report = store.fanReport(for: project)
+            let rank: Int = switch report.verdict { case .yes: 3; case .budding: 2; case .notYet: 1; case .unknown: 0 }
+            return then(rank, report.habitual)
+        case .inbox, .news, .stats, .operations, .payments, .searchTraffic, .acquisitionMap, .makerTopics, .reports: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }

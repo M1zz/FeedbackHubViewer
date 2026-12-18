@@ -31,13 +31,24 @@ td button{all:unset;cursor:pointer;font-weight:700;min-height:40px;display:flex;
 .ok{background:var(--ink)}.weak{border:4px double var(--weak)}.cut{background:linear-gradient(45deg,transparent 41%,var(--cut) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--cut) 41% 59%,transparent 59%)}.make{border:2.5px dashed var(--cut)}.skip{width:10px;height:2px;border-radius:0;background:var(--line)}
 details{margin:8px 0 0;max-width:60em}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline}details ul{margin:0;padding:0;list-style:none;columns:2 20em;column-gap:32px}details li{display:block!important;padding:5px 0!important;border:0!important;break-inside:avoid}details li b{font-weight:700}
 footer{background:var(--sea);font-size:14px}footer p{max-width:60em}a{color:inherit}
-@media(max-width:600px){ol li{grid-template-columns:minmax(0,1fr)}}
+#todo{display:grid;gap:18px;margin-top:20px}
+.tc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px 22px;scroll-margin-top:16px}.tc.hit{border-color:var(--cut);box-shadow:0 0 0 3px var(--cut)}
+.tc header{all:unset;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.tc .big{font-size:clamp(34px,4vw,48px);line-height:1;font-weight:800;color:var(--cut);grid-row:span 2}.tc h3{margin:0;font-size:21px;font-weight:900}.tc header p{margin:0;color:var(--soft)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:16px 0 6px;background:var(--line)}.bar i{display:block;height:100%}
+.bar .b-ok{background:var(--ink)}.bar .b-weak{background:var(--weak)}.bar .b-make{background:var(--cut)}.bar .b-skip{background:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft)}.legend b{color:var(--ink)}
+.grp{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.grp h4{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grp h4 .n{font-weight:400;color:var(--soft);font-size:14px}
+.tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;color:var(--card)}.tag.make,.tag.cut{background:var(--cut)}.tag.weak{background:var(--weak)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:38px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:700;border:1.5px solid var(--ink);background:var(--land)}.chips button:hover{background:var(--ink);color:var(--land)}
+svg g[data-k]{cursor:pointer}svg g[data-k]:hover rect{stroke-width:3.5}
+@media(max-width:600px){.tc{padding:16px}}
 </style></head><body>
 <header><h1 id="title"></h1><p id="lead"></p>
 <div class="pick"><label for="app">앱 고르기</label><select id="app"></select><button id="prev" type="button">이전 앱</button><button id="next" type="button">다음 앱</button></div></header>
 <section id="map"><div class="scroll" id="draw" tabindex="0" aria-label="유입 지도"></div>
 <div class="key" id="key"></div><p id="fact"></p></section>
-<section><h2>만들 것</h2><p class="sub">적게 고치고 많이 채우는 것부터입니다. 펼치면 앱마다 무엇을 만들지 나옵니다.</p><ol id="todo"></ol></section>
+<section><h2>만들 것</h2><p class="sub">적게 고치고 많이 채우는 것부터입니다. 막대는 48개 앱 가운데 이어진 곳 · 고칠 곳 · 만들 곳의 몫이고, 같은 일을 할 앱끼리 묶었습니다. 앱 이름을 누르면 위 지도가 그 앱으로 바뀝니다. 지도에서 상자를 누르면 여기로 내려옵니다.</p><div id="todo"></div></section>
 <section><h2>앱마다 어느 길이 비어 있나</h2><p class="sub">만들 것이 많은 앱부터입니다. 이름을 누르면 위 지도가 그 앱으로 바뀝니다.</p><p class="sub"><span class="m ok"></span> <b>이어짐</b>: 이미 있고 앱까지 닿는 길 &nbsp; <span class="m weak"></span> <b>고칠 것</b>: 있지만 반만 되는 길 (주소 없는 글, 세지 못하는 추천 등) &nbsp; <span class="m make"></span> <b>만들 것</b>: 아직 없는 길 &nbsp; <span class="m skip"></span> <b>필요 없음</b>: 이 앱에는 만들지 않기로 한 길</p><div class="scroll" tabindex="0" aria-label="앱별 길 표"><table id="grid"></table></div></section>
 <footer><p id="src"></p></footer>
 <script>{
@@ -55,9 +66,9 @@ const INK={ok:'var(--ink)',weak:'var(--weak)',cut:'var(--cut)',make:'var(--cut)'
 function edge(x1,y1,x2,y2,s){const mx=(x1+x2)/2,my=(y1+y2)/2,c=INK[s];
  return `<path d="${path(x1,y1,x2-(s==='skip'?0:7),y2)}" fill="none" ${LINE(s)}/>`+
  (s==='cut'?`<circle cx="${mx}" cy="${my}" r="12" fill="var(--sea)"/><path d="M${mx-7} ${my-7}l14 14m0-14l-14 14" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`:s==='skip'?'':`<path d="M${x2-9} ${y2-6}L${x2} ${y2}L${x2-9} ${y2+6}z" fill="${c}"/>`)}
-function node(x,y,w,h,name,note,s){const c=INK[s],mk=s==='make',off=s==='skip';
+function node(x,y,w,h,name,note,s,k){const c=INK[s],mk=s==='make',off=s==='skip';
  const ls=wrap(note,Math.floor((w-26)/11)).slice(0,h>80?4:2),top=y+h/2-(ls.length*16)/2+5;
- return `<g ${off?'opacity=".6"':''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${mk||off?'var(--sea)':'var(--card)'}" stroke="${c}" stroke-width="${off?1:2}" ${mk?'stroke-dasharray="6 5"':s==='weak'?'stroke-dasharray="12 5"':''}/><text x="${x+13}" y="${top}" font-size="15" font-weight="700">${esc(name)}</text>${ls.map((l,i)=>`<text x="${x+13}" y="${top+18+i*16}" font-size="13" style="fill:${c}">${esc(l)}</text>`).join('')}${mk?`<circle cx="${x+w-4}" cy="${y+4}" r="11" fill="var(--cut)"/><path d="M${x+w-9} ${y+4}h10m-5-5v10" stroke="var(--card)" stroke-width="2.5" stroke-linecap="round"/>`:''}</g>`}
+ return `<g ${off?'opacity=".6"':''} ${k?`data-k="${k}" role="link" tabindex="0" aria-label="${esc(name)} 만들 것 보기"`:''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${mk||off?'var(--sea)':'var(--card)'}" stroke="${c}" stroke-width="${off?1:2}" ${mk?'stroke-dasharray="6 5"':s==='weak'?'stroke-dasharray="12 5"':''}/><text x="${x+13}" y="${top}" font-size="15" font-weight="700">${esc(name)}</text>${ls.map((l,i)=>`<text x="${x+13}" y="${top+18+i*16}" font-size="13" style="fill:${c}">${esc(l)}</text>`).join('')}${mk?`<circle cx="${x+w-4}" cy="${y+4}" r="11" fill="var(--cut)"/><path d="M${x+w-9} ${y+4}h10m-5-5v10" stroke="var(--card)" stroke-width="2.5" stroke-linecap="round"/>`:''}</g>`}
 function draw(a){const r=a?{...a.r}:{...all},sh=a&&a.s;
  r.seo=['ok',a?'앱 이름 · 기능으로 찾은 사람':'사이트맵에 올라간 페이지'];r.as=sh?['ok',`첫 설치의 검색 ${sh[1]['검색']||0}%, 둘러보기 ${sh[1]['둘러보기']||0}%`]:['ok',a?'출처 몫 자료 없음':'첫 설치의 검색 14%, 둘러보기 75%'];
  const nm={...K,seo:'구글 검색',as:'App Store 검색 · 둘러보기'},gap=70,h=60,y=i=>34+i*gap,yl=k=>y(L.indexOf(k))+h/2,W=1200,H=34+L.length*gap+4;
@@ -69,9 +80,9 @@ function draw(a){const r=a?{...a.r}:{...all},sh=a&&a.s;
  e+=edge(px+150,pY+46,sx,sY-8+8,s('page'));e+=edge(sx+140,sY+46,ax,aY+46,s('store'));
  R.forEach((k,i)=>e+=edge(rx,y(i*1.75+.7)+h/2,ax+96,aY+14+i*16,s(k)).replace(/<path d="M[\d.-]+ [\d.-]+L[^"]*z"[^>]*>/,''));
  R.forEach((k,i)=>{if(s(k)!=='skip'){const c=INK[s(k)],Y=aY+14+i*16;e+=`<path d="M${ax+105} ${Y-6}L${ax+96} ${Y}L${ax+105} ${Y+6}z" fill="${c}"/>`}});
- for(const k of L)n+=node(8,yl(k)-h/2,244,h,nm[k],r[k][1],s(k));
- n+=node(px,pY,150,bh,'소개 페이지',a?r.page[1]:r.page[1],s('page'))+node(sx,sY,140,bh+6,'App Store',r.store[1],s('store'))+node(ax,aY,96,bh,'앱','처음 열기','ok');
- R.forEach((k,i)=>n+=node(rx,y(i*1.75+.7),212,h,nm[k],r[k][1],s(k)));
+ for(const k of L)n+=node(8,yl(k)-h/2,244,h,nm[k],r[k][1],s(k),K[k]?k:'');
+ n+=node(px,pY,150,bh,'소개 페이지',a?r.page[1]:r.page[1],s('page'),'page')+node(sx,sY,140,bh+6,'App Store',r.store[1],s('store'))+node(ax,aY,96,bh,'앱','처음 열기','ok');
+ R.forEach((k,i)=>n+=node(rx,y(i*1.75+.7),212,h,nm[k],r[k][1],s(k),k));
  const hd=(x,t)=>`<text x="${x}" y="18" font-size="14" font-weight="700" style="fill:var(--soft)">${t}</text>`;
  $('draw').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(a?a.n:'모든 앱')}의 유입 지도. ${esc(Object.keys(K).map(k=>K[k]+' '+S[r[k][0]]).join(', '))}">${hd(8,'밖에서 부르기')}${hd(px,'설득하기')}${hd(sx,'받기')}${hd(ax,'쓰기')}${hd(rx,'다시 부르기')}${e}${n}</svg>`;
  $('title').textContent=a?(n=>n?`${a.n}에 만들거나 고칠 길 ${n}개`:`${a.n}의 길은 모두 이어졌습니다`)(Object.keys(K).filter(k=>['make','weak','cut'].includes(s(k))).length):need?`비어 있는 길 ${need}개를 만들어야 합니다`:fix?`이제 ${fix}곳만 고치면 됩니다`:'모든 길이 이어졌습니다';
@@ -85,7 +96,19 @@ $('app').onchange=e=>show(e.target.value);$('prev').onclick=()=>step(-1);$('next
 $('key').innerHTML=Object.keys(S).filter(s=>s!=='cut'||sum('cut')).map(s=>`<span><svg viewBox="0 0 44 26" aria-hidden="true">${edge(2,13,42,13,s)}</svg>${{ok:'이어짐',weak:'있지만 고쳐야 함',cut:'끊김: 앱까지 못 감',make:'없음: 만들어야 함',skip:'이 앱에는 필요 없음'}[s]}</span>`).join('');
 const WHY={friend:'설정에 한 줄이면 되고, 친구가 보낸 링크로 온 설치를 셀 수 있습니다.',fam:'추천 목록에 짝을 더하면 이미 나간 앱에도 바로 적용됩니다.',ig:'스레드 · X 와 같은 글을 카드뉴스로 올립니다.',th:'하루에 한 앱씩 첫 글을 올립니다.',x:'스레드 글을 함께 올립니다.',com:'써 둔 초안이 있으면 그것부터 내보냅니다.',how:'사람들이 구글에 치는 질문 하나에 한 쪽으로 답하고 앱으로 잇습니다.',noti:'안 여는 사람을 부르는 길입니다. 켤지는 쓰는 사람이 정합니다.',widget:'앱을 열지 않아도 눈에 띄는 자리입니다.',spot:'아이폰에서 찾다가 앱으로 들어옵니다.',clip:'설치 없이 먼저 써 보고 들어옵니다.',push:'서버가 알려야 하는 일이 있는 앱만입니다.',siri:'말로 부르는 길입니다.',page:'검색과 글에서 온 사람을 설득하는 자리입니다.'};
 const todo=C.map(k=>({k,v:A.filter(a=>['make','weak','cut'].includes(a.r[k][0]))})).filter(x=>x.v.length),ORD=Object.keys(WHY);
-$('todo').innerHTML=todo.sort((a,b)=>ORD.indexOf(a.k)-ORD.indexOf(b.k)).map(({k,v})=>`<li><b class="big">${v.length}개</b><div><strong>${K[k]}</strong><p class="sub">${WHY[k]}</p><details><summary>앱마다 만들 것</summary><ul>${v.map(a=>`<li><b>${esc(a.n)}</b> ${esc(a.r[k][1])}</li>`).join('')}</ul></details></div></li>`).join('');
+const moveBehavior=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+$('todo').innerHTML=todo.sort((a,b)=>ORD.indexOf(a.k)-ORD.indexOf(b.k)).map(({k,v})=>{
+ const part=['ok','weak','make','skip'].map(s=>[s,s==='make'?cnt(k,'make')+cnt(k,'cut'):cnt(k,s)]).filter(([,n])=>n);
+ const groups={};for(const a of v){const st=a.r[k][0]==='cut'?'make':a.r[k][0],key=st+'|'+a.r[k][1];(groups[key]=groups[key]||{st,note:a.r[k][1],apps:[]}).apps.push(a.n)}
+ const gs=Object.values(groups).sort((x,y)=>y.apps.length-x.apps.length);
+ return `<article class="tc" id="t-${k}"><header><b class="big">${v.length}</b><h3>${K[k]}</h3><p>${WHY[k]||''}</p></header>`+
+  `<div class="bar" role="img" aria-label="${part.map(([s,n])=>S[s]+' '+n+'개').join(', ')}">${part.map(([s,n])=>`<i class="b-${s}" style="width:${n/N*100}%"></i>`).join('')}</div>`+
+  `<div class="legend">${part.map(([s,n])=>`<span><b>${n}</b> ${S[s]}</span>`).join('')}</div>`+
+  gs.map(g=>`<div class="grp"><h4><span class="tag ${g.st}">${S[g.st]}</span>${esc(g.note)} <span class="n">${g.apps.length}개 앱</span></h4><div class="chips">${g.apps.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('')+`</article>`}).join('');
+$('todo').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.n);$('map').scrollIntoView({behavior:moveBehavior()})}};
+const jump=k=>{const t=$('t-'+k);if(!t)return;document.querySelectorAll('.tc.hit').forEach(x=>x.classList.remove('hit'));t.classList.add('hit');t.scrollIntoView({behavior:moveBehavior(),block:'start'})};
+$('draw').onclick=e=>{const g=e.target.closest('g[data-k]');if(g)jump(g.dataset.k)};
+$('draw').onkeydown=e=>{const g=e.target.closest&&e.target.closest('g[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jump(g.dataset.k)}};
 const score=a=>C.reduce((n,k)=>n+({make:2,cut:2,weak:1}[a.r[k][0]]||0),0);
 $('grid').innerHTML='<thead><tr><th>앱</th>'+C.map(k=>`<th scope="col">${K[k]}</th>`).join('')+'</tr></thead><tbody>'+[...A].sort((a,b)=>score(b)-score(a)||a.n.localeCompare(b.n,'ko')).map(a=>`<tr><td><button type="button" data-n="${esc(a.n)}">${esc(a.n)}</button></td>`+C.map(k=>`<td title="${esc(K[k]+': '+a.r[k][1])}"><span class="m ${a.r[k][0]}">${S[a.r[k][0]]}</span></td>`).join('')+'</tr>').join('')+'</tbody>';
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.n);$('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
