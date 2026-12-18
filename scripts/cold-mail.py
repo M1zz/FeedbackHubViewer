@@ -4,7 +4,7 @@
     scripts/cold-mail.py add 후보.json        받는 사람을 더한다(같은 주소 · 같은 앱이면 건너뜀)
     scripts/cold-mail.py set <id> 칸=값 ...   한 사람의 칸을 고친다 (stage=보냄 sentAt=2026-12-18 …)
     scripts/cold-mail.py list [단계]          지금 목록
-    scripts/cold-mail.py next                지금 한 통 보낼 차례면 "id gmailDraft" 를, 아니면 아무것도 찍지 않는다
+    scripts/cold-mail.py next [--all]        (--all: 하루에 다 — 부를 때마다 60% 확률) 지금 한 통 보낼 차례면 "id gmailDraft" 를, 아니면 아무것도 찍지 않는다
 
 next — 사용자가 "봇 차단 안 될 만큼, 비규칙적으로" 라고 정했다(2026-12-18). 하루에 보낼 수는 날짜마다
 2~5통 사이에서 달라지고, 9시~21시 사이 매시간 남은 몫 / 남은 시간 확률로 한 통씩만 보낸다.
@@ -110,6 +110,15 @@ def show(stage=None):
         print(f"{c['id']} | {c['stage']} | {c['app']} | {c['org']} | {c['email'] or c['contactURL']}")
 
 
+def next_all():
+    """하루에 다 보내기 — 시간 · 하루 몫 없이, 부를 때마다 60% 확률로 한 통."""
+    import random
+    queue = [c for c in load()["contacts"] if c["stage"] == "초안" and c.get("gmailDraft")]
+    if queue and random.random() < 0.6:
+        c = random.choice(queue)
+        print(c["id"], c["gmailDraft"])
+
+
 def next_up():
     import random
     from datetime import datetime
@@ -133,7 +142,7 @@ if __name__ == "__main__":
     if cmd == "add":
         add(sys.argv[2])
     elif cmd == "next":
-        next_up()
+        next_all() if "--all" in sys.argv else next_up()
     elif cmd == "set":
         set_fields(sys.argv[2], sys.argv[3:])
     else:
