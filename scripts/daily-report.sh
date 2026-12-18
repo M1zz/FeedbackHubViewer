@@ -13,6 +13,8 @@
 #   · 결정할 만한 것만. 숫자를 옮겨 적는 줄("유입이 10% 줄었다")은 보고가 아니다.
 #   · 항목마다 무슨 일인지 한 줄 → 할 수 있는 선택지 2~3개와 권하는 것 하나.
 #   · 할 말이 없는 부서는 "특이 없음" 한 줄. 전체는 한 화면에 읽히게.
+#   · 일간은 어제(--report-hours 는 어제 0시부터), 주간은 지난 7일(--report-hours 168).
+#   · 쓴 보고서는 scripts/team-report.py 로 허브의 경영기획실 ▸ 보고서에 쌓는다.
 #
 set -e
 cd "$(dirname "$0")/.."
@@ -22,4 +24,5 @@ if [[ ! -x $APP || -n "$(find FeedbackHubViewer -name '*.swift' -newer $APP -pri
         -destination 'platform=macOS' -derivedDataPath build build > /tmp/daily-report-build.log 2>&1 \
         || { echo "빌드 실패 — /tmp/daily-report-build.log" >&2; exit 1; }
 fi
-exec $APP --dump-report "$@" 2>/dev/null
+# 재료는 "# 끝" 까지 — 그 뒤는 앱이 끝나며 찍는 로그다.
+$APP --dump-report "$@" 2>/dev/null | sed '/^# 끝/q'

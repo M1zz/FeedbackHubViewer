@@ -55,6 +55,9 @@ struct MarketingView: View {
                     Text("\(shelf.rawValue) \(items.count)개")
                         .font(.title2.weight(.bold))
                     Spacer()
+                    // 만든 과정 글(48편 × 언어)은 자료 목록에 풀지 않고 현황 한 장으로 본다.
+                    AcquisitionBlueprintButton(title: "만든 과정 글", resource: "maker-notes", systemImage: "doc.text.magnifyingglass")
+                        .font(.body)
                     Menu {
                         Button("모든 채널 \(shelved.count)") { channel = nil }
                         ForEach(channels, id: \.0) { name, count in

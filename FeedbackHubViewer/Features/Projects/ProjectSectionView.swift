@@ -371,6 +371,8 @@ struct ProjectSectionView: View {
             AcquisitionView(project: project)
         case .acquisitionMap:
             AcquisitionBlueprintView(project: project)
+        case .reports:
+            TeamReportsView()
         case .crashes:
             CrashListView(project: project)
         case .tended:

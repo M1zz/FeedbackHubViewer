@@ -88,6 +88,8 @@ final class KeywordStore: ObservableObject {
     @Published var promoCalendar: PromoCalendar?
     /// 같은 폴더의 `docs/competitor-report.json` — 앱마다 경쟁 앱이 2주 동안 바꾼 것(`CompetitorReport.swift`).
     @Published var competitorReport: CompetitorReport?
+    /// 같은 폴더의 `docs/team-reports.json` — 부서별 일간 · 주간 보고서(`TeamReports.swift`).
+    @Published var teamReports: TeamReports?
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
     /// 분리된 QA 세션의 실행 기록 — 번들 id(소문자) → 기록(`QARuns.swift`).

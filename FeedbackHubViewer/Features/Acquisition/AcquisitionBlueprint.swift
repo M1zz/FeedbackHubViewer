@@ -5,13 +5,13 @@
 //  유입 설계도 — 앱마다 사람이 들어오는 길과 다시 부르는 장치. 없는 길은 점선으로 만들 것을 제안한다.
 //  그림은 `Blueprints/acquisition-map.html`, 다시 그리기는 `scripts/acquisition-map.py`.
 //  사이드바 그로스팀의 제 칸(`AcquisitionBlueprintView`)으로 연다.
-//  만든 과정 글 현황(`Blueprints/maker-notes.html`, `scripts/maker-notes-board.py`)은 유입 화면의 단추로 연다.
+//  만든 과정 글 현황(`Blueprints/maker-notes.html`, `scripts/maker-notes-board.py`)은 마케팅 콘텐츠 칸의 단추로 연다.
 //
 
 import SwiftUI
 import WebKit
 
-/// 유입 탭 맨 위의 단추 — 묶인 그림 한 장을 시트로 연다.
+/// 묶인 그림 한 장을 시트로 여는 단추.
 struct AcquisitionBlueprintButton: View {
     var title: String
     var resource: String

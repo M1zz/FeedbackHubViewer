@@ -32,9 +32,6 @@ struct AcquisitionView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    // 유입 설계도는 제 칸이 있다(`ProjectSection.acquisitionMap`).
-                    AcquisitionBlueprintButton(title: "만든 과정 글 현황", resource: "maker-notes", systemImage: "doc.text.magnifyingglass")
-                        .buttonStyle(.bordered)
                     ForEach(AcquisitionCatalog.failures) { failure in
                         Card(title: "유입 지도를 못 읽었습니다", systemImage: "exclamationmark.triangle") {
                             Text("\(failure.file): \(failure.reason)")
