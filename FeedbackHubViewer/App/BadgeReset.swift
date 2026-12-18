@@ -8,6 +8,7 @@
 //  본 뒤 바뀐 것 · 릴리즈 빨강. 릴리즈 빨강은 그 버전이 빨강인 것을 알았다는 뜻으로만 지운다 —
 //  판정과 빨강 점은 남고, 새 버전이 빨강이 되면 뱃지가 다시 선다. 할 일(남은 일) · 마케팅
 //  "올렸나요?" 는 읽어서 사라지는 게 아니라 해야 사라지는 것이라 그대로 둔다.
+//  보고서의 결정할 것은 열어 보는 것이 할 일이라 읽으면 끝난다.
 //
 //  "본 뒤 바뀐 것" 은 지우면서도 무엇이 바뀌었는지는 남긴다 — 그 칸을 열면 맨 위 띠가 여전히
 //  말해 준다(`SectionChanges.markSeen`).
@@ -20,7 +21,7 @@ enum BadgeReset {
     /// 읽음으로 지울 수 있는 칸.
     static let readable: [FeedbackStore.ProjectSection] =
         // 소식은 뱃지를 세우지 않는다(`SectionMetrics.itemBadge`) — 열면 읽은 것이 된다.
-        [.feedback, .reviews, .crashes, .keywords] + SectionChanges.tracked
+        [.feedback, .reviews, .crashes, .keywords, .reports] + SectionChanges.tracked
 
     static func isReadable(_ section: FeedbackStore.ProjectSection) -> Bool {
         readable.contains(section)
@@ -38,6 +39,7 @@ enum BadgeReset {
         case .release:
             return SectionChanges.shared.releaseAlerts(metrics: metrics).values.reduce(0, +)
         case .keywords: return metrics.badge(.keywords, project: nil)?.count ?? 0
+        case .reports: return metrics.decisionsBadge()?.count ?? 0
         default: return SectionChanges.shared.changedCount(section, project: nil, metrics: metrics)
         }
     }
@@ -54,6 +56,10 @@ enum BadgeReset {
         case .reviews: metrics.purchases.markReviewsViewed(bundleID: nil)
         case .crashes: metrics.store.markCrashesViewed(project: nil)
         case .news: news.markAllRead()
+        case .reports:
+            if let id = SectionMetrics.latestDaily(metrics.keywords)?.id {
+                UserDefaults.standard.set(id, forKey: SectionMetrics.seenReportKey)
+            }
         case .keywords:
             SectionChanges.shared.acknowledgeDue(metrics.keywords.refreshDue(projects: SectionMetrics.keywordProjects(metrics.store)))
         case .release:

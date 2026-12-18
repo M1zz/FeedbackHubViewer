@@ -37,8 +37,8 @@ extension SectionMetrics {
             let soon = count(.promoCalendar, project: nil)
             return soon > 0 ? "곧 \(soon)개" : nil
         case .reports:
-            guard let latest = Self.latestDaily(keywords), latest.count > 0 else { return nil }
-            return "\(latest.period) · 결정 \(latest.count)"
+            // 결정할 것은 보고서를 열어 보면 끝이다 — 본 뒤에는 글도 남기지 않는다. 수는 뱃지가 말한다.
+            return decisionsBadge() == nil ? nil : Self.latestDaily(keywords).map(\.period)
         default:
             return nil
         }
@@ -67,7 +67,7 @@ extension SectionMetrics {
         keywords.teamReports?.reports.first { !$0.isWeekly }
     }
 
-    /// 보고서 칸을 열어 본 마지막 일간 보고서. 열면 결정할 것 뱃지가 내려가고, 다음 날 보고서가 오면 다시 선다.
+    /// 보고서 칸을 열어 본 마지막 일간 보고서. 열면(또는 뱃지 모두 읽기) 결정할 것이 끝나고, 다음 날 보고서가 오면 다시 선다.
     static let seenReportKey = "reports.seen-daily"
 
     /// 아직 안 열어 본 일간 보고서의 결정할 것.
