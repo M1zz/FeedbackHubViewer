@@ -16,6 +16,7 @@ struct TeamReportsView: View {
     @AppStorage(SectionMetrics.seenReportKey) private var seenDaily = ""
     /// 고른 보고서. nil 이면 가장 새것.
     @State private var pickedID: String?
+    @ObservedObject private var decisions = ReportDecisions.shared
 
     var body: some View {
         let reports = (keywords.teamReports?.reports ?? []).filter { $0.isWeekly == weekly }
@@ -62,7 +63,7 @@ struct TeamReportsView: View {
                             } else {
                                 VStack(alignment: .leading, spacing: 14) {
                                     ForEach(team.items) { item in
-                                        row(item)
+                                        row(item, team: team.name, report: report.id)
                                         if item.id != team.items.last?.id { Divider() }
                                     }
                                 }
@@ -87,35 +88,71 @@ struct TeamReportsView: View {
         }
     }
 
-    /// 부서는 사이드바 차례로, 보고서에 없는 부서도 "특이 없음" 으로 세운다 — 빠진 것인지 없는 것인지 읽히게.
+    /// 아직 고르지 않은 결정이 있는 부서부터, 다 고른 부서, 그다음 "특이 없음" — 그 안에서는 사이드바 차례.
+    /// 보고서에 없는 부서도 "특이 없음" 으로 세운다 — 빠진 것인지 없는 것인지 읽히게.
     private func teams(of report: TeamReports.Report) -> [TeamReports.Team] {
         let groups = FeedbackStore.ProjectSection.Group.allCases.map(\.rawValue)
         let known = groups.map { name in report.teams.first { $0.name == name } ?? .init(name: name, items: []) }
-        return known + report.teams.filter { !groups.contains($0.name) }
+        let all = known + report.teams.filter { !groups.contains($0.name) }
+        func rank(_ team: TeamReports.Team) -> Int {
+            if team.items.isEmpty { return 2 }
+            return team.items.contains { decisions.choice(for: $0) == nil } ? 0 : 1
+        }
+        return all.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
 
     private func image(for team: String) -> String {
         FeedbackStore.ProjectSection.Group(rawValue: team)?.systemImage ?? "person.3"
     }
 
-    /// 항목 하나 — 앱, 무슨 일인지, 선택지. 권하는 것만 색이 선다.
-    private func row(_ item: TeamReports.Item) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(item.app)
-                .font(.body.weight(.semibold))
+    /// 항목 하나 — 앱, 무슨 일인지, 고르는 버튼. 누르면 그것으로 정해지고, 다시 누르면 무른다.
+    /// 고르기 전에는 권하는 것에 "권함" 이 붙고, 고른 뒤에는 고른 것만 색이 선다.
+    private func row(_ item: TeamReports.Item, team: String, report: String) -> some View {
+        let chosen = decisions.choice(for: item)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(item.app)
+                    .font(.body.weight(.semibold))
+                Spacer()
+                if let chosen {
+                    Label("결정함 · \(chosen.decidedAt)", systemImage: "checkmark.seal.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.green)
+                }
+            }
             Text(item.what)
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(Array(item.options.enumerated()), id: \.offset) { index, option in
-                let picked = index == item.pick
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: picked ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(picked ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
-                    Text(picked ? "\(option) · 권함" : option)
-                        .font(.body.weight(picked ? .semibold : .regular))
-                        .foregroundStyle(picked ? .primary : .secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                let isChosen = chosen?.index == index
+                let recommended = index == item.pick
+                Button {
+                    decisions.choose(index, item: item, team: team, report: report)
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
+                        Text(option)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        if recommended && chosen == nil {
+                            Text("권함")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tint)
+                        }
+                    }
+                    .font(.body.weight(isChosen ? .semibold : .regular))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .contentShape(Rectangle())
+                    .background(isChosen ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.quaternary.opacity(0.5)),
+                                in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(recommended && chosen == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear)))
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(chosen == nil || isChosen ? .primary : .secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
