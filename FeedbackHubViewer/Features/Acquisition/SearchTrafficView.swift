@@ -57,19 +57,16 @@ struct SearchTrafficView: View {
     }
 
     @ViewBuilder private var content: some View {
+        let insights = SearchInsights(rows: console.pages ?? [])
         let all = funnel.rows
         let rows = project.map { p in all.filter { $0.project == p } } ?? all
         let howto = rows.filter(\.isHowto)
-        let others = rows.filter { !$0.isHowto }
 
-        HStack(spacing: 10) {
-            stage("\(rows.reduce(0) { $0 + $1.impressions })", "검색 노출")
-            arrow
-            stage("\(rows.reduce(0) { $0 + $1.clicks })", "사이트로 클릭")
-            arrow
-            stage("\(howto.reduce(0) { $0 + $1.pageViews })", "스토어 페이지 조회")
-            arrow
-            stage("\(howto.reduce(0) { $0 + $1.downloads })", "첫 다운로드", tint: .green)
+        // 1) 한 줄 판정 — 숫자를 읽기 전에 지금 처지를 먼저.
+        HStack(alignment: .firstTextBaseline) {
+            Text(console.pages == nil ? "받는 중…" : insights.verdict)
+                .font(.title3.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button { Task { await console.load(force: true) } } label: {
                 if console.isLoading { ProgressView().controlSize(.small) } else { Image(systemName: "arrow.clockwise") }
@@ -77,58 +74,131 @@ struct SearchTrafficView: View {
             .buttonStyle(.borderless)
             .help("서치 콘솔 다시 받기")
         }
+
+        // 2) 검색 → 사이트 → 스토어 → 다운로드.
+        HStack(spacing: 10) {
+            stage(AppFormat.count(insights.impressions), "검색 노출")
+            arrow
+            stage(AppFormat.count(insights.clicks), "사이트로 클릭",
+                  note: insights.clickRate.map { String(format: "%.1f%%", $0 * 100) })
+            arrow
+            stage(AppFormat.count(howto.reduce(0) { $0 + $1.pageViews }), "스토어 페이지 조회", note: "답변 페이지에서")
+            arrow
+            stage(AppFormat.count(howto.reduce(0) { $0 + $1.downloads }), "첫 다운로드", tint: .green, note: "답변 페이지에서")
+            Spacer(minLength: 0)
+        }
         Text("검색은 최근 \(SearchConsoleStore.days)일(구글은 사흘 늦게 채움), 스토어는 최근 \(AppStoreConnectStore.salesDays)일\(console.loadedAt.map { " · 받은 때 " + AppFormat.relative($0) } ?? "")")
             .font(.hubCaption)
             .foregroundStyle(.secondary)
 
-        Card(title: "답변 페이지 · 주제마다", systemImage: "magnifyingglass") {
-            if howto.isEmpty {
-                Text(console.pages == nil ? "받는 중…" : "아직 숫자가 없습니다.").font(.hubCallout).foregroundStyle(.secondary)
-            }
-            ForEach(howto) { row in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text(row.id.dropFirst(4)).font(.hubCallout.weight(.semibold))
-                        if !row.languages.isEmpty {
-                            Text(row.languages.joined(separator: " · ")).font(.hubCaption).foregroundStyle(.secondary)
+        // 3) 그래서 무엇을 할까.
+        let actions = insights.actions
+        if project == nil, !actions.isEmpty {
+            Card(title: "해 볼 만한 것", systemImage: "lightbulb") {
+                ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("\(index + 1)").font(.hubCallout.weight(.bold).monospacedDigit()).foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(action.title).font(.hubCallout.weight(.semibold))
+                            Text(action.detail).font(.hubCaption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        if let p = row.project, project == nil { AppChip(project: p, size: 16, font: .hubCaption.weight(.semibold)) }
-                        Spacer(minLength: 8)
-                        Text("노출 \(row.impressions) → 클릭 \(row.clicks) → 조회 \(row.pageViews) → 다운로드 \(row.downloads)")
-                            .font(.hubCallout.monospacedDigit())
-                            .foregroundStyle(row.downloads > 0 ? .primary : .secondary)
-                    }
-                    if let query = row.topQuery {
-                        Text("많이 찾은 말 \"\(query)\"\(row.position.map { String(format: " · 평균 %.1f위", $0) } ?? "")")
-                            .font(.hubCaption)
-                            .foregroundStyle(.secondary)
                     }
                 }
-                .padding(.vertical, 2)
-                Divider()
             }
         }
 
-        if project == nil, !others.isEmpty {
-            Card(title: "다른 페이지 · 검색만", systemImage: "doc.text") {
-                ForEach(others.prefix(15)) { row in
-                    HStack {
-                        Text(row.id).font(.hubCallout).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text("노출 \(row.impressions) · 클릭 \(row.clicks)").font(.hubCallout.monospacedDigit()).foregroundStyle(.secondary)
+        // 4) 어떤 종류의 페이지가 보이나.
+        if project == nil, insights.impressions > 0 {
+            Card(title: "어떤 페이지가 검색에 보이나", systemImage: "square.stack.3d.up") {
+                ForEach(SearchInsights.Kind.allCases, id: \.self) { kind in
+                    let shown = insights.impressions(kind)
+                    HStack(spacing: 10) {
+                        Text(kind.rawValue).font(.hubCallout).frame(width: 40, alignment: .leading)
+                        GeometryReader { geo in
+                            Capsule().fill(.quaternary)
+                                .overlay(alignment: .leading) {
+                                    Capsule().fill(kind == .howto ? Color.green : Color.accentColor)
+                                        .frame(width: geo.size.width * CGFloat(shown) / CGFloat(max(insights.impressions, 1)))
+                                }
+                        }
+                        .frame(height: 8)
+                        Text("노출 \(shown) · 클릭 \(insights.clicks(kind))")
+                            .font(.hubCallout.monospacedDigit())
+                            .foregroundStyle(shown > 0 ? .primary : .secondary)
+                            .frame(width: 130, alignment: .trailing)
                     }
                 }
-                Text("앱 소개 페이지의 스토어 링크는 `ct=web-landing` 으로 묶여 있어 주제마다 다운로드를 가르지 않습니다.")
-                    .font(.hubCaption)
-                    .foregroundStyle(.secondary)
+            }
+        }
+
+        // 5) 앱마다.
+        if project == nil, !insights.sites.isEmpty {
+            Card(title: "앱마다 · 노출 많은 순", systemImage: "app.badge") {
+                ForEach(insights.sites) { site in
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 8) {
+                            Text(site.id).font(.hubCallout.weight(.semibold))
+                            ForEach(site.kinds, id: \.self) { kind in
+                                Text(kind.rawValue).font(.hubCaption)
+                                    .padding(.horizontal, 6).padding(.vertical, 1)
+                                    .background(.quaternary, in: Capsule())
+                            }
+                            Spacer(minLength: 8)
+                            Text("노출 \(site.impressions) · 클릭 \(site.clicks)\(site.bestPosition.map { String(format: " · 최고 %.0f위", $0) } ?? "")")
+                                .font(.hubCallout.monospacedDigit())
+                                .foregroundStyle(site.clicks > 0 ? .primary : .secondary)
+                        }
+                        let queries = site.queries
+                        Text((queries.isEmpty ? "" : "찾은 말 " + queries.map { "\"\($0)\"" }.joined(separator: " · ") + " · ")
+                             + "언어 " + site.languages.joined(separator: " · "))
+                            .font(.hubCaption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                    Divider()
+                }
+            }
+        }
+
+        // 6) 답변 페이지 — 검색에서 다운로드까지 이어 볼 수 있는 유일한 길(`ct=seo-<주제>`).
+        if !howto.isEmpty || project != nil {
+            Card(title: "답변 페이지 · 검색에서 다운로드까지", systemImage: "magnifyingglass") {
+                if howto.isEmpty {
+                    Text(project == nil ? "아직 숫자가 없습니다." : "이 앱으로 이어진 답변 페이지가 아직 없습니다. 앱마다 검색 숫자는 전체 보기에서 봅니다.")
+                        .font(.hubCallout).foregroundStyle(.secondary)
+                }
+                ForEach(howto) { row in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) {
+                            Text(row.id.dropFirst(4)).font(.hubCallout.weight(.semibold))
+                            if !row.languages.isEmpty {
+                                Text(row.languages.joined(separator: " · ")).font(.hubCaption).foregroundStyle(.secondary)
+                            }
+                            if let p = row.project, project == nil { AppChip(project: p, size: 16, font: .hubCaption.weight(.semibold)) }
+                            Spacer(minLength: 8)
+                            Text("노출 \(row.impressions) → 클릭 \(row.clicks) → 조회 \(row.pageViews) → 다운로드 \(row.downloads)")
+                                .font(.hubCallout.monospacedDigit())
+                                .foregroundStyle(row.downloads > 0 ? .primary : .secondary)
+                        }
+                        if let query = row.topQuery {
+                            Text("많이 찾은 말 \"\(query)\"\(row.position.map { String(format: " · 평균 %.1f위", $0) } ?? "")")
+                                .font(.hubCaption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                    Divider()
+                }
             }
         }
     }
 
-    private func stage(_ value: String, _ label: String, tint: Color = .primary) -> some View {
+    private func stage(_ value: String, _ label: String, tint: Color = .primary, note: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(tint)
             Text(label).font(.hubCaption).foregroundStyle(.secondary)
+            if let note { Text(note).font(.hubCaption).foregroundStyle(.tertiary) }
         }
     }
 
