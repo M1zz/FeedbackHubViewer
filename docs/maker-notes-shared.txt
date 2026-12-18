@@ -6,3 +6,7 @@
 2026-12-18 | catchslide-finding-the-slide | ko | blog | https://leeo75.tistory.com/40
 2026-12-18 | catchslide-finding-the-slide | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/una-diapositiva-es-solo-un-rectangulo-lo-dificil-fue-encontrarlo-28ge
 2026-12-18 | catchslide-finding-the-slide | ja | blog | https://note.com/ripe_fox7619/n/n4e6e5ed2b6c7
+2026-12-18 | hantam-paywall-that-made-things-up | en | blog | https://medium.com/@mizzking75/the-paywall-said-4-8-stars-nothing-had-measured-it-2aa3bd91504e
+2026-12-18 | hantam-paywall-that-made-things-up | ko | blog | https://leeo75.tistory.com/41
+2026-12-18 | hantam-paywall-that-made-things-up | ja | blog | https://note.com/ripe_fox7619/n/na847d1f864d7
+2026-12-18 | hantam-paywall-that-made-things-up | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/la-pantalla-de-pago-decia-48-estrellas-nada-lo-habia-medido-32mp
