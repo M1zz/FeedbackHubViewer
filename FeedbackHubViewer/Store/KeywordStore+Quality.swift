@@ -51,6 +51,7 @@ extension KeywordStore {
     nonisolated static let teamReportsFile = "team-reports"
     nonisolated static let makerNotesFile = "maker-notes"
     nonisolated static let coldMailFile = "cold-mail"
+    nonisolated static let reportOutcomesFile = "report-outcomes"
     nonisolated static let appPlatformsFile = "app-platforms"
     nonisolated static let appIconsFile = "app-icons"
     nonisolated static let leeoKitStatusFile = "leeokit-status"
@@ -92,6 +93,8 @@ extension KeywordStore {
         if makerNotes != notes { makerNotes = notes }
         let mail = ColdMail.load(CacheFile.url(Self.coldMailFile).flatMap { try? Data(contentsOf: $0) })
         if coldMail != mail { coldMail = mail }
+        let outcomes = ReportOutcomes.load(CacheFile.url(Self.reportOutcomesFile).flatMap { try? Data(contentsOf: $0) })
+        if reportOutcomes != outcomes { reportOutcomes = outcomes }
         let platforms = AppPlatforms.load(CacheFile.url(Self.appPlatformsFile).flatMap { try? Data(contentsOf: $0) })
         if appPlatforms != platforms { appPlatforms = platforms }
         let icons = AppIcons.load(CacheFile.url(Self.appIconsFile).flatMap { try? Data(contentsOf: $0) })

@@ -95,8 +95,9 @@ struct TeamReportsView: View {
         let known = groups.map { name in report.teams.first { $0.name == name } ?? .init(name: name, items: []) }
         let all = known + report.teams.filter { !groups.contains($0.name) }
         func rank(_ team: TeamReports.Team) -> Int {
-            if team.items.isEmpty { return 2 }
-            return team.items.contains { decisions.choice(for: $0) == nil } ? 0 : 1
+            if team.items.isEmpty { return 3 }
+            if team.items.contains(where: { decisions.choice(for: $0) == nil }) { return 0 }
+            return team.items.allSatisfy { outcome(of: $0) != nil } ? 2 : 1
         }
         return all.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
@@ -105,16 +106,26 @@ struct TeamReportsView: View {
         FeedbackStore.ProjectSection.Group(rawValue: team)?.systemImage ?? "person.3"
     }
 
+    private func outcome(of item: TeamReports.Item) -> ReportOutcomes.Outcome? {
+        keywords.reportOutcomes?.items[item.id]
+    }
+
     /// 항목 하나 — 앱, 무슨 일인지, 고르는 버튼. 누르면 그것으로 정해지고, 다시 누르면 무른다.
     /// 고르기 전에는 권하는 것에 "권함" 이 붙고, 고른 뒤에는 고른 것만 색이 선다.
     private func row(_ item: TeamReports.Item, team: String, report: String) -> some View {
         let chosen = decisions.choice(for: item)
+        let finished = outcome(of: item)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(item.app)
                     .font(.body.weight(.semibold))
+                    .strikethrough(finished != nil)
                 Spacer()
-                if let chosen {
+                if let finished {
+                    Label("처리됨 · \(finished.at)", systemImage: "checkmark.circle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                } else if let chosen {
                     Label("결정함 · \(chosen.decidedAt)", systemImage: "checkmark.seal.fill")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.green)
@@ -122,7 +133,23 @@ struct TeamReportsView: View {
             }
             Text(item.what)
                 .font(.body)
+                .strikethrough(finished != nil)
+                .foregroundStyle(finished == nil ? .primary : .secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if let finished {
+                // 처리된 것은 고른 것과 결과만 — 다른 선택지는 접는다.
+                if let chosen {
+                    Label(chosen.option, systemImage: "checkmark.circle.fill")
+                        .font(.body)
+                        .strikethrough()
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(finished.result)
+                    .font(.callout)
+                    .foregroundStyle(.green)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
             ForEach(Array(item.options.enumerated()), id: \.offset) { index, option in
                 let isChosen = chosen?.index == index
                 let recommended = index == item.pick
@@ -153,6 +180,7 @@ struct TeamReportsView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(chosen == nil || isChosen ? .primary : .secondary)
+            }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

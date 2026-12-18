@@ -35,6 +35,7 @@ extension AppStoreConnectStore {
         // 만든 과정 글 — 맥의 초안 폴더에서 온 것을 아이폰에서도 읽는다.
         KeywordStore.makerNotesFile,
         KeywordStore.coldMailFile,
+        KeywordStore.reportOutcomesFile,
         // 소식 칸의 인사이트 — 맥에서 분석해 적은 것을 아이폰에서도 본다.
         HubInsights.fileName,
     ]

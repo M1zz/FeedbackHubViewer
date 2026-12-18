@@ -148,6 +148,7 @@ extension KeywordStore {
                                  (TeamReports.relativePath, KeywordStore.teamReportsFile),
                                  (MakerNotes.relativePath, KeywordStore.makerNotesFile),
                                  (ColdMail.relativePath, KeywordStore.coldMailFile),
+                                 (ReportOutcomes.relativePath, KeywordStore.reportOutcomesFile),
                                  (AppPlatforms.relativePath, KeywordStore.appPlatformsFile),
                                  (AppIcons.relativePath, KeywordStore.appIconsFile),
                                  (LeeoKitStatus.relativePath, KeywordStore.leeoKitStatusFile)] {
