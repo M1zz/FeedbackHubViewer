@@ -141,6 +141,12 @@ struct FeedbackHubViewerApp: App {
                     keywords.start(bundleIds: store.allProjectKeys)
                     startChartsIfDue()
                     news.start(store: store, keywords: keywords, charts: charts, purchases: purchases)
+                    // 화면 없이 부서별 아침 보고 재료를 적고 끝낸다: --dump-report [--report-hours 24] (DailyReport)
+                    if DailyReport.isRequested {
+                        await DailyReport.run(store: store, keywords: keywords, purchases: purchases,
+                                              design: designDocs, charts: charts, news: news)
+                        exit(0)
+                    }
                     #if DEBUG
                     // 품질 탭을 화면 없이 센다(조사용): -QualityCensus YES — `QualityCensus` 참고.
                     if QualityCensus.isRequested { await QualityCensus.run(store: store, keywords: keywords) }

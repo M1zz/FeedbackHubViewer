@@ -104,8 +104,7 @@ struct FeatureListView: View {
                     row(section, metrics: metrics)
                 }
             } header: {
-                // 할 일은 맨 위 한 줄이라 무리 이름이 없어도 읽힌다.
-                if group != .today { Text(group.rawValue) }
+                Text(group.rawValue)
             }
         }
     }

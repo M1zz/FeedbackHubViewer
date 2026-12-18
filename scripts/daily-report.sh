@@ -1,0 +1,25 @@
+#!/bin/zsh
+#
+# 아침 보고의 재료 — 부서마다 손볼 것이 선 앱과 지난 24시간에 새로 들어온 것.
+#
+#   scripts/daily-report.sh                    # 지난 24시간
+#   scripts/daily-report.sh --report-hours 72  # 주말을 건넜으면
+#
+# 허브를 화면 없이 한 번 띄워 사이드바와 같은 셈으로 뽑는다(`DailyReport.swift`, 10초쯤).
+# 소스가 빌드보다 새것이면 먼저 빌드한다. 사용자가 Xcode 에서 띄운 허브는 건드리지 않는다.
+#
+# 이것은 재료다. 보고서는 이 재료를 읽고 쓴다 — 쓰는 법:
+#   · 부서별로, 그 안에서 앱 · 항목 하나씩.
+#   · 결정할 만한 것만. 숫자를 옮겨 적는 줄("유입이 10% 줄었다")은 보고가 아니다.
+#   · 항목마다 무슨 일인지 한 줄 → 할 수 있는 선택지 2~3개와 권하는 것 하나.
+#   · 할 말이 없는 부서는 "특이 없음" 한 줄. 전체는 한 화면에 읽히게.
+#
+set -e
+cd "$(dirname "$0")/.."
+APP=build/Build/Products/Debug-Production/FeedbackHubViewer.app/Contents/MacOS/FeedbackHubViewer
+if [[ ! -x $APP || -n "$(find FeedbackHubViewer -name '*.swift' -newer $APP -print -quit)" ]]; then
+    xcodebuild -project FeedbackHubViewer.xcodeproj -scheme "FeedbackHubViewer (Production)" \
+        -destination 'platform=macOS' -derivedDataPath build build > /tmp/daily-report-build.log 2>&1 \
+        || { echo "빌드 실패 — /tmp/daily-report-build.log" >&2; exit 1; }
+fi
+exec $APP --dump-report "$@" 2>/dev/null

@@ -121,7 +121,7 @@ final class FeedbackStore: ObservableObject {
             case .storeAnalytics: .stats
             case .keywords, .charts, .searchTraffic: .acquisition
             case .giftCodes: .purchases
-            case .promoCalendar, .competitors: .marketing
+            case .promoCalendar: .marketing
             case .experience: .design
             default: self
             }
@@ -140,30 +140,34 @@ final class FeedbackStore: ObservableObject {
         /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
         var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .payments }
-        /// 기능 목록에서 이 칸이 놓이는 무리.
+        /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
-            case .inbox, .news: .today
-            case .feedback, .reviews, .beta: .voice
-            case .crashes, .release, .tended, .qa: .quality
-            case .stats, .acquisition, .keywords, .charts, .storeAnalytics, .fans, .searchTraffic: .growth
-            case .payments, .purchases, .giftCodes: .revenue
-            case .marketing, .promoCalendar, .competitors: .marketing
-            case .design, .experience, .supporters: .build
+            case .inbox, .news: .planning
+            case .feedback, .reviews, .supporters, .fans: .cx
+            case .crashes, .release, .tended, .qa: .qa
+            case .stats, .storeAnalytics: .data
+            case .acquisition, .keywords, .charts, .searchTraffic, .beta: .growth
+            case .marketing, .promoCalendar: .marketing
+            case .competitors: .research
+            case .payments, .purchases, .giftCodes: .finance
             case .operations: .operations
+            case .design, .experience: .design
             }
         }
-        /// 기능 목록의 무리. 열한 칸을 한 줄로 늘어놓으면 무엇이 어디 있는지 읽히지 않는다 —
-        /// "무엇을 알고 싶은가" 로 묶는다.
+        /// 기능 목록의 무리 — 허브를 한 회사로 보고 나눈 부서. 사이드바의 묶음이자
+        /// 아침 보고(`DailyReport`)의 장이다: 칸이 어느 부서 것인지는 여기 한 곳에서만 정한다.
         enum Group: String, CaseIterable, Identifiable {
-            case today = "오늘"
-            case voice = "사용자 목소리"
-            case quality = "품질"
-            case growth = "성장"
-            case revenue = "수익"
-            case marketing = "마케팅"
-            case operations = "운영"
-            case build = "만들기"
+            case planning = "경영기획실"
+            case cx = "CX팀"
+            case qa = "QA팀"
+            case data = "데이터분석팀"
+            case growth = "그로스팀"
+            case marketing = "마케팅팀"
+            case research = "시장조사팀"
+            case finance = "재무 · 세일즈팀"
+            case operations = "릴리즈 · 운영팀"
+            case design = "디자인팀"
             var id: String { rawValue }
             var sections: [ProjectSection] { ProjectSection.allCases.filter { $0.group == self } }
             /// 목록에 서는 칸 — 딸린 칸(`ProjectSection.host`)은 그 칸 안의 탭으로 들어간다.
@@ -180,14 +184,16 @@ final class FeedbackStore: ObservableObject {
             }
             var systemImage: String {
                 switch self {
-                case .today: "tray.full"
-                case .voice: "bubble.left.and.bubble.right"
-                case .quality: "checkmark.shield"
+                case .planning: "tray.full"
+                case .cx: "bubble.left.and.bubble.right"
+                case .qa: "checkmark.shield"
+                case .data: "chart.bar"
                 case .growth: "chart.line.uptrend.xyaxis"
-                case .revenue: "creditcard"
                 case .marketing: "megaphone"
+                case .research: "person.2.wave.2"
+                case .finance: "creditcard"
                 case .operations: "antenna.radiowaves.left.and.right"
-                case .build: "pencil.and.ruler"
+                case .design: "pencil.and.ruler"
                 }
             }
         }
@@ -381,10 +387,10 @@ final class FeedbackStore: ObservableObject {
         var groups: [ProjectSection.Group] {
             switch self {
             case .overview: []
-            case .today: [.today, .voice]
+            case .today: [.planning, .cx]
             case .purchases: []
-            case .status: [.quality, .growth, .revenue, .operations, .build]
-            case .marketing: [.marketing]
+            case .status: [.qa, .data, .growth, .finance, .operations, .design]
+            case .marketing: [.marketing, .research]
             }
         }
 

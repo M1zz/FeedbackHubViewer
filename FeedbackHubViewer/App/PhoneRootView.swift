@@ -130,20 +130,21 @@ private struct PhoneTab: View {
             .navigationTitle("결제")
             .refreshable { await purchases.loadReceipts() }
         } else if tab == .today {
-            // 할 일 탭은 곧바로 할 일(손볼 것 + 알아 둘 것). 피드백 · 리뷰 전체와 소식은 오른쪽 위 메뉴에서.
+            // 할 일 탭은 곧바로 할 일(손볼 것 + 알아 둘 것). 경영기획실 · CX팀의 나머지 칸은 오른쪽 위 메뉴에서.
             ProjectSectionView(project: nil, section: .inbox)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button {
-                                store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.SectionRoute(section: .feedback))
-                            } label: { Label("피드백 전체", systemImage: FeedbackStore.ProjectSection.feedback.systemImage) }
-                            Button {
-                                store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.SectionRoute(section: .reviews))
-                            } label: { Label("리뷰 전체", systemImage: FeedbackStore.ProjectSection.reviews.systemImage) }
-                            Button {
-                                store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.ProjectRoute(project: nil, section: .news))
-                            } label: { Label("소식", systemImage: "newspaper") }
+                            // 이 탭 부서들의 나머지 칸 — 피드백 · 리뷰 · 소식 · 팬 · 고마운 분들.
+                            ForEach(tab.groups.flatMap(\.hosts).filter { $0 != .inbox }) { section in
+                                Button {
+                                    if section.usesAppList {
+                                        store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.SectionRoute(section: section))
+                                    } else {
+                                        store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.ProjectRoute(project: nil, section: section))
+                                    }
+                                } label: { Label(section.listTitle, systemImage: section.systemImage) }
+                            }
                         } label: {
                             Label("더 보기", systemImage: "list.bullet")
                         }
