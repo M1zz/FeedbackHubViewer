@@ -5,3 +5,4 @@
 2026-12-18 | catchslide-finding-the-slide | en | blog | https://medium.com/@mizzking75/a-slide-is-just-a-rectangle-finding-it-was-the-hard-part-7ef923852ccd
 2026-12-18 | catchslide-finding-the-slide | ko | blog | https://leeo75.tistory.com/39
 2026-12-18 | catchslide-finding-the-slide | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/una-diapositiva-es-solo-un-rectangulo-lo-dificil-fue-encontrarlo-28ge
+2026-12-18 | catchslide-finding-the-slide | ja | blog | https://note.com/ripe_fox7619/n/n4e6e5ed2b6c7
