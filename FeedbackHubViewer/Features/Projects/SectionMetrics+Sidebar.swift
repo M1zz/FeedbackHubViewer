@@ -13,34 +13,35 @@ extension SectionMetrics {
 
     /// 사이드바 줄 아래 한마디. 할 일이 없으면 nil — 줄이 이름만 남아 조용해진다.
     /// 뱃지가 이미 말하는 것(안 읽은 피드백 · 남은 일 · 새 리뷰)은 또 적지 않는다.
-    func sidebarNote(_ section: FeedbackStore.ProjectSection) -> String? {
+    /// - project: 집중 중인 앱(`FocusMode`). nil 이면 모든 앱.
+    func sidebarNote(_ section: FeedbackStore.ProjectSection, project: String? = nil) -> String? {
         switch section {
         case .reviews:
-            let unanswered = unansweredReviews(nil)
+            let unanswered = unansweredReviews(project)
             return unanswered > 0 ? "답할 리뷰 \(AppFormat.count(unanswered))" : nil
         case .crashes:
-            let recent = store.crashSummary(for: nil).last7Days
+            let recent = store.crashSummary(for: project).last7Days
             return recent > 0 ? "7일 \(AppFormat.count(recent))건" : nil
         case .release:
-            let red = count(.release, project: nil)
-            return red > 0 ? "빨강 \(red)개 앱" : nil
+            let red = count(.release, project: project)
+            return red > 0 ? (project == nil ? "빨강 \(red)개 앱" : "빨강") : nil
         case .tended:
-            let bad = count(.tended, project: nil)
-            return bad > 0 ? "나쁨 \(bad)개 앱" : nil
+            let bad = count(.tended, project: project)
+            return bad > 0 ? (project == nil ? "나쁨 \(bad)개 앱" : "나쁨") : nil
         case .qa:
-            let failing = count(.qa, project: nil)
-            return failing > 0 ? "볼 앱 \(failing)개" : nil
+            let failing = count(.qa, project: project)
+            return failing > 0 ? (project == nil ? "볼 앱 \(failing)개" : "문제 \(failing)") : nil
         case .marketing:
-            let ready = MarketingStore.shared.items(for: nil).filter { $0.stage == .ready }.count
+            let ready = MarketingStore.shared.items(for: project).filter { $0.stage == .ready }.count
             return ready > 0 ? "올릴 것 \(ready)" : nil
         case .promoCalendar:
-            let soon = count(.promoCalendar, project: nil)
+            let soon = count(.promoCalendar, project: project)
             return soon > 0 ? "곧 \(soon)개" : nil
         case .reports:
             // 결정할 것은 보고서를 열어 보면 끝이다 — 본 뒤에는 글도 남기지 않는다. 수는 뱃지가 말한다.
-            return decisionsBadge() == nil ? nil : Self.latestDaily(keywords).map(\.period)
+            return project != nil || decisionsBadge() == nil ? nil : Self.latestDaily(keywords).map(\.period)
         case .coldMail:
-            let ready = count(.coldMail, project: nil)
+            let ready = count(.coldMail, project: project)
             return ready > 0 ? "보낼 것 \(ready)" : nil
         default:
             return nil
@@ -48,19 +49,19 @@ extension SectionMetrics {
     }
 
     /// 칸에 선 할 일 수 — 사이드바 줄의 뱃지와 같다. 끝낸 상태를 알리는 흐린 뱃지는 세지 않는다.
-    func todoCount(_ section: FeedbackStore.ProjectSection) -> Int {
-        guard let badge = hostBadge(section, project: nil), badge.action != Self.keywordWaitingAction else { return 0 }
+    func todoCount(_ section: FeedbackStore.ProjectSection, project: String? = nil) -> Int {
+        guard let badge = hostBadge(section, project: project), badge.action != Self.keywordWaitingAction else { return 0 }
         return badge.count
     }
 
     /// 부서 하나의 할 일 합.
-    func todoCount(_ group: FeedbackStore.ProjectSection.Group) -> Int {
-        group.hosts.reduce(0) { $0 + todoCount($1) }
+    func todoCount(_ group: FeedbackStore.ProjectSection.Group, project: String? = nil) -> Int {
+        group.hosts.reduce(0) { $0 + todoCount($1, project: project) }
     }
 
     /// 모든 부서의 할 일 합 — 사이드바 맨 위 줄.
-    var todoTotal: Int {
-        FeedbackStore.ProjectSection.Group.allCases.reduce(0) { $0 + todoCount($1) }
+    func todoTotal(project: String? = nil) -> Int {
+        FeedbackStore.ProjectSection.Group.allCases.reduce(0) { $0 + todoCount($1, project: project) }
     }
 
     // MARK: - 결정할 것

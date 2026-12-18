@@ -31,12 +31,17 @@ struct FeatureListView: View {
     @ObservedObject private var marketing = MarketingStore.shared
     /// 보고서를 열어 보면 결정할 것 뱃지가 내려가게 — 값이 바뀌면 사이드바를 다시 그린다.
     @AppStorage(SectionMetrics.seenReportKey) private var seenDaily = ""
+    /// 집중 중인 앱 — 있으면 사이드바의 할 일 · 뱃지 · 한마디가 그 앱 것만 선다(`FocusMode`).
+    @AppStorage(FocusMode.key) private var focus = ""
 
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases, design: design, charts: charts, news: news)
         let _ = seenDaily
+        let scope: String? = focus.isEmpty ? nil : focus
 
         List {
+            FocusSection(metrics: metrics)
+
             if CloudKitEnvironment.current == .development {
                 Section {
                     DevelopmentBanner()
@@ -61,7 +66,7 @@ struct FeatureListView: View {
                     Button {
                         store.goHome()
                     } label: {
-                        HomeRow(todo: metrics.todoTotal, isSelected: store.showsHome)
+                        HomeRow(todo: metrics.todoTotal(project: scope), isSelected: store.showsHome)
                     }
                     .buttonStyle(.plain)
                     .listRowBackground(Rectangle().fill(store.showsHome ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(.clear)))
@@ -70,7 +75,7 @@ struct FeatureListView: View {
 
             // 읽어서 사라지는 뱃지를 한 번에(`BadgeReset`). 할 일 · 올렸나요는 남는다.
             let readable = BadgeReset.readableCount(metrics)
-            if readable > 0 {
+            if readable > 0, scope == nil {
                 Section {
                     Button {
                         BadgeReset.markAllRead(metrics: metrics)
@@ -84,7 +89,7 @@ struct FeatureListView: View {
             }
 
             // 앱은 가운데 앱 목록 한 곳에서만 고른다 — 고른 앱은 기능을 넘겨도 그대로 남는다.
-            allSections(metrics)
+            allSections(metrics, scope: scope)
         }
         .hubSidebarListStyle()
         .modifier(SectionChangesBaseline(metrics: metrics))
@@ -99,15 +104,15 @@ struct FeatureListView: View {
 
     /// 무리별로 목록에 선 칸만(`Group.hosts`). 칸마다 볼 것은 줄의 뱃지로 선다.
     @ViewBuilder
-    private func allSections(_ metrics: SectionMetrics) -> some View {
+    private func allSections(_ metrics: SectionMetrics, scope: String?) -> some View {
         ForEach(FeedbackStore.ProjectSection.Group.allCases) { group in
             Section {
                 ForEach(group.hosts) { section in
-                    row(section, metrics: metrics)
+                    row(section, metrics: metrics, scope: scope)
                 }
             } header: {
                 // 부서마다 할 일 합 — 어느 부서부터 볼지가 머리글에서 보이게.
-                let todo = metrics.todoCount(group)
+                let todo = metrics.todoCount(group, project: scope)
                 HStack {
                     Text(group.rawValue)
                     Spacer()
@@ -121,15 +126,15 @@ struct FeatureListView: View {
         }
     }
 
-    private func row(_ section: FeedbackStore.ProjectSection, metrics: SectionMetrics) -> some View {
+    private func row(_ section: FeedbackStore.ProjectSection, metrics: SectionMetrics, scope: String?) -> some View {
         let isSelected = !store.showsHome && store.projectSection.host == section
         return Button {
             store.showsHome = false
             store.projectSection = section
         } label: {
             FeatureRow(section: section,
-                       detail: metrics.sidebarNote(section),
-                       badge: metrics.hostBadge(section, project: nil),
+                       detail: metrics.sidebarNote(section, project: scope),
+                       badge: metrics.hostBadge(section, project: scope),
                        isSelected: isSelected)
         }
         .buttonStyle(.plain)
