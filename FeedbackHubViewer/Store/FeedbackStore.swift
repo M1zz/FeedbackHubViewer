@@ -60,6 +60,9 @@ final class FeedbackStore: ObservableObject {
         case acquisition = "유입"
         /// 구글 검색 → 내 사이트 → App Store → 다운로드, 답변 페이지 주제마다(`SearchTrafficView`, `SearchFunnel`).
         case searchTraffic = "검색 유입"
+        /// 앱마다 사람이 들어오는 길과 다시 부르는 장치를 그린 지도(`AcquisitionBlueprintView`).
+        /// 유입 화면 위의 단추였는데 눈에 안 띄어 제 칸으로 세웠다. 그림 안에서 앱을 고르므로 앱 목록을 거치지 않는다.
+        case acquisitionMap = "유입 설계도"
         /// App Store Connect 분석 리포트 — 세션 · 설치와 삭제 · 다운로드 구성 · 스토어 행동 ·
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
@@ -139,7 +142,7 @@ final class FeedbackStore: ObservableObject {
         }
         /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .payments }
+        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .payments && self != .acquisitionMap }
         /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
@@ -147,7 +150,7 @@ final class FeedbackStore: ObservableObject {
             case .feedback, .reviews, .supporters, .fans: .cx
             case .crashes, .release, .tended, .qa: .qa
             case .stats, .storeAnalytics: .data
-            case .acquisition, .keywords, .charts, .searchTraffic, .beta: .growth
+            case .acquisition, .keywords, .charts, .searchTraffic, .beta, .acquisitionMap: .growth
             case .marketing, .promoCalendar: .marketing
             case .competitors: .research
             case .payments, .purchases, .giftCodes: .finance
@@ -210,6 +213,7 @@ final class FeedbackStore: ObservableObject {
             case .storeAnalytics: return "chart.xyaxis.line"
             case .fans: return "heart.circle"
             case .searchTraffic: return "magnifyingglass.circle"
+            case .acquisitionMap: return "point.topleft.down.to.point.bottomright.curvepath"
             case .crashes: return "exclamationmark.triangle"
             case .tended: return AppQuality.Side.tended.systemImage
             case .qa: return "checklist.checked"

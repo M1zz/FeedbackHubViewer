@@ -369,6 +369,8 @@ struct ProjectSectionView: View {
             ReleaseHealthView(project: project)
         case .acquisition:
             AcquisitionView(project: project)
+        case .acquisitionMap:
+            AcquisitionBlueprintView(project: project)
         case .crashes:
             CrashListView(project: project)
         case .tended:

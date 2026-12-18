@@ -262,7 +262,7 @@ struct SectionMetrics {
         // 앞 값이 먼저, 같으면 뒤 값으로 — 뒤 값이 앞 값을 넘지 않게 크게 벌린다.
         func then(_ first: Int, _ second: Int) -> Double { Double(first) * 1_000_000 + Double(second) }
         switch section {
-        case .inbox, .news, .stats, .operations, .payments, .fans, .searchTraffic: return nil
+        case .inbox, .news, .stats, .operations, .payments, .fans, .searchTraffic, .acquisitionMap: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -375,6 +375,7 @@ struct SectionMetrics {
             return store.fanReport(for: project).habitual
         case .searchTraffic:
             return SearchConsoleStore.shared.pages?.reduce(0) { $0 + $1.clicks } ?? 0
+        case .acquisitionMap: return 0
         case .experience:
             guard let project else {
                 return store.projectCounts.filter { AppExperience.of($0.key) != nil }.count
@@ -490,6 +491,8 @@ struct SectionMetrics {
         case .fans:
             guard let project else { return "팬이 있는 앱 \(count)개" }
             return store.fanReport(for: project).verdict.rawValue
+        case .acquisitionMap:
+            return "들어오는 길"
         case .searchTraffic:
             return SearchConsoleStore.shared.hasKey ? "검색 클릭 \(count)" : "연결 안 됨"
         }
@@ -644,6 +647,8 @@ struct SectionMetrics {
             return "이 앱을 여기까지 오게 해 준 분들 · 함께 만든 분과 후원해 준 분 · 지금은 허브에만"
         case .fans:
             return "이 앱 없이는 안 되는 사람이 있나 · 28일 중 쓴 날 · 없으면 안 돼요 · 돌아온 목소리"
+        case .acquisitionMap:
+            return "앱마다 사람이 들어오는 길과 다시 부르는 장치 · 이어짐 · 고칠 것 · 만들 것"
         case .searchTraffic:
             return "구글 검색 → 내 사이트 → App Store → 다운로드 · 답변 페이지 주제마다"
         case .storeAnalytics:

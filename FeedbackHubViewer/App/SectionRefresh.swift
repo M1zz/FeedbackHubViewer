@@ -61,6 +61,7 @@ struct SectionRefresh {
         case .supporters: "후원 건수 새로고침"
         case .fans: "팬 다시 세기"
         case .searchTraffic: "검색 유입 새로고침"
+        case .acquisitionMap: "유입 설계도 다시 읽기"
         case .operations: "운영 새로고침"
         case .beta: "TestFlight 다시 읽기"
         }
@@ -94,6 +95,7 @@ struct SectionRefresh {
         case .supporters: "App Store Connect 최근 판매(팁 건수) · 상품. 이름은 허브에 적은 것(iCloud)"
         case .fans: "사용 현황 · 피드백"
         case .searchTraffic: "구글 서치 콘솔 · App Store 캠페인"
+        case .acquisitionMap: "앱에 묶인 그림(scripts/acquisition-map.py 가 다시 그린 것)"
         case .operations: "공지 · 킬스위치(iCloud) · 할인 일정(LeeoKit sale.json)"
         case .beta: "TestFlight 그룹 · 테스터 수 · 최근 빌드 · 피드백(App Store Connect)"
         }
@@ -132,7 +134,7 @@ struct SectionRefresh {
             return !GiftCodePool.shared.working.isEmpty
         case .supporters:
             return connect.isLoadingSales
-        case .promoCalendar, .competitors, .payments:
+        case .promoCalendar, .competitors, .payments, .acquisitionMap:
             return false
         case .operations:
             return OperationsCenter.shared.isLoading
@@ -245,6 +247,8 @@ struct SectionRefresh {
             await OperationsCenter.shared.load(apps: SectionMetrics.keywordProjects(store))
         case .payments:
             await connect.loadReceipts()
+        case .acquisitionMap:
+            break
         case .beta:
             await BetaProgramStore.shared.load(connect: connect)
         }

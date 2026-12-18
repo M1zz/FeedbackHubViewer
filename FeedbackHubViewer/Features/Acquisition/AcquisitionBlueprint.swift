@@ -4,17 +4,18 @@
 //
 //  유입 설계도 — 앱마다 사람이 들어오는 길과 다시 부르는 장치. 없는 길은 점선으로 만들 것을 제안한다.
 //  그림은 `Blueprints/acquisition-map.html`, 다시 그리기는 `scripts/acquisition-map.py`.
-//  만든 과정 글 현황(`Blueprints/maker-notes.html`, `scripts/maker-notes-board.py`)도 같은 단추로 연다.
+//  사이드바 그로스팀의 제 칸(`AcquisitionBlueprintView`)으로 연다.
+//  만든 과정 글 현황(`Blueprints/maker-notes.html`, `scripts/maker-notes-board.py`)은 유입 화면의 단추로 연다.
 //
 
 import SwiftUI
 import WebKit
 
-/// 유입 탭 맨 위의 단추. 앱을 고른 채로 누르면 그 앱의 길부터 보인다.
+/// 유입 탭 맨 위의 단추 — 묶인 그림 한 장을 시트로 연다.
 struct AcquisitionBlueprintButton: View {
-    var title = "유입 설계도"
-    var resource = "acquisition-map"
-    var systemImage = "point.topleft.down.to.point.bottomright.curvepath"
+    var title: String
+    var resource: String
+    var systemImage: String
     var project: String?
     @State private var isShowing = false
 
@@ -41,6 +42,21 @@ struct AcquisitionBlueprintButton: View {
                 .frame(minWidth: 1100, idealWidth: 1280, minHeight: 700, idealHeight: 860)
                 #endif
             }
+        }
+    }
+}
+
+/// 유입 설계도 칸 — 그림을 화면 가득. 앱은 그림 안에서 고른다.
+struct AcquisitionBlueprintView: View {
+    var project: String?
+
+    var body: some View {
+        if let file = Bundle.main.url(forResource: "acquisition-map", withExtension: "html") {
+            AcquisitionBlueprintWeb(file: file, project: project)
+                .ignoresSafeArea(edges: .bottom)
+        } else {
+            ContentUnavailableView("유입 설계도가 없습니다", systemImage: "point.topleft.down.to.point.bottomright.curvepath",
+                                   description: Text("scripts/acquisition-map.py 로 다시 그립니다"))
         }
     }
 }
