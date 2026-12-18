@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parent.parent
 DRAFTS, SITE = REPO.parent / "maker-notes", REPO.parent / "m1zz-site/notes/_content"
 WEB = "https://m1zz.github.io/notes/"
 # 언어 → (이름, 그 언어의 블로그. 아직 못 정했으면 빈칸)
-BLOG = {"en": ("영어", "Medium"), "ko": ("한국어", "티스토리"), "ja": ("일본어", ""), "zh": ("중국어", ""), "es": ("스페인어", "")}
+BLOG = {"en": ("영어", "Medium"), "ko": ("한국어", "티스토리"), "ja": ("일본어", "note"), "zh": ("중국어", "知乎"), "es": ("스페인어", "")}
 e = html.escape
 meta = lambda p, k: re.search(rf"(?m)^{k}: (.+)$", p.read_text().split("---\n", 2)[1])[1]
 
