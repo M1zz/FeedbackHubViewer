@@ -23,6 +23,14 @@ enum DailyReport {
     /// 보고하는 앱 수. 사용자가 정했다(2026-12-18 "보고서는 상위 앱 7개만") — 47개를 다 다루면 읽을 것만 는다.
     static let topCount = 7
 
+    /// 다룰 앱 수. 기본은 `topCount`, 모든 앱의 손볼 것을 한꺼번에 볼 때는 `--report-top 100`.
+    private static var reportCount: Int {
+        let args = CommandLine.arguments
+        guard let index = args.firstIndex(of: "--report-top"), index + 1 < args.count,
+              let value = Int(args[index + 1]), value > 0 else { return topCount }
+        return value
+    }
+
     /// 새로 들어온 것을 보는 창. 하루 걸렀으면 `--report-hours 48`.
     private static var hours: Double {
         let args = CommandLine.arguments
@@ -45,7 +53,7 @@ enum DailyReport {
                                      design: design, charts: charts, news: news)
         // 보고는 많이 쓰는 앱만 — 한 달 사용이 많은 순으로 `topCount` 개. 나머지 앱의 일은 재료에 싣지 않는다.
         let apps = Array(everyApp.sorted { metrics.count(.stats, project: $0) > metrics.count(.stats, project: $1) }
-            .prefix(Self.topCount))
+            .prefix(Self.reportCount))
         let top = Set(apps)
         let now = Date()
         let since = now.addingTimeInterval(-hours * 3600)
@@ -58,7 +66,7 @@ enum DailyReport {
         }
 
         var out = ["# 부서별 보고 재료 · \(stamp.string(from: now)) · 새로 들어온 것은 지난 \(Int(hours))시간",
-                   "보고하는 앱(한 달 사용 상위 \(Self.topCount)개): "
+                   "보고하는 앱(한 달 사용 상위 \(Self.reportCount)개): "
                        + apps.map { "\(name($0)) \(metrics.count(.stats, project: $0))명" }.joined(separator: " · ")]
 
         for group in FeedbackStore.ProjectSection.Group.allCases {
