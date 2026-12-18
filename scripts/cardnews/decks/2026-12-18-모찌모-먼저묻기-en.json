@@ -1,0 +1,52 @@
+{
+ "name": "Mochimo",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/모찌모-1024.png",
+ "accent": "C98A4B",
+ "accent2": "8FBF8A",
+ "kicker": "Did you know? · Mochimo",
+ "cover": "What if your\njournal asked\nfirst?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/모찌모/docs/screenshots/raw/en-US/01-home.png",
+ "coverTop": 0.12,
+ "coverCallout": { "symbol": "bubble.left.fill", "text": "How is it now?", "x": 0.66, "y": 0.62 },
+ "features": [
+  {
+   "label": "The blank page",
+   "headline": "A blank page\nis hard on a bad day",
+   "text": "You know you should write something.\nYou just don't know where to start.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/모찌모/docs/screenshots/raw/en-US/02-conversation.png",
+   "top": 0.08,
+   "callout": { "symbol": "square.and.pencil", "text": "Where do I start?", "x": 0.6, "y": 0.8 }
+  },
+  {
+   "label": "It speaks first",
+   "headline": "Your friend\nremembers yesterday",
+   "text": "It brings up what you wrote last time\nand asks how things went since.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/모찌모/docs/screenshots/raw/en-US/01-home.png",
+   "top": 0.36,
+   "callout": { "symbol": "clock.arrow.circlepath", "text": "Yesterday you wrote…", "x": 0.62, "y": 0.14 }
+  },
+  {
+   "label": "No scolding",
+   "headline": "Missed it?\nJust tap a reply",
+   "text": "I forgot. I keep putting it off. Maybe later.\nIt asks what got in the way, not what you did wrong.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/모찌모/docs/screenshots/raw/en-US/01-home.png",
+   "top": 0.5,
+   "callout": { "symbol": "hand.tap.fill", "text": "Tap to reply", "x": 0.68, "y": 0.2 }
+  },
+  {
+   "label": "Your week in mochi",
+   "headline": "Every day\nstays on the path",
+   "text": "Green for days you made it, gold for days\nyou checked in. Missed days stay too.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/모찌모/docs/screenshots/raw/en-US/03-path.png",
+   "top": 0.08,
+   "callout": { "symbol": "calendar", "text": "This week", "x": 0.66, "y": 0.12 }
+  }
+ ],
+ "outro": "Rough day?\nThat's okay.\nTalk it over.",
+ "points": [
+  "Free with up to three goals",
+  "No ads, no sign-up",
+  "Entries stay on your device and iCloud"
+ ],
+ "search": "Search “Mochimo” on the App Store"
+}
