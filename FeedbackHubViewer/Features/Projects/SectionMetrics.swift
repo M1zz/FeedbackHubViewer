@@ -474,7 +474,10 @@ struct SectionMetrics {
             guard DesignDocsStore.isSupported, design.workspace != nil, count > 0 else { return blueprint }
             return "\(blueprint) · 문서 \(count)장"
         case .marketing:
-            return count > 0 ? "자료 \(count)개" : "자료 없음"
+            // 관리할 것은 전체 수가 아니라 아직 안 올린 것이다.
+            let ready = MarketingStore.shared.items(for: project).filter { $0.stage == .ready }.count
+            guard count > 0 else { return "자료 없음" }
+            return ready > 0 ? "올릴 것 \(ready) · 전체 \(count)" : "자료 \(count)개"
         case .promoCalendar:
             guard keywords.promoCalendar != nil else { return "일정 없음" }
             return count > 0 ? "곧 \(count)개" : "곧 없음"

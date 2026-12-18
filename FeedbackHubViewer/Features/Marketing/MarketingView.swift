@@ -4,6 +4,9 @@
 //
 //  마케팅 칸 — 만들어 둔 자료(카드뉴스 · 영상 · 글)의 목록. 누르면 그 내용을 본다.
 //
+//  자료가 수백 개라 한 줄로 늘어놓으면 관리가 안 된다. 맨 위에서 **어느 단계의 것**을 볼지 고르고
+//  (기본은 올릴 것 — 다 만들어 두고 아직 안 올린 것), 채널로 한 번 더 좁힌다.
+//
 
 import SwiftUI
 
@@ -16,16 +19,52 @@ struct MarketingView: View {
     let project: String?
 
     @State private var adding: MarketingItem?
+    @AppStorage("marketing.shelf") private var shelf = Shelf.ready
+    /// nil == 모든 채널.
+    @State private var channel: String?
+
+    /// 단계로 나눈 선반. 관리할 때 묻는 것은 "무엇을 올려야 하나" 라 올릴 것이 먼저다.
+    enum Shelf: String, CaseIterable, Identifiable {
+        case ready = "올릴 것"
+        case making = "만드는 중"
+        case posted = "올라감"
+        case all = "전체"
+        var id: String { rawValue }
+        func holds(_ item: MarketingItem) -> Bool {
+            switch self {
+            case .ready: item.stage == .ready
+            case .making: item.stage == .planned || item.stage == .preparing
+            case .posted: item.stage == .posted
+            case .all: true
+            }
+        }
+    }
 
     var body: some View {
-        let items = marketing.items(for: project)
+        let everything = marketing.items(for: project)
+        let shelved = everything.filter(shelf.holds)
+        // 이 선반에 있는 채널만, 많은 것부터.
+        let channels = Dictionary(grouping: shelved, by: \.channel).map { ($0.key, $0.value.count) }
+            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
+        let picked = channel.flatMap { name in channels.contains { $0.0 == name } ? name : nil }
+        let items = picked.map { name in shelved.filter { $0.channel == name } } ?? shelved
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text("자료 \(items.count)개")
+                    Text("\(shelf.rawValue) \(items.count)개")
                         .font(.title2.weight(.bold))
                     Spacer()
+                    Menu {
+                        Button("모든 채널 \(shelved.count)") { channel = nil }
+                        ForEach(channels, id: \.0) { name, count in
+                            Button("\(name) \(count)") { channel = name }
+                        }
+                    } label: {
+                        Label(picked ?? "모든 채널", systemImage: "line.3.horizontal.decrease.circle")
+                    }
+                    .font(.body)
+                    .fixedSize()
                     if let project {
                         Button {
                             adding = MarketingItem(project: project, kind: .cardNews,
@@ -36,8 +75,15 @@ struct MarketingView: View {
                         .font(.body)
                     }
                 }
+                Picker("단계", selection: $shelf) {
+                    ForEach(Shelf.allCases) { shelf in
+                        Text("\(shelf.rawValue) \(everything.filter(shelf.holds).count)").tag(shelf)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
                 if items.isEmpty {
-                    Text("아직 자료가 없어요.")
+                    Text(everything.isEmpty ? "아직 자료가 없어요." : "여기에는 없어요.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 } else if project == nil {
@@ -72,8 +118,8 @@ struct MarketingView: View {
                 .environmentObject(store)
                 .environmentObject(keywords)
         }
-        .task(id: Set(items.map(\.project))) {
-            await StoreIcons.shared.resolve(items.map(\.project), keywords: keywords)
+        .task(id: Set(everything.map(\.project))) {
+            await StoreIcons.shared.resolve(everything.map(\.project), keywords: keywords)
         }
     }
 

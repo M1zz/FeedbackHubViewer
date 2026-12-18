@@ -131,7 +131,14 @@ final class FeedbackStore: ObservableObject {
         }
         var isHost: Bool { host == self }
         /// 기능 목록에 서는 이름. 릴리즈 칸은 진단과 묶여 "사용자가 겪는 것" 으로 선다 — 탭 이름은 그대로 릴리즈 · 진단.
-        var listTitle: String { self == .release ? AppQuality.Side.felt.rawValue : rawValue }
+        /// 마케팅 칸은 부서 이름(마케팅팀)과 같은 말이라 무엇이 든 칸인지 안 읽혔다 — "마케팅 콘텐츠" 로 선다.
+        var listTitle: String {
+            switch self {
+            case .release: AppQuality.Side.felt.rawValue
+            case .marketing: "마케팅 콘텐츠"
+            default: rawValue
+            }
+        }
         /// 한 칸에 사는 탭들 — 집 칸이 먼저.
         var members: [ProjectSection] {
             let host = host
