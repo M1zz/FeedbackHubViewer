@@ -667,7 +667,7 @@ struct SectionMetrics {
         case .acquisitionMap:
             return "앱마다 사람이 들어오는 길과 다시 부르는 장치 · 이어짐 · 고칠 것 · 만들 것"
         case .makerTopics:
-            return "커밋 기록에서 캔 글감 · 강 · 중 · 약"
+            return "커밋 기록에서 캔 글감 · 강 · 중 · 약, 이미 쓴 글은 '쓴 글' 에서 읽기"
         case .searchTraffic:
             return "구글 검색 → 내 사이트 → App Store → 다운로드 · 답변 페이지 주제마다"
         case .storeAnalytics:

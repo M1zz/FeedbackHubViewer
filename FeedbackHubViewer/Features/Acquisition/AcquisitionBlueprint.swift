@@ -63,9 +63,61 @@ struct AcquisitionBlueprintView: View {
     }
 }
 
+/// 마케팅팀 "만들 글" 칸 — 글감 목록과, 이미 쓴 글의 본문(초안 폴더의 읽기 페이지).
+/// 쓴 글은 공개 레포에 넣지 않으므로 앱에 묶지 않고 이 Mac 의 초안 폴더를 바로 연다(`maker-notes/read.py` 가 그린다).
+struct MakerWritingView: View {
+    private enum Tab: String, CaseIterable { case topics = "만들 글", written = "쓴 글" }
+    @State private var tab = Tab.topics
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("보기", selection: $tab) {
+                ForEach(Tab.allCases, id: \.self) { Text($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: 260)
+            .padding(.vertical, 8)
+            switch tab {
+            case .topics:
+                AcquisitionBlueprintView(resource: "maker-topics", missing: "scripts/maker-topics-board.py 로 그립니다", project: nil)
+            case .written:
+                written
+            }
+        }
+    }
+
+    @ViewBuilder private var written: some View {
+        #if os(macOS)
+        if let root = Self.draftsFolder, FileManager.default.fileExists(atPath: root.appendingPathComponent("_read/index.html").path) {
+            AcquisitionBlueprintWeb(file: root.appendingPathComponent("_read/index.html"), project: nil, readAccess: root)
+                .id(root)
+                .ignoresSafeArea(edges: .bottom)
+        } else {
+            ContentUnavailableView("쓴 글 페이지가 없습니다", systemImage: "doc.text",
+                                   description: Text("maker-notes 폴더에서 python3 read.py 로 그립니다"))
+        }
+        #else
+        ContentUnavailableView("맥에서만 볼 수 있어요", systemImage: "desktopcomputer",
+                               description: Text("초안은 그 Mac 의 폴더에만 있습니다"))
+        #endif
+    }
+
+    #if os(macOS)
+    /// 샌드박스 안에서도 진짜 홈을 쓴다 — 권한은 entitlements 의 home-relative-path 예외.
+    static var draftsFolder: URL? {
+        guard let pw = getpwuid(getuid()) else { return nil }
+        let home = URL(fileURLWithPath: String(cString: pw.pointee.pw_dir))
+        return home.appendingPathComponent("Documents/workspace/개발중/maker-notes", isDirectory: true)
+    }
+    #endif
+}
+
 private struct AcquisitionBlueprintWeb {
     let file: URL
     let project: String?
+    /// 페이지가 읽어도 되는 폴더. 비우면 그 파일이 있는 폴더.
+    var readAccess: URL? = nil
 
     /// 그림 안의 링크(소개 페이지 · App Store)는 브라우저로 내보낸다.
     final class Coordinator: NSObject, WKNavigationDelegate {
@@ -87,7 +139,7 @@ private struct AcquisitionBlueprintWeb {
         // 그림은 주소 끝의 번들 ID 를 읽어 그 앱을 먼저 고른다.
         var parts = URLComponents(url: file, resolvingAgainstBaseURL: false)
         parts?.fragment = project
-        web.loadFileURL(parts?.url ?? file, allowingReadAccessTo: file.deletingLastPathComponent())
+        web.loadFileURL(parts?.url ?? file, allowingReadAccessTo: readAccess ?? file.deletingLastPathComponent())
         return web
     }
 }
