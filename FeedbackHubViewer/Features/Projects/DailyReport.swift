@@ -6,6 +6,7 @@
 //
 //  허브를 한 회사로 보고 사이드바의 부서(`ProjectSection.Group`)마다 한 장씩 적는다. 부서가 가진 칸마다
 //  사이드바와 같은 셈(`SectionMetrics`)으로 **손볼 것이 선 앱만** 한 줄씩 — 아무 일 없는 앱은 적지 않는다.
+//  앱은 한 달 사용 상위 `topCount` 개만 다룬다.
 //  거기에 지난 창(기본 24시간) 동안 새로 들어온 것 — 피드백 · 리뷰 · 결제 · 소식 — 을 원문으로 붙인다.
 //
 //  이것은 보고서가 아니라 재료다. 보고서는 이 재료를 읽은 Claude 가 쓴다 — 숫자를 옮겨 적지 않고,
@@ -19,6 +20,9 @@ enum DailyReport {
 
     static var isRequested: Bool { CommandLine.arguments.contains("--dump-report") }
 
+    /// 보고하는 앱 수. 사용자가 정했다(2026-12-18 "보고서는 상위 앱 7개만") — 47개를 다 다루면 읽을 것만 는다.
+    static let topCount = 7
+
     /// 새로 들어온 것을 보는 창. 하루 걸렀으면 `--report-hours 48`.
     private static var hours: Double {
         let args = CommandLine.arguments
@@ -31,14 +35,18 @@ enum DailyReport {
                     design: DesignDocsStore, charts: ChartStore, news: NewsStore) async {
         await store.awaitStartup()
         await keywords.awaitRestore()
-        let apps = SectionMetrics.keywordProjects(store)
+        let everyApp = SectionMetrics.keywordProjects(store)
         await purchases.loadSales()
-        await purchases.loadReviews(bundleIDs: apps)
+        await purchases.loadReviews(bundleIDs: everyApp)
         await purchases.loadReceipts()
         news.collect()
 
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases,
                                      design: design, charts: charts, news: news)
+        // 보고는 많이 쓰는 앱만 — 한 달 사용이 많은 순으로 `topCount` 개. 나머지 앱의 일은 재료에 싣지 않는다.
+        let apps = Array(everyApp.sorted { metrics.count(.stats, project: $0) > metrics.count(.stats, project: $1) }
+            .prefix(Self.topCount))
+        let top = Set(apps)
         let now = Date()
         let since = now.addingTimeInterval(-hours * 3600)
         let stamp = DateFormatter()
@@ -49,7 +57,9 @@ enum DailyReport {
             (text ?? "").replacingOccurrences(of: "\n", with: " ").prefix(300).description
         }
 
-        var out = ["# 부서별 보고 재료 · \(stamp.string(from: now)) · 새로 들어온 것은 지난 \(Int(hours))시간"]
+        var out = ["# 부서별 보고 재료 · \(stamp.string(from: now)) · 새로 들어온 것은 지난 \(Int(hours))시간",
+                   "보고하는 앱(한 달 사용 상위 \(Self.topCount)개): "
+                       + apps.map { "\(name($0)) \(metrics.count(.stats, project: $0))명" }.joined(separator: " · ")]
 
         for group in FeedbackStore.ProjectSection.Group.allCases {
             out.append("\n## \(group.rawValue)")
@@ -80,7 +90,7 @@ enum DailyReport {
             case .planning:
                 out.append("\n### 홈에 표시가 선 앱 (무거운 것부터)")
                 for row in AppGridHome.rows(store: store, metrics: metrics, keywords: keywords, purchases: purchases)
-                where !row.issues.isEmpty {
+                where top.contains(row.project) && !row.issues.isEmpty {
                     let signals = row.issues.map { "\($0.kind.label) \($0.count)" }.joined(separator: " · ")
                     // 급감 · 급증은 표시만으로는 얼마나인지 모른다 — 견준 두 창의 수를 같이.
                     var trend: [String] = []
@@ -90,12 +100,12 @@ enum DailyReport {
                     out.append("- \(row.name)\(row.isCritical ? " [급함]" : ""): \(signals) | \(trend.joined(separator: " · "))")
                 }
                 out.append("\n### 새 소식")
-                for item in news.items.filter({ $0.foundAt >= since }).sorted(by: { $0.foundAt > $1.foundAt }) {
+                for item in news.items.filter({ $0.foundAt >= since && top.contains($0.project) }).sorted(by: { $0.foundAt > $1.foundAt }) {
                     out.append("- \(name(item.project)): \(item.title) — \(quote(item.body))")
                 }
             case .cx:
                 out.append("\n### 새 피드백")
-                for feedback in store.allFeedback.filter({ ($0.createdAt ?? .distantPast) >= since }) {
+                for feedback in store.allFeedback.filter({ ($0.createdAt ?? .distantPast) >= since && top.contains($0.projectKey) }) {
                     let rating = feedback.rating.map { " ★\($0)" } ?? ""
                     let kind = feedback.typeLabel.map { " [\($0)]" } ?? ""
                     out.append("- \(name(feedback.projectKey))\(kind)\(rating) v\(feedback.appVersion ?? "?"): \(quote(feedback.text))")
@@ -111,7 +121,7 @@ enum DailyReport {
                 out.append("\n### 새 결제 · 환불")
                 if let problem = purchases.receiptsProblem { out.append("- 결제 기록을 못 읽음: \(problem)") }
                 let fresh = purchases.receipts.values.flatMap { $0 }
-                    .filter { $0.occurredAt >= since && !$0.isSandbox }
+                    .filter { $0.occurredAt >= since && !$0.isSandbox && top.contains($0.bundleID) }
                     .sorted { $0.occurredAt > $1.occurredAt }
                 for receipt in fresh {
                     let what = receipt.isRefund ? "환불" : (receipt.isPaid ? "결제" : "코드 사용")
