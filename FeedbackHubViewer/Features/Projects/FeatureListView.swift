@@ -169,7 +169,7 @@ private struct HomeRow: View {
                     .font(.body)
                     .fontWeight(isSelected ? .semibold : .regular)
                 Text(todo > 0 ? "할 일 \(AppFormat.count(todo))" : "할 일 없음")
-                    .font(.hubCaption.monospacedDigit().weight(todo > 0 ? .semibold : .regular))
+                    .font(todo > 0 ? .callout.monospacedDigit().weight(.bold) : .hubCaption)
                     .foregroundStyle(todo > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
             }
             Spacer(minLength: 4)
@@ -198,10 +198,11 @@ struct FeatureRow: View {
                 Text(section.listTitle)
                     .font(.body)
                     .fontWeight(isSelected ? .semibold : .regular)
+                // 나에게 할 일을 말하는 줄이라 이름만큼 크고 굵게, 강조색으로 — 작게 흐리면 지나친다.
                 if let detail {
                     Text(detail)
-                        .font(.hubCaption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .font(.callout.monospacedDigit().weight(.bold))
+                        .foregroundStyle(.tint)
                         .lineLimit(2)
                 }
             }
