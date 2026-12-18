@@ -6876,5 +6876,65 @@
   "stage": "posted",
   "body": "",
   "bodyEn": "What if your journal asked first?\n\nA blank page is hard on a bad day. In Mochimo, a squishy mochi friend brings up what you wrote last time and asks how it went. Tap a reply. Missed days stay on your path, no scolding.\n\nFree with up to three goals."
+ },
+ {
+  "id": "1a3c6e4c-c975-53d1-ab36-dea7540485e2",
+  "project": "com.Ysoup.restaurantmap",
+  "kind": "post",
+  "channel": "Facebook 그룹 (Hà Nội ăn gì · Sài Gòn ăn gì 류)",
+  "title": "베트남: 맛집 그룹에 'quán ngon 어떻게 저장해요?' 질문 글",
+  "angle": "도시별 맛집 리뷰 그룹(가입 뒤 고정글로 실제 이름 · 규칙 확인). 이런 그룹은 보통 관리자 승인 뒤 게시되고 광고 글은 지운다 — 링크 없이 질문 글로, 앱은 끝 한 줄. 링크를 묻는 댓글에만 https://m1zz.github.io/RestaurantMap/vi/?ct=fb-insaeng-vn 로 답한다. 근거: 베트남은 11월 첫 다운로드 67(대부분 스토어 둘러보기), 12월 0. 검색 노출 941회에 검색 다운로드 0.",
+  "plannedAt": null,
+  "stage": "ready",
+  "body": "Mọi người lưu lại quán ngon bằng cách nào ạ?\n\nMình hay ăn xong thấy ngon, tự nhủ lần sau quay lại, rồi vài tháng sau quên mất tên quán, chỉ nhớ đại khái là \"cái quán bún gần chợ\". Lưu trên Google Maps thì được, nhưng mỗi quán chỉ có một ghi chú, ăn lần thứ ba thứ tư là không nhớ nổi lần nào ngon hơn.\n\nMọi người có mẹo gì không? Ghi vào Notes, chụp ảnh lưu album riêng, hay có nhóm bạn chung một danh sách?\n\nNói trước là mình làm ứng dụng, có làm một app ghi lại quán đã ăn trên bản đồ, nên hỏi một phần cũng để học hỏi thêm. Mình không để link ở đây, ai cần thì hỏi nhé.",
+  "bodyEn": "How do you all keep track of good places to eat?\n\nI often finish a great meal, tell myself I'll come back, and a few months later all I remember is 'that noodle place near the market'. Google Maps lists work, but one note per place means by the third or fourth visit I can't tell which time was better.\n\nAny tips? Notes app, a photo album, a shared list with friends?\n\nFull disclosure: I make apps, including one that logs restaurants you've eaten at on a map, so this is partly to learn. No link here, just ask if you want it."
+ },
+ {
+  "id": "8dc93c73-6a4a-50fc-9405-fbe235495408",
+  "project": "com.Ysoup.restaurantmap",
+  "kind": "post",
+  "channel": "Voz.vn · Phần mềm & Games",
+  "title": "베트남: Voz 에 만든 사람 이야기로 의견 구하기",
+  "angle": "Voz 규칙: 광고성 · 가치 없는 글 금지, 같은 글은 24시간에 1번 이하, 서명란 링크 금지. 그래서 '써 보고 아쉬운 점을 말해 달라' 는 의견 구하기 글로, 무료 범위를 숨기지 않는다. 링크는 본문에 한 번만, 댓글로 다시 뿌리지 않는다. 링크: https://m1zz.github.io/RestaurantMap/vi/?ct=voz-insaeng-vn",
+  "plannedAt": null,
+  "stage": "ready",
+  "body": "[iOS] Mình làm app ghi lại quán đã ăn trên bản đồ, xin các bác góp ý\n\nChào các bác. Mình là dev người Hàn, làm một app nhỏ tên Insaeng để ghi lại quán đã ăn. Ý tưởng đơn giản: mỗi quán là một con dấu trên bản đồ, mỗi lần ghé thì ghi ngày, số sao, món đã gọi, ảnh và ghi chú. Đến cùng một quán bốn lần thì app tính là khách quen.\n\nKhông cần đăng ký, không quảng cáo, dữ liệu nằm trên máy. Miễn phí tới 30 quán, hơn thì cần bản Plus. Có tiếng Việt.\n\nMình muốn hỏi: với người Việt, cách chấm điểm theo nguyên liệu, kỹ thuật, độ hài hòa có hợp không, hay các bác chỉ cần ngon / không ngon? Phần nào khó hiểu hay dịch chưa tự nhiên thì nói thẳng giúp mình.\n\nhttps://m1zz.github.io/RestaurantMap/vi/?ct=voz-insaeng-vn",
+  "bodyEn": "[iOS] I made an app to log restaurants on a map, feedback welcome\n\nHi all. I'm a Korean developer and made a small app called Insaeng. Each restaurant is a stamp on a map; each visit gets a date, star rating, dishes, photos and notes. Go four times and the app counts you as a regular.\n\nNo sign-up, no ads, data stays on device. Free up to 30 restaurants, Plus for more. Vietnamese is supported.\n\nQuestion: does rating by ingredients, technique and harmony make sense here, or do you just want tasty / not tasty? If anything reads oddly in Vietnamese, please tell me straight.\n\n(link)"
+ },
+ {
+  "id": "510832b0-f1d2-5193-9bd6-f7890b09225e",
+  "project": "com.leeo.ReboundJournal",
+  "kind": "post",
+  "channel": "Spiderum",
+  "title": "베트남: Spiderum 에 '하루 한 줄 감정 일기' 글",
+  "angle": "긴 글 · 에세이 커뮤니티. 광고 글은 내려간다고 알려져 있어(올리기 전 규칙 확인) 글 자체가 쓸모 있게 — 사용법 글(howto/vi/how-to-start-a-mood-journal) 내용을 에세이로, 앱은 끝에 한 문단. 효능 · 건강 주장 금지. 링크: https://m1zz.github.io/Rebound-Journal/vi/?ct=spiderum-mochimo-vn",
+  "plannedAt": null,
+  "stage": "ready",
+  "body": "Nhật ký cảm xúc: mỗi ngày chỉ một dòng\n\nMình từng mua sổ đẹp để viết nhật ký, được đúng năm ngày. Lý do đơn giản: ngày mệt nhất lại là ngày cần viết nhất, mà đó cũng là ngày không còn sức viết dài.\n\nNên mình đổi cách. Mỗi tối chỉ một dòng: chấm tâm trạng từ 1 đến 5, gọi tên cảm xúc bằng một từ, rồi ghi một câu chuyện đã xảy ra. Ví dụ: 2 · hụt hẫng · bạn hủy hẹn phút chót.\n\nĐiều khó nhất là gọi đúng tên. \"Tệ\" có khi là kiệt sức, có khi là hụt hẫng, và hai thứ đó cần cách xử lý khác nhau. Cuối tuần đọc lại, mình thấy những ngày thấp thường rơi vào hôm ngủ ít. Không phải phát hiện lớn, nhưng là của riêng mình.\n\nNếu bỏ một ngày thì cứ bỏ, đừng viết bù. Quay lại quan trọng hơn chuỗi ngày liên tục.\n\nMình là dev và có làm một app nhật ký tên Mochimo, nơi một bé mochi hỏi bạn trước thay cho trang giấy trắng. Ai muốn thử thì link ở đây, còn không thì một cuốn sổ cũng đủ.",
+  "bodyEn": "A mood journal, one line a day\n\nI once bought a nice notebook for journaling and lasted five days. The hardest days are the ones you most need to write, and also the ones you have no energy for.\n\nSo I changed it to one line each evening: mood 1 to 5, one word for the feeling, one line about what happened.\n\nThe hard part is naming it. 'Bad' can be drained or let down, and those need different things. Looking back on weekends, my low days often followed short sleep. Not a big discovery, but mine.\n\nMiss a day? Skip it, don't backfill.\n\nI'm a developer and made a journal app, Mochimo, where a mochi friend asks first instead of a blank page. Link if you want it; a notebook works just as well."
+ },
+ {
+  "id": "f936cc13-2f26-51cb-bebf-bc2eeb3af5a8",
+  "project": "com.Ysoup.restaurantmap",
+  "kind": "post",
+  "channel": "r/spain",
+  "title": "스페인: r/spain 에 '다시 갈 바 · 식당을 어떻게 기억하나' 질문",
+  "angle": "r/spain 규칙은 이 환경에서 열리지 않아 확인 못 함 — 올리기 전 사이드바를 볼 것. 레딧 나라 서브는 대개 자기 홍보를 지우므로 링크 없이 질문 글, 스페인어(영어도 받는 곳이면 영어 병기 없이 스페인어만). 앱 언급은 끝 한 줄, 링크는 요청 시 https://m1zz.github.io/RestaurantMap/es/?ct=reddit-insaeng-es . 근거: 스페인은 12-13 Plus 평생 결제 1건, 11월 첫 다운로드 16.",
+  "plannedAt": null,
+  "stage": "ready",
+  "body": "¿Cómo os apuntáis los bares y restaurantes a los que queréis volver?\n\nMe pasa constantemente: como de maravilla en algún sitio, pienso \"aquí repito\" y a los tres meses solo me acuerdo de \"el de las croquetas cerca de la plaza\". Las listas de Google Maps ayudan, pero con una sola nota por sitio no sé qué pedí la última vez ni si fue mejor o peor que la anterior.\n\n¿Qué hacéis vosotros? ¿Notas del móvil, fotos, una lista compartida con los amigos, memoria y ya?\n\nAviso: soy desarrollador y he hecho una app para apuntar restaurantes en un mapa, así que pregunto en parte para aprender. No pongo enlace; si a alguien le interesa, que me lo pida.",
+  "bodyEn": "How do you keep track of bars and restaurants you want to go back to?\n\nI eat somewhere great, think 'I'll be back', and three months later all I remember is 'the croquetas place near the square'. Google Maps lists help, but with one note per place I can't remember what I ordered or whether it was better than last time.\n\nWhat do you do? Phone notes, photos, a shared list, memory?\n\nDisclosure: I'm a developer and made an app for logging restaurants on a map, so I'm partly asking to learn. No link; ask if you want it."
+ },
+ {
+  "id": "a1359315-3303-53af-8cf6-72ddacc74feb",
+  "project": "com.leeo.ReboundJournal",
+  "kind": "post",
+  "channel": "r/es",
+  "title": "스페인어권: r/es 에 '한 줄 감정 일기' 경험 글",
+  "angle": "스페인어 일반 서브. 규칙 확인 못 함 — 올리기 전 사이드바를 볼 것. 경험 나눔 글로, 앱은 끝 한 줄 · 링크는 요청 시 https://m1zz.github.io/Rebound-Journal/es/?ct=reddit-mochimo-es . 효능 · 건강 주장 금지. 사용법 글 howto/es/how-to-start-a-mood-journal 을 근거로.",
+  "plannedAt": null,
+  "stage": "ready",
+  "body": "Llevo un tiempo con un diario emocional de una sola línea al día y me está funcionando mejor que los diarios largos\n\nCada noche apunto tres cosas: el ánimo del 1 al 5, una palabra para la emoción y una línea con lo que pasó. Por ejemplo: 2 · decepcionado · me cancelaron la cena a última hora.\n\nLo que más me ha costado es ponerle nombre. \"Mal\" a veces es agotado y a veces es decepcionado, y no se arreglan igual. Al releer la semana veo que mis días bajos suelen coincidir con dormir poco.\n\nSi me salto un día, no lo relleno; sigo al siguiente.\n\n¿Alguien más lo hace así? ¿Papel, notas del móvil, alguna app?\n\n(Transparencia: soy desarrollador y he hecho una app de diario, Mochimo, en la que un amigo mochi te pregunta primero. Si a alguien le interesa, se la paso.)",
+  "bodyEn": "I've been keeping a one-line-a-day mood journal and it works better than long journals for me\n\nEach night: mood 1 to 5, one feeling word, one line about what happened.\n\nThe hardest part is naming it. 'Bad' is sometimes drained, sometimes let down, and they don't get fixed the same way. Looking back, my low days often follow short sleep.\n\nIf I skip a day, I don't backfill.\n\nAnyone else? Paper, phone notes, an app?\n\n(Disclosure: I'm a developer and made a journal app, Mochimo, where a mochi friend asks first. Happy to share if anyone's interested.)"
  }
 ]

@@ -241,7 +241,8 @@ enum MarketingSeed {
     /// 2026-11-13: 첫 영어판 — 클립키보드 Recent 탭(인스타 릴스 · 스레드 카드 6장 · X 영상).
     /// 2026-11-27d: 다음 할인 · 무료 행사 채널(클립키보드) — r/AppHookup · V2EX · 什么值得买 · GetFree 를 "계획" 으로. 한국 채널은 뒤로.
     /// 2026-12-18b: 모찌모 첫 글(친구가 먼저 묻는 일기) 인스타 · 스레드 · X.
-    static let version = "2026-12-18b"
+    /// 2026-12-18c: 나라별 유입 — 인생 맛집 · 모찌모 베트남(페이스북 맛집 그룹 · Voz · Spiderum) · 스페인(r/spain · r/es) 초안.
+    static let version = "2026-12-18c"
     static let fileName = "marketing-seed"
     /// 처음 시드를 만든 날. 시드에서 온 활동의 만든 시각 · 고친 시각이 이것이다.
     static let firstStamp = ISO8601DateFormatter().date(from: "2026-10-22T00:00:00Z") ?? .distantPast
