@@ -332,6 +332,38 @@ extension FeedbackStore {
         }
     }
 
+    /// 날마다 그날로 끝나는 28일 창의 진짜 사용자 — 8일 넘게 연 설치(`FanReport.regularDays`, 팬 탭의 "진짜 사용자"와 같은 셈).
+    /// 끝난 날로만, 오래된 것부터 `count + 7` 점: 끝이 지금 숫자, 끝에서 8번째가 일주일 전 숫자다.
+    func realUsersLine(for project: String?, count: Int = 30) -> [DayCount] {
+        memoized(\.realUsers, project ?? "*") { computeRealUsersLine(for: project, count: count) }
+    }
+
+    private func computeRealUsersLine(for project: String?, count: Int) -> [DayCount] {
+        let days = days(for: project, audience: .all)
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let window = FanReport.window
+        // 가장 오래된 창의 첫날부터 어제까지 — 날마다 한 번만 꺼내 두고 창을 밀며 센다.
+        let span = count + 7
+        let keys = UsageRollups.windowKeys(days: window + span - 1, endingDaysAgo: 1, calendar: calendar)
+        var seen: [String: Int] = [:]
+        var out: [DayCount] = []
+        for (i, key) in keys.enumerated() {
+            for install in days[key]?.installs ?? [] { seen[install, default: 0] += 1 }
+            if i >= window {
+                for install in days[keys[i - window]]?.installs ?? [] {
+                    seen[install, default: 0] -= 1
+                    if seen[install] == 0 { seen[install] = nil }
+                }
+            }
+            guard i >= window - 1 else { continue }
+            let offset = keys.count - i     // 이 창이 끝나는 날 — 어제가 1
+            guard let end = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            out.append(DayCount(date: end, count: seen.values.filter { $0 >= FanReport.regularDays }.count))
+        }
+        return out
+    }
+
     func days(for project: String?, audience: Audience) -> [String: UsageDayBucket] {
         let days = rollups.days(for: project, excluding: excludedProjects)
         guard let ids = installIDs(for: project, audience: audience) else { return days }

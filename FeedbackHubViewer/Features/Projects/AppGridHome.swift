@@ -804,6 +804,16 @@ struct AppGridHome: View {
                       points: points, span: span)
     }
 
+    /// 진짜 사용자 — 28일 중 8일 넘게 연 기기. 지금 숫자와 일주일 전 숫자, 그리고 날마다 다시 센 선.
+    static func realUsers(_ project: String?, store: FeedbackStore) -> Metric? {
+        let line = store.realUsersLine(for: project)
+        guard let now = line.last, line.count >= 8, line.contains(where: { $0.count > 0 }) else { return nil }
+        return Metric(title: "진짜 사용자", current: now.count, previous: line[line.count - 8].count,
+                      points: line, rolling: Array(line.suffix(30)))
+    }
+
+    static let realUsersTint = Color.pink
+
     /// 다운로드 — 판매 리포트의 첫 다운로드. 리포트가 없거나 이 앱이 스토어와 안 이어졌으면
     /// 허브가 본 신규 설치.
     static func downloads(_ project: String, store: FeedbackStore, keywords: KeywordStore,
@@ -965,6 +975,10 @@ struct AppGridHome: View {
             }
             if let downloads = totalDownloads(rows) {
                 detailButton(.downloads) { figure(downloads, tint: Self.downloadTint) }
+            }
+            if let real = Self.realUsers(nil, store: store) {
+                figure(real, tint: Self.realUsersTint)
+                    .help("지난 28일 중 8일 넘게 연 기기 — 팬 탭의 \"진짜 사용자\". 선은 날마다 그날까지 28일로 다시 센 것")
             }
             let growing = rows.filter { !$0.good.isEmpty }
             detailButton(.good) {
