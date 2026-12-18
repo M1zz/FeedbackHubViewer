@@ -39,6 +39,9 @@ extension SectionMetrics {
         case .reports:
             // 결정할 것은 보고서를 열어 보면 끝이다 — 본 뒤에는 글도 남기지 않는다. 수는 뱃지가 말한다.
             return decisionsBadge() == nil ? nil : Self.latestDaily(keywords).map(\.period)
+        case .coldMail:
+            let ready = count(.coldMail, project: nil)
+            return ready > 0 ? "보낼 것 \(ready)" : nil
         default:
             return nil
         }

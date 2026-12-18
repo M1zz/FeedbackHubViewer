@@ -65,8 +65,11 @@ final class FeedbackStore: ObservableObject {
         /// 부서별 일간 · 주간 보고서 — 결정할 것과 선택지(`TeamReportsView`, `TeamReports`). 모든 앱을 한 화면에.
         case reports = "보고서"
         case acquisitionMap = "유입 설계도"
-        /// 커밋 기록에서 캔 만든 과정 글의 글감(`AcquisitionBlueprintView(resource: "maker-topics")`). 그림은 이 Mac 에서만 그려 묶는다.
+        /// 만든 과정 글 계획 표(`MakerWritingView`) — 글감마다 작성 해야 함 · 작성함 · 배포됨. 이 Mac 의 초안 폴더를 연다.
         case makerTopics = "만들 글"
+        /// 근거 있는 잠재 고객에게 보내는 콜드메일 — 전략 · 받는 사람과 근거 · 초안 · 보냄 · 답장(`ColdMailView`, `ColdMail`).
+        /// 모든 앱을 한 화면에.
+        case coldMail = "콜드메일"
         /// App Store Connect 분석 리포트 — 세션 · 설치와 삭제 · 다운로드 구성 · 스토어 행동 ·
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
@@ -153,7 +156,7 @@ final class FeedbackStore: ObservableObject {
         }
         /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .payments && self != .acquisitionMap && self != .makerTopics && self != .reports }
+        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .payments && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail }
         /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
@@ -162,7 +165,7 @@ final class FeedbackStore: ObservableObject {
             case .crashes, .release, .tended, .qa: .qa
             case .stats, .storeAnalytics: .data
             case .acquisition, .keywords, .charts, .searchTraffic, .beta, .acquisitionMap: .growth
-            case .marketing, .promoCalendar, .makerTopics: .marketing
+            case .marketing, .promoCalendar, .makerTopics, .coldMail: .marketing
             case .competitors: .research
             case .payments, .purchases, .giftCodes: .finance
             case .operations: .operations
@@ -218,6 +221,7 @@ final class FeedbackStore: ObservableObject {
             case .inbox: return "tray.full"
             case .news: return "newspaper"
             case .reports: return "doc.text.below.ecg"
+            case .coldMail: return "envelope.badge"
             case .feedback: return "text.bubble"
             case .stats: return "chart.bar"
             case .release: return "stethoscope"

@@ -64,6 +64,7 @@ struct SectionRefresh {
         case .acquisitionMap: "유입 설계도 다시 읽기"
         case .makerTopics: "만들 글 다시 읽기"
         case .reports: "보고서 다시 읽기"
+        case .coldMail: "콜드메일 다시 읽기"
         case .operations: "운영 새로고침"
         case .beta: "TestFlight 다시 읽기"
         }
@@ -98,8 +99,9 @@ struct SectionRefresh {
         case .fans: "사용 현황 · 피드백"
         case .searchTraffic: "구글 서치 콘솔 · App Store 캠페인"
         case .acquisitionMap: "앱에 묶인 그림(scripts/acquisition-map.py 가 다시 그린 것)"
-        case .makerTopics: "앱에 묶인 그림(scripts/maker-topics-board.py 가 다시 그린 것)"
+        case .makerTopics: "초안 폴더의 read.py 가 쓴 글 목록(iCloud 로 아이폰에도)"
         case .reports: "부서별 보고서 파일(scripts/team-report.py 가 쌓은 것)"
+        case .coldMail: "콜드메일 목록 파일(scripts/cold-mail.py 가 쌓은 것)"
         case .operations: "공지 · 킬스위치(iCloud) · 할인 일정(LeeoKit sale.json)"
         case .beta: "TestFlight 그룹 · 테스터 수 · 최근 빌드 · 피드백(App Store Connect)"
         }
@@ -138,7 +140,7 @@ struct SectionRefresh {
             return !GiftCodePool.shared.working.isEmpty
         case .supporters:
             return connect.isLoadingSales
-        case .promoCalendar, .competitors, .payments, .acquisitionMap, .makerTopics, .reports:
+        case .promoCalendar, .competitors, .payments, .acquisitionMap, .makerTopics, .reports, .coldMail:
             return false
         case .operations:
             return OperationsCenter.shared.isLoading
@@ -237,7 +239,7 @@ struct SectionRefresh {
             await PortfolioStore.shared.load(workspace: design.workspace, force: true)
         case .marketing:
             MarketingStore.shared.pullFromCloud()
-        case .promoCalendar, .competitors, .reports:
+        case .promoCalendar, .competitors, .reports, .coldMail:
             keywords.reloadRepoKeywords()
             keywords.restoreQualityCaches()
         case .supporters:

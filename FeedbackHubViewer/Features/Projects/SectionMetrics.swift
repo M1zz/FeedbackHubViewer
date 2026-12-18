@@ -195,7 +195,7 @@ struct SectionMetrics {
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
             // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
             return nil
-        case .operations, .payments:
+        case .operations, .payments, .coldMail:
             return nil
         case .reports:
             // 부서 보고서의 결정할 것 — 앱으로 가르지 않는다. 보고서 칸을 열면 내려간다.
@@ -270,7 +270,7 @@ struct SectionMetrics {
             let report = store.fanReport(for: project)
             let rank: Int = switch report.verdict { case .yes: 3; case .budding: 2; case .notYet: 1; case .unknown: 0 }
             return then(rank, report.habitual)
-        case .inbox, .news, .stats, .operations, .payments, .searchTraffic, .acquisitionMap, .makerTopics, .reports: return nil
+        case .inbox, .news, .stats, .operations, .payments, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -386,6 +386,8 @@ struct SectionMetrics {
         case .acquisitionMap, .makerTopics: return 0
         // 가장 새 일간 보고서의 결정할 것.
         case .reports: return keywords.teamReports?.reports.first { !$0.isWeekly }?.count ?? 0
+        // 보낼 차례인 초안.
+        case .coldMail: return keywords.coldMail?.contacts.filter { $0.stage == .drafted }.count ?? 0
         case .experience:
             guard let project else {
                 return store.projectCounts.filter { AppExperience.of($0.key) != nil }.count
@@ -507,10 +509,14 @@ struct SectionMetrics {
         case .acquisitionMap:
             return "들어오는 길"
         case .makerTopics:
-            return "글감"
+            guard let notes = keywords.makerNotes else { return "아직 없음" }
+            return "작성함 \(notes.count(.written)) · 해야 함 \(notes.count(.todo))"
         case .reports:
             guard let latest = keywords.teamReports?.reports.first(where: { !$0.isWeekly }) else { return "아직 없음" }
             return "\(latest.period) · 결정 \(latest.count)"
+        case .coldMail:
+            guard let mail = keywords.coldMail else { return "아직 없음" }
+            return "보낼 것 \(count) · 보냄 \(mail.contacts.filter { $0.stage.wasSent }.count)"
         case .searchTraffic:
             return SearchConsoleStore.shared.hasKey ? "검색 클릭 \(count)" : "연결 안 됨"
         }
@@ -667,10 +673,12 @@ struct SectionMetrics {
             return "이 앱 없이는 안 되는 사람이 있나 · 28일 중 쓴 날 · 없으면 안 돼요 · 돌아온 목소리"
         case .reports:
             return "부서마다 결정할 것과 선택지 · 일간은 어제, 주간은 지난 7일"
+        case .coldMail:
+            return "근거 있는 잠재 고객에게만 · 왜 그 사람인지 · 초안 → 보냄 → 답장"
         case .acquisitionMap:
             return "앱마다 사람이 들어오는 길과 다시 부르는 장치 · 이어짐 · 고칠 것 · 만들 것"
         case .makerTopics:
-            return "커밋 기록에서 캔 글감 · 강 · 중 · 약, 이미 쓴 글은 '쓴 글' 에서 읽기"
+            return "만든 과정 글 계획 · 작성 해야 함 · 작성함 · 배포됨 · 누르면 본문"
         case .searchTraffic:
             return "구글 검색 → 내 사이트 → App Store → 다운로드 · 답변 페이지 주제마다"
         case .storeAnalytics:

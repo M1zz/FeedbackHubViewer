@@ -372,9 +372,11 @@ struct ProjectSectionView: View {
         case .acquisitionMap:
             AcquisitionBlueprintView(project: project)
         case .makerTopics:
-            MakerWritingView()
+            MakerNotesView()
         case .reports:
             TeamReportsView()
+        case .coldMail:
+            ColdMailView()
         case .crashes:
             CrashListView(project: project)
         case .tended:
