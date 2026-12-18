@@ -24,3 +24,6 @@ Packages/
 # Python
 __pycache__/
 *.pyc
+
+# 만들 글 목록 — 아직 밖에 내지 않은 이야기가 들어 있다 (scripts/maker-topics-board.py 로 그린다)
+FeedbackHubViewer/Blueprints/maker-topics.html
