@@ -38,7 +38,7 @@ footer{background:var(--sea);font-size:14px}footer p{max-width:60em}a{color:inhe
 <section id="map"><div class="scroll" id="draw" tabindex="0" aria-label="유입 지도"></div>
 <div class="key" id="key"></div><p id="fact"></p></section>
 <section><h2>만들 것</h2><p class="sub">적게 고치고 많이 채우는 것부터입니다. 펼치면 앱마다 무엇을 만들지 나옵니다.</p><ol id="todo"></ol></section>
-<section><h2>앱마다 어느 길이 비어 있나</h2><p class="sub">만들 것이 많은 앱부터입니다. 이름을 누르면 위 지도가 그 앱으로 바뀝니다.</p><div class="scroll" tabindex="0" aria-label="앱별 길 표"><table id="grid"></table></div></section>
+<section><h2>앱마다 어느 길이 비어 있나</h2><p class="sub">만들 것이 많은 앱부터입니다. 이름을 누르면 위 지도가 그 앱으로 바뀝니다.</p><p class="sub"><span class="m ok"></span> <b>이어짐</b>: 이미 있고 앱까지 닿는 길 &nbsp; <span class="m weak"></span> <b>고칠 것</b>: 있지만 반만 되는 길 (주소 없는 글, 세지 못하는 추천 등) &nbsp; <span class="m make"></span> <b>만들 것</b>: 아직 없는 길 &nbsp; <span class="m skip"></span> <b>필요 없음</b>: 이 앱에는 만들지 않기로 한 길</p><div class="scroll" tabindex="0" aria-label="앱별 길 표"><table id="grid"></table></div></section>
 <footer><p id="src"></p></footer>
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
