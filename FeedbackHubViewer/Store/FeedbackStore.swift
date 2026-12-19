@@ -88,6 +88,8 @@ final class FeedbackStore: ObservableObject {
         /// 들어온 결제 · 환불 전부를 날짜 순으로(`PurchaseHistoryBoard`) — 맥 홈 · 아이폰 탭의 '결제' 와 같은 것.
         /// 소식처럼 처음부터 모든 앱을 한 화면에 둔다.
         case payments = "결제"
+        /// 지금 몇 명이 구독 중인가 — 모든 앱 한 화면(`SubscribersView`).
+        case subscribers = "구독자"
         /// App Store Connect에 걸린 상품과 판매 — 키워드처럼 허브 밖을 읽는다
         /// (`AppStoreConnectStore`).
         case purchases = "앱 내 구입"
@@ -153,7 +155,7 @@ final class FeedbackStore: ObservableObject {
         }
         /// 소식처럼 처음부터 모든 앱을 한 목록에 보여 주는 칸은 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail }
+        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .subscribers && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail }
         /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
@@ -164,7 +166,7 @@ final class FeedbackStore: ObservableObject {
             case .acquisition, .keywords, .charts, .searchTraffic, .beta, .acquisitionMap: .growth
             case .marketing, .promoCalendar, .makerTopics, .coldMail: .marketing
             case .competitors: .research
-            case .payments, .purchases, .giftCodes: .finance
+            case .payments, .subscribers, .purchases, .giftCodes: .finance
             case .operations: .operations
             case .design, .experience: .design
             }
@@ -233,6 +235,7 @@ final class FeedbackStore: ObservableObject {
             case .keywords: return "magnifyingglass"
             case .charts: return "list.number"
             case .payments: return "creditcard"
+            case .subscribers: return "person.3"
             case .purchases: return "bag"
             case .giftCodes: return "gift"
             case .reviews: return "star.bubble"

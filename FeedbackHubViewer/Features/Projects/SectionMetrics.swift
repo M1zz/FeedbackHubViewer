@@ -196,7 +196,7 @@ struct SectionMetrics {
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
             // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
             return nil
-        case .operations, .payments, .coldMail:
+        case .operations, .payments, .subscribers, .coldMail:
             return nil
         case .reports:
             // 부서 보고서의 결정할 것 — 앱으로 가르지 않는다. 보고서 칸을 열면 내려간다.
@@ -272,7 +272,7 @@ struct SectionMetrics {
             let report = store.fanReport(for: project)
             let rank: Int = switch report.verdict { case .yes: 3; case .budding: 2; case .notYet: 1; case .unknown: 0 }
             return then(rank, report.habitual)
-        case .news, .stats, .operations, .payments, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail: return nil
+        case .news, .stats, .operations, .payments, .subscribers, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -329,6 +329,8 @@ struct SectionMetrics {
                 .filter { project == nil || $0.bundleID.caseInsensitiveCompare(project!) == .orderedSame }
                 .reduce(0) { $0 + $1.testers }
         // 최근 7일에 들어온 결제(환불은 뺀다).
+        case .subscribers:
+            return purchases.activeSubscriptions?.byApp.values.reduce(0) { $0 + $1.total } ?? 0
         case .payments:
             let since = Date().addingTimeInterval(-7 * 86_400)
             return purchases.receipts.filter { (project == nil || $0.key == project) && !store.isExcluded($0.key) }
@@ -418,6 +420,8 @@ struct SectionMetrics {
             return count > 0 ? "\(AppFormat.count(count))건" : "아직 없음"
         case .operations:
             return count > 0 ? "보이는 공지 \(count)개" : "보이는 공지 없음"
+        case .subscribers:
+            return purchases.activeSubscriptions == nil ? "모든 앱" : "\(count)명"
         case .payments:
             return count > 0 ? "최근 7일 \(count)건" : "최근 7일 없음"
         case .beta:
@@ -668,6 +672,8 @@ struct SectionMetrics {
             return "경쟁 앱이 2주 동안 바꾼 것 · 업데이트 · 가격 · 평점 · 설명"
         case .beta:
             return BetaProgramStore.shared.diagnosis().headline
+        case .subscribers:
+            return "지금 구독 중인 사람 · 정가 · 체험 · 할인 · 앱마다"
         case .payments:
             return "모든 앱의 결제 · 환불을 날짜 순으로"
         case .operations:

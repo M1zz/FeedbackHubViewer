@@ -386,6 +386,8 @@ struct ProjectSectionView: View {
             ChartRanksView(project: project)
         case .payments:
             ScrollView { PurchaseHistoryBoard().padding(20) }
+        case .subscribers:
+            SubscribersView()
         case .purchases:
             InAppPurchasesView(project: project)
         case .giftCodes:

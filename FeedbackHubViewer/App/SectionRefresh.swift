@@ -50,6 +50,7 @@ struct SectionRefresh {
         case .keywords: "키워드 순위 확인"
         case .charts: "차트 순위 새로고침"
         case .payments: "결제 새로고침"
+        case .subscribers: "구독자 새로고침"
         case .purchases: "앱 내 구입 새로고침"
         case .giftCodes: "선물 코드 묶음 새로고침"
         case .design: "설계 문서 다시 읽기"
@@ -86,6 +87,7 @@ struct SectionRefresh {
         case .keywords: "오늘 아직 확인 안 한 키워드 순위"
         case .charts: "나라마다 인기 차트 순위"
         case .payments: "들어온 결제 · 환불"
+        case .subscribers: "App Store Connect 구독 리포트 · 구독 이벤트"
         case .purchases: project == nil ? "판매 · 모든 앱의 상품" : "판매 · 상품 · 노출 · 전환"
         case .giftCodes: "\(scope)선물 코드 묶음(iCloud) · 나간 장은 지우고 예비로 100장까지 채움"
         case .design: "리포의 설계 문서 목록"
@@ -130,6 +132,8 @@ struct SectionRefresh {
             return keywords.isChecking
         case .charts:
             return charts.isScanning
+        case .subscribers:
+            return connect.isLoadingActiveSubscriptions || connect.isLoadingSubscriptionEvents
         case .purchases:
             return connect.isLoadingSales || project.map(connect.isCatalogLoading) == true
         case .giftCodes:
@@ -246,6 +250,9 @@ struct SectionRefresh {
             await OperationsCenter.shared.load(apps: SectionMetrics.keywordProjects(store))
         case .payments:
             await connect.loadReceipts()
+        case .subscribers:
+            await connect.loadActiveSubscriptions(force: true)
+            await connect.loadSubscriptionEvents(force: true)
         case .acquisitionMap, .makerTopics:
             break
         case .beta:
