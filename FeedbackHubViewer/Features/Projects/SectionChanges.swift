@@ -68,6 +68,8 @@ final class SectionChanges: ObservableObject {
     struct Visit: Equatable {
         let section: String
         var counts: [String: Int]
+        /// 칸을 연 때. 이보다 앞선 바뀜은 지난번에 이미 본 것이라, 새 바뀜이 오면 띠에서 내린다.
+        var startedAt = Date()
     }
 
     @Published private(set) var visit: Visit?
@@ -239,22 +241,34 @@ final class SectionChanges: ObservableObject {
         var nextVisit = visit?.section == section.rawValue ? visit! : Visit(section: section.rawValue, counts: [:])
         let now = Date()
         var stamped = false
+        var hasNews = false
         for (project, signature) in signatures {
             let key = Self.key(section, project)
             // 작은 앱은 본 말만 새로 적고, 띠 · 줄 뱃지에는 남기지 않는다.
             if let old = seen[key], old != signature, !quiet.contains(project) {
                 let weight = Self.weight(section, before: old, after: signature)
-                if weight > 0 { nextVisit.counts[project, default: 0] += weight }
-                // 확인 안 한 바뀜이 또 바뀌면 처음 말부터 지금 말까지 한 줄로.
-                let before = nextRecent[key]?.before ?? old
-                nextRecent[key] = before == signature ? nil
-                    : Change(section: section.rawValue, project: project, before: before, after: signature, at: Date())
+                if weight > 0 {
+                    nextVisit.counts[project, default: 0] += weight
+                    hasNews = true
+                }
+                // 띠는 뱃지가 센 것만 말한다. 보는 동안 또 바뀌면 처음 말부터 지금 말까지 한 줄로 잇고,
+                // 지난번 기록에는 잇지 않는다 — 1% 움직임이 옛 바뀜을 새것처럼 되살려, 뱃지 1을 보고
+                // 들어왔는데 띠에는 9개가 서서 무엇이 그 1인지 알 수 없었다.
+                let ongoing = nextRecent[key].flatMap { $0.at >= nextVisit.startedAt ? $0 : nil }
+                if weight > 0 || ongoing != nil {
+                    let before = ongoing?.before ?? old
+                    nextRecent[key] = before == signature ? nil
+                        : Change(section: section.rawValue, project: project, before: before, after: signature, at: now)
+                }
             }
             if seen[key] != signature {
                 seenAt[key] = now
                 stamped = true
             }
             next[key] = signature
+        }
+        if hasNews {
+            nextRecent = nextRecent.filter { $0.value.section != section.rawValue || $0.value.at >= nextVisit.startedAt }
         }
         if visiting, nextVisit != visit { visit = nextVisit }
         guard next != seen || nextRecent != recent || stamped else { return }
