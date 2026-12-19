@@ -355,11 +355,14 @@ struct FeedbackListView: View {
     /// 피드백 · 한마디 · 설문을 나눠 본다. 피드백만 답장할 것이라 답장률이 붙는다.
     private var kindSection: some View {
         let scoped = store.scopedFeedback
-        let counts = Dictionary(grouping: scoped, by: \.kind).mapValues(\.count)
+        let byKind = Dictionary(grouping: scoped, by: \.kind)
         return Section {
             Picker("종류", selection: $store.kindFilter) {
                 ForEach(Feedback.Kind.allCases) { kind in
-                    Text("\(kind.rawValue) \(counts[kind] ?? 0)").tag(kind)
+                    // 한마디 · 설문은 사이드바 뱃지가 없으니 새로 온 것을 여기서 말한다.
+                    let items = byKind[kind] ?? []
+                    let fresh = kind == .feedback ? 0 : store.countUnread(in: items)
+                    Text("\(kind.rawValue) \(items.count)" + (fresh > 0 ? " · 새 \(fresh)" : "")).tag(kind)
                 }
             }
             .pickerStyle(.segmented)
