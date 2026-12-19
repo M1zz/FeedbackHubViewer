@@ -357,29 +357,61 @@ struct FeedbackListView: View {
         let scoped = store.scopedFeedback
         let byKind = Dictionary(grouping: scoped, by: \.kind)
         return Section {
-            Picker("종류", selection: $store.kindFilter) {
+            HStack(spacing: 2) {
                 ForEach(Feedback.Kind.allCases) { kind in
-                    // 한마디 · 설문은 사이드바 뱃지가 없으니 새로 온 것을 여기서 말한다.
-                    let items = byKind[kind] ?? []
-                    let fresh = kind == .feedback ? 0 : store.countUnread(in: items)
-                    Text("\(kind.rawValue) \(items.count)" + (fresh > 0 ? " · 새 \(fresh)" : "")).tag(kind)
+                    kindTab(kind, items: byKind[kind] ?? [])
                 }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            .padding(2)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.12)))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("종류")
             Group {
                 if store.kindFilter == .feedback {
                     if let rate = store.replyRate(in: scoped) {
                         Text("답장률 \(Int((Double(rate.replied) / Double(rate.total) * 100).rounded()))% · \(rate.total)건 중 \(rate.replied)건 답장")
                     }
                 } else {
-                    Text(store.kindFilter == .note ? "한마디는 답장하지 않아요 · 할 일과 답장률에 들지 않습니다"
-                                                   : "설문 답은 답장하지 않아요 · 할 일과 답장률에 들지 않습니다")
+                    Text(store.kindFilter == .note ? "한마디는 답장하지 않아요 · 읽으면 뱃지와 할 일에서 빠집니다"
+                                                   : "설문 답은 답장하지 않아요 · 읽으면 뱃지와 할 일에서 빠집니다")
                 }
             }
             .font(.hubCaption)
             .foregroundStyle(.secondary)
         }
+    }
+
+    /// 종류 탭 하나 — 이름 · 전체 수와, 손이 가야 할 것이 있으면 사이드바와 같은 빨간 뱃지.
+    /// 세그먼트 고르개는 글자만 받아 뱃지를 달 수 없으므로 직접 그린다(`ProjectSectionView.memberTab` 과 같은 모양).
+    private func kindTab(_ kind: Feedback.Kind, items: [Feedback]) -> some View {
+        let selected = store.kindFilter == kind
+        let open = store.countOpen(in: items)
+        return Button {
+            store.kindFilter = kind
+        } label: {
+            HStack(spacing: 6) {
+                Text("\(kind.rawValue) \(items.count)")
+                    .font(.body.weight(selected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if open > 0 {
+                    Text(open > 99 ? "99+" : "\(open)")
+                        .font(.body.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 22, minHeight: 22)
+                        .background(Capsule().fill(.red))
+                }
+            }
+            .foregroundStyle(selected ? Color.white : Color.primary)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .background(RoundedRectangle(cornerRadius: 6).fill(selected ? Color.accentColor : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(open > 0 ? "\(kind.rawValue), 볼 것 \(open)개" : kind.rawValue)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     @ViewBuilder

@@ -1786,6 +1786,16 @@ final class FeedbackStore: ObservableObject {
         items.reduce(0) { $0 + ($1.needsReply && !isHandled($1) ? 1 : 0) }
     }
 
+    /// 아직 손이 가야 하는 글 — 피드백은 답장 · 처리할 때까지, 한마디 · 설문은 읽을 때까지.
+    /// 할 일 · 피드백 칸 · 앱 아이콘 뱃지가 모두 이 하나로 세어 숫자가 어긋나지 않는다.
+    func isOpen(_ feedback: Feedback) -> Bool {
+        feedback.needsReply ? !isHandled(feedback) : isUnread(feedback)
+    }
+
+    func countOpen(in items: [Feedback]) -> Int {
+        items.reduce(0) { $0 + (isOpen($1) ? 1 : 0) }
+    }
+
     /// 답장률 — 답장해야 하는 피드백(한마디 · 설문 빼고) 중 답장을 보낸 몫. 없으면 nil.
     func replyRate(in items: [Feedback]) -> (replied: Int, total: Int)? {
         let due = items.filter(\.needsReply)

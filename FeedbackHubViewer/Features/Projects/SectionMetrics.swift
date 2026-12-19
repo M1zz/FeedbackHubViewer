@@ -206,10 +206,9 @@ struct SectionMetrics {
             return fresh > 0 ? Badge(count: fresh, systemImage: "testtube.2", tint: .red, name: "새 테스터 보고") : nil
         case .feedback:
             guard store.showsBadge(.feedback) else { return nil }
-            // 할 일과 같은 셈 — 답장하거나 처리해야 빠진다. 안 읽은 것을 세면 한마디 · 설문이 섞여
-            // "할 일 1 · 피드백 3" 처럼 어긋났다. 한마디 · 설문의 새것은 목록의 점이 말한다.
-            let pending = store.countPending(in: store.feedback(for: project))
-            return pending > 0 ? Badge(count: pending, systemImage: "envelope.badge.fill", tint: .red, name: "답할 피드백") : nil
+            // 할 일과 같은 셈(`isOpen`) — 피드백은 답하거나 처리할 때까지, 한마디 · 설문은 읽을 때까지.
+            let open = store.countOpen(in: store.feedback(for: project))
+            return open > 0 ? Badge(count: open, systemImage: "envelope.badge.fill", tint: .red, name: "답하거나 읽을 피드백") : nil
         case .crashes:
             guard store.showsBadge(.crash) else { return nil }
             let fresh = store.newCrashCount(for: project)
@@ -702,7 +701,7 @@ struct SectionMetrics {
 
     // MARK: - Parts
 
-    /// 할 일 — 모든 앱의 답 안 한 리뷰(완료로 둔 것 빼고) + 처리 안 한 피드백(버그 포함).
+    /// 할 일 — 모든 앱의 답 안 한 리뷰(완료로 둔 것 빼고) + 처리 안 한 피드백(버그 포함) + 안 읽은 한마디 · 설문.
     /// `InboxView` 가 보여 주는 행과 같은 기준이어야 뱃지와 목록이 같은 수를 말한다.
     private var inboxCount: Int {
         let reviews = purchases.reviewFeeds
@@ -710,7 +709,7 @@ struct SectionMetrics {
             .values.reduce(0) { total, feed in
                 total + feed.reviews.filter { $0.response == nil && !store.isReviewDone($0.id) }.count
             }
-        return reviews + store.countPending(in: store.feedback(for: nil))
+        return reviews + store.countOpen(in: store.feedback(for: nil))
     }
 
     /// 이 앱(전체면 모든 앱)의 받아 둔 리뷰 수.

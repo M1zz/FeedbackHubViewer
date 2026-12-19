@@ -223,9 +223,9 @@ struct PhoneOverviewView: View {
             result.append(Finding(section: .reviews, badge: badge, items: items))
         }
 
-        // 피드백 — 답할 것, 최근 것부터. 누르면 그 피드백이 바로 열린다.
+        // 피드백 — 답할 것과 안 읽은 한마디 · 설문, 최근 것부터. 누르면 그 피드백이 바로 열린다.
         if let badge = metrics.badge(.feedback, project: nil) {
-            let pending = store.feedback(for: nil).filter { $0.needsReply && !store.isHandled($0) }
+            let pending = store.feedback(for: nil).filter(store.isOpen)
                 .sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
             let items = pending.map { feedback -> Finding.Item in
                 var meta: [String] = []

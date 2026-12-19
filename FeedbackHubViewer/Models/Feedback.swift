@@ -61,7 +61,7 @@ struct Feedback: HubRecord, Codable {
     // MARK: - 종류 — 답장할 것과 아닌 것
 
     /// 사용자가 스스로 쓴 피드백만 답장을 기다린다. 앱이 먼저 물은 한 문장 · 팁 뒤의 응원 한 마디(한마디)와
-    /// 설문 답은 읽고 모으는 것이라 할 일 · 답장률에 들지 않는다.
+    /// 설문 답은 읽고 모으는 것이라 답장률에 들지 않는다. 할 일에는 읽을 때까지만 선다.
     enum Kind: String, CaseIterable, Identifiable {
         case feedback = "피드백"
         case note = "한마디"

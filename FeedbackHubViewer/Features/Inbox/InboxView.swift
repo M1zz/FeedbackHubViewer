@@ -4,7 +4,7 @@
 //
 //  "할 일" — 전체 프로젝트를 고르면 처음 보이는 화면. 모든 앱에 걸쳐 아직 손대지 않은
 //  것만 한 목록에 모은다: 답장하지 않은 스토어 리뷰, 처리하지 않은 버그 리포트,
-//  처리하지 않은 피드백. 앱마다 묶고, 앱 안에서는 뱃지와 같은 순서(`AttentionKind`) —
+//  처리하지 않은 피드백, 안 읽은 한마디 · 설문(읽으면 빠진다). 앱마다 묶고, 앱 안에서는 뱃지와 같은 순서(`AttentionKind`) —
 //  리뷰가 맨 위. 앱마다 다섯 줄까지 보이고 나머지는 "더 보기".
 //
 //  "버그 리포트"는 앱이 `type` 을 bug 로 보낸 피드백이다(`Feedback.isBugReport`).
@@ -31,6 +31,7 @@ struct InboxView: View {
         case reviews = "리뷰"
         case bugs = "버그"
         case feedback = "피드백"
+        case notes = "한마디 · 설문"
         var id: String { rawValue }
     }
 
@@ -65,22 +66,24 @@ struct InboxView: View {
             .sorted { $0.review.createdDate > $1.review.createdDate }
     }
 
-    /// 처리하지 않은 피드백(답장할 것) 전부, 새것부터. 버그와 나머지로 나눈다.
-    private var pending: (bugs: [Feedback], others: [Feedback]) {
-        // 할 일은 답장할 피드백뿐 — 한마디 · 설문은 피드백 칸에서 따로 읽는다.
+    /// 손이 가야 하는 글 전부(`isOpen`), 새것부터. 버그 · 피드백 · 한마디와 설문으로 나눈다.
+    /// 열어 둔 한마디는 읽은 것이 되어도 남긴다 — 줄이 빠지면 맥이 선택을 풀어 상세가 닫힌다.
+    private var pending: (bugs: [Feedback], others: [Feedback], notes: [Feedback]) {
         let items = store.feedback(for: nil)
-            .filter { $0.needsReply && !store.isHandled($0) }
+            .filter { store.isOpen($0) || ($0.id == selection && !$0.needsReply) }
             .sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
-        return (items.filter(\.isBugReport), items.filter { !$0.isBugReport })
+        let replies = items.filter(\.needsReply)
+        return (replies.filter(\.isBugReport), replies.filter { !$0.isBugReport }, items.filter { !$0.needsReply })
     }
 
     var body: some View {
         let reviews = unansweredReviews
         let pending = pending
 
-        list(reviews: reviews, bugs: pending.bugs, others: pending.others)
+        list(reviews: reviews, bugs: pending.bugs, others: pending.others, notes: pending.notes)
             .safeAreaInset(edge: .top, spacing: 0) {
-                filterBar(reviews: reviews.count, bugs: pending.bugs.count, others: pending.others.count)
+                filterBar(reviews: reviews.count, bugs: pending.bugs.count, others: pending.others.count,
+                          notes: store.countOpen(in: pending.notes))
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { undoBar }
             .task(id: store.projectCounts.count) { await loadReviews() }
@@ -97,10 +100,10 @@ struct InboxView: View {
             }
     }
 
-    private func filterBar(reviews: Int, bugs: Int, others: Int) -> some View {
+    private func filterBar(reviews: Int, bugs: Int, others: Int, notes: Int) -> some View {
         Picker("보기", selection: $filter) {
             ForEach(Filter.allCases) { option in
-                Text(label(option, reviews: reviews, bugs: bugs, others: others)).tag(option)
+                Text(label(option, reviews: reviews, bugs: bugs, others: others, notes: notes)).tag(option)
             }
         }
         .pickerStyle(.segmented)
@@ -108,30 +111,32 @@ struct InboxView: View {
         .hubHeaderBar(verticalPadding: 8)
     }
 
-    private func label(_ option: Filter, reviews: Int, bugs: Int, others: Int) -> String {
+    private func label(_ option: Filter, reviews: Int, bugs: Int, others: Int, notes: Int) -> String {
         switch option {
-        case .all: "전체 \(reviews + bugs + others)"
+        case .all: "전체 \(reviews + bugs + others + notes)"
         case .reviews: "리뷰 \(reviews)"
         case .bugs: "버그 \(bugs)"
         case .feedback: "피드백 \(others)"
+        case .notes: "한마디 · 설문 \(notes)"
         }
     }
 
     // MARK: 목록
 
     @ViewBuilder
-    private func list(reviews: [ReviewItem], bugs: [Feedback], others: [Feedback]) -> some View {
+    private func list(reviews: [ReviewItem], bugs: [Feedback], others: [Feedback], notes: [Feedback]) -> some View {
         let showsReviews = filter == .all || filter == .reviews
         let showsBugs = filter == .all || filter == .bugs
         let showsOthers = filter == .all || filter == .feedback
+        let showsNotes = filter == .all || filter == .notes
         let isEmpty = (!showsReviews || reviews.isEmpty) && (!showsBugs || bugs.isEmpty)
-            && (!showsOthers || others.isEmpty)
+            && (!showsOthers || others.isEmpty) && (!showsNotes || notes.isEmpty)
 
         // 보이는 행이 바뀌면 목록을 새로 만든다. 살아 있는 `List` 에 행을 바꿔 넣으면
         // 전에 재 둔 높이를 그대로 써서(리뷰가 늦게 들어올 때, 필터를 바꿀 때) 여러 줄짜리
         // 행이 첫 줄만 남고 서로 겹친다 — `FeedbackListView` 와 같은 까닭.
         let rowsKey = rowsKey(reviews: showsReviews ? reviews : [],
-                              feedback: (showsBugs ? bugs : []) + (showsOthers ? others : []))
+                              feedback: (showsBugs ? bugs : []) + (showsOthers ? others : []) + (showsNotes ? notes : []))
 
         #if os(macOS)
         List(selection: $selection) {
@@ -139,6 +144,7 @@ struct InboxView: View {
             sections(reviews: showsReviews ? reviews : nil,
                      bugs: showsBugs ? bugs : nil,
                      others: showsOthers ? others : nil,
+                     notes: showsNotes ? notes : nil,
                      isEmpty: isEmpty)
         }
         .hubListStyle()
@@ -149,6 +155,7 @@ struct InboxView: View {
             sections(reviews: showsReviews ? reviews : nil,
                      bugs: showsBugs ? bugs : nil,
                      others: showsOthers ? others : nil,
+                     notes: showsNotes ? notes : nil,
                      isEmpty: isEmpty)
         }
         .hubListStyle()
@@ -207,19 +214,21 @@ struct InboxView: View {
         let reviews: [ReviewItem]
         let bugs: [Feedback]
         let others: [Feedback]
+        let notes: [Feedback]
         var id: String { project }
-        var total: Int { reviews.count + bugs.count + others.count }
+        var total: Int { reviews.count + bugs.count + others.count + notes.count }
     }
 
     /// 앱마다 묶는다. 답 안 한 리뷰가 많은 앱이 먼저, 같으면 남은 일이 많은 앱.
-    private func groups(reviews: [ReviewItem], bugs: [Feedback], others: [Feedback]) -> [AppGroup] {
+    private func groups(reviews: [ReviewItem], bugs: [Feedback], others: [Feedback], notes: [Feedback]) -> [AppGroup] {
         let reviewsByApp = Dictionary(grouping: reviews, by: \.project)
         let bugsByApp = Dictionary(grouping: bugs, by: \.projectKey)
         let othersByApp = Dictionary(grouping: others, by: \.projectKey)
-        let keys = Set(reviewsByApp.keys).union(bugsByApp.keys).union(othersByApp.keys)
+        let notesByApp = Dictionary(grouping: notes, by: \.projectKey)
+        let keys = Set(reviewsByApp.keys).union(bugsByApp.keys).union(othersByApp.keys).union(notesByApp.keys)
         return keys.map { key in
             AppGroup(project: key, reviews: reviewsByApp[key] ?? [],
-                     bugs: bugsByApp[key] ?? [], others: othersByApp[key] ?? [])
+                     bugs: bugsByApp[key] ?? [], others: othersByApp[key] ?? [], notes: notesByApp[key] ?? [])
         }
         .sorted { a, b in
             if a.reviews.count != b.reviews.count { return a.reviews.count > b.reviews.count }
@@ -233,7 +242,7 @@ struct InboxView: View {
     private static let collapsedLimit = 5
 
     @ViewBuilder
-    private func sections(reviews: [ReviewItem]?, bugs: [Feedback]?, others: [Feedback]?,
+    private func sections(reviews: [ReviewItem]?, bugs: [Feedback]?, others: [Feedback]?, notes: [Feedback]?,
                           isEmpty: Bool) -> some View {
         if isEmpty {
             Section {
@@ -257,7 +266,7 @@ struct InboxView: View {
             }
         }
 
-        ForEach(groups(reviews: reviews ?? [], bugs: bugs ?? [], others: others ?? [])) { group in
+        ForEach(groups(reviews: reviews ?? [], bugs: bugs ?? [], others: others ?? [], notes: notes ?? [])) { group in
             Section {
                 appRows(group)
             } header: {
@@ -274,11 +283,14 @@ struct InboxView: View {
         let bugs = Array(group.bugs.prefix(max(limit - reviews.count, 0)))
         let others = Array(group.others.prefix(max(limit - reviews.count - bugs.count, 0)))
 
+        let notes = Array(group.notes.prefix(max(limit - reviews.count - bugs.count - others.count, 0)))
+
         ForEach(reviews) { reviewRow($0) }
         ForEach(bugs) { feedbackRow($0) }
         ForEach(others) { feedbackRow($0) }
+        ForEach(notes) { feedbackRow($0) }
 
-        let hidden = group.total - reviews.count - bugs.count - others.count
+        let hidden = group.total - reviews.count - bugs.count - others.count - notes.count
         if hidden > 0 || (isExpanded && group.total > Self.collapsedLimit) {
             Button {
                 if isExpanded { expanded.remove(group.project) } else { expanded.insert(group.project) }
@@ -298,6 +310,7 @@ struct InboxView: View {
             if !group.bugs.isEmpty { CountTag(label: "버그", count: group.bugs.count, tint: .red) }
             if !group.reviews.isEmpty { CountTag(label: "리뷰", count: group.reviews.count, tint: .orange) }
             if !group.others.isEmpty { CountTag(label: "피드백", count: group.others.count, tint: .blue) }
+            if !group.notes.isEmpty { CountTag(label: "한마디 · 설문", count: group.notes.count, tint: .purple) }
             Spacer(minLength: 8)
             Button("앱 열기") { store.open(project: group.project, section: .feedback) }
                 .buttonStyle(.borderless)
@@ -440,7 +453,7 @@ struct InboxView: View {
                 VStack(spacing: 1) {
                     Image(systemName: "circle")
                         .font(.title2)
-                    Text("반영함")
+                    Text(FeedbackStatus.applied.label(for: feedback.kind))
                         .font(.hubFootnote)
                 }
                 // 단추 안의 .secondary 는 강조색이 옅어진 색이라 잘 안 읽힌다.
@@ -449,8 +462,8 @@ struct InboxView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .help("반영함으로 표시하고 할 일에서 뺍니다")
-            .accessibilityLabel("반영함으로 표시")
+            .help("\(FeedbackStatus.applied.label(for: feedback.kind))으로 표시하고 할 일에서 뺍니다")
+            .accessibilityLabel(FeedbackStatus.applied.actionLabel(for: feedback.kind))
         }
         .tag(feedback.id)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
