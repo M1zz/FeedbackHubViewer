@@ -85,9 +85,11 @@ struct SectionMetrics {
         return cards
     }
 
-    /// 한 앱의 가꿀 쪽 항목. 플랫폼이 여럿이면 같은 항목은 가장 나쁜 것 하나만.
+    /// 한 앱의 가꿀 쪽 항목 — 등급을 가르는 것만. 참고 항목(권장 피처 · 커버리지 …)까지 세면 사이드바의
+    /// "나쁨 2개 앱" 과 앱 목록의 "손볼 것" 이 어긋나 그 2개가 어느 앱인지 찾을 수 없었다.
+    /// 플랫폼이 여럿이면 같은 항목은 가장 나쁜 것 하나만.
     func tendedScores(_ project: String?) -> [AppQuality.Score] {
-        let all = tendedCards.filter { $0.input.project == project }.flatMap { $0.scores(.tended) }
+        let all = tendedCards.filter { $0.input.project == project }.flatMap { $0.scores(.tended) }.filter(\.dimension.decidesGrade)
         return Dictionary(grouping: all, by: \.dimension).values.compactMap { $0.min { $0.grade < $1.grade } }
     }
 
@@ -301,8 +303,12 @@ struct SectionMetrics {
             return then(calendar?.soon().count ?? 0, calendar?.chances.count ?? 0)
         case .competitors:
             return Double(count(section, project: project))
-        case .acquisition, .keywords, .charts, .giftCodes, .design, .supporters, .experience, .qa:
+        case .acquisition, .keywords, .charts, .giftCodes, .design, .supporters, .experience:
             return Double(count(section, project: project))
+        case .qa:
+            guard let run = keywords.qaRuns[project.lowercased()]?.latest else { return -1 }
+            let rank = switch run.judged { case .fail: 2; case .needsHuman: 1; case .pass: 0 }
+            return then(rank, count(section, project: project))
         }
     }
 
@@ -407,8 +413,9 @@ struct SectionMetrics {
         switch section {
         case .qa:
             guard let project else { return keywords.qaRuns.isEmpty ? "기록 없음" : "볼 앱 \(count)개" }
-            guard keywords.qaRuns[project.lowercased()]?.latest != nil else { return "기록 없음" }
-            return count > 0 ? "문제 \(count)건" : "문제 없음"
+            guard let run = keywords.qaRuns[project.lowercased()]?.latest else { return "기록 없음" }
+            // 전체의 "볼 앱" 은 통과가 아닌 앱이라, 줄에도 판정을 적는다 — "사람 확인" 이 "문제 없음" 으로 보이지 않게.
+            return run.judged.label + (count > 0 ? " · 문제 \(count)건" : "")
         case .inbox:
             return count > 0 ? "\(AppFormat.count(count))건" : "없음"
         case .news:
@@ -443,7 +450,12 @@ struct SectionMetrics {
             return count > 0 ? "30일 \(AppFormat.count(count))건" : "다운로드 없음"
         case .tended:
             guard project != nil else { return count > 0 ? "나쁨 \(count)개 앱" : "나쁨 없음" }
-            return count > 0 ? "손볼 것 \(count)개" : "손볼 것 없음"
+            let scores = tendedScores(project)
+            for grade in [AppQuality.Grade.bad, .warning] {
+                let names = scores.filter { $0.grade == grade }.map(\.dimension.rawValue).sorted()
+                if !names.isEmpty { return "\(grade.label) · " + names.joined(separator: " · ") }
+            }
+            return "손볼 것 없음"
         case .crashes:
             guard count > 0 else { return "없음" }
             let recent = store.crashSummary(for: project).last7Days
@@ -528,6 +540,8 @@ struct SectionMetrics {
         switch section {
         case .crashes: return store.crashSummary(for: project).last7Days > 0
         case .release: return project.map { store.releaseLevel(for: $0) == .red } ?? false
+        case .tended: return project != nil && tendedScores(project).contains { $0.grade == .bad }
+        case .qa: return project.map { keywords.qaRuns[$0.lowercased()]?.latest?.judged == .fail } ?? false
         case .storeAnalytics: return project != nil && count(section, project: project) > 0
         case .giftCodes:
             guard let project, let status = GiftCodePool.shared.statuses[project], !status.isEmptyEverywhere else { return false }

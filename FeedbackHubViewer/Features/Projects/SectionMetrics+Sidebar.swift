@@ -30,7 +30,12 @@ extension SectionMetrics {
             return bad > 0 ? (project == nil ? "나쁨 \(bad)개 앱" : "나쁨") : nil
         case .qa:
             let failing = count(.qa, project: project)
-            return failing > 0 ? (project == nil ? "볼 앱 \(failing)개" : "문제 \(failing)") : nil
+            guard failing > 0 else { return nil }
+            guard project == nil else { return "문제 \(failing)" }
+            // 실패와 사람 확인은 무게가 다르다 — 합쳐 "볼 앱 53개" 라 하면 어디부터인지 모른다.
+            let failed = keywords.qaRuns.values.filter { $0.latest?.judged == .fail }.count
+            return [failed > 0 ? "실패 \(failed)" : nil, failing > failed ? "사람 확인 \(failing - failed)" : nil]
+                .compactMap { $0 }.joined(separator: " · ")
         case .marketing:
             let ready = MarketingStore.shared.items(for: project).filter { $0.stage == .ready }.count
             return ready > 0 ? "올릴 것 \(ready)" : nil

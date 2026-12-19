@@ -78,12 +78,12 @@ enum DailyReport {
                 guard section.usesAppList else { continue }
                 for project in apps {
                     let badge = metrics.badge(section, project: project)
-                    guard badge != nil || metrics.isAlarming(section, project: project) else { continue }
+                    guard badge != nil || (section != .tended && metrics.isAlarming(section, project: project)) else { continue }
                     var line = "- \(name(project)): \(metrics.label(section, project: project))"
                     if let badge { line += " · \(badge.name) \(badge.count)" }
                     out.append(line)
                 }
-                // 가꿀 쪽은 뱃지가 아니라 등급으로 선다 — 나쁨이 선 앱과 그 항목.
+                // 가꿀 쪽은 뱃지가 아니라 등급으로 선다 — 나쁨이 선 앱과 그 항목의 숫자까지.
                 guard section == .tended else { continue }
                 for project in apps {
                     let bad = metrics.tendedScores(project).filter { $0.grade == .bad }
