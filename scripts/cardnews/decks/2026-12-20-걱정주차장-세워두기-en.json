@@ -1,0 +1,77 @@
+{
+ "name": "Worry Parking",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/걱정주차장-1024.png",
+ "accent": "FFC933",
+ "accent2": "2F6BEA",
+ "kicker": "Did you know? · Worry Parking",
+ "cover": "Same worry,\nevery single\nnight?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/걱정주차장/docs/screenshots/raw/en/lot.png",
+ "coverTop": 0.1,
+ "coverCallout": {
+  "symbol": "car.fill",
+  "text": "It has a spot",
+  "x": 0.66,
+  "y": 0.5
+ },
+ "features": [
+  {
+   "label": "Park it",
+   "headline": "Write it down,\ngive it a spot",
+   "text": "Put the worry into your own words\nand rate how loud it is right now.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/걱정주차장/docs/screenshots/raw/en/park.png",
+   "top": 0.08,
+   "callout": {
+    "symbol": "pencil",
+    "text": "How loud is it?",
+    "x": 0.64,
+    "y": 0.62
+   }
+  },
+  {
+   "label": "Let it wait",
+   "headline": "Parked.\nNot your job now",
+   "text": "It stays blurred until a time you picked.\nUntil then you don't have to carry it.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/걱정주차장/docs/screenshots/raw/en/ticket.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "lock.fill",
+    "text": "Back at 6 PM",
+    "x": 0.64,
+    "y": 0.7
+   }
+  },
+  {
+   "label": "Check it",
+   "headline": "Did it really\nhappen?",
+   "text": "At Worry Time, give it 15 minutes.\nLet it go, make a plan, or park it again.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/걱정주차장/docs/screenshots/raw/en/gate.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "timer",
+    "text": "15 minutes",
+    "x": 0.68,
+    "y": 0.14
+   }
+  },
+  {
+   "label": "Look back",
+   "headline": "See how many\nnever came true",
+   "text": "The log keeps what you feared\nnext to what actually happened.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/걱정주차장/docs/screenshots/raw/en/log.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "checkmark.seal.fill",
+    "text": "It didn't happen",
+    "x": 0.64,
+    "y": 0.62
+   }
+  }
+ ],
+ "outro": "Tonight,\npark it\nand sleep.",
+ "points": [
+  "Free to start",
+  "No account, no ads",
+  "Saved only on your iPhone and iCloud"
+ ],
+ "search": "Search “Worry Parking” on the App Store"
+}

@@ -7476,5 +7476,29 @@
   "stage": "ready",
   "body": "",
   "bodyEn": "I made an app full of bad screens.\n\nYou use one, write down what felt wrong, then see why and compare it with the fix. 23 lessons on the small decisions behind good UI.\n\nhttps://m1zz.github.io/HigGym/app/?ct=x-designlab-1226"
+ },
+ {
+  "id": "331cf359-58d2-593f-bafc-eaebd07fbb92",
+  "project": "com.leeo.FindMe",
+  "kind": "post",
+  "channel": "스레드",
+  "title": "Someone knocked while you were out",
+  "angle": "[예약됨 2026-12-25 23:10]",
+  "plannedAt": "2026-12-25T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "Someone knocked while you were out, waited, and left. You never knew.\n\nRingRong is a QR doorbell. They scan the code on your door and tap once, your iPhone rings, and you can reply from the notification. They install nothing.\n\nhttps://m1zz.github.io/FindMe/en/?ct=threads-ringrong-1225"
+ },
+ {
+  "id": "fb0e455c-91b6-5870-8142-92640064abe5",
+  "project": "com.leeo.FindMe",
+  "kind": "post",
+  "channel": "X",
+  "title": "Someone knocked while you were out",
+  "angle": "[예약됨 2026-12-27 09:10]",
+  "plannedAt": "2026-12-27T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "Someone knocked while you were out, waited, and left. You never knew.\n\nRingRong is a QR doorbell. They scan the code on your door and tap once, your iPhone rings, and you can reply from the notification. They install nothing.\n\nhttps://m1zz.github.io/FindMe/en/?ct=x-ringrong-1227"
  }
 ]
