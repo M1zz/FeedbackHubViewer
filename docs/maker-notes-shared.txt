@@ -110,3 +110,12 @@
 2027-01-28 | sendme-photos-locked-out | ko | blog | https://leeo75.tistory.com/81
 2027-01-29 | owner-profit-start-with-the-total | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/empieza-por-el-numero-que-ya-conoces-122k
 2027-01-29 | owner-profit-start-with-the-total | ko | blog | https://leeo75.tistory.com/82
+2027-01-31 | clipkeyboard-backup-that-ate-the-backup | ko | blog | https://leeo75.tistory.com/83
+2027-02-01 | rereminder-buttons-in-the-wrong-process | ko | blog | https://leeo75.tistory.com/84
+2027-02-02 | goldweek-744-kilobytes | ko | blog | https://leeo75.tistory.com/85
+2027-02-03 | korea-navi-camera-direction | ko | blog | https://leeo75.tistory.com/86
+2027-02-04 | clipkeyboard-nine-ways-to-mark-a-key | ko | blog | https://leeo75.tistory.com/87
+2027-02-05 | mochimo-english-in-name-only | ko | blog | https://leeo75.tistory.com/88
+2027-02-06 | buktu-only-walking-counts | ko | blog | https://leeo75.tistory.com/89
+2027-02-07 | burningparchment-seven-kinds-of-again | ko | blog | https://leeo75.tistory.com/90
+2027-02-08 | clipkeyboard-the-button-that-did-nothing | ko | blog | https://leeo75.tistory.com/91
