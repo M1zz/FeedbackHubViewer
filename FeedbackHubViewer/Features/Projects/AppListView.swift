@@ -47,7 +47,7 @@ struct AppListView: View {
             return a == b ? $0.offset < $1.offset : (a ?? 0) > (b ?? 0)
         }.map(\.element)
         let flagged = Set(base.map(\.key).filter {
-            (metrics.badge(section, project: $0) ?? visitBadge($0)) != nil || ($0 == held && $0 == store.selectedProject)
+            (rowBadge($0, metrics: metrics) ?? visitBadge($0)) != nil || ($0 == held && $0 == store.selectedProject)
         })
         let entries = base.filter { flagged.contains($0.key) } + base.filter { !flagged.contains($0.key) }
 
@@ -114,14 +114,16 @@ struct AppListView: View {
             // 뱃지("차트 1")까지 달면 같은 일이 세 자리에 다른 수로 서서 무엇을 세는지 알 수 없었다.
             // 본 바뀜은 화면 맨 위 "지난번 본 뒤 바뀐 것" 이, 옆 탭은 탭 이름 옆 뱃지가 말한다.
             // (본 바뀜이 있는 앱은 목록 위쪽에 남는다 — 차례는 그대로.)
-            badge: metrics.badge(section, project: project),
+            badge: rowBadge(project, metrics: metrics),
             release: section == .release ? project.flatMap(store.releaseLevel(for:)) : nil,
             stats: section == .stats ? StatsGlance(traffic: traffic, cycle: project.flatMap(store.usageCycle(for:))) : nil,
             fan: section == .fans ? project.map { store.fanReport(for: $0).verdict } : nil,
             isSelected: isSelected)
 
         if pushes {
-            NavigationLink(value: FeedbackStore.ProjectRoute(project: project, section: section)) { content }
+            // 뱃지가 딸린 탭(진단 · 키워드 …)의 것이면 그 탭으로 연다.
+            let target = project.flatMap { metrics.badgeTrail(section, scope: $0).first?.section } ?? section
+            NavigationLink(value: FeedbackStore.ProjectRoute(project: project, section: target)) { content }
         } else {
             Button {
                 let hasBadge = project.flatMap { metrics.badge(section, project: $0) ?? visitBadge($0) } != nil
@@ -132,6 +134,11 @@ struct AppListView: View {
                 .buttonStyle(.plain)
                 .listRowBackground(Rectangle().fill(isSelected ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(.clear)))
         }
+    }
+
+    /// 줄의 뱃지. 아이폰 목록에는 딸린 탭으로 가는 다른 길이 없어 그 탭들의 것까지 더한다.
+    private func rowBadge(_ project: String?, metrics: SectionMetrics) -> SectionMetrics.Badge? {
+        (pushes ? metrics.hostBadge(section, project: project) : nil) ?? metrics.badge(section, project: project)
     }
 
     /// 이 칸을 열자마자 본 것으로 넘어간 바뀜 — 사이드바 뱃지는 사라져도 여기 줄에는 남는다.

@@ -158,6 +158,8 @@ struct SectionMetrics {
                 }
                 continue
             }
+            // 다 합쳐 아무것도 없으면 앱마다 다시 세지 않는다.
+            guard countedBadge(member, project: nil) != nil else { continue }
             let perApp = member.usesAppList ? Self.keywordProjects(store).compactMap { app in
                 countedBadge(member, project: app).map { BadgeStop(section: member, project: app, badge: $0) }
             } : []

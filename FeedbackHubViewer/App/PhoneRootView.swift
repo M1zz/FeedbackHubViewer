@@ -5,7 +5,7 @@
 //  The iPhone layout: 하단 탭 다섯 — 현황 · 피드백 · 결제 · 앱 상태 · 마케팅(`FeedbackStore.PhoneTab`).
 //  현황은 모든 기능의 지금을 한 장에 둔 첫 화면이다(`PhoneOverviewView`).
 //
-//  탭마다 맨 앞은 기능 목록이다(줄마다 이름과 뱃지뿐 — 설명은 두지 않는다). 기능을 누르면 그
+//  탭마다 맨 앞은 "볼 것"(탭 뱃지가 선 앱들 — 누르면 바로 그 화면)과 기능 목록이다. 기능을 누르면 그
 //  기능으로 본 앱 목록을 밀고, 앱을 누르면 그 앱의 화면 → 피드백 상세로 민다. 소식은
 //  이미 모든 앱을 한 목록에 둔 화면이라 앱 목록 없이 바로 연다.
 //
@@ -60,7 +60,8 @@ struct PhoneRootView: View {
         case .overview: return 0
         // 열면 보이는 목록과 같은 수. 리뷰는 현황의 "지금 볼 것" 과 종이 센다.
         case .feedback: return metrics.badge(.feedback, project: nil)?.count ?? 0
-        default: return tab.sections.reduce(0) { $0 + (metrics.badge($1, project: nil)?.count ?? 0) }
+        // 열면 맨 위 "볼 것" 에 서는 줄들의 합 — 뱃지를 보고 들어왔으면 그 수가 거기 있어야 한다.
+        default: return metrics.stops(in: tab).reduce(0) { $0 + $1.badge.count }
         }
     }
 }
@@ -75,6 +76,8 @@ private struct PhoneTab: View {
     @EnvironmentObject private var news: NewsStore
     @ObservedObject private var changes = SectionChanges.shared
     @ObservedObject private var marketing = MarketingStore.shared
+    @ObservedObject private var betaReports = BetaProgramStore.shared
+    @ObservedObject private var icons = StoreIcons.shared
     let tab: FeedbackStore.PhoneTab
 
     var body: some View {
@@ -155,34 +158,57 @@ private struct PhoneTab: View {
         }
     }
 
-    /// 한 기능으로 본 앱 목록. 목록을 봤으면 그 기능의 뱃지는 지운다 — 어느 앱이 바뀌었는지는 줄에 남는다.
+    /// 한 기능으로 본 앱 목록. 목록을 본 것만으로는 뱃지를 지우지 않는다 — 지우면 어느 앱을 보러
+    /// 왔는지가 줄에서 함께 사라져 길을 잃는다. 앱을 열면 그 앱 것이 지워진다.
     private func appList(_ section: FeedbackStore.ProjectSection) -> some View {
         AppListView(section: section, pushes: true)
             .onAppear { store.projectSection = section }
             .onChange(of: section) { _, new in store.projectSection = new }
-            .modifier(SectionVisitTracker(section: section, project: nil, metrics: metrics,
-                                          isActive: store.phoneTab == tab))
     }
 
-    /// 무리별 기능 목록. 줄에 이름과 뱃지. 무리가 하나면 머리글은 없다.
+    /// 탭 뱃지가 선 자리들 — 앱 하나가 한 줄이고(한 기능에 앱이 많으면 그 기능이 한 줄), 누르면 목록을 거치지 않고 바로 그 화면이다.
+    @ViewBuilder
+    private func stopsSection(_ stops: [SectionMetrics.BadgeStop]) -> some View {
+        if !stops.isEmpty {
+            Section("볼 것") {
+                ForEach(stops) { stop in
+                    NavigationLink(value: FeedbackStore.ProjectRoute(project: stop.project, section: stop.section)) {
+                        HStack(spacing: 12) {
+                            AppIcon(url: stop.project.flatMap { icons.url(for: $0, keywords: keywords) },
+                                    symbol: stop.section.systemImage, size: 36)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(stop.project.map(store.displayName(for:)) ?? stop.section.rawValue)
+                                Text(stop.project == nil ? "전체 앱" : stop.section.rawValue)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 4)
+                            CountBadge(count: stop.badge.count, systemImage: stop.badge.systemImage,
+                                       tint: stop.badge.tint, name: stop.badge.name)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
+            .task(id: stops.map(\.id)) { await icons.resolve(stops.compactMap(\.project), keywords: keywords) }
+        }
+    }
+
+    /// 볼 것, 그 아래 무리별 기능 목록. 뱃지는 볼 것에만 — 같은 수가 두 자리에 서지 않게.
+    /// 무리가 하나면 머리글은 없다.
     private var sectionList: some View {
         let metrics = metrics
         return List {
+            stopsSection(metrics.stops(in: tab))
             ForEach(tab.groups) { group in
                 Section {
                     ForEach(group.hosts) { section in
                         link(section) {
-                            // 이름과 뱃지뿐 — 숫자 설명은 열면 보인다.
                             HStack(spacing: 12) {
                                 Image(systemName: section.systemImage)
                                     .foregroundStyle(.tint)
                                     .frame(width: 26)
                                 Text(section.listTitle)
-                                Spacer(minLength: 4)
-                                if let badge = metrics.hostBadge(section, project: nil) {
-                                    CountBadge(count: badge.count, systemImage: badge.systemImage,
-                                               tint: badge.tint, name: badge.name)
-                                }
                             }
                             .font(.body)
                             .padding(.vertical, 4)
@@ -205,6 +231,22 @@ private struct PhoneTab: View {
         } else {
             NavigationLink(value: FeedbackStore.ProjectRoute(project: nil, section: section), label: label)
         }
+    }
+}
+
+private extension SectionMetrics {
+    /// 한 탭의 뱃지가 선 자리들 — 탭 뱃지와 "볼 것" 이 이 하나를 같이 쓴다. 큰 것부터.
+    /// 한 기능에 앱이 셋을 넘으면 그 기능의 전체 화면 하나로 묶는다 — 키워드 다시 짤 앱이 27개면
+    /// 같은 줄을 27번 눌러야 하는데, 전체 화면은 그 앱들을 한 번에 보여 준다.
+    func stops(in tab: FeedbackStore.PhoneTab) -> [BadgeStop] {
+        let all = tab.groups.flatMap(\.hosts).flatMap { badgeTrail($0, scope: nil) }
+        return Dictionary(grouping: all, by: \.section).flatMap { section, stops -> [BadgeStop] in
+            guard stops.count > 3, let first = stops.first else { return stops }
+            let badge = Badge(count: stops.reduce(0) { $0 + $1.badge.count }, systemImage: first.badge.systemImage,
+                              tint: first.badge.tint, name: first.badge.name)
+            return [BadgeStop(section: section, project: nil, badge: badge)]
+        }
+        .sorted { ($1.badge.count, $0.id) < ($0.badge.count, $1.id) }
     }
 }
 
