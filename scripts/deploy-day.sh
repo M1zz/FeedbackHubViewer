@@ -31,6 +31,7 @@ if [[ ${1:-} != --dry ]]; then
   # 만든 과정 글 — 예약한 날짜가 된 글을 사이트 목록 · 검색에 공개한다(m1zz-site build_notes.py --queue 로 예약).
   ( cd "${0:A:h}/../../m1zz-site" && git pull -q --ff-only && python3 scripts/build_notes.py && git add index.html feed.rss notes \
     && ! git diff --cached --quiet && git commit -qm "notes: 오늘 글 공개" && git push -q ) >/dev/null 2>&1
+  python3 "${0:A:h}/maker-notes-board.py" >/dev/null 2>&1   # 오늘 블로그에 올라가는 글을 그림에
   # 예약해 둔 홍보 글 — 시각이 지난 것을 장부에 '올림' 으로 바꾸고 그 파일만 올린다.
   ( cd "${0:A:h}/.." && f=FeedbackHubViewer/Marketing/marketing-seed.json && git diff --quiet -- $f && python3 scripts/sns-queue.py \
     && ! git diff --quiet -- $f && git commit -qm "마케팅: 예약한 글 올라감" -- $f && git push -q ) >/dev/null 2>&1

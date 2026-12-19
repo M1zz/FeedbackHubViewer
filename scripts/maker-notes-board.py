@@ -25,6 +25,7 @@ shared = {}
 for l in (REPO / "docs/maker-notes-shared.txt").read_text().splitlines():
     if l.strip() and l[0] != "#":
         day, slug, lang, where, url = (x.strip() for x in l.split(" | "))
+        if day > date.today().isoformat(): continue   # 예약해 둔 글 — 그날이 되면 저절로 칸이 찬다
         shared.setdefault((slug, lang), []).append({"d": day, "w": where, "u": url})
 
 rows = []
