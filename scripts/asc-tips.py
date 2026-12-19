@@ -6,7 +6,7 @@
 
 값은 ₩1,100 · ₩3,300 · ₩5,500 (사용자 결정 2026-12-19), 한국 원화 기준 애플 환산. 이미 있는 상품은 건드리지 않고
 빠진 이름 · 설명만 채운다. 만드는 손은 서로나침반 scripts/asc_iap.py 의 것을 그대로 쓴다.
-첫 소모성 상품은 새 앱 버전과 함께 심사에 내야 하고, 심사 이미지는 따로 올린다.
+첫 소모성 상품은 새 앱 버전과 함께 심사에 내야 한다. 심사 이미지는 환경 변수 TIP_SHOTS 폴더의 <상품 ID>.png.
 """
 import os
 import sys
@@ -15,10 +15,10 @@ sys.path.insert(0, os.path.expanduser("~/Documents/workspace/Auto/서로나침�
 import asc_iap as iap  # noqa: E402
 
 APPS = {  # 번들 ID → 후원 줄이 있는 자리 (심사 메모)
-    "com.leeo.DDayCounter": "Info button (top left) > Tip the developer",
-    "com.leeo.BartenderPractice": "Settings (gear) > Tip the developer",
-    "com.leeo.FindMe": "Settings > Tip the developer",
-    "com.leeo.TrackpadRemote": "Settings > Tip the developer",
+    "com.leeo.DDayCounter": "Info button (top left) > Support the Developer",
+    "com.leeo.BartenderPractice": "Settings (gear) > Support the Developer",
+    "com.leeo.FindMe": "Settings > Support the Developer",
+    "com.leeo.TrackpadRemote": "Settings > Support the Developer",
     "com.leeo.ownerprofit": "Menu (...) at the top right > Tip the Developer",
     "com.leeo.hapryu": "Bottom of the trip list > Tip the Developer",
     "com.leeo.EgingLab": "Tackle sheet, last row > Tip the Developer",
@@ -31,6 +31,7 @@ TEXT = {
     "large": {"ko": ("큰 응원", "개발자에게 큰 응원을 보내요"), "en-US": ("Big Tip", "Send the developer a big thank-you")},
 }
 
+SHOTS = os.environ.get("TIP_SHOTS", "")
 apply = "--apply" in sys.argv
 wanted = [a for a in sys.argv[1:] if not a.startswith("-")] or list(APPS)
 for bundle in wanted:
@@ -54,5 +55,8 @@ for bundle in wanted:
                 print(f"  새 상품 {pid} ₩{won}")
                 continue
             have[pid] = iap.create_iap(pid, "CONSUMABLE", won)
+        iap.sync_note("iap", have[pid], apply)
+        iap.SHOTS = SHOTS
+        iap.sync_shot("iap", have[pid], apply)
         iap.sync_localizations("iap", have[pid]["id"], iap.wanted_text(pid), apply, pid)
         print(f"  {pid}: {have[pid]['attributes'].get('state')}")
