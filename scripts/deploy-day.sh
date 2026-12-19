@@ -28,6 +28,9 @@ if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/design-audit.py" >/dev/null 2>&1
   python3 "${0:A:h}/qa-checklist.py" >/dev/null 2>&1
   python3 "${0:A:h}/test-coverage.py" >/dev/null 2>&1
+  # 만든 과정 글 — 예약한 날짜가 된 글을 사이트 목록 · 검색에 공개한다(m1zz-site build_notes.py --queue 로 예약).
+  ( cd "${0:A:h}/../../m1zz-site" && git pull -q --ff-only && python3 scripts/build_notes.py && git add index.html feed.rss notes \
+    && ! git diff --cached --quiet && git commit -qm "notes: 오늘 글 공개" && git push -q ) >/dev/null 2>&1
   # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
   mkdir -p ~/Library/Logs/competitor-watch
   python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1
