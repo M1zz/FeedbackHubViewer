@@ -303,7 +303,20 @@ final class FeedbackStore: ObservableObject {
     /// `UsageRollups`. This, not `fetchedEvents`, is what every usage number on
     /// screen is computed from: `fetchedEvents` only holds the recent window
     /// the 사용 내역 list shows individually.
-    private(set) var rollups = UsageRollups() { didSet { invalidateUsageRollups() } }
+    private(set) var rawRollups = UsageRollups() {
+        didSet {
+            cleanRollups = nil
+            invalidateUsageRollups()
+        }
+    }
+    private var cleanRollups: UsageRollups?
+    /// 화면이 읽는 합계 — 사람이 열지 않은 기록을 뺀 것(`PhantomOpens`). 저장하고 합치는 것은 `rawRollups` 다.
+    var rollups: UsageRollups {
+        if let cleanRollups { return cleanRollups }
+        let clean = PhantomOpens.removed(from: rawRollups)
+        cleanRollups = clean
+        return clean
+    }
 
     /// The rollup cache. Not `private` only because the aggregation that fills
     /// it lives in `FeedbackStore+Derived.swift` and `+Usage.swift`.
@@ -332,7 +345,7 @@ final class FeedbackStore: ObservableObject {
     var hasContent: Bool {
         // A hub whose raw events have all aged out of the retained window still
         // has every number on its statistics screen.
-        hasFetchedRecords || !rollups.isEmpty
+        hasFetchedRecords || !rawRollups.isEmpty
     }
     /// Whether any *record* is held, rollups aside. What the cache restore asks
     /// before painting: it must not overwrite a refresh that already landed.
@@ -955,7 +968,7 @@ final class FeedbackStore: ObservableObject {
         if parts.contains(.crashes) { usageTypes.insert(CloudKitService.crashRecordType) }
         var usageKnown: [String: Set<String>] = [:]
         if watermarks[CloudKitService.eventRecordType] != nil {
-            usageKnown[CloudKitService.eventRecordType] = rollups.knownEventIDs()
+            usageKnown[CloudKitService.eventRecordType] = rawRollups.knownEventIDs()
         }
         // 원본이 릴리즈 창 시작까지 닿지 않으면(예전 상한에 잘려 나간 날들) 이벤트는 창 시작부터,
         // 아는 기록에서 멈추지 않고 다시 읽는다. 아는 기록에서 멈추는 읽기로는 잘린 앞쪽이 영영
@@ -1043,12 +1056,12 @@ final class FeedbackStore: ObservableObject {
             // screen permanent; the raw records below are only the recent
             // window the 사용 내역 list reads, and are merged (never replaced)
             // because a read that stopped early returns only the new tail.
-            let folded = rollups.fold(events)
+            let folded = rawRollups.fold(events)
             if folded > 0 {
-                rollups.pruneIdentifiers()
+                rawRollups.pruneIdentifiers()
                 // Only the weeks, months and years the fold above actually
                 // touched — usually today's three — are added up again.
-                rollups.rebuildDirtyPeriods()
+                rawRollups.rebuildDirtyPeriods()
                 rollupsChanged = true
                 changed = true
             }
@@ -1129,7 +1142,7 @@ final class FeedbackStore: ObservableObject {
         // they are what every usage number reads, and they reach back much
         // further than the records below. Skipped if a refresh has already
         // folded its own — that read is the newer of the two.
-        if rollups.isEmpty {
+        if rawRollups.isEmpty {
             var restored = await RollupCache.shared.load() ?? UsageRollups()
             // Idempotent, so this only does work on the first launch after a
             // device upgrades into rollups and has to seed them from the
@@ -1142,7 +1155,7 @@ final class FeedbackStore: ObservableObject {
             // 이벤트별 설치 집합이 생기기 전의 날을, 들고 있는 원본만큼 채운다(한 번이면 된다).
             let backfilled = restored.backfillEventInstalls(cached?.events ?? [])
             if folded || backfilled { persistRollups(restored) }
-            if !restored.isEmpty { rollups = restored }
+            if !restored.isEmpty { rawRollups = restored }
         }
 
         guard let cached, !cached.isEmpty else { return false }
@@ -1198,7 +1211,7 @@ final class FeedbackStore: ObservableObject {
         summaryUpdatedAt = remote.generatedAt
         summaryDevice = remote.generatedBy
 
-        var (hub, merged, rollupsChanged) = await Self.combine(currentHub, rollups, with: remote)
+        var (hub, merged, rollupsChanged) = await Self.combine(currentHub, rawRollups, with: remote)
         // 합친 뒤에 자른다. 이 기기가 들고 있을 것과 다음에 올릴 것이 같은
         // 값이어야 하기 때문이다 — 자르기 전의 수로 "내가 더 갖고 있다"를
         // 판단하면, 잘려 나갈 몫 때문에 실행할 때마다 헛되이 올리게 된다.
@@ -1220,7 +1233,7 @@ final class FeedbackStore: ObservableObject {
         guard recordsChanged || rollupsChanged else { return hasContent }
 
         if rollupsChanged {
-            rollups = merged
+            rawRollups = merged
             persistRollups()
         }
         if recordsChanged {
@@ -1287,7 +1300,7 @@ final class FeedbackStore: ObservableObject {
         let mine = HubSummary(generatedAt: lastUpdated ?? Date(),
                               generatedBy: HubSummary.deviceName,
                               hub: currentHub,
-                              rollups: rollups)
+                              rollups: rawRollups)
         do {
             try await summarySync.publish(mine) { theirs in
                 // 부딪혔다: 그 사이 다른 기기가 올렸다. 덮어쓰기로 지정된
@@ -1363,7 +1376,7 @@ final class FeedbackStore: ObservableObject {
     func flushCache() {
         guard hasUnsavedChanges else { return }
         FeedbackCache.saveNow(currentHub)
-        RollupCache.saveNow(rollups)
+        RollupCache.saveNow(rawRollups)
         lastPersist = Date()
         hasUnsavedChanges = false
     }
@@ -1372,7 +1385,7 @@ final class FeedbackStore: ObservableObject {
     /// `persistCache()` so a refresh that only added a handful of events
     /// rewrites a few kilobytes of sums instead of every record the hub holds.
     private func persistRollups(_ value: UsageRollups? = nil) {
-        let rollups = value ?? self.rollups
+        let rollups = value ?? rawRollups
         Task { await RollupCache.shared.save(rollups) }
     }
 
@@ -1389,7 +1402,7 @@ final class FeedbackStore: ObservableObject {
         // The one path that rebuilds the sums from scratch: without this the
         // day buckets would survive the reset and keep counting events the
         // fresh read is about to hand back.
-        rollups = UsageRollups()
+        rawRollups = UsageRollups()
         watermarks = [:]
         await load(mode: .full)
     }

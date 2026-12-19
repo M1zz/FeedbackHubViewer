@@ -41,7 +41,7 @@ struct UsageSnapshot: HubRecord, Codable {
     let eventCount: Int
     let daysSinceInstall: Int
     let installDate: Date?
-    let lastActiveAt: Date?
+    var lastActiveAt: Date?
     /// Per-install approximate metrics the app chose to send. Keys are the
     /// app's own (`shortcuts`, `flag.isPro`, `persona.<name>`, …).
     let metrics: [String: Double]

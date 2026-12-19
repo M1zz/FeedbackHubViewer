@@ -173,6 +173,14 @@ final class NewsStore: ObservableObject {
                                                        regions: Array(store.audienceInstalls(for: project).regions.keys),
                                                        now: now))
                 let dau = store.activeUsers(for: project).day.current
+                // 가짜 열기가 세운 최고 기록은 그 소식과 함께 거둔다 — 두면 진짜 기록이 가려진다.
+                if let best = memory.bestDAU[project],
+                   let peak = PhantomOpens.correctedPeak(project: project, recorded: best,
+                                                          raw: store.rawRollups, clean: store.rollups) {
+                    memory.bestDAU[project] = peak
+                    let falseRecord = "record-dau:\(project):"
+                    items.removeAll { $0.id.hasPrefix(falseRecord) && $0.id.dropFirst(falseRecord.count) >= PhantomOpens.firstDay(project) ?? "" }
+                }
                 if let record = NewsDetector.dauRecord(project: project, name: name, yesterdayDAU: dau,
                                                        previousBest: memory.bestDAU[project], now: now) {
                     extra.append(record)
