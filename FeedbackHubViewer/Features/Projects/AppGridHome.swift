@@ -73,6 +73,8 @@ struct AppGridHome: View {
         /// 위의 7일 · 30일 단추를 따른다.
         case users = "사용자 많은 순"
         case downloads = "다운로드 많은 순"
+        /// 팬 — 28일 중 8일 넘게 연 기기(`fans`). 창은 늘 28일이라 7일 · 30일 단추를 따르지 않는다.
+        case fans = "팬 많은 순"
         case change = "많이 변한 순"
         /// 볼 것(급한 것 · 손볼 것) 표시가 많은 앱부터.
         case issues = "볼 것 많은 순"
@@ -249,6 +251,8 @@ struct AppGridHome: View {
         let activity: Metric?
         /// 다운로드(없으면 신규 설치) 추이.
         let downloads: Metric?
+        /// 팬 수와 일주일 전 대비. 팬이 한 명도 없던 앱이면 nil.
+        var fans: Metric? = nil
         /// 30일 창으로 본 사용 · 다운로드.
         var monthActivity: Metric? = nil
         var monthDownloads: Metric? = nil
@@ -463,9 +467,9 @@ struct AppGridHome: View {
     // MARK: - 표 (한 줄에 앱 하나)
 
     private static let nameWidth: CGFloat = 170
-    private static let metricWidth: CGFloat = 190
+    private static let metricWidth: CGFloat = 150
 
-    /// 앱 한 줄 — 아이콘 · 이름 · 배포, 활성 · 다운로드(수 · 증감 · 작은 선), 볼 것 뱃지.
+    /// 앱 한 줄 — 아이콘 · 이름 · 배포, 활성 · 다운로드 · 팬(수 · 증감 · 작은 선), 볼 것 뱃지.
     /// 카드 하나가 차지하던 자리에 앱 열 개가 들어온다. 누르면 카드처럼 그 앱으로.
     private func table(_ rows: [Row], in size: CGSize) -> some View {
         VStack(spacing: 0) {
@@ -506,7 +510,8 @@ struct AppGridHome: View {
             headerButton("배포", sort: .recentRelease).frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
             headerButton("\(activitySpan)일 활성", sort: .users).frame(width: Self.metricWidth, alignment: .leading)
             headerButton("\(activitySpan)일 다운로드", sort: .downloads).frame(width: Self.metricWidth, alignment: .leading)
-            headerButton("볼 것", sort: .issues).frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+            headerButton("팬", sort: .fans).frame(width: Self.metricWidth, alignment: .leading)
+            headerButton("볼 것", sort: .issues).frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
         }
         .font(.body)
         .padding(.horizontal, 12)
@@ -563,6 +568,7 @@ struct AppGridHome: View {
             .frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
             inlineNumber(row.shownActivity, tint: Self.activityTint)
             inlineNumber(row.shownDownloads, tint: Self.downloadTint)
+            inlineNumber(row.fans, tint: Self.fansTint).help(Self.fansHelp)
             let badges = row.issues + row.good
             Group {
                 if badges.isEmpty {
@@ -575,7 +581,7 @@ struct AppGridHome: View {
                     }
                 }
             }
-            .frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+            .frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
@@ -747,6 +753,7 @@ struct AppGridHome: View {
                        usage: store.usage(for: project),
                        activity: activity,
                        downloads: downloads,
+                       fans: Self.fans(project, store: store),
                        monthActivity: Self.activity(project, store: store, purchases: purchases, span: 30),
                        monthDownloads: Self.downloads(project, store: store, keywords: keywords,
                                                       purchases: purchases, span: 30),
@@ -804,15 +811,16 @@ struct AppGridHome: View {
                       points: points, span: span)
     }
 
-    /// 진짜 사용자 — 28일 중 8일 넘게 연 기기. 지금 숫자와 일주일 전 숫자, 그리고 날마다 다시 센 선.
-    static func realUsers(_ project: String?, store: FeedbackStore) -> Metric? {
+    /// 팬 — 28일 중 8일 넘게 연 기기(팬 칸의 "진짜 사용자"). 지금 숫자와 일주일 전 숫자, 그리고 날마다 다시 센 선.
+    static func fans(_ project: String?, store: FeedbackStore) -> Metric? {
         let line = store.realUsersLine(for: project)
         guard let now = line.last, line.count >= 8, line.contains(where: { $0.count > 0 }) else { return nil }
-        return Metric(title: "진짜 사용자", current: now.count, previous: line[line.count - 8].count,
+        return Metric(title: "팬", current: now.count, previous: line[line.count - 8].count,
                       points: line, rolling: Array(line.suffix(30)))
     }
 
-    static let realUsersTint = Color.pink
+    static let fansTint = Color.pink
+    static let fansHelp = "지난 28일 중 8일 넘게 연 기기 — 팬 칸의 \"진짜 사용자\". 증감은 일주일 전 대비, 선은 날마다 그날까지 28일로 다시 센 것"
 
     /// 다운로드 — 판매 리포트의 첫 다운로드. 리포트가 없거나 이 앱이 스토어와 안 이어졌으면
     /// 허브가 본 신규 설치.
@@ -900,6 +908,11 @@ struct AppGridHome: View {
         switch Sort(rawValue: sortRaw) ?? .impact {
         case .downloads:
             return rows.sorted { $0.shownDownloadCount != $1.shownDownloadCount ? $0.shownDownloadCount > $1.shownDownloadCount : byUsers($0, $1) }
+        case .fans:
+            return rows.sorted { a, b in
+                let fa = a.fans?.current ?? 0, fb = b.fans?.current ?? 0
+                return fa != fb ? fa > fb : byUsers(a, b)
+            }
         case .issues:
             return rows.sorted { a, b in
                 if a.issueCount != b.issueCount { return a.issueCount > b.issueCount }
@@ -951,7 +964,8 @@ struct AppGridHome: View {
         }
         .sheet(item: $summaryDetail) { kind in
             HomeSummaryDetail(kind: kind, rows: rows,
-                              total: kind == .activity ? Self.activity(nil, store: store, purchases: purchases, span: activitySpan)
+                              total: kind == .fans ? Self.fans(nil, store: store)
+                                  : kind == .activity ? Self.activity(nil, store: store, purchases: purchases, span: activitySpan)
                                   : kind == .downloads ? totalDownloads(rows) : nil) { project, section in
                 store.open(project: project, section: section)
             }
@@ -976,9 +990,8 @@ struct AppGridHome: View {
             if let downloads = totalDownloads(rows) {
                 detailButton(.downloads) { figure(downloads, tint: Self.downloadTint) }
             }
-            if let real = Self.realUsers(nil, store: store) {
-                figure(real, tint: Self.realUsersTint)
-                    .help("지난 28일 중 8일 넘게 연 기기 — 팬 탭의 \"진짜 사용자\". 선은 날마다 그날까지 28일로 다시 센 것")
+            if let fans = Self.fans(nil, store: store) {
+                detailButton(.fans) { figure(fans, tint: Self.fansTint) }
             }
             let growing = rows.filter { !$0.good.isEmpty }
             detailButton(.good) {
@@ -1780,6 +1793,7 @@ struct AppGridHome: View {
                     HStack(alignment: .top, spacing: 12) {
                         number(row.shownActivity, placeholder: "사용 기록 없음", tint: Self.activityTint)
                         number(row.shownDownloads, placeholder: "다운로드 기록 없음", tint: Self.downloadTint)
+                        number(row.fans, placeholder: "팬 없음", tint: Self.fansTint).help(Self.fansHelp)
                     }
                 } else {
                     Text("사용 · 다운로드 기록 없음")
@@ -1906,7 +1920,9 @@ struct AppGridHome: View {
                     HomeDelta(current: metric.current, previous: metric.previous)
                         .font(.body.monospacedDigit())
                 }
-                .fixedSize()
+                // 세 칸이 한 줄에 서니 자리가 모자라면 글자를 조금 줄인다.
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 Sparkline(points: metric.line, tint: tint, includesToday: metric.lineIncludesToday)
                     .frame(height: 44)
                     .padding(.top, 4)
