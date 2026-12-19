@@ -1,0 +1,77 @@
+{
+ "name": "Daily Gush",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/오늘의 주접-1024.png",
+ "accent": "F59A23",
+ "accent2": "F0527A",
+ "kicker": "Did you know? · Daily Gush",
+ "cover": "When did\nsomeone last\nhype you up?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/오늘의 주접/docs/screenshots/raw/en/03-favorites.png",
+ "coverTop": 0.18,
+ "coverCallout": {
+  "symbol": "sparkles",
+  "text": "That's you",
+  "x": 0.74,
+  "y": 0.14
+ },
+ "features": [
+  {
+   "label": "Way too much",
+   "headline": "Praise that\ngoes too far",
+   "text": "Not a gentle quote.\nA wildly over-the-top compliment.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/오늘의 주접/docs/screenshots/raw/en/01-main.png",
+   "top": 0.15,
+   "callout": {
+    "symbol": "sun.max.fill",
+    "text": "Before breakfast",
+    "x": 0.7,
+    "y": 0.6
+   }
+  },
+  {
+   "label": "Pick a moment",
+   "headline": "For the day\nyou're having",
+   "text": "Before an interview, on the commute,\nafter a rough day.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/오늘의 주접/docs/screenshots/raw/en/02-mood.png",
+   "top": 0.2,
+   "callout": {
+    "symbol": "face.smiling",
+    "text": "How are you today?",
+    "x": 0.68,
+    "y": 0.78
+   }
+  },
+  {
+   "label": "Keep the best",
+   "headline": "Save the ones\nthat got you",
+   "text": "Tap the heart on your favorites\nand bring them back when you need them.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/오늘의 주접/docs/screenshots/raw/en/03-favorites.png",
+   "top": 0.18,
+   "callout": {
+    "symbol": "heart.fill",
+    "text": "Keep this one",
+    "x": 0.72,
+    "y": 0.76
+   }
+  },
+  {
+   "label": "See it again",
+   "headline": "Nothing gets\nlost",
+   "text": "Every compliment you've seen\nstays in your history.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/오늘의 주접/docs/screenshots/raw/en/04-history.png",
+   "top": 0.2,
+   "callout": {
+    "symbol": "clock.fill",
+    "text": "Yesterday's too",
+    "x": 0.72,
+    "y": 0.78
+   }
+  }
+ ],
+ "outro": "You deserve\na little too\nmuch praise.",
+ "points": [
+  "641 over-the-top compliments",
+  "A widget for your Home Screen",
+  "Nothing collected, stays on your device"
+ ],
+ "search": "Search “Daily Gush” on the App Store"
+}

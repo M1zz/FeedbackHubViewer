@@ -1,0 +1,77 @@
+{
+ "name": "StickyPresenter",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/StickyPresenter-1024.png",
+ "accent": "F2C230",
+ "accent2": "2B5FD0",
+ "kicker": "Did you know? · StickyPresenter",
+ "cover": "Where's your\ntimer when\nslides go full?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/StickyPresenter-화면/both.png",
+ "coverTop": 0,
+ "coverCallout": {
+  "symbol": "rectangle.inset.filled",
+  "text": "On top of the slides",
+  "x": 0.64,
+  "y": 0.12
+ },
+ "features": [
+  {
+   "label": "Always on top",
+   "headline": "The time left\nstays in view",
+   "text": "Slides go full screen on your Mac\nand the timer stays over them.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/StickyPresenter-화면/widget.png",
+   "top": 0,
+   "callout": {
+    "symbol": "timer",
+    "text": "09:14 left",
+    "x": 0.74,
+    "y": 0.72
+   }
+  },
+  {
+   "label": "Notes too",
+   "headline": "Your checklist,\nnot on the slide",
+   "text": "Sticky notes float above everything,\nso you don't lose your place.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/StickyPresenter-화면/note.png",
+   "top": 0,
+   "callout": {
+    "symbol": "note.text",
+    "text": "Slow down!",
+    "x": 0.74,
+    "y": 0.8
+   }
+  },
+  {
+   "label": "Teleprompter",
+   "headline": "Read it\nnaturally",
+   "text": "Your script scrolls by itself\nat the speed and size you set.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/StickyPresenter-화면/prompter.png",
+   "top": 0,
+   "callout": {
+    "symbol": "text.alignleft",
+    "text": "Scrolls for you",
+    "x": 0.72,
+    "y": 0.8
+   }
+  },
+  {
+   "label": "From your phone",
+   "headline": "Control it\nfrom your hand",
+   "text": "Pair your iPhone to pause or add time.\nPro feature, free for three talks.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/StickyPresenter/StickyPresenterRemote/docs/screenshots/raw/en-US/01-timer.png",
+   "top": 0.13,
+   "callout": {
+    "symbol": "iphone",
+    "text": "Add 30 seconds",
+    "x": 0.72,
+    "y": 0.78
+   }
+  }
+ ],
+ "outro": "Eyes on the\nroom, not\nthe clock.",
+ "points": [
+  "Free to start",
+  "No account, no ads",
+  "Notes never leave your Mac"
+ ],
+ "search": "Search “StickyPresenter” on the App Store"
+}

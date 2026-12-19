@@ -1,0 +1,49 @@
+{
+ "name": "DontGoMart",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/돈꼬마트-1024.png",
+ "accent": "B3201F",
+ "kicker": "Did you know? · DontGoMart",
+ "cover": "Is the store\nin Korea\nopen today?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/돈꼬마트/docs/screenshots/raw/en/02-calendar.png",
+  "/Users/hyunholee/Documents/workspace/Auto/돈꼬마트/docs/screenshots/raw/en/01-main.png",
+  "/Users/hyunholee/Documents/workspace/Auto/돈꼬마트/docs/screenshots/raw/en/03-marts.png"
+ ],
+ "features": [
+  {
+   "label": "Closed days",
+   "headline": "Big stores close\non set days",
+   "text": "In Korea, supermarkets and Costco close\non certain days, and it varies by area.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/돈꼬마트/docs/screenshots/raw/en/02-calendar.png",
+   "top": 0.1
+  },
+  {
+   "label": "One look",
+   "headline": "Open or not,\nright away",
+   "text": "Open the app and the first thing\nyou see is today's answer.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/돈꼬마트/docs/screenshots/raw/en/01-main.png",
+   "top": 0.1
+  },
+  {
+   "label": "Your area",
+   "headline": "Pick your store\nand region",
+   "text": "Sunday or Wednesday closing, Ulsan, Jeju\nand each Costco have their own setting.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/돈꼬마트/docs/screenshots/raw/en/03-marts.png",
+   "top": 0.36
+  },
+  {
+   "label": "Not listed?",
+   "headline": "Add your own\nstore",
+   "text": "Choose the weeks and the weekday it closes,\nlike every second and fourth Tuesday.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/돈꼬마트/docs/screenshots/raw/en/04-pattern.png",
+   "top": 0.1
+  }
+ ],
+ "outro": "Check before\nyou go.",
+ "points": [
+  "Free to start",
+  "Reminders before a closed day",
+  "Lunar New Year and Chuseok included"
+ ],
+ "search": "Search “DontGoMart” on the App Store"
+}

@@ -1,0 +1,49 @@
+{
+ "name": "ThinkFlow",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/이어생각-1024.png",
+ "accent": "D9661F",
+ "kicker": "Did you know? · ThinkFlow",
+ "cover": "Where did\nyesterday's\nthought go?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/이어생각/docs/screenshots/raw/en/02-continue.png",
+  "/Users/hyunholee/Documents/workspace/Auto/이어생각/docs/screenshots/raw/en/01-home.png",
+  "/Users/hyunholee/Documents/workspace/Auto/이어생각/docs/screenshots/raw/en/03-bridge.png"
+ ],
+ "features": [
+  {
+   "label": "Why it's hard",
+   "headline": "Every day starts\nfrom zero",
+   "text": "You had a good thought last night.\nToday you can't find the way back in.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/이어생각/docs/screenshots/raw/en/05-dump.png",
+   "top": 0.1
+  },
+  {
+   "label": "Leave a bridge",
+   "headline": "Stop with\none question",
+   "text": "Before you stop, write down\nwhat to pick up next.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/이어생각/docs/screenshots/raw/en/03-bridge.png",
+   "top": 0.1
+  },
+  {
+   "label": "Next day",
+   "headline": "It's waiting\nat the top",
+   "text": "Open the app and your question\nis the first thing you see.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/이어생각/docs/screenshots/raw/en/01-home.png",
+   "top": 0.3
+  },
+  {
+   "label": "Keep going",
+   "headline": "Continue where\nyou left off",
+   "text": "Yesterday's thoughts sit right above\nthe line you're writing.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/이어생각/docs/screenshots/raw/en/02-continue.png",
+   "top": 0.12
+  }
+ ],
+ "outro": "Stop while\nit's going well.",
+ "points": [
+  "Free to start",
+  "No account needed",
+  "Stays on your device"
+ ],
+ "search": "Search “ThinkFlow” on the App Store"
+}

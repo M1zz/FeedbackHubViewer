@@ -1,0 +1,49 @@
+{
+ "name": "Road to Senior Dev",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/실수100-1024.png",
+ "accent": "463A8C",
+ "kicker": "Did you know? · Road to Senior Dev",
+ "cover": "How many of\nthese 100 have\nyou made?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/실수100/docs/screenshots/raw/iphone/en/list.png",
+  "/Users/hyunholee/Documents/workspace/Auto/실수100/docs/screenshots/raw/iphone/en/home.png",
+  "/Users/hyunholee/Documents/workspace/Auto/실수100/docs/screenshots/raw/iphone/en/progress.png"
+ ],
+ "features": [
+  {
+   "label": "100 mistakes",
+   "headline": "The ones every\njunior makes",
+   "text": "Ten categories, from coding habits\nand debugging to talking to people.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/실수100/docs/screenshots/raw/iphone/en/home.png",
+   "top": 0.11
+  },
+  {
+   "label": "Check it off",
+   "headline": "Been there,\ndone that",
+   "text": "Tick the mistakes you've already made.\nNobody's count is zero.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/실수100/docs/screenshots/raw/iphone/en/list.png",
+   "top": 0.3
+  },
+  {
+   "label": "Three parts",
+   "headline": "What happens,\nwhat to do",
+   "text": "Each one tells you why it happens,\nhow to fix it and what you learn.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/실수100/docs/screenshots/raw/iphone/en/detail.png",
+   "top": 0.12
+  },
+  {
+   "label": "Look back",
+   "headline": "One question\nabout your code",
+   "text": "Answer it with something real\nfrom your own week.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/실수100/docs/screenshots/raw/iphone/en/retro.png",
+   "top": 0.12
+  }
+ ],
+ "outro": "Know them\nbefore you\nmake them.",
+ "points": [
+  "First 30 mistakes are free",
+  "400 questions to think through",
+  "No ads, no analytics"
+ ],
+ "search": "Search “Road to Senior Dev” on the App Store"
+}

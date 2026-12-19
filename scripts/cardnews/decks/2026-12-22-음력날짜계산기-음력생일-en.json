@@ -1,0 +1,49 @@
+{
+ "name": "Lunar Calculator",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/음력날짜계산기-1024.png",
+ "accent": "3F5BD9",
+ "kicker": "Did you know? · Lunar Calculator",
+ "cover": "When is\ngrandma's\nbirthday now?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/음력날짜계산기/docs/screenshots/raw/en-US/02-editor.png",
+  "/Users/hyunholee/Documents/workspace/Auto/음력날짜계산기/docs/screenshots/raw/en-US/01-list.png",
+  "/Users/hyunholee/Documents/workspace/Auto/음력날짜계산기/docs/screenshots/raw/en-US/04-list-dark.png"
+ ],
+ "features": [
+  {
+   "label": "It moves",
+   "headline": "Lunar birthdays\nchange every year",
+   "text": "The lunar day stays the same.\nThe solar date never does.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/음력날짜계산기/docs/screenshots/raw/en-US/01-list.png",
+   "top": 0.14
+  },
+  {
+   "label": "Enter it once",
+   "headline": "Type the lunar\nmonth and day",
+   "text": "The app finds the solar date\nfor this year and every year after.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/음력날짜계산기/docs/screenshots/raw/en-US/02-editor.png",
+   "top": 0.14
+  },
+  {
+   "label": "No more math",
+   "headline": "It rolls over\nby itself",
+   "text": "When the day passes, the countdown\nmoves on to next year's date.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/음력날짜계산기/docs/screenshots/raw/en-US/02-editor.png",
+   "top": 0.5
+  },
+  {
+   "label": "Whole family",
+   "headline": "Everyone's day\nin one list",
+   "text": "Label each date Mom, Dad or Grandma\nand see how many days are left.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/음력날짜계산기/docs/screenshots/raw/en-US/04-list-dark.png",
+   "top": 0.14
+  }
+ ],
+ "outro": "Enter it once.\nNever look it\nup again.",
+ "points": [
+  "Free to start",
+  "No sign-up, no ads",
+  "Home and Lock Screen widgets"
+ ],
+ "search": "Search “Lunar Calculator” on the App Store"
+}

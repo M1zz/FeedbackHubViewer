@@ -1,0 +1,77 @@
+{
+ "name": "Malmun",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/말문-1024.png",
+ "accent": "3B4CCA",
+ "accent2": "F58A1F",
+ "kicker": "Did you know? · Malmun",
+ "cover": "You know the\nwords. Why\nfreeze up?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/말문/docs/screenshots/raw/en/03-drive.png",
+ "coverTop": 0.17,
+ "coverCallout": {
+  "symbol": "mic.fill",
+  "text": "Your turn to talk",
+  "x": 0.68,
+  "y": 0.74
+ },
+ "features": [
+  {
+   "label": "Pick a reply",
+   "headline": "They talk,\nyou choose",
+   "text": "Tap a reply to see what it means\nand hear it read aloud.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/말문/docs/screenshots/raw/en/02-practice.png",
+   "top": 0.2,
+   "callout": {
+    "symbol": "bubble.left.fill",
+    "text": "What would you say?",
+    "x": 0.68,
+    "y": 0.1
+   }
+  },
+  {
+   "label": "It branches",
+   "headline": "Your answer\nchanges the talk",
+   "text": "Each reply takes the conversation\nsomewhere else.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/말문/docs/screenshots/raw/en/04-script.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "arrow.triangle.branch",
+    "text": "Spicy or not?",
+    "x": 0.72,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "Say it",
+   "headline": "Out loud,\nnot in your head",
+   "text": "Listen, then repeat after it.\nYour phone hears what you said.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/말문/docs/screenshots/raw/en/05-pronunciation.png",
+   "top": 0.07,
+   "callout": {
+    "symbol": "waveform",
+    "text": "Listen, then say it",
+    "x": 0.68,
+    "y": 0.72
+   }
+  },
+  {
+   "label": "On the way",
+   "headline": "Practice with\nno screen",
+   "text": "Commute mode plays a line, waits for you,\nthen gives the answer.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/말문/docs/screenshots/raw/en/03-drive.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "car.fill",
+    "text": "Hands on the wheel",
+    "x": 0.68,
+    "y": 0.66
+   }
+  }
+ ],
+ "outro": "Say it once\nbefore you\nneed it.",
+ "points": [
+  "Free to start",
+  "Six languages",
+  "53 everyday dialogues each"
+ ],
+ "search": "Search “Malmun” on the App Store"
+}

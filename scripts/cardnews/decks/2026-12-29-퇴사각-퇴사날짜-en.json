@@ -1,0 +1,49 @@
+{
+ "name": "Toesagak",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/퇴사각-1024.png",
+ "accent": "C77B12",
+ "kicker": "Did you know? · Toesagak",
+ "cover": "How long until\nyou can quit\nyour job?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/퇴사각/docs/screenshots/raw/en/02-assets.png",
+  "/Users/hyunholee/Documents/workspace/Auto/퇴사각/docs/screenshots/raw/en/01-dashboard.png",
+  "/Users/hyunholee/Documents/workspace/Auto/퇴사각/docs/screenshots/raw/en/03-journey.png"
+ ],
+ "features": [
+  {
+   "label": "A feeling",
+   "headline": "Most people have\na feeling",
+   "text": "\"Someday\" isn't a plan.\nYou need a date to look at.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/퇴사각/docs/screenshots/raw/en/04-loan.png",
+   "top": 0.12
+  },
+  {
+   "label": "A date",
+   "headline": "See when\nyou can quit",
+   "text": "It takes what you own and what you spend\nand shows a projected date.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/퇴사각/docs/screenshots/raw/en/01-dashboard.png",
+   "top": 0.07
+  },
+  {
+   "label": "What you own",
+   "headline": "Everything in\none picture",
+   "text": "Property, pension, stocks and cash,\ngrouped with your debt ratio.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/퇴사각/docs/screenshots/raw/en/02-assets.png",
+   "top": 0.12
+  },
+  {
+   "label": "How far along",
+   "headline": "Watch the line\nmove",
+   "text": "Your past records and your goal\nshare one chart.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/퇴사각/docs/screenshots/raw/en/03-journey.png",
+   "top": 0.12
+  }
+ ],
+ "outro": "Not a hunch.\nA date.",
+ "points": [
+  "No account needed",
+  "Your records stay on your device",
+  "Explore first with demo data"
+ ],
+ "search": "Search “Toesagak” on the App Store"
+}

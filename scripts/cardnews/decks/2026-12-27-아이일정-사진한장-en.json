@@ -1,0 +1,77 @@
+{
+ "name": "Kids Schedule",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/아이일정-1024.png",
+ "accent": "1F3A8A",
+ "accent2": "F28C28",
+ "kicker": "Did you know? · Kids Schedule",
+ "cover": "Typing in\nthe daycare\ncalendar?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/아이일정/docs/screenshots/raw/en/01-scan.png",
+ "coverTop": 0.3,
+ "coverCallout": {
+  "symbol": "camera.fill",
+  "text": "One photo",
+  "x": 0.74,
+  "y": 0.16
+ },
+ "features": [
+  {
+   "label": "Take a photo",
+   "headline": "Snap the sheet\non the fridge",
+   "text": "Take a picture of the monthly calendar\nor pick one you already have.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/아이일정/docs/screenshots/raw/en/01-scan.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "doc.text.viewfinder",
+    "text": "4 events found",
+    "x": 0.7,
+    "y": 0.78
+   }
+  },
+  {
+   "label": "It reads it",
+   "headline": "Dates, times,\nthings to bring",
+   "text": "Every event is filled in.\nFix anything before you save.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/아이일정/docs/screenshots/raw/en/02-events.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "pencil",
+    "text": "Edit before saving",
+    "x": 0.72,
+    "y": 0.94
+   }
+  },
+  {
+   "label": "The whole month",
+   "headline": "All on\nyour calendar",
+   "text": "More than one child?\nEach one gets a color.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/아이일정/docs/screenshots/raw/en/03-calendar.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "figure.2.and.child.holdinghands",
+    "text": "Liam and Emma",
+    "x": 0.76,
+    "y": 0.42
+   }
+  },
+  {
+   "label": "The night before",
+   "headline": "No more\nforgotten lunch",
+   "text": "Get a reminder the evening before,\nwhen there's still time to pack.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/아이일정/docs/screenshots/raw/en/04-reminders.png",
+   "top": 0.56,
+   "callout": {
+    "symbol": "moon.stars.fill",
+    "text": "Evening before",
+    "x": 0.74,
+    "y": 0.92
+   }
+  }
+ ],
+ "outro": "One photo.\nThe whole\nmonth.",
+ "points": [
+  "Free to start",
+  "Read on your device",
+  "Photos are never sent to a server"
+ ],
+ "search": "Search “Kids Schedule” on the App Store"
+}

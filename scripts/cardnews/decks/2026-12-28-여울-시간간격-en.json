@@ -1,0 +1,49 @@
+{
+ "name": "Yeoul",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/여울-1024.png",
+ "accent": "2F7563",
+ "kicker": "Did you know? · Yeoul",
+ "cover": "Why do two\nyears look like\nthree days?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/여울/docs/screenshots/raw/en/03-expand.png",
+  "/Users/hyunholee/Documents/workspace/Auto/여울/docs/screenshots/raw/en/01-trip.png",
+  "/Users/hyunholee/Documents/workspace/Auto/여울/docs/screenshots/raw/en/02-iceland.png"
+ ],
+ "features": [
+  {
+   "label": "Flat timelines",
+   "headline": "Most timelines\nhide the time",
+   "text": "Three days or two years,\nevery entry sits the same distance apart.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/여울/docs/screenshots/raw/en/05-editor.png",
+   "top": 0.16
+  },
+  {
+   "label": "Real gaps",
+   "headline": "Space grows\nwith the time",
+   "text": "Three days sit close together.\nFive months leave a real gap.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/여울/docs/screenshots/raw/en/01-trip.png",
+   "top": 0.32
+  },
+  {
+   "label": "Your rhythm",
+   "headline": "See the busy\nand quiet parts",
+   "text": "A trip is a cluster.\nThe long wait after it is just as clear.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/여울/docs/screenshots/raw/en/02-iceland.png",
+   "top": 0.26
+  },
+  {
+   "label": "Open it",
+   "headline": "The photo and\nthe story",
+   "text": "Tap an event and its photo and notes\nopen right there on the line.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/여울/docs/screenshots/raw/en/03-expand.png",
+   "top": 0.13
+  }
+ ],
+ "outro": "See how long\nit really was.",
+ "points": [
+  "Free to start",
+  "Unlimited events and photos",
+  "Finds the photos from that day"
+ ],
+ "search": "Search “Yeoul” on the App Store"
+}

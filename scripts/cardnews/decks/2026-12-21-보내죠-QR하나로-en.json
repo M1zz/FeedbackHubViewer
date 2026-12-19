@@ -1,0 +1,77 @@
+{
+ "name": "SendMe",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/보내죠-1024.png",
+ "accent": "12757F",
+ "accent2": "D6336C",
+ "kicker": "Did you know? · SendMe",
+ "cover": "Still chasing\npeople for\nthe photos?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/보내죠/docs/screenshots/raw/en/03-grid.png",
+ "coverTop": 0.5,
+ "coverCallout": {
+  "symbol": "photo.on.rectangle",
+  "text": "All in one place",
+  "x": 0.66,
+  "y": 0.14
+ },
+ "features": [
+  {
+   "label": "One QR code",
+   "headline": "Show it once,\neveryone can send",
+   "text": "Make an event and show the QR code.\nNo link to dig up in a group chat.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/보내죠/docs/screenshots/raw/en/01-qr.png",
+   "top": 0.11,
+   "callout": {
+    "symbol": "qrcode",
+    "text": "Just scan it",
+    "x": 0.74,
+    "y": 0.14
+   }
+  },
+  {
+   "label": "Nothing to install",
+   "headline": "Guests pick\nand send",
+   "text": "They scan with the iPhone camera\nand choose what to share.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/보내죠/docs/screenshots/raw/en/02-clip.png",
+   "top": 0.08,
+   "callout": {
+    "symbol": "hand.tap.fill",
+    "text": "No app, no sign-up",
+    "x": 0.7,
+    "y": 0.66
+   }
+  },
+  {
+   "label": "Originals",
+   "headline": "Full quality,\nright date",
+   "text": "Photos aren't shrunk, and they land\nat the moment they were taken.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/보내죠/docs/screenshots/raw/en/04-viewer.png",
+   "top": 0.3,
+   "callout": {
+    "symbol": "sparkles",
+    "text": "Never recompressed",
+    "x": 0.68,
+    "y": 0.1
+   }
+  },
+  {
+   "label": "Who sent it",
+   "headline": "A name on\nevery photo",
+   "text": "When guests add their name,\nit shows up with their photos.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/보내죠/docs/screenshots/raw/en/03-grid.png",
+   "top": 0.6,
+   "callout": {
+    "symbol": "person.2.fill",
+    "text": "Sent by Ava",
+    "x": 0.7,
+    "y": 0.1
+   }
+  }
+ ],
+ "outro": "The party ends.\nThe photos\narrive.",
+ "points": [
+  "Free to start",
+  "Guests install nothing",
+  "Photos, Live Photos and videos"
+ ],
+ "search": "Search “SendMe” on the App Store"
+}

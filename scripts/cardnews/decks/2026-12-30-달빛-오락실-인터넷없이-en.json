@@ -1,0 +1,77 @@
+{
+ "name": "Moonlit Arcade",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/달빛 오락실-1024.png",
+ "accent": "5B3FB8",
+ "accent2": "F0C04A",
+ "kicker": "Did you know? · Moonlit Arcade",
+ "cover": "15 friends,\nno cards,\nno Wi-Fi?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/달빛 오락실/docs/screenshots/raw/en/01-home.png",
+ "coverTop": 0.08,
+ "coverCallout": {
+  "symbol": "person.3.fill",
+  "text": "Up to 15 players",
+  "x": 0.68,
+  "y": 0.72
+ },
+ "features": [
+  {
+   "label": "Just phones",
+   "headline": "They connect\nto each other",
+   "text": "iPhones nearby find each other.\nNo internet needed.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/달빛 오락실/docs/screenshots/raw/en/01-home.png",
+   "top": 0.36,
+   "callout": {
+    "symbol": "antenna.radiowaves.left.and.right",
+    "text": "Same room is enough",
+    "x": 0.72,
+    "y": 0.1
+   }
+  },
+  {
+   "label": "In secret",
+   "headline": "Your role is on\nyour screen",
+   "text": "No cards to deal, no eyes to close.\nOnly you can see who you are.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/달빛 오락실/docs/screenshots/raw/en/02-role.png",
+   "top": 0.32,
+   "callout": {
+    "symbol": "eye.slash.fill",
+    "text": "Don't show anyone",
+    "x": 0.74,
+    "y": 0.1
+   }
+  },
+  {
+   "label": "Vote",
+   "headline": "Who do\nyou trust?",
+   "text": "Approve the team or reject it.\nVotes stay hidden until the reveal.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/달빛 오락실/docs/screenshots/raw/en/03-vote.png",
+   "top": 0.3,
+   "callout": {
+    "symbol": "hand.raised.fill",
+    "text": "Everyone decides",
+    "x": 0.74,
+    "y": 0.1
+   }
+  },
+  {
+   "label": "Draw",
+   "headline": "One draws,\neveryone guesses",
+   "text": "The faster you guess,\nthe more points you get.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/달빛 오락실/docs/screenshots/raw/en/04-draw.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "paintbrush.fill",
+    "text": "It's a car!",
+    "x": 0.76,
+    "y": 0.2
+   }
+  }
+ ],
+ "outro": "Everyone's here.\nStart a game.",
+ "points": [
+  "Free to start",
+  "Four party games",
+  "Practice the rules with bots"
+ ],
+ "search": "Search “Moonlit Arcade” on the App Store"
+}

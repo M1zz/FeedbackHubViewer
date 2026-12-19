@@ -1,0 +1,77 @@
+{
+ "name": "LectureQ",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/질문노트-1024.png",
+ "accent": "4A4E8C",
+ "accent2": "F0903A",
+ "kicker": "Did you know? · LectureQ",
+ "cover": "What was that\nquestion in\nclass?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/질문노트-화면/list.png",
+ "coverTop": 0,
+ "coverCallout": {
+  "symbol": "questionmark.bubble.fill",
+  "text": "Still here",
+  "x": 0.74,
+  "y": 0.2
+ },
+ "features": [
+  {
+   "label": "Catch it",
+   "headline": "Type it in\nseconds",
+   "text": "Write the question in plain words\nand press Return. The time is filled in.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/질문노트-화면/capture.png",
+   "top": 0,
+   "callout": {
+    "symbol": "return",
+    "text": "Back to the lecture",
+    "x": 0.68,
+    "y": 0.74
+   }
+  },
+  {
+   "label": "Next to notes",
+   "headline": "It stays where\nit came up",
+   "text": "Each question sits beside the notes\nfrom that moment.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/질문노트-화면/blocks.png",
+   "top": 0,
+   "callout": {
+    "symbol": "clock.fill",
+    "text": "Asked at 10:26",
+    "x": 0.72,
+    "y": 0.8
+   }
+  },
+  {
+   "label": "Answer it",
+   "headline": "In your\nown words",
+   "text": "Come back later, find the answer,\nand write it the way you'd explain it.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/질문노트-화면/answer.png",
+   "top": 0,
+   "callout": {
+    "symbol": "checkmark.circle.fill",
+    "text": "Resolved",
+    "x": 0.74,
+    "y": 0.8
+   }
+  },
+  {
+   "label": "Review",
+   "headline": "Only what's left\nto ask",
+   "text": "The summary gathers open questions,\nwhat you learned and your notes.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/질문노트-화면/summary.png",
+   "top": 0.2,
+   "callout": {
+    "symbol": "list.bullet",
+    "text": "4 left to ask",
+    "x": 0.74,
+    "y": 0.14
+   }
+  }
+ ],
+ "outro": "Don't lose\nthe good\nquestions.",
+ "points": [
+  "Free to start",
+  "Made for lectures and self-study",
+  "Sends nothing out by itself"
+ ],
+ "search": "Search “LectureQ” on the App Store"
+}

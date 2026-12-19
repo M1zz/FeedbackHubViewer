@@ -1,0 +1,49 @@
+{
+ "name": "Burning Parchment",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/불타는내인생-1024.png",
+ "accent": "B5440F",
+ "kicker": "Did you know? · Burning Parchment",
+ "cover": "Where did\nthe evening\ngo?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/불타는내인생/docs/screenshots/raw-en/02-month-light.png",
+  "/Users/hyunholee/Documents/workspace/Auto/불타는내인생/docs/screenshots/raw-en/01-week-dark.png",
+  "/Users/hyunholee/Documents/workspace/Auto/불타는내인생/docs/screenshots/raw-en/blowout-dark.png"
+ ],
+ "features": [
+  {
+   "label": "Not a number",
+   "headline": "Your time left,\non fire",
+   "text": "A sheet of parchment burns slowly\nfrom the moment you wake up.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/불타는내인생/docs/screenshots/raw-en/01-week-dark.png",
+   "top": 0.06
+  },
+  {
+   "label": "Bigger sheets",
+   "headline": "The month\nburns too",
+   "text": "See what's left of this week,\nthis month and this year.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/불타는내인생/docs/screenshots/raw-en/02-month-light.png",
+   "top": 0.06
+  },
+  {
+   "label": "Before bed",
+   "headline": "Blow it out",
+   "text": "From 30 minutes before bedtime,\nblow on your phone to put it out.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/불타는내인생/docs/screenshots/raw-en/blowout-dark.png",
+   "top": 0.18
+  },
+  {
+   "label": "What's left",
+   "headline": "Keep one line\nabout today",
+   "text": "Write how the time went.\nYour lines gather in urns of ash.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/불타는내인생/docs/screenshots/raw-en/03-urn-dark.png",
+   "top": 0.08
+  }
+ ],
+ "outro": "Watch it burn.\nThen sleep.",
+ "points": [
+  "Free to start",
+  "Home and Lock Screen widgets",
+  "Breath is never recorded"
+ ],
+ "search": "Search “Burning Parchment” on the App Store"
+}

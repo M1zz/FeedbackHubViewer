@@ -1,0 +1,49 @@
+{
+ "name": "Jomul Jomul",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/조물조물-1024.png",
+ "accent": "D9534F",
+ "kicker": "Did you know? · Jomul Jomul",
+ "cover": "A kids app\nwith nothing\nto win?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/조물조물/docs/screenshots/raw/en/04-pizza.png",
+  "/Users/hyunholee/Documents/workspace/Auto/조물조물/docs/screenshots/raw/en/01-village.png",
+  "/Users/hyunholee/Documents/workspace/Auto/조물조물/docs/screenshots/raw/en/05-home.png"
+ ],
+ "features": [
+  {
+   "label": "No reading",
+   "headline": "Touch it and\nit answers",
+   "text": "Tap, drag, rub or blow.\nLittle hands can start right away.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/조물조물/docs/screenshots/raw/en/01-village.png",
+   "top": 0.06
+  },
+  {
+   "label": "No wrong way",
+   "headline": "Make pizza\nyour way",
+   "text": "No score, no timer, no wrong answer.\nJust toppings and a warm oven.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/조물조물/docs/screenshots/raw/en/04-pizza.png",
+   "top": 0.22
+  },
+  {
+   "label": "Small habits",
+   "headline": "Brush the\nbear's teeth",
+   "text": "Help a baby bear brush, wash up\nand get dressed.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/조물조물/docs/screenshots/raw/en/05-home.png",
+   "top": 0.28
+  },
+  {
+   "label": "Take care",
+   "headline": "Help a bunny\nfeel better",
+   "text": "Check the temperature, add a bandage,\nand give a treat at the end.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/조물조물/docs/screenshots/raw/en/03-doctor.png",
+   "top": 0.22
+  }
+ ],
+ "outro": "Just hands\nand toys.",
+ "points": [
+  "Free to start",
+  "No ads",
+  "Works without internet"
+ ],
+ "search": "Search “Jomul Jomul” on the App Store"
+}

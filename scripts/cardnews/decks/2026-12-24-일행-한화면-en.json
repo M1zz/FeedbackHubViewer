@@ -1,0 +1,77 @@
+{
+ "name": "Tripmates",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/일행-1024.png",
+ "accent": "22A35A",
+ "accent2": "2F5FD0",
+ "kicker": "Did you know? · Tripmates",
+ "cover": "Is your trip\nlost in a\ngroup chat?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/일행/docs/screenshots/raw/iphone/en/01-plan.png",
+ "coverTop": 0.12,
+ "coverCallout": {
+  "symbol": "checkmark.seal.fill",
+  "text": "Decided",
+  "x": 0.74,
+  "y": 0.66
+ },
+ "features": [
+  {
+   "label": "No date votes",
+   "headline": "Just say when\nyou come and go",
+   "text": "Someone joins late, someone leaves early.\nThey all fit in the same trip.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일행/docs/screenshots/raw/iphone/en/01-plan.png",
+   "top": 0.4,
+   "callout": {
+    "symbol": "calendar",
+    "text": "No vote on dates",
+    "x": 0.74,
+    "y": 0.1
+   }
+  },
+  {
+   "label": "Places first",
+   "headline": "Drop in every\nplace you like",
+   "text": "Add restaurants, cafes and sights now.\nDecide when to go later.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일행/docs/screenshots/raw/iphone/en/02-places.png",
+   "top": 0.36,
+   "callout": {
+    "symbol": "mappin.and.ellipse",
+    "text": "Times come later",
+    "x": 0.7,
+    "y": 0.14
+   }
+  },
+  {
+   "label": "Split the work",
+   "headline": "Who books what,\nby when",
+   "text": "Pick who handles flights, stays and cars.\nYou get a reminder before it's due.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일행/docs/screenshots/raw/iphone/en/04-prep.png",
+   "top": 0.34,
+   "callout": {
+    "symbol": "bell.fill",
+    "text": "Reminded in time",
+    "x": 0.7,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "Invite",
+   "headline": "One code for\neveryone",
+   "text": "Whoever enters it gets the same trip,\nand changes stay in sync.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일행/docs/screenshots/raw/iphone/en/06-invite.png",
+   "top": 0.18,
+   "callout": {
+    "symbol": "qrcode",
+    "text": "Scan to join",
+    "x": 0.74,
+    "y": 0.12
+   }
+  }
+ ],
+ "outro": "One trip.\nOne screen.",
+ "points": [
+  "Free to start",
+  "No sign-up, no ads",
+  "iPhone, iPad and Mac"
+ ],
+ "search": "Search “Tripmates” on the App Store"
+}

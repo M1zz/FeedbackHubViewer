@@ -1,0 +1,77 @@
+{
+ "name": "Family Court",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/우리집 가정법원-1024.png",
+ "accent": "C2571B",
+ "accent2": "2463EB",
+ "kicker": "Did you know? · Family Court",
+ "cover": "Kids fighting\nagain? Hold\na trial?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/우리집 가정법원/docs/screenshots/raw/en/01-home.png",
+ "coverTop": 0.07,
+ "coverCallout": {
+  "symbol": "hammer.fill",
+  "text": "Court is in session",
+  "x": 0.7,
+  "y": 0.3
+ },
+ "features": [
+  {
+   "label": "File it",
+   "headline": "Say what\nfelt unfair",
+   "text": "The one who feels wronged files the case.\nKids can even file against mom and dad.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/우리집 가정법원/docs/screenshots/raw/en/02-filing.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "pencil",
+    "text": "The remote case",
+    "x": 0.74,
+    "y": 0.42
+   }
+  },
+  {
+   "label": "Take roles",
+   "headline": "A script tells you\nwhat to say",
+   "text": "Judge, plaintiff, defendant, counsel.\nEveryone gets a turn to be heard.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/우리집 가정법원/docs/screenshots/raw/en/03-trial.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "quote.bubble.fill",
+    "text": "Bang, bang, bang!",
+    "x": 0.74,
+    "y": 0.1
+   }
+  },
+  {
+   "label": "The verdict",
+   "headline": "End with\na promise",
+   "text": "The judge decides, then you set\na promise to keep and tick it off.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/우리집 가정법원/docs/screenshots/raw/en/04-verdict.png",
+   "top": 0.5,
+   "callout": {
+    "symbol": "checkmark.seal.fill",
+    "text": "Settled",
+    "x": 0.76,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "House rules",
+   "headline": "Write your own\nfamily law",
+   "text": "Agree on the rules together\nand change them any time.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/우리집 가정법원/docs/screenshots/raw/en/05-laws.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "book.fill",
+    "text": "Six rules so far",
+    "x": 0.7,
+    "y": 0.14
+   }
+  }
+ ],
+ "outro": "Less shouting.\nMore order\nin the court.",
+ "points": [
+  "Free to start",
+  "Three wording levels for kids",
+  "A role-play for the whole family"
+ ],
+ "search": "Search “Family Court” on the App Store"
+}

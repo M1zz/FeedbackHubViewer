@@ -1,0 +1,77 @@
+{
+ "name": "Palang Book",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/팔랑북-1024.png",
+ "accent": "F28C28",
+ "accent2": "2F6BEA",
+ "kicker": "Did you know? · Palang Book",
+ "cover": "Can a kid's\ndrawing\nmove?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/팔랑북/docs/screenshots/raw/iphone/01-trace-bunny.png",
+ "coverTop": 0.36,
+ "coverCallout": {
+  "symbol": "play.fill",
+  "text": "Watch it hop",
+  "x": 0.72,
+  "y": 0.18
+ },
+ "features": [
+  {
+   "label": "Trace",
+   "headline": "Follow a\nsoft outline",
+   "text": "Draw over it page by page\nwith a finger or Apple Pencil.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/팔랑북/docs/screenshots/raw/iphone/01-trace-bunny.png",
+   "top": 0.4,
+   "callout": {
+    "symbol": "scribble",
+    "text": "Page by page",
+    "x": 0.72,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "The page before",
+   "headline": "It shows\nthrough",
+   "text": "The last drawing stays faintly visible,\nso the next one is easy to line up.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/팔랑북/docs/screenshots/raw/iphone/03-stamps-fish.png",
+   "top": 0.4,
+   "callout": {
+    "symbol": "square.on.square",
+    "text": "Easy to line up",
+    "x": 0.7,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "Play",
+   "headline": "The outline\ndisappears",
+   "text": "Tap play and only\nyour child's drawing moves.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/팔랑북/docs/screenshots/raw/iphone/02-trace-rocket.png",
+   "top": 0.4,
+   "callout": {
+    "symbol": "play.fill",
+    "text": "Lift off",
+    "x": 0.76,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "No reading",
+   "headline": "Every button\nis a picture",
+   "text": "Kids who can't read yet\ncan find their own way.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/팔랑북/docs/screenshots/raw/iphone/04-home.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "hand.tap.fill",
+    "text": "Just tap",
+    "x": 0.76,
+    "y": 0.12
+   }
+  }
+ ],
+ "outro": "Their drawing.\nTheir first\ncartoon.",
+ "points": [
+  "Free to start",
+  "Finger or Apple Pencil",
+  "Saved to Photos as a video"
+ ],
+ "search": "Search “Palang Book” on the App Store"
+}

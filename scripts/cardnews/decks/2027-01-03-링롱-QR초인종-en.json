@@ -1,0 +1,77 @@
+{
+ "name": "RingRong",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/링롱-1024.png",
+ "accent": "FF7A1A",
+ "accent2": "2F6BEA",
+ "kicker": "Did you know? · RingRong",
+ "cover": "Who knocked\nwhile you\nwere away?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/링롱/docs/screenshots/raw/en/02-inbox.png",
+ "coverTop": 0.12,
+ "coverCallout": {
+  "symbol": "bell.fill",
+  "text": "Emma rang",
+  "x": 0.74,
+  "y": 0.2
+ },
+ "features": [
+  {
+   "label": "One QR code",
+   "headline": "Put it on\nyour door",
+   "text": "Name the place, then print the sign\nor save it as an image.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/링롱/docs/screenshots/raw/en/01-qr.png",
+   "top": 0.14,
+   "callout": {
+    "symbol": "printer.fill",
+    "text": "Print and stick it",
+    "x": 0.7,
+    "y": 0.84
+   }
+  },
+  {
+   "label": "They scan",
+   "headline": "No app\nfor visitors",
+   "text": "They point the iPhone camera at it\nand ring with one tap.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/링롱/docs/screenshots/raw/en/03-ring.png",
+   "top": 0.14,
+   "callout": {
+    "symbol": "hand.tap.fill",
+    "text": "One tap",
+    "x": 0.76,
+    "y": 0.16
+   }
+  },
+  {
+   "label": "You hear it",
+   "headline": "Your iPhone\nrings",
+   "text": "You see who came and to which door,\neven if you missed it at first.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/링롱/docs/screenshots/raw/en/02-inbox.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "bell.badge.fill",
+    "text": "2 minutes ago",
+    "x": 0.72,
+    "y": 0.74
+   }
+  },
+  {
+   "label": "Reply",
+   "headline": "Answer from\nanywhere",
+   "text": "\"I'm coming out\" or \"Free in 30 minutes\"\nshows up on their screen.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/링롱/docs/screenshots/raw/en/04-visited.png",
+   "top": 0.12,
+   "callout": {
+    "symbol": "arrowshape.turn.up.left.fill",
+    "text": "I'm coming out",
+    "x": 0.7,
+    "y": 0.7
+   }
+  }
+ ],
+ "outro": "Away from\nyour desk?\nStill reachable.",
+ "points": [
+  "Free to start",
+  "Visitors install nothing",
+  "For labs, offices and studios"
+ ],
+ "search": "Search “링롱” on the App Store"
+}

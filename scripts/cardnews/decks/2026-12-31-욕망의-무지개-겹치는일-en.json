@@ -1,0 +1,77 @@
+{
+ "name": "Rainbow of Desire",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/욕망의 무지개-1024.png",
+ "accent": "E5484D",
+ "accent2": "3B5BDB",
+ "kicker": "Did you know? · Rainbow of Desire",
+ "cover": "Is next week\nheavier than\nit looks?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/욕망의-무지개-화면/01-rainbow.png",
+ "coverTop": 0,
+ "coverCallout": {
+  "symbol": "exclamationmark.triangle.fill",
+  "text": "Getting crowded",
+  "x": 0.7,
+  "y": 0.14
+ },
+ "features": [
+  {
+   "label": "Calendars hide it",
+   "headline": "Scheduled isn't\nthe same as heavy",
+   "text": "A calendar says something is there.\nNot how much is piled on top.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/욕망의-무지개-화면/02-list.png",
+   "top": 0,
+   "callout": {
+    "symbol": "calendar",
+    "text": "Looks fine, right?",
+    "x": 0.7,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "The rainbow",
+   "headline": "Every job gets\nits own line",
+   "text": "Read across a row to see\nhow much you're juggling that day.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/욕망의-무지개-화면/01-rainbow.png",
+   "top": 0,
+   "callout": {
+    "symbol": "arrow.left.and.right",
+    "text": "One row, one day",
+    "x": 0.7,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "Break it down",
+   "headline": "One small\nstep at a time",
+   "text": "Split the big job into steps\nand the hours add up by themselves.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/욕망의-무지개-화면/04-steps.png",
+   "top": 0,
+   "callout": {
+    "symbol": "list.bullet",
+    "text": "5 steps, not one wall",
+    "x": 0.68,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "Five minutes",
+   "headline": "Know what\nfits a gap",
+   "text": "Two questions tell you which step\nyou can start right now.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/욕망의-무지개-화면/03-two-questions.png",
+   "top": 0,
+   "callout": {
+    "symbol": "bolt.fill",
+    "text": "Ready right now",
+    "x": 0.72,
+    "y": 0.12
+   }
+  }
+ ],
+ "outro": "See the heavy\nweek before\nit lands.",
+ "points": [
+  "Free to start",
+  "Reads your calendar, never edits it",
+  "iPhone, iPad and Mac"
+ ],
+ "search": "Search “Rainbow of Desire” on the App Store"
+}

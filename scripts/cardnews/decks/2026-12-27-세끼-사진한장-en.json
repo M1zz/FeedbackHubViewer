@@ -1,0 +1,49 @@
+{
+ "name": "Sekki",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/세끼-1024.png",
+ "accent": "B3410B",
+ "kicker": "Did you know? · Sekki",
+ "cover": "Quit your\nfood diary\nagain?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/세끼/docs/screenshots/raw/en/02-detail.png",
+  "/Users/hyunholee/Documents/workspace/Auto/세끼/docs/screenshots/raw/en/01-feed.png",
+  "/Users/hyunholee/Documents/workspace/Auto/세끼/docs/screenshots/raw/en/03-stats.png"
+ ],
+ "features": [
+  {
+   "label": "Why we quit",
+   "headline": "Too much\nto type",
+   "text": "Typing every ingredient gets old fast.\nOne photo doesn't.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/세끼/docs/screenshots/raw/en/02-detail.png",
+   "top": 0.12
+  },
+  {
+   "label": "One photo",
+   "headline": "Breakfast?\nIt already knows",
+   "text": "It looks at when you took the photo\nand files the meal for you.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/세끼/docs/screenshots/raw/en/01-feed.png",
+   "top": 0.42
+  },
+  {
+   "label": "No perfect days",
+   "headline": "One meal keeps\nthe streak",
+   "text": "Missed lunch? One meal a day is enough,\nand your total never goes down.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/세끼/docs/screenshots/raw/en/03-stats.png",
+   "top": 0.12
+  },
+  {
+   "label": "Look back",
+   "headline": "Your week\nin pictures",
+   "text": "Every day lines up on top,\nso you can see what you've been eating.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/세끼/docs/screenshots/raw/en/01-feed.png",
+   "top": 0.1
+  }
+ ],
+ "outro": "Snap first.\nThen eat.",
+ "points": [
+  "Free to start",
+  "Foods recognized on your device",
+  "Breakfast, lunch, dinner and snacks"
+ ],
+ "search": "Search “Sekki” on the App Store"
+}
