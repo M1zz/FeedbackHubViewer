@@ -13,7 +13,7 @@
 
 import SwiftUI
 
-/// 할 일 · 소식은 모든 앱을 한 목록에 두는 칸이라 한 앱의 기능 목록에서는 뺀다.
+/// 소식처럼 모든 앱을 한 목록에 두는 칸이라 한 앱의 기능 목록에서는 뺀다.
 enum AppScopedSections {
     static func groups() -> [(group: FeedbackStore.ProjectSection.Group, sections: [FeedbackStore.ProjectSection])] {
         FeedbackStore.ProjectSection.Group.allCases.compactMap { group in

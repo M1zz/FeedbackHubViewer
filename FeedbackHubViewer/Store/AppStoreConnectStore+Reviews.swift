@@ -19,7 +19,6 @@ struct ReviewFeed {
     var isLoading = false
     var error: String?
 
-    var unanswered: Int { reviews.filter { $0.response == nil }.count }
     var average: Double? { PriorityScorer.average(reviews) }
 }
 
@@ -162,10 +161,6 @@ extension AppStoreConnectStore {
     }
 
     // MARK: - 읽기
-
-    func unansweredReviews(for bundleID: String) -> Int {
-        reviewFeeds[bundleID]?.unanswered ?? 0
-    }
 
     func loadReviews(bundleID: String, force: Bool = false) async {
         guard let client else { return }

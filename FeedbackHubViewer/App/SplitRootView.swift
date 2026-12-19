@@ -2,11 +2,11 @@
 //  SplitRootView.swift
 //  FeedbackHubViewer
 //
-//  왼쪽부터 기능 → 그 기능으로 본 앱 목록 → 그 앱의 화면. 할 일은 이미 모든 앱을
-//  앱별로 묶은 화면이라 앱 목록 칸 없이 바로 넓게 연다.
+//  왼쪽부터 기능 → 그 기능으로 본 앱 목록 → 그 앱의 화면. 소식은 이미 모든 앱을
+//  한 목록에 둔 화면이라 앱 목록 칸 없이 바로 넓게 연다.
 //
 //  The selected feedback opens as a panel on the right only while one is
-//  selected **and 피드백 (or 할 일) is the open feature** — on 리뷰 · 통계 and
+//  selected **and 피드백 is the open feature** — on 리뷰 · 통계 and
 //  the rest a feedback detail has nothing to do with what is on screen, so the
 //  feature gets the full width. Nothing sits there empty. The Mac's layout, and
 //  the iPad's at a regular width (where rows push their detail instead).

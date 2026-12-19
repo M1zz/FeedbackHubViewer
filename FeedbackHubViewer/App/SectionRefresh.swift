@@ -37,7 +37,6 @@ struct SectionRefresh {
     /// 단추 이름 — 무엇을 받는지가 이름에 있다.
     var title: String {
         switch section {
-        case .inbox: "할 일 새로고침"
         case .news: "소식 새로 찾기"
         case .feedback: "피드백 새로고침"
         case .reviews: "리뷰 새로고침"
@@ -74,7 +73,6 @@ struct SectionRefresh {
     var sources: String {
         let scope = project == nil ? "모든 앱의 " : ""
         return switch section {
-        case .inbox: "피드백 · 진단 · 모든 앱의 리뷰"
         case .news: "받아 둔 데이터에서 소식 다시 모으기"
         case .feedback: "피드백"
         case .reviews: "\(scope)App Store 리뷰"
@@ -110,8 +108,6 @@ struct SectionRefresh {
     /// 이 화면의 것을 받는 중인가. 단추를 막고 바퀴를 돌린다.
     var isRunning: Bool {
         switch section {
-        case .inbox:
-            return store.isRefreshing || appKeys.contains { connect.reviewFeeds[$0]?.isLoading == true }
         case .searchTraffic:
             return SearchConsoleStore.shared.isLoading
         case .feedback, .stats, .crashes, .tended, .qa, .fans:
@@ -158,9 +154,6 @@ struct SectionRefresh {
         let connect = connect
         let appKeys = appKeys
         switch section {
-        case .inbox:
-            Task { await connect.loadReviews(bundleIDs: appKeys, force: true) }
-            await store.load([.feedback, .crashes])
         case .news:
             news.collect()
         case .feedback:

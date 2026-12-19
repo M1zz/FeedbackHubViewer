@@ -23,8 +23,8 @@ struct AttentionButton: View {
     @EnvironmentObject private var news: NewsStore
     @ObservedObject private var changes = SectionChanges.shared
     @ObservedObject private var marketing = MarketingStore.shared
-    /// 할 일을 마지막으로 연 때 — 그 뒤에 들어온 결제를 새 소식으로 센다(`InboxView` 가 고친다).
-    @AppStorage(InboxView.purchasesSeenKey) private var purchasesSeenAt: Double = 0
+    /// 결제 이력을 마지막으로 연 때 — 그 뒤에 들어온 결제를 새 소식으로 센다(`PurchaseHistoryBoard` 가 고친다).
+    @AppStorage(PurchaseHistoryBoard.seenKey) private var purchasesSeenAt: Double = 0
     @State private var showsList = false
 
     /// 종이 적는 한 칸 — 사이드바의 칸 하나와 그 안에서 뱃지가 선 탭 · 앱들.
@@ -35,10 +35,9 @@ struct AttentionButton: View {
         var id: String { host.rawValue }
     }
 
-    /// 사이드바에 선 뱃지를 칸 순서대로. 종의 수는 이 칸 뱃지들의 합이다. 할 일은 피드백 · 리뷰를
-    /// 다시 모은 것이라 뺀다 — 넣으면 같은 글을 두 번 센다(`todoTotal` 과 같다).
+    /// 사이드바에 선 뱃지를 칸 순서대로. 종의 수는 이 칸 뱃지들의 합이다.
     static func entries(_ metrics: SectionMetrics) -> [Entry] {
-        FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts).filter { $0 != .inbox }.compactMap { host in
+        FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts).compactMap { host in
             metrics.hostBadge(host, project: nil).map {
                 Entry(host: host, badge: $0, stops: metrics.badgeTrail(host, scope: nil))
             }
@@ -49,7 +48,7 @@ struct AttentionButton: View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: connect,
                                      design: design, charts: charts, news: news)
         let entries = Self.entries(metrics)
-        // 할 일 화면과 같은 기준 — 숨긴 앱의 결제는 할 일에 안 서니 세지 않는다.
+        // 결제 이력과 같은 기준 — 숨긴 앱의 결제는 거기 안 서니 세지 않는다.
         let receipts = connect.newReceiptCount(seenAt: purchasesSeenAt, skip: store.isExcluded)
         let total = entries.reduce(0) { $0 + $1.badge.count } + receipts
 
@@ -101,8 +100,8 @@ struct AttentionButton: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
                         if receipts > 0 {
-                            row(image: "creditcard.fill", tint: .green, title: "새 결제", detail: "할 일", count: receipts) {
-                                go(section: .inbox, project: nil)
+                            row(image: "creditcard.fill", tint: .green, title: "새 결제", detail: "결제 이력", count: receipts) {
+                                go(section: .payments, project: nil)
                             }
                         }
                         ForEach(entries) { entry in
@@ -174,8 +173,8 @@ struct AttentionButton: View {
 
     private func go(section: FeedbackStore.ProjectSection, project: String?) {
         showsList = false
-        if store.usesStackNavigation, section == .inbox {
-            store.phoneTab = .today
+        if store.usesStackNavigation, section == .payments {
+            store.phoneTab = .purchases
         } else {
             store.open(project: project, section: section)
         }

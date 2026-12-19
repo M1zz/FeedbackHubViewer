@@ -38,11 +38,8 @@ final class FeedbackStore: ObservableObject {
     /// app — these are the three things you can look at *inside* it, and they
     /// are peers of each other, never of the project.
     enum ProjectSection: String, CaseIterable, Identifiable {
-        /// 전체 프로젝트에만 있는 칸 — 모든 앱의 답 안 한 리뷰 · 처리 안 한 버그 리포트 ·
-        /// 피드백(`InboxView`). 전체 프로젝트를 고르면 이 칸으로 연다.
-        case inbox = "할 일"
         /// 전체 프로젝트의 소식 — 차트 진입 · 링크 · 출시 · 이정표처럼 한 번 일어난 일
-        /// (`NewsView`, `AppNews.swift`). 할 일처럼 처음부터 모든 앱을 한 목록에 둔다.
+        /// (`NewsView`, `AppNews.swift`). 처음부터 모든 앱을 한 목록에 둔다.
         case news = "소식"
         case feedback = "피드백"
         /// App Store 리뷰와 개발자 응답. 피드백 바로 옆에 둔다 — 앱 안에서 온 목소리와
@@ -154,13 +151,13 @@ final class FeedbackStore: ObservableObject {
                 .filter { $0 != .design }
                 #endif
         }
-        /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
+        /// 소식처럼 처음부터 모든 앱을 한 목록에 보여 주는 칸은 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .inbox && self != .news && self != .operations && self != .payments && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail }
+        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail }
         /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
-            case .inbox, .news, .reports: .planning
+            case .news, .reports: .planning
             case .feedback, .reviews, .supporters, .fans: .cx
             case .crashes, .release, .tended, .qa: .qa
             case .stats, .storeAnalytics: .data
@@ -215,10 +212,9 @@ final class FeedbackStore: ObservableObject {
             }
         }
         /// 고른 피드백을 맥의 오른쪽 상세 칸에 여는 칸.
-        var showsFeedbackDetail: Bool { self == .feedback || self == .inbox }
+        var showsFeedbackDetail: Bool { self == .feedback }
         var systemImage: String {
             switch self {
-            case .inbox: return "tray.full"
             case .news: return "newspaper"
             case .reports: return "doc.text.below.ecg"
             case .coldMail: return "envelope.badge"
@@ -395,9 +391,8 @@ final class FeedbackStore: ObservableObject {
     enum PhoneTab: String, CaseIterable, Identifiable {
         /// 첫 탭 — 모든 기능의 지금을 한 장에(`PhoneOverviewView`). 담는 무리는 없다.
         case overview = "현황"
-        /// 할 일 — 답할 피드백 · 답할 리뷰를 곧바로. 피드백 · 리뷰 전체 목록 · 소식은 이 탭 오른쪽 위에서.
-        /// (예전 "목소리" 탭은 같은 글을 한 번 더 세어 뱃지가 둘로 섰다 — 이 탭에 합쳤다.)
-        case today = "할 일"
+        /// 모든 앱의 피드백을 곧바로. 리뷰 · 소식 · 보고서 · 팬은 이 탭 오른쪽 위에서.
+        case feedback = "피드백"
         /// 결제 · 환불만 날짜 순으로(`PurchaseHistoryBoard`) — 맥 홈의 '결제' 와 같은 것. 담는 무리는 없다.
         case purchases = "결제"
         case status = "앱 상태"
@@ -408,7 +403,7 @@ final class FeedbackStore: ObservableObject {
         var groups: [ProjectSection.Group] {
             switch self {
             case .overview: []
-            case .today: [.planning, .cx]
+            case .feedback: [.planning, .cx]
             case .purchases: []
             case .status: [.qa, .data, .growth, .finance, .operations, .design]
             case .marketing: [.marketing, .research]
@@ -420,7 +415,7 @@ final class FeedbackStore: ObservableObject {
         var systemImage: String {
             switch self {
             case .overview: "square.grid.2x2"
-            case .today: "tray.full"
+            case .feedback: "text.bubble"
             case .purchases: "creditcard"
             case .status: "waveform.path.ecg"
             case .marketing: "megaphone"
@@ -445,7 +440,7 @@ final class FeedbackStore: ObservableObject {
     // Navigation
 
     /// 지금 고른 기능. 화면의 첫 단계다 — 앱은 그 안에서 고른다.
-    @Published var projectSection: ProjectSection = .inbox
+    @Published var projectSection: ProjectSection = .feedback
     /// 맥 · 아이패드에서 앱 화면 위에 밀려 들어온 것(아이패드의 피드백 상세).
     @Published var path = NavigationPath()
     /// 아이폰의 하단 탭.
@@ -476,8 +471,6 @@ final class FeedbackStore: ObservableObject {
         if let section {
             projectSection = section
             if project == nil { showsAllAppsDashboard = false }
-        } else if projectSection == .inbox {
-            projectSection = .feedback
         }
         if usesStackNavigation {
             // 지금 탭 안에서 민다. 예전에는 그 기능이 사는 탭으로 건너가 밀어서, 뒤로 가도
@@ -491,8 +484,6 @@ final class FeedbackStore: ObservableObject {
     @Published var searchText = ""
     @Published var sortOption: SortOption = .newest
     /// 기능 안에서 고른 앱. 기능을 바꿔도 그대로 남아, 한 앱을 여러 기능으로 넘겨 볼 수 있다.
-    /// 할 일은 앱을 가리지 않으므로 할 일에서 앱 링크를 누르면 그 앱의 피드백으로 간다
-    /// (`open(project:section:)`).
     @Published var selectedProject: String? = nil   // nil == all projects
     /// 맥 · 아이패드에서 "전체 앱"을 고르면 가운데가 모든 앱 대시보드다(`AppDashboardPanel`).
     /// 칸을 고르면(사이드바 · 카드) 그 칸의 전체 모아보기로 넘어간다 — 맨 위 전환으로 오간다.
@@ -1787,7 +1778,7 @@ final class FeedbackStore: ObservableObject {
     }
 
     /// 아직 손이 가야 하는 글 — 피드백은 답장 · 처리할 때까지, 한마디 · 설문은 읽을 때까지.
-    /// 할 일 · 피드백 칸 · 앱 아이콘 뱃지가 모두 이 하나로 세어 숫자가 어긋나지 않는다.
+    /// 피드백 칸 · 앱 아이콘 뱃지가 모두 이 하나로 세어 숫자가 어긋나지 않는다.
     func isOpen(_ feedback: Feedback) -> Bool {
         feedback.needsReply ? !isHandled(feedback) : isUnread(feedback)
     }
@@ -1813,14 +1804,17 @@ final class FeedbackStore: ObservableObject {
         defaults.set(data, forKey: Self.triageKey)
     }
 
-    // MARK: - 리뷰 완료 (할 일)
+    // MARK: - 리뷰 완료
 
-    /// App Store 리뷰 id → 할 일에서 완료로 뒀는지. 읽음 · 처리와 같은 길로 기기 사이에
+    /// App Store 리뷰 id → 답 없이 완료로 뒀는지. 읽음 · 처리와 같은 길로 기기 사이에
     /// 오간다(`ReviewStateSync`).
     @Published private(set) var reviewsDone: [String: ReviewDoneEntry] = [:]
     private static let reviewsDoneKey = "reviewsDone"
 
     func isReviewDone(_ id: String) -> Bool { reviewsDone[id]?.isDone == true }
+
+    /// 답할 리뷰인가 — 리뷰 칸의 "답 안 함" 과 뱃지가 같은 셈을 쓴다.
+    func needsAnswer(_ review: CustomerReview) -> Bool { review.response == nil && !isReviewDone(review.id) }
 
     func setReviewDone(_ done: Bool, id: String) {
         guard isReviewDone(id) != done else { return }

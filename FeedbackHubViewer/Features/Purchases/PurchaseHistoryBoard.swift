@@ -4,7 +4,7 @@
 //
 //  결제 이력 — 결제 알림을 켠 날(2026-11-26)부터 들어온 결제 · 환불을 날짜 순으로 쭉.
 //  `project` 가 없으면 홈의 '결제' 탭(모든 앱, 누르면 그 앱의 결제 칸으로), 있으면 그 앱의 결제 칸 안의 이력.
-//  할 일의 '새 결제'는 본 뒤 새로 온 것만 보이니, 지난 것을 다시 보는 곳이 여기다.
+//  종의 '새 결제'를 누르면 여기로 온다 — 모든 앱의 이력을 열면 그때까지 온 결제는 본 것이 된다.
 //  날마다 묶고(최근 날이 위), 날 제목 옆에 그날 결제 · 환불 수. 원본은 CloudKit 에 지우지 않고 쌓인다.
 //
 
@@ -18,6 +18,9 @@ struct PurchaseHistoryBoard: View {
     /// 한 앱만 볼 때 그 번들 ID. nil 이면 모든 앱.
     var project: String? = nil
     @State private var loaded = false
+    /// 모든 앱의 결제를 언제까지 봤는지 — 종의 '새 결제' 수가 이것을 기준으로 센다.
+    static let seenKey = "inboxPurchasesSeenAt"
+    @AppStorage(PurchaseHistoryBoard.seenKey) private var seenAt: Double = 0
 
     private var receipts: [PurchaseReceipt]? {
         guard loaded else { return nil }
@@ -84,7 +87,10 @@ struct PurchaseHistoryBoard: View {
         }
         .task(id: project) {
             // 앱 칸 안에서는 바로 위 '이번 주 구매' 가 이미 받는다 — 두 번 받지 않는다.
-            if project == nil { await purchases.loadReceipts() }
+            if project == nil {
+                await purchases.loadReceipts()
+                seenAt = Date().timeIntervalSince1970
+            }
             await purchases.loadRates()
             loaded = true
             if project == nil {

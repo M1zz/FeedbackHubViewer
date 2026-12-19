@@ -372,8 +372,8 @@ struct FeedbackListView: View {
                         Text("답장률 \(Int((Double(rate.replied) / Double(rate.total) * 100).rounded()))% · \(rate.total)건 중 \(rate.replied)건 답장")
                     }
                 } else {
-                    Text(store.kindFilter == .note ? "한마디는 답장하지 않아요 · 읽으면 뱃지와 할 일에서 빠집니다"
-                                                   : "설문 답은 답장하지 않아요 · 읽으면 뱃지와 할 일에서 빠집니다")
+                    Text(store.kindFilter == .note ? "한마디는 답장하지 않아요 · 읽으면 뱃지에서 빠집니다"
+                                                   : "설문 답은 답장하지 않아요 · 읽으면 뱃지에서 빠집니다")
                 }
             }
             .font(.hubCaption)
@@ -517,7 +517,7 @@ struct FeedbackListView: View {
 
 }
 
-/// 한 피드백 줄. "할 일"(`InboxView`)도 같은 줄을 쓴다.
+/// 한 피드백 줄.
 struct FeedbackRow: View {
     let feedback: Feedback
     let projectLabel: String
@@ -528,8 +528,6 @@ struct FeedbackRow: View {
     /// 사용자가 그 답장을 읽었다(허브의 읽음 확인).
     var isReplyRead = false
     let note: String
-    /// 앱별로 묶인 목록(할 일)에서는 머리글이 이미 앱 이름을 말한다.
-    var showsProject = true
     /// 보낸 사람 — "사용자 3F9A · 3번째"(`FeedbackStore.senderLine`). 모르면 nil.
     var sender: String? = nil
 
@@ -555,9 +553,7 @@ struct FeedbackRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 8) {
                 UnreadDot(isUnread: isUnread)
-                if showsProject {
-                    AppChip(project: feedback.projectKey)
-                }
+                AppChip(project: feedback.projectKey)
                 if let rating = feedback.rating {
                     StarRatingView(rating: rating)
                 }

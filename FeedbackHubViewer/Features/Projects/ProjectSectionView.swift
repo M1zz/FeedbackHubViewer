@@ -88,7 +88,6 @@ struct ProjectSectionView: View {
             // Everything downstream reads the scope off the store, so the pushed
             // screen and the store can never disagree about which project this is.
             // 다시 보일 때마다(아이폰 탭을 오갈 때도) 맞춘다 — 다른 탭이 가게를 바꿔 놓았을 수 있다.
-            // 할 일은 앱을 가리지 않으므로 다른 기능에서 고른 앱을 지우지 않는다.
             .onAppear(perform: syncStore)
             .onChange(of: project) { syncStore() }
             // 진단 · 리뷰는 열면 확인한 것으로 — 보고 있는 동안 새로 들어온 것도.
@@ -357,8 +356,6 @@ struct ProjectSectionView: View {
     @ViewBuilder
     private var content: some View {
         switch section {
-        case .inbox:
-            InboxView(selection: $selection)
         case .news:
             NewsView()
         case .feedback:

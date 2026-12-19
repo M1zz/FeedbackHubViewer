@@ -733,7 +733,7 @@ struct AppGridHome: View {
             if let badge = metrics.itemBadge(.reviews, project: project), badge.name == "새 리뷰" {
                 counts[.newReview] = badge.count
             }
-            let unanswered = purchases.unansweredReviews(for: project)
+            let unanswered = purchases.reviewFeeds[project]?.reviews.filter(store.needsAnswer).count ?? 0
             if unanswered > 0 { counts[.unansweredReview] = unanswered }
             if metrics.isAlarming(.storeAnalytics, project: project) {
                 counts[.storeIssue] = metrics.count(.storeAnalytics, project: project)

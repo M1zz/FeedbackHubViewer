@@ -85,10 +85,11 @@ enum ReviewFilter: Hashable, Identifiable {
         }
     }
 
-    func matches(_ review: CustomerReview) -> Bool {
+    /// `needsAnswer` — 답장도 완료도 안 한 리뷰인가(`FeedbackStore.needsAnswer`).
+    func matches(_ review: CustomerReview, needsAnswer: Bool) -> Bool {
         switch self {
         case .all: return true
-        case .unanswered: return review.response == nil
+        case .unanswered: return needsAnswer
         case .answered: return review.response != nil
         case .new: return review.isNew
         case .rating(let stars): return review.rating == stars
@@ -116,6 +117,7 @@ enum ReviewSort: String, CaseIterable, Identifiable {
 // MARK: - 한 앱
 
 private struct ProjectReviewsView: View {
+    @EnvironmentObject private var store: FeedbackStore
     @EnvironmentObject private var purchases: AppStoreConnectStore
     let project: String
 
@@ -138,7 +140,7 @@ private struct ProjectReviewsView: View {
     private var shown: [CustomerReview] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
         let matched = feed.reviews.filter { review in
-            guard filter.matches(review) else { return false }
+            guard filter.matches(review, needsAnswer: store.needsAnswer(review)) else { return false }
             guard !query.isEmpty else { return true }
             return [review.title, review.body, review.reviewerNickname, review.response?.responseBody]
                 .compactMap { $0 }
@@ -289,9 +291,9 @@ private struct ProjectReviewsView: View {
                 Tag(text: String(format: "평균 %.2f", average), systemImage: "star.fill", tint: .yellow)
             }
             Tag(text: "리뷰 \(AppFormat.count(feed.reviews.count))건", systemImage: "text.bubble")
-            let answered = feed.reviews.count - feed.unanswered
-            Tag(text: "답함 \(answered)/\(feed.reviews.count)", systemImage: "checkmark.bubble",
-                tint: feed.unanswered == 0 ? .green : nil)
+            let unanswered = feed.reviews.filter(store.needsAnswer).count
+            Tag(text: unanswered > 0 ? "답 안 함 \(unanswered)건" : "모두 답함", systemImage: "checkmark.bubble",
+                tint: unanswered == 0 ? .green : .orange)
             let fresh = feed.reviews.filter(\.isNew).count
             if fresh > 0 {
                 Tag(text: "새 리뷰 \(fresh)건", systemImage: "sparkles", tint: .red)
@@ -353,7 +355,7 @@ private struct AllReviewsView: View {
     private var shown: [Item] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
         let matched = all.filter { item in
-            guard filter.matches(item.review) else { return false }
+            guard filter.matches(item.review, needsAnswer: store.needsAnswer(item.review)) else { return false }
             guard !query.isEmpty else { return true }
             return [item.review.title, item.review.body, item.review.reviewerNickname,
                     item.review.response?.responseBody, store.displayName(for: item.project)]
@@ -445,7 +447,7 @@ private struct AllReviewsView: View {
     }
 
     private func summary(_ all: [Item], isLoading: Bool) -> some View {
-        let unanswered = all.filter { $0.review.response == nil }.count
+        let unanswered = all.filter { store.needsAnswer($0.review) }.count
         let fresh = all.filter(\.review.isNew).count
         let apps = Set(all.map(\.project)).count
         return FlowLayout(spacing: 6, lineSpacing: 6) {
@@ -494,6 +496,7 @@ struct ReviewCard: View {
     let onRespond: () -> Void
     let onDelete: () -> Void
 
+    @EnvironmentObject private var store: FeedbackStore
     @State private var isExpanded = false
     /// 이 화면을 열 때 안 본 리뷰 — 뱃지가 센 것.
     @Environment(\.freshItemIDs) private var fresh
@@ -556,7 +559,7 @@ struct ReviewCard: View {
             Tag(text: review.territoryName, systemImage: "globe", isCompact: true)
             if review.isNew || fresh.contains(review.id) {
                 Tag(text: "새 리뷰", systemImage: "circle.fill", tint: .red, isCompact: true)
-            } else if review.isWaitingForResponse {
+            } else if review.isWaitingForResponse, store.needsAnswer(review) {
                 Tag(text: "답 필요", systemImage: "exclamationmark.bubble", tint: .orange, isCompact: true)
             }
             Text(AppFormat.dateTime(review.createdDate))
@@ -615,6 +618,15 @@ struct ReviewCard: View {
                 }
                 .buttonStyle(.bordered)
             } else {
+                // 답할 필요가 없는 리뷰를 치운다. 다시 누르면 되돌린다.
+                let isDone = store.isReviewDone(review.id)
+                Button {
+                    withAnimation { store.setReviewDone(!isDone, id: review.id) }
+                } label: {
+                    Label(isDone ? "완료 취소" : "완료", systemImage: isDone ? "arrow.uturn.backward" : "checkmark.circle")
+                }
+                .buttonStyle(.bordered)
+                .help("답장 없이 '답 안 함' 과 뱃지에서 뺍니다. 같은 iCloud 계정의 다른 기기에서도 빠집니다.")
                 Button(action: onRespond) {
                     Label("답하기", systemImage: "arrowshape.turn.up.left")
                 }

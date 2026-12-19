@@ -37,7 +37,7 @@ struct PhoneOverviewView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let initialApps = 5
 
-    /// 숫자 타일 — 넷만. 피드백 · 리뷰는 "지금 볼 것" 에 글로 서고, 차트 · 키워드 · 소식은 앱 상태 · 할 일 탭에.
+    /// 숫자 타일 — 넷만. 피드백 · 리뷰는 "지금 볼 것" 에 글로 서고, 차트 · 키워드 · 소식은 앱 상태 · 피드백 탭에.
     private static let tileSections: [FeedbackStore.ProjectSection] = [
         .stats, .release, .crashes, .reviews,
     ]
@@ -139,8 +139,6 @@ struct PhoneOverviewView: View {
     }
 
     private func attentionItems(_ metrics: SectionMetrics) -> [Attention] {
-        // 할 일은 답할 피드백 · 답 안 한 리뷰를 다시 센 것이라 따로 세지 않는다 — 그 글들은
-        // 피드백 · 리뷰 카드에 그대로 나온다.
         Self.attentionSections
             .compactMap { section in
                 metrics.badge(section, project: nil).map {
@@ -423,7 +421,7 @@ struct PhoneOverviewView: View {
 
 }
 
-/// 기능 하나로 가는 링크 — 앱 목록을 거치는 기능은 앱 목록으로, 할 일 · 소식은 그 화면으로.
+/// 기능 하나로 가는 링크 — 앱 목록을 거치는 기능은 앱 목록으로, 소식은 그 화면으로.
 private struct SectionLink<Label: View>: View {
     let section: FeedbackStore.ProjectSection
     @ViewBuilder let label: Label

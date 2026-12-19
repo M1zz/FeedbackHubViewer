@@ -189,9 +189,6 @@ struct SectionMetrics {
     /// 한 건 한 건을 세는 뱃지(본 뒤 바뀐 것은 빼고). 칸을 열면 맨 위에 어디서 온 뱃지인지 적는다.
     func itemBadge(_ section: FeedbackStore.ProjectSection, project: String?) -> Badge? {
         switch section {
-        case .inbox:
-            let count = inboxCount
-            return count > 0 ? Badge(count: count, systemImage: "tray.full.fill", tint: .orange, name: "남은 일") : nil
         case .news:
             // 소식은 뱃지로 부르지 않는다 — 차트 · 키워드 · 출시가 하루에도 여러 번 움직여 사이드바 ·
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
@@ -208,7 +205,7 @@ struct SectionMetrics {
             return fresh > 0 ? Badge(count: fresh, systemImage: "testtube.2", tint: .red, name: "새 테스터 보고") : nil
         case .feedback:
             guard store.showsBadge(.feedback) else { return nil }
-            // 할 일과 같은 셈(`isOpen`) — 피드백은 답하거나 처리할 때까지, 한마디 · 설문은 읽을 때까지.
+            // 피드백은 답하거나 처리할 때까지, 한마디 · 설문은 읽을 때까지.
             let open = store.countOpen(in: store.feedback(for: project))
             return open > 0 ? Badge(count: open, systemImage: "envelope.badge.fill", tint: .red, name: "답하거나 읽을 피드백") : nil
         case .crashes:
@@ -273,7 +270,7 @@ struct SectionMetrics {
             let report = store.fanReport(for: project)
             let rank: Int = switch report.verdict { case .yes: 3; case .budding: 2; case .notYet: 1; case .unknown: 0 }
             return then(rank, report.habitual)
-        case .inbox, .news, .stats, .operations, .payments, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail: return nil
+        case .news, .stats, .operations, .payments, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -321,7 +318,6 @@ struct SectionMetrics {
             guard let project else { return keywords.qaRuns.values.filter { $0.latest?.judged != .pass }.count }
             guard let run = keywords.qaRuns[project.lowercased()]?.latest else { return 0 }
             return max(run.failed, run.bugs.count + run.suspectList.count)
-        case .inbox: return inboxCount
         case .news:
             let cutoff = news.recentCutoff
             return news.items.filter { $0.foundAt > cutoff && (project == nil || $0.project == project) }.count
@@ -416,8 +412,6 @@ struct SectionMetrics {
             guard let run = keywords.qaRuns[project.lowercased()]?.latest else { return "기록 없음" }
             // 전체의 "볼 앱" 은 통과가 아닌 앱이라, 줄에도 판정을 적는다 — "사람 확인" 이 "문제 없음" 으로 보이지 않게.
             return run.judged.label + (count > 0 ? " · 문제 \(count)건" : "")
-        case .inbox:
-            return count > 0 ? "\(AppFormat.count(count))건" : "없음"
         case .news:
             return count > 0 ? "\(AppFormat.count(count))건" : "아직 없음"
         case .operations:
@@ -559,9 +553,6 @@ struct SectionMetrics {
             guard let project else { return "분리된 QA 세션이 검사한 앱 \(keywords.qaRuns.count)개" }
             guard let run = keywords.qaRuns[project.lowercased()]?.latest else { return "아직 검사한 적이 없습니다" }
             return "\(run.date) · \(run.judged.label) · 통과 \(run.passed) · 실패 \(run.failed)"
-        case .inbox:
-            let count = inboxCount
-            return count > 0 ? "모든 앱에서 남은 일 \(AppFormat.count(count))건" : "남은 일 없음"
         case .news:
             let fresh = news.unreadCount
             return fresh > 0 ? "새 소식 \(AppFormat.count(fresh))건" : "차트 · 링크 · 출시 · 이정표"
@@ -646,7 +637,7 @@ struct SectionMetrics {
                 let feeds = purchases.reviewFeeds.filter { !store.isExcluded($0.key) }.values
                 let total = feeds.reduce(0) { $0 + $1.reviews.count }
                 guard total > 0 else { return "모든 앱의 App Store 리뷰" }
-                let unanswered = feeds.reduce(0) { $0 + $1.unanswered }
+                let unanswered = unansweredReviews(nil)
                 var text = "앱 \(feeds.filter { !$0.reviews.isEmpty }.count)개 · 리뷰 \(AppFormat.count(total))건"
                 text += unanswered > 0 ? " · 답 안 함 \(unanswered)건" : " · 모두 답함"
                 return text
@@ -654,7 +645,8 @@ struct SectionMetrics {
             guard let feed = purchases.reviewFeeds[project], feed.fetchedAt != nil else { return "App Store 리뷰" }
             var text = "리뷰 \(AppFormat.count(feed.reviews.count))건"
             if let average = feed.average { text += String(format: " · 평균 %.2f", average) }
-            text += feed.unanswered > 0 ? " · 답 안 함 \(feed.unanswered)건" : " · 모두 답함"
+            let unanswered = unansweredReviews(project)
+            text += unanswered > 0 ? " · 답 안 함 \(unanswered)건" : " · 모두 답함"
             return text
         case .giftCodes:
             guard let project else {
@@ -715,26 +707,17 @@ struct SectionMetrics {
 
     // MARK: - Parts
 
-    /// 할 일 — 모든 앱의 답 안 한 리뷰(완료로 둔 것 빼고) + 처리 안 한 피드백(버그 포함) + 안 읽은 한마디 · 설문.
-    /// `InboxView` 가 보여 주는 행과 같은 기준이어야 뱃지와 목록이 같은 수를 말한다.
-    private var inboxCount: Int {
-        let reviews = purchases.reviewFeeds
-            .filter { !store.isExcluded($0.key) }
-            .values.reduce(0) { total, feed in
-                total + feed.reviews.filter { $0.response == nil && !store.isReviewDone($0.id) }.count
-            }
-        return reviews + store.countOpen(in: store.feedback(for: nil))
-    }
-
     /// 이 앱(전체면 모든 앱)의 받아 둔 리뷰 수.
     private func reviewCount(_ project: String?) -> Int {
         guard let project else { return purchases.reviewFeeds.values.reduce(0) { $0 + $1.reviews.count } }
         return purchases.reviewFeeds[project]?.reviews.count ?? 0
     }
 
+    /// 답할 리뷰 — 답장을 달았거나 답 없이 완료로 둔 것(`isReviewDone`) · 숨긴 앱은 뺀다.
     func unansweredReviews(_ project: String?) -> Int {
-        guard let project else { return purchases.reviewFeeds.values.reduce(0) { $0 + $1.unanswered } }
-        return purchases.unansweredReviews(for: project)
+        let feeds = project.map { key in [purchases.reviewFeeds[key]].compactMap { $0 } }
+            ?? purchases.reviewFeeds.filter { !store.isExcluded($0.key) }.map(\.value)
+        return feeds.reduce(0) { $0 + $1.reviews.filter(store.needsAnswer).count }
     }
 
     /// 한 앱이면 그 앱이 빨강일 때 1, 전체면 빨강인 앱 수.

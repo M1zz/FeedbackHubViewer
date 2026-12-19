@@ -64,10 +64,9 @@ extension SectionMetrics {
         group.hosts.reduce(0) { $0 + todoCount($1, project: project) }
     }
 
-    /// 모든 부서의 할 일 합 — 사이드바 맨 위 줄. 할 일 칸은 피드백 · 리뷰를 모아 다시 보여 주는 곳이라
-    /// 빼고 더한다 — 넣으면 같은 글을 두 번 센다.
+    /// 모든 부서의 할 일 합 — 사이드바 맨 위 줄.
     func todoTotal(project: String? = nil) -> Int {
-        FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts).filter { $0 != .inbox }
+        FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts)
             .reduce(0) { $0 + todoCount($1, project: project) }
     }
 

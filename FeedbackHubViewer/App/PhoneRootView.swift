@@ -2,11 +2,11 @@
 //  PhoneRootView.swift
 //  FeedbackHubViewer
 //
-//  The iPhone layout: 하단 탭 다섯 — 현황 · 할 일 · 결제 · 앱 상태 · 마케팅(`FeedbackStore.PhoneTab`).
+//  The iPhone layout: 하단 탭 다섯 — 현황 · 피드백 · 결제 · 앱 상태 · 마케팅(`FeedbackStore.PhoneTab`).
 //  현황은 모든 기능의 지금을 한 장에 둔 첫 화면이다(`PhoneOverviewView`).
 //
 //  탭마다 맨 앞은 기능 목록이다(줄마다 이름과 뱃지뿐 — 설명은 두지 않는다). 기능을 누르면 그
-//  기능으로 본 앱 목록을 밀고, 앱을 누르면 그 앱의 화면 → 피드백 상세로 민다. 할 일 · 소식은
+//  기능으로 본 앱 목록을 밀고, 앱을 누르면 그 앱의 화면 → 피드백 상세로 민다. 소식은
 //  이미 모든 앱을 한 목록에 둔 화면이라 앱 목록 없이 바로 연다.
 //
 //  탭마다 스택이 따로라(`FeedbackStore.phonePaths`) 탭을 오가도 보던 자리가 남는다.
@@ -58,8 +58,8 @@ struct PhoneRootView: View {
         switch tab {
         // 현황은 모든 것을 다시 보여 주는 첫 화면 — 뱃지까지 달면 같은 수가 두 번 선다.
         case .overview: return 0
-        // 할 일 = 답할 피드백 + 답할 리뷰. 피드백 · 리뷰 칸 뱃지를 더하면 같은 글을 두 번 센다.
-        case .today: return metrics.badge(.inbox, project: nil)?.count ?? 0
+        // 열면 보이는 목록과 같은 수. 리뷰는 현황의 "지금 볼 것" 과 종이 센다.
+        case .feedback: return metrics.badge(.feedback, project: nil)?.count ?? 0
         default: return tab.sections.reduce(0) { $0 + (metrics.badge($1, project: nil)?.count ?? 0) }
         }
     }
@@ -92,7 +92,7 @@ private struct PhoneTab: View {
                 }
                 .navigationDestination(for: FeedbackStore.ProjectRoute.self) { route in
                     ProjectSectionView(project: route.project,
-                                       section: route.section ?? tab.sections.first ?? .inbox)
+                                       section: route.section ?? tab.sections.first ?? .feedback)
                         .hubToolbar()
                 }
                 .navigationDestination(for: FeedbackStore.AppRoute.self) { route in
@@ -129,14 +129,14 @@ private struct PhoneTab: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("결제")
             .refreshable { await purchases.loadReceipts() }
-        } else if tab == .today {
-            // 할 일 탭은 곧바로 할 일(손볼 것 + 알아 둘 것). 경영기획실 · CX팀의 나머지 칸은 오른쪽 위 메뉴에서.
-            ProjectSectionView(project: nil, section: .inbox)
+        } else if tab == .feedback {
+            // 곧바로 모든 앱의 피드백. 경영기획실 · CX팀의 나머지 칸은 오른쪽 위 메뉴에서.
+            ProjectSectionView(project: nil, section: .feedback)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            // 이 탭 부서들의 나머지 칸 — 피드백 · 리뷰 · 소식 · 팬 · 고마운 분들.
-                            ForEach(tab.groups.flatMap(\.hosts).filter { $0 != .inbox }) { section in
+                            // 이 탭 부서들의 나머지 칸 — 리뷰 · 소식 · 팬 · 고마운 분들.
+                            ForEach(tab.groups.flatMap(\.hosts).filter { $0 != .feedback }) { section in
                                 Button {
                                     if section.usesAppList {
                                         store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.SectionRoute(section: section))
@@ -196,7 +196,7 @@ private struct PhoneTab: View {
         .navigationTitle(tab.rawValue)
     }
 
-    /// 앱 목록을 거치는 기능은 앱 목록으로, 할 일 · 소식은 그 화면으로.
+    /// 앱 목록을 거치는 기능은 앱 목록으로, 소식은 그 화면으로.
     @ViewBuilder
     private func link(_ section: FeedbackStore.ProjectSection,
                       @ViewBuilder label: () -> some View) -> some View {
