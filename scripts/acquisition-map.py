@@ -117,7 +117,9 @@ def main():
         t = " ".join(x.get(f) or "" for f in ("body", "bodyEn", "angle"))
         if "[내려간 글" in t:
             continue
-        if x["stage"] == "posted":   # 올린 뒤에 이은 것은 angle 에 [답글 주소 …] · [글에 앱 주소 있음 …] · [프로필 링크 안내 …] 로 적는다
+        if (m := re.match(r"\[예약됨 (\S+)", x.get("angle") or "")):   # 시각까지 정해 둔 글은 손댈 것이 없다
+            e["sched"] = min(e.get("sched", "9"), m[1])
+        elif x["stage"] == "posted":   # 올린 뒤에 이은 것은 angle 에 [답글 주소 …] · [글에 앱 주소 있음 …] · [프로필 링크 안내 …] 로 적는다
             e["done"] += 1
             e["link"] += bool(re.search(r"apps\.apple\.com|m1zz\.github\.io|\[(글에 앱 주소 있음|프로필 링크 안내)", t))
         else:
@@ -151,6 +153,8 @@ def main():
 
         def sns(k, where):
             e = po.get(k, {"done": 0, "link": 0, "wait": 0})
+            if not e["done"] and e.get("sched"):
+                return ["ok", f"{int(e['sched'][5:7])}월 {int(e['sched'][8:])}일에 올라가게 예약함"]
             if not e["done"]:
                 return ["none", f"써 둔 초안 {e['wait']}개 올리기" if e["wait"] else "첫 글 쓰고 올리기"]
             if not e["link"]:
