@@ -55,7 +55,8 @@ fi
 logs=~/Library/Logs/deploy-day; mkdir -p $logs
 log=$logs/$today.log
 [[ -e $log ]] && exit 0          # 오늘 이미 돌았다
-notify() { osascript -e "display notification \"$2\" with title \"$1\" sound name \"Glass\"" }
+# 글은 인자로 넘긴다 — 결과 글에 따옴표가 있으면 AppleScript 문장이 깨져 알림이 안 떴다.
+notify() { osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"' -e 'end run' -- "$1" "$2" >/dev/null }
 
 # 토요일 밤에는 배포가 다 끝난 뒤(쉬는 날이어도) 품질 탭 '기기 테스트' 를 모든 앱에 다시 잰다(사용자, 2026-12-11).
 # 빌드 · 설치를 하니 몇 시간 걸린다 — 배포와 겹치지 않게 맨 끝에, 앱 하나씩 차례로.
