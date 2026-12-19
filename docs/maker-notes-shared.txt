@@ -11,6 +11,7 @@
 2026-12-18 | hantam-paywall-that-made-things-up | ja | blog | https://note.com/ripe_fox7619/n/na847d1f864d7
 2026-12-18 | hantam-paywall-that-made-things-up | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/la-pantalla-de-pago-decia-48-estrellas-nada-lo-habia-medido-32mp
 # 예약해 둔 글(2026-12-20 ~ 2027-01-02, 매일 22:30) — 날짜가 되면 그림에 저절로 찬다.
+2026-12-20 | skydex-forty-eight-colours | ja | blog | https://note.com/ripe_fox7619/n/n28d0481b8b55
 2026-12-20 | skydex-forty-eight-colours | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/un-dia-no-tiene-cuarenta-y-ocho-colores-gef
 2026-12-20 | skydex-forty-eight-colours | en | blog | https://medium.com/@mizzking75/98da9e761bcf
 2026-12-21 | clipkeyboard-nobody-has-to-open-it | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/la-mejor-forma-de-usar-mi-app-es-no-abrirla-nunca-3p39
