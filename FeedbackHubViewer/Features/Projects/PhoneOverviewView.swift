@@ -139,7 +139,7 @@ struct PhoneOverviewView: View {
     }
 
     private func attentionItems(_ metrics: SectionMetrics) -> [Attention] {
-        // 할 일은 안 읽은 피드백 · 답 안 한 리뷰를 다시 센 것이라 따로 세지 않는다 — 그 글들은
+        // 할 일은 답할 피드백 · 답 안 한 리뷰를 다시 센 것이라 따로 세지 않는다 — 그 글들은
         // 피드백 · 리뷰 카드에 그대로 나온다.
         Self.attentionSections
             .compactMap { section in
@@ -160,7 +160,7 @@ struct PhoneOverviewView: View {
         }
     }
 
-    /// 뱃지가 선 칸마다 그 안의 것 자체 — "안 읽은 피드백 4" 가 아니라 그 피드백 글, 새 리뷰의
+    /// 뱃지가 선 칸마다 그 안의 것 자체 — "답할 피드백 4" 가 아니라 그 피드백 글, 새 리뷰의
     /// 별과 본문, 빨강인 까닭, 바뀐 숫자. 칸을 열지 않아도 무슨 일인지 읽힌다. 무거운 것부터.
     private func findings(_ metrics: SectionMetrics) -> [Finding] {
         var result: [Finding] = []
@@ -223,11 +223,11 @@ struct PhoneOverviewView: View {
             result.append(Finding(section: .reviews, badge: badge, items: items))
         }
 
-        // 피드백 — 안 읽은 것, 최근 것부터. 누르면 그 피드백이 바로 열린다.
+        // 피드백 — 답할 것, 최근 것부터. 누르면 그 피드백이 바로 열린다.
         if let badge = metrics.badge(.feedback, project: nil) {
-            let unread = store.feedback(for: nil).filter(store.isUnread)
+            let pending = store.feedback(for: nil).filter { $0.needsReply && !store.isHandled($0) }
                 .sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
-            let items = unread.map { feedback -> Finding.Item in
+            let items = pending.map { feedback -> Finding.Item in
                 var meta: [String] = []
                 if let type = feedback.typeLabel { meta.append(type) }
                 if let usefulness = feedback.usefulnessLabel { meta.append(usefulness) }

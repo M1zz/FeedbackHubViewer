@@ -2,10 +2,10 @@
 //  FeedbackStore+Attention.swift
 //  FeedbackHubViewer
 //
-//  "새로 온 것" — 안 읽은 피드백, 아직 안 본 진단, 아직 안 본 스토어 리뷰. 진단 · 리뷰
+//  "새로 온 것" — 답할 피드백, 아직 안 본 진단, 아직 안 본 스토어 리뷰. 진단 · 리뷰
 //  탭의 뱃지, 툴바의 종, 앱 아이콘 뱃지가 모두 이 수를 읽는다.
 //
-//  피드백은 한 건씩 열어 읽음이 되지만(`markRead`), 진단과 리뷰는 그 탭을 열면
+//  피드백은 답장하거나 처리해야 빠지지만(`countPending`), 진단과 리뷰는 그 탭을 열면
 //  확인한 것으로 친다 — 한 건씩 여는 화면이 아니라 목록으로 훑는 화면이라서다.
 //
 //  무엇을 뱃지로 셀지는 설정(`badgeKinds`)이 정한다. 기본은 리뷰 · 피드백 — 진단은
@@ -69,7 +69,7 @@ extension FeedbackStore {
     /// 앱 아이콘과 종이 보이는 수 — 설정에서 켠 것만.
     var attentionCount: Int {
         (showsBadge(.review) ? newStoreReviewCount : 0)
-            + (showsBadge(.feedback) ? unreadCount : 0)
+            + (showsBadge(.feedback) ? countPending(in: feedback(for: nil)) : 0)
             + (showsBadge(.crash) ? newCrashCount(for: nil) : 0)
     }
 

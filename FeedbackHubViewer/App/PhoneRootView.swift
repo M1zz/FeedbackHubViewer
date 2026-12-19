@@ -58,7 +58,7 @@ struct PhoneRootView: View {
         switch tab {
         // 현황은 모든 것을 다시 보여 주는 첫 화면 — 뱃지까지 달면 같은 수가 두 번 선다.
         case .overview: return 0
-        // 할 일 = 안 읽은 피드백 + 답할 리뷰. 피드백 · 리뷰 칸 뱃지를 더하면 같은 글을 두 번 센다.
+        // 할 일 = 답할 피드백 + 답할 리뷰. 피드백 · 리뷰 칸 뱃지를 더하면 같은 글을 두 번 센다.
         case .today: return metrics.badge(.inbox, project: nil)?.count ?? 0
         default: return tab.sections.reduce(0) { $0 + (metrics.badge($1, project: nil)?.count ?? 0) }
         }

@@ -35,9 +35,10 @@ struct AttentionButton: View {
         var id: String { host.rawValue }
     }
 
-    /// 사이드바에 선 뱃지를 칸 순서대로. 종의 수는 이 칸 뱃지들의 합이다.
+    /// 사이드바에 선 뱃지를 칸 순서대로. 종의 수는 이 칸 뱃지들의 합이다. 할 일은 피드백 · 리뷰를
+    /// 다시 모은 것이라 뺀다 — 넣으면 같은 글을 두 번 센다(`todoTotal` 과 같다).
     static func entries(_ metrics: SectionMetrics) -> [Entry] {
-        FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts).compactMap { host in
+        FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts).filter { $0 != .inbox }.compactMap { host in
             metrics.hostBadge(host, project: nil).map {
                 Entry(host: host, badge: $0, stops: metrics.badgeTrail(host, scope: nil))
             }

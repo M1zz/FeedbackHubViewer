@@ -395,7 +395,7 @@ final class FeedbackStore: ObservableObject {
     enum PhoneTab: String, CaseIterable, Identifiable {
         /// 첫 탭 — 모든 기능의 지금을 한 장에(`PhoneOverviewView`). 담는 무리는 없다.
         case overview = "현황"
-        /// 할 일 — 안 읽은 피드백 · 답할 리뷰를 곧바로. 피드백 · 리뷰 전체 목록 · 소식은 이 탭 오른쪽 위에서.
+        /// 할 일 — 답할 피드백 · 답할 리뷰를 곧바로. 피드백 · 리뷰 전체 목록 · 소식은 이 탭 오른쪽 위에서.
         /// (예전 "목소리" 탭은 같은 글을 한 번 더 세어 뱃지가 둘로 섰다 — 이 탭에 합쳤다.)
         case today = "할 일"
         /// 결제 · 환불만 날짜 순으로(`PurchaseHistoryBoard`) — 맥 홈의 '결제' 와 같은 것. 담는 무리는 없다.
@@ -1509,7 +1509,7 @@ final class FeedbackStore: ObservableObject {
         }
     }
 
-    /// 앱 아이콘 뱃지 — 설정에서 켠 것(기본: 새 스토어 리뷰 + 안 읽은 피드백). 알림 토글과 따로
+    /// 앱 아이콘 뱃지 — 설정에서 켠 것(기본: 새 스토어 리뷰 + 답할 피드백). 알림 토글과 따로
     /// 늘 붙인다(맥 Dock 은 허락이 필요 없고, 아이폰은 알림을 허락했을 때만 보인다).
     func refreshBadge() {
         NotificationService.setBadge(attentionCount)
@@ -1532,16 +1532,8 @@ final class FeedbackStore: ObservableObject {
         !readIDs.contains(feedback.id) && !repliedIDs.contains(feedback.id)
     }
 
-    /// Unread across every project — the number the tab badge shows.
-    var unreadCount: Int { countUnread(in: allFeedback) }
-
     /// Unread inside the current project scope.
     var scopedUnreadCount: Int { countUnread(in: scopedFeedback) }
-
-    /// Unread inside one project (nil == 전체) — what the project rows show.
-    func unreadCount(for project: String?) -> Int {
-        countUnread(in: feedback(for: project))
-    }
 
     /// Not `private`: the project summaries in `FeedbackStore+Projects.swift`
     /// count unread per project as they build each card.
@@ -1697,6 +1689,7 @@ final class FeedbackStore: ObservableObject {
         if !ids.isSubset(of: repliedIDs) {
             repliedIDs.formUnion(ids)
             defaults.set(Array(repliedIDs), forKey: Self.repliedIDsKey)
+            refreshBadge()
         }
         let adopted = adoptedIDs.union(replies.filter { $0.value.adoptedCount != nil }.map(\.key))
         if adopted != adoptedIDs {
@@ -1737,6 +1730,7 @@ final class FeedbackStore: ObservableObject {
         apply(status: status, note: note, to: feedback.id)
         persistTriage()
         markRead(feedback)
+        refreshBadge()
     }
 
     /// Change several records at once — the list's multi-selection actions.
@@ -1886,6 +1880,7 @@ final class FeedbackStore: ObservableObject {
         if state.triage != triage {
             triage = state.triage
             persistTriageLocally()
+            refreshBadge()
         }
         if state.reviewsDone != reviewsDone {
             reviewsDone = state.reviewsDone

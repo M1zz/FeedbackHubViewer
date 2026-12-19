@@ -12,7 +12,7 @@ import Foundation
 extension SectionMetrics {
 
     /// 사이드바 줄 아래 한마디. 할 일이 없으면 nil — 줄이 이름만 남아 조용해진다.
-    /// 뱃지가 이미 말하는 것(안 읽은 피드백 · 남은 일 · 새 리뷰)은 또 적지 않는다.
+    /// 뱃지가 이미 말하는 것(답할 피드백 · 남은 일 · 새 리뷰)은 또 적지 않는다.
     /// - project: 집중 중인 앱(`FocusMode`). nil 이면 모든 앱.
     func sidebarNote(_ section: FeedbackStore.ProjectSection, project: String? = nil) -> String? {
         switch section {
@@ -59,9 +59,11 @@ extension SectionMetrics {
         group.hosts.reduce(0) { $0 + todoCount($1, project: project) }
     }
 
-    /// 모든 부서의 할 일 합 — 사이드바 맨 위 줄.
+    /// 모든 부서의 할 일 합 — 사이드바 맨 위 줄. 할 일 칸은 피드백 · 리뷰를 모아 다시 보여 주는 곳이라
+    /// 빼고 더한다 — 넣으면 같은 글을 두 번 센다.
     func todoTotal(project: String? = nil) -> Int {
-        FeedbackStore.ProjectSection.Group.allCases.reduce(0) { $0 + todoCount($1, project: project) }
+        FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts).filter { $0 != .inbox }
+            .reduce(0) { $0 + todoCount($1, project: project) }
     }
 
     // MARK: - 결정할 것

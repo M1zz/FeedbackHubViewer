@@ -84,7 +84,7 @@ struct FeatureListView: View {
                             .font(.body)
                     }
                     .buttonStyle(.borderless)
-                    .help("안 읽은 피드백 · 새 리뷰 · 새 진단 · 새 소식 · 릴리즈 빨강 · 본 뒤 바뀐 것을 모두 읽음으로. 할 일 · 올렸나요는 남습니다")
+                    .help("새 리뷰 · 새 진단 · 새 소식 · 릴리즈 빨강 · 본 뒤 바뀐 것을 모두 읽음으로. 할 일 · 답할 피드백 · 올렸나요는 남습니다")
                 }
             }
 

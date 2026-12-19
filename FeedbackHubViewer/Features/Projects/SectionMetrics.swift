@@ -112,7 +112,7 @@ struct SectionMetrics {
 
     // MARK: - Badge
 
-    /// 우선순위: 안 읽은 피드백 → 새 진단 → 새 리뷰 → 답 안 한 리뷰.
+    /// 우선순위: 답할 피드백 → 새 진단 → 새 리뷰 → 답 안 한 리뷰.
     /// 설정 → 알림에서 끈 종류는 뱃지를 달지 않는다(기본: 진단은 안 단다).
     /// 목록에 선 칸의 뱃지 — 그 칸에 사는 탭들(`members`)의 뱃지를 더한다. 하나뿐이면 그 뱃지 그대로.
     func hostBadge(_ section: FeedbackStore.ProjectSection, project: String?) -> Badge? {
@@ -206,8 +206,10 @@ struct SectionMetrics {
             return fresh > 0 ? Badge(count: fresh, systemImage: "testtube.2", tint: .red, name: "새 테스터 보고") : nil
         case .feedback:
             guard store.showsBadge(.feedback) else { return nil }
-            let unread = store.unreadCount(for: project)
-            return unread > 0 ? Badge(count: unread, systemImage: "envelope.badge.fill", tint: .red, name: "안 읽은 피드백") : nil
+            // 할 일과 같은 셈 — 답장하거나 처리해야 빠진다. 안 읽은 것을 세면 한마디 · 설문이 섞여
+            // "할 일 1 · 피드백 3" 처럼 어긋났다. 한마디 · 설문의 새것은 목록의 점이 말한다.
+            let pending = store.countPending(in: store.feedback(for: project))
+            return pending > 0 ? Badge(count: pending, systemImage: "envelope.badge.fill", tint: .red, name: "답할 피드백") : nil
         case .crashes:
             guard store.showsBadge(.crash) else { return nil }
             let fresh = store.newCrashCount(for: project)
