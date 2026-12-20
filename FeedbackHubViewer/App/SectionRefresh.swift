@@ -23,11 +23,27 @@ struct SectionRefresh {
     let news: NewsStore
     let design: DesignDocsStore
 
-    var section: FeedbackStore.ProjectSection { store.projectSection }
+    /// 아이폰 탭의 맨 앞 화면인가. 그때는 전에 보던 칸 · 앱이 아니라 탭이 무엇을 보는지 정한다.
+    private var isPhoneRoot: Bool {
+        store.usesStackNavigation && store.phonePaths[store.phoneTab]?.isEmpty != false
+    }
+
+    /// 모든 앱을 한눈에 보는 화면인가 — 맥 · 아이패드의 홈, 아이폰의 현황 · 기능 목록.
+    /// `projectSection` 에는 마지막에 본 칸이 남아 있어, 이것을 먼저 보지 않으면 홈의 단추가
+    /// 엉뚱하게 "차트 순위 새로고침" 이 된다.
+    var isHome: Bool {
+        guard store.usesStackNavigation else { return store.showsHome }
+        return isPhoneRoot && store.phoneTab != .feedback && store.phoneTab != .purchases
+    }
+
+    var section: FeedbackStore.ProjectSection {
+        guard isPhoneRoot else { return store.projectSection }
+        return store.phoneTab == .purchases ? .payments : .feedback
+    }
 
     /// 고른 앱. 분류 안 된 피드백 묶음은 스토어에 없는 앱이라 전체로 친다.
     var project: String? {
-        store.selectedProject == Feedback.unclassifiedProject ? nil : store.selectedProject
+        isPhoneRoot || store.selectedProject == Feedback.unclassifiedProject ? nil : store.selectedProject
     }
 
     private var appKeys: [String] {
@@ -36,7 +52,8 @@ struct SectionRefresh {
 
     /// 단추 이름 — 무엇을 받는지가 이름에 있다.
     var title: String {
-        switch section {
+        if isHome { return "모든 앱 새로고침" }
+        return switch section {
         case .news: "소식 새로 찾기"
         case .feedback: "피드백 새로고침"
         case .reviews: "리뷰 새로고침"
@@ -72,6 +89,7 @@ struct SectionRefresh {
 
     /// 받는 것의 목록. 단추에 마우스를 올리면 나온다.
     var sources: String {
+        if isHome { return "피드백 · 사용 현황 · 진단 · 판매 · 결제 · 모든 앱의 리뷰" }
         let scope = project == nil ? "모든 앱의 " : ""
         return switch section {
         case .news: "받아 둔 데이터에서 소식 다시 모으기"
@@ -109,6 +127,7 @@ struct SectionRefresh {
 
     /// 이 화면의 것을 받는 중인가. 단추를 막고 바퀴를 돌린다.
     var isRunning: Bool {
+        if isHome { return store.isRefreshing || connect.isLoadingSales }
         switch section {
         case .searchTraffic:
             return SearchConsoleStore.shared.isLoading
@@ -157,6 +176,16 @@ struct SectionRefresh {
         let project = project
         let connect = connect
         let appKeys = appKeys
+        if isHome {
+            Task {
+                await connect.loadSales(force: true)
+                await connect.loadReceipts()
+                await connect.loadReviews(bundleIDs: appKeys, force: true)
+                await connect.loadVersions(appKeys)
+            }
+            await store.load()
+            return
+        }
         switch section {
         case .news:
             news.collect()

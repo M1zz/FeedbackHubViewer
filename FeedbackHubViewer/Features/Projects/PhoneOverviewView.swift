@@ -75,7 +75,6 @@ struct PhoneOverviewView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("현황")
-        .refreshable { await HubRefresh.now(store, purchases) }
         .task(id: apps.count) { await icons.resolve(apps.map(\.key), keywords: keywords) }
         // 앱 카드의 "무엇이 어디에 나갔나" — 받은 지 몇 시간 안이면 건너뛴다.
         .task(id: "versions:\(apps.count)") { await purchases.loadVersions(apps.map(\.key)) }
