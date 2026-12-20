@@ -184,7 +184,8 @@ def main():
             if v[0] == "none":
                 o[k] = ["skip", p[2:]] if p.startswith("- ") else ["make", p or v[1]]
             elif v[0] == "weak" and p:
-                o[k] = ["ok", v[1]] if p.startswith("- ") else ["weak", p]
+                # 만들지 않기로 한 커뮤니티 · 영어판은 빼고, 다른 칸은 지금 있는 것으로 충분하다는 뜻
+                o[k] = (["skip", p[2:]] if k in ("com", "store") else ["ok", v[1]]) if p.startswith("- ") else ["weak", p]
         apps.append({"n": n, "b": r["bundleId"], "id": i, "t": r["trackName"], "url": pg and pg["url"], "r": o, "s": share.get(n)})
     tot = {k: {f: sum(p.get(k, {}).get(f, 0) for p in posts.values()) for f in ("done", "link", "wait")} for k in ("ig", "th", "x", "com")}
     data = {"apps": apps, "later": later, "tot": tot, "how": sum(1 for _ in (SITE / "howto/en").glob("*/index.html")),
