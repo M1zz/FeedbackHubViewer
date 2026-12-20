@@ -5,9 +5,10 @@
 
 숫자가 아니라 "길이 있나 · 이어졌나 · 끊겼나" 를 본다. 파일을 안 적으면 허브 유입 탭이 여는 그림을 다시 그린다.
 상태는 모두 아래에서 읽고, 손으로 적는 것은 빈칸에 만들 것(scripts/acquisition-plan.txt)뿐이다.
-  앱 레포 코드와 소개 페이지(Auto/*), 홍보 기록(marketing-seed.json), 사용법 글(m1zz-site/howto/en),
+  앱 레포 코드와 소개 페이지(Auto/*), 홍보 기록(marketing-seed.json), 사용법 글(m1zz-site/howto),
   앱끼리 추천 짝(LeeoKit/family-apps.json), 스토어 공개 정보(iTunes lookup), 출처 몫(docs/who-stays-*.md).
 """
+import subprocess
 import json, os, re, sys, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -29,10 +30,10 @@ SHARE = {"Clip Keyboard": "클립키보드", "Dalbit": "달빛", "Hantam": "한�
          "Rereminder": "두번알림", "Sekki": "세끼", "Rainbow of Desire": "욕망의 무지개", "인생 맛집": "인생맛집", "Goldweek": "골드위크",
          "불타는 내인생": "불타는내인생", "KORA": "한국길찾기", "Not My Tempo": "낫마템포", "TetraTint": "tetratint", "억울해요": "우리집 가정법원",
          "CatchSlide": "장표스냅", "앱 디자인 실습": "디자인실습", "Yeoul": "여울", "조주 연습": "조주기능사실기"}
-CODE = {"cal": r"UNCalendarNotificationTrigger", "noti": r"UNMutableNotificationContent", "push": r"registerForRemoteNotifications|aps-environment",
+CODE = {"cal": r"UNCalendarNotificationTrigger|timeInterval: fire\.timeIntervalSinceNow", "noti": r"UNMutableNotificationContent", "push": r"registerForRemoteNotifications|aps-environment",
         "widget": r"StaticConfiguration\(|AppIntentConfiguration\(|ActivityConfiguration\(", "siri": r":\s*AppShortcutsProvider",
         "spot": r"CSSearchableItem\(|IndexedEntity", "clip": r"on-demand-install-capable|appclips:", "invite": r"CKShare\b|inviteURL|inviteLink|InviteLink",
-        "share": r"LeeoShare(App|Text)", "kit": r"import LeeoKit"}
+        "share": r"LeeoShare(App|Text)|ct=\w+-friend", "tag": r"ct=\w+-friend", "kit": r"import LeeoKit"}
 CODE = {k: re.compile(v) for k, v in CODE.items()}
 SKIP = {"build", ".build", "DerivedData", "Pods", "SourcePackages", "node_modules", ".git", "docs", ".claude", "worktrees"}
 
@@ -91,7 +92,9 @@ def page(name, d):
 
 def main():
     dirs = {nfc(p.name): p for p in AUTO.iterdir() if p.is_dir() and any(p.glob("*.xcodeproj")) or (p / "docs/site/site.json").exists()}
-    fam = json.loads((KIT / "family-apps.json").read_text())
+    # 앱들이 실제로 받아 가는 것은 원격 main 의 목록이다 (로컬은 다른 가지일 수 있다).
+    subprocess.run(["git", "-C", str(KIT), "fetch", "-q", "origin", "main"])
+    fam = json.loads(subprocess.check_output(["git", "-C", str(KIT), "show", "origin/main:family-apps.json"]))
     byid = {a["appStoreID"]: a for a in fam["apps"]}
     pairs_in = {}
     for a in fam["apps"]:
@@ -125,7 +128,7 @@ def main():
         else:
             e["wait"] += 1
     howto = {}
-    for f in (SITE / "howto/en").glob("*/index.html"):
+    for f in {p.parent.name: p for p in (SITE / "howto").glob("*/*/index.html")}.values():   # 언어가 달라도 한 편
         for i in set(re.findall(r"apps\.apple\.com/app/id(\d+)\?pt=", f.read_text())):
             howto[i] = howto.get(i, 0) + 1
     share, shares_from = {}, max(REPO.glob("docs/who-stays-*.md"))
@@ -164,14 +167,14 @@ def main():
         o["th"], o["x"] = sns("th", "앱 주소로 이어짐"), sns("x", "앱 주소로 이어짐")
         w = po.get("com", {}).get("wait", 0); dn = po.get("com", {}).get("done", 0)
         o["com"] = ["ok", f"글 {dn}개"] if dn else ["weak", f"써 둔 초안 {w}개 올리기"] if w else ["none", "커뮤니티에 소개 글 쓰기"]
-        o["how"] = ["ok", f"영어 사용법 글 {howto[i]}편이 앱으로 잇는다"] if i in howto else ["none", "이 앱으로 잇는 사용법 글 없음"]
+        o["how"] = ["ok", f"사용법 글 {howto[i]}편이 앱으로 잇는다"] if i in howto else ["none", "이 앱으로 잇는 사용법 글 없음"]
         o["page"] = (["none", "소개 페이지 없음"] if not pg else ["ok", "첫 주소 영어, 다운로드 버튼 있음"] if pg["en"] and pg["cta"]
                      else ["weak", "첫 주소가 영어가 아님" if pg["cta"] else "다운로드 버튼에 꼬리표 없음"])
         en = "EN" in r["languageCodesISO2A"]
         o["store"] = ["ok", "영어 지원"] if en else ["weak", "영어판 만들기, 지금은 한국어뿐"]
         k = pairs_in.get(f.get("id"), 0)
         o["fam"] = ["weak" if not fam.get("providerToken") else "ok", f"내 앱 {k}곳이 추천" + ("" if fam.get("providerToken") else ", 세지 못함")] if k else ["none", "추천해 줄 내 앱 정하기"]
-        o["friend"] = ["none", "설정에 소개하기 한 줄 넣기"] if "share" not in s else ["ok", "보낸 링크로 온 설치를 셈"] if counts_friend(d) else ["weak", "있지만 세지 못함, LeeoKit 올리기"]
+        o["friend"] = ["none", "설정에 소개하기 한 줄 넣기"] if "share" not in s else ["ok", "보낸 링크로 온 설치를 셈"] if "tag" in s or counts_friend(d) else ["weak", "있지만 세지 못함, LeeoKit 올리기"]
         o["clip"] = ["ok", "앱 클립 · 초대" if {"clip", "invite"} <= s else "앱 클립" if "clip" in s else "함께 쓰기 초대"] if s & {"clip", "invite"} else ["none", "쓰면서 남을 데려오는 길 없음"]
         o["noti"] = ["ok", "정한 날 · 시각에 알림"] if "cal" in s else ["weak", "쓰는 도중 알림뿐, 안 여는 사람은 못 부름"] if "noti" in s else ["none", "다시 부르는 알림 없음"]
         o["push"] = ["ok", "서버 푸시 받을 준비가 됨"] if "push" in s else ["none", "서버 푸시 없음"]
@@ -188,7 +191,7 @@ def main():
                 o[k] = (["skip", p[2:]] if k in ("com", "store") else ["ok", v[1]]) if p.startswith("- ") else ["weak", p]
         apps.append({"n": n, "b": r["bundleId"], "id": i, "t": r["trackName"], "url": pg and pg["url"], "r": o, "s": share.get(n)})
     tot = {k: {f: sum(p.get(k, {}).get(f, 0) for p in posts.values()) for f in ("done", "link", "wait")} for k in ("ig", "th", "x", "com")}
-    data = {"apps": apps, "later": later, "tot": tot, "how": sum(1 for _ in (SITE / "howto/en").glob("*/index.html")),
+    data = {"apps": apps, "later": later, "tot": tot, "how": len({p.parent.name for p in (SITE / "howto").glob("*/*/index.html")}),
             "day": date.today().isoformat(), "shareDay": shares_from.stem[-10:], "pt": bool(fam.get("providerToken"))}
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "FeedbackHubViewer/Blueprints/acquisition-map.html"   # 허브 유입 탭의 설계도
     t = (HERE / "acquisition-map-template.html").read_text()
