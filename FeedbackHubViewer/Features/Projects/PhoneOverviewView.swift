@@ -32,6 +32,7 @@ struct PhoneOverviewView: View {
 
     /// 앱 카드를 처음엔 이만큼만 — 나머지는 "모두 보기".
     @State private var showsAllApps = false
+    private let appSort = PhoneAppSort()
     /// 사용 숫자가 보는 창 — 7일 또는 30일. 맥 홈의 단추와 같은 설정이다.
     @AppStorage(AppGridHome.activitySpanKey) private var span = 7
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -66,7 +67,7 @@ struct PhoneOverviewView: View {
                 tilesSection(metrics)
                 trendSection
                 if !attention.isEmpty { attentionSection(metrics) }
-                appsSection(apps, metrics: metrics)
+                appsSection(appSort.apply(apps, store: store), metrics: metrics)
                 timelineLink(apps)
             }
             .padding(.horizontal, 16)
@@ -370,12 +371,20 @@ struct PhoneOverviewView: View {
     }
 
     /// 처음엔 손볼 앱만(많아야 다섯). 손볼 앱이 없으면 많이 쓰는 앱 셋. 나머지는 "모든 앱".
+    /// 차례를 골랐으면 그 차례의 앞 다섯.
     private func appsSection(_ apps: [(key: String, count: Int)], metrics: SectionMetrics) -> some View {
         let flagged = apps.filter { needsLook($0.key, metrics: metrics) }
-        let initial = flagged.isEmpty ? Array(apps.prefix(3)) : Array(flagged.prefix(Self.initialApps))
+        let initial = !appSort.isDefault ? Array(apps.prefix(Self.initialApps))
+            : flagged.isEmpty ? Array(apps.prefix(3)) : Array(flagged.prefix(Self.initialApps))
         let shown = showsAllApps ? apps : initial
         return VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("앱")
+            HStack {
+                sectionTitle("앱")
+                Spacer()
+                PhoneAppSortMenu()
+                    .font(.title2)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
             VStack(spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.key) { index, entry in
                     if index > 0 { Divider().padding(.leading, 66) }

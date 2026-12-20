@@ -34,6 +34,9 @@ struct AppListView: View {
     let section: FeedbackStore.ProjectSection
     /// 아이폰은 고르면 민다. 맥 · 아이패드는 `store.selectedProject` 만 바꾼다.
     var pushes = false
+    #if os(iOS)
+    private let phoneSort = PhoneAppSort()
+    #endif
 
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases, design: design, charts: charts, news: news)
@@ -49,7 +52,7 @@ struct AppListView: View {
         let flagged = Set(base.map(\.key).filter {
             (rowBadge($0, metrics: metrics) ?? visitBadge($0)) != nil || ($0 == held && $0 == store.selectedProject)
         })
-        let entries = base.filter { flagged.contains($0.key) } + base.filter { !flagged.contains($0.key) }
+        let entries = arranged(base.filter { flagged.contains($0.key) } + base.filter { !flagged.contains($0.key) })
 
         List {
             Section {
@@ -93,6 +96,14 @@ struct AppListView: View {
                 .environmentObject(store)
                 .environmentObject(keywords)
         }
+    }
+
+    /// 밀려 들어온 목록(아이폰)은 고른 차례로. 맥 · 아이패드의 옆 칸은 늘 볼 것부터.
+    private func arranged(_ entries: [(key: String, count: Int)]) -> [(key: String, count: Int)] {
+        #if os(iOS)
+        if pushes { return phoneSort.apply(entries, store: store) }
+        #endif
+        return entries
     }
 
     // MARK: - Rows
@@ -242,6 +253,7 @@ private struct PushedTitle: ViewModifier {
                 .navigationTitle(title)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { PhoneAppSortMenu() } }
                 #endif
         } else {
             content

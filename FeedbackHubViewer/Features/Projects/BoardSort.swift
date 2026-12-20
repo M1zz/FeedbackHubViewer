@@ -64,3 +64,45 @@ struct BoardSortControl: View {
         }
     }
 }
+
+#if os(iOS)
+/// 아이폰의 앱 차례 — 현황의 앱 목록과 기능마다의 앱 목록이 한 설정을 같이 쓴다.
+/// 판정 순은 화면이 원래 세우던 차례(볼 것이 있는 앱부터)다.
+struct PhoneAppSort: DynamicProperty {
+    @AppStorage("phone-app-sort") var raw = BoardSort.verdict.rawValue
+    @AppStorage("phone-app-sort-reversed") var reversed = false
+    @AppStorage(AppGridHome.activitySpanKey) private var span = 7
+
+    var isDefault: Bool { sort == .verdict && !reversed }
+    private var sort: BoardSort { BoardSort(rawValue: raw) ?? .verdict }
+
+    @MainActor
+    func apply(_ apps: [(key: String, count: Int)], store: FeedbackStore) -> [(key: String, count: Int)] {
+        guard !isDefault else { return apps }
+        let traffic = store.trafficByProject
+        return sort.apply(apps, reversed: reversed, project: { $0.key }, name: { store.displayName(for: $0.key) },
+                          users: { (span == 30 ? traffic[$0]?.mau : traffic[$0]?.activeInstalls7) ?? 0 },
+                          downloads: { _ in 0 })
+    }
+}
+
+/// 차례 고르기 — 좁은 화면이라 아이콘 하나에 접는다. 기본이 아니면 채워진 아이콘으로 선다.
+struct PhoneAppSortMenu: View {
+    private let sort = PhoneAppSort()
+    @AppStorage(AppGridHome.activitySpanKey) private var span = 7
+
+    var body: some View {
+        Menu {
+            Picker("차례", selection: sort.$raw) {
+                Text("볼 것부터").tag(BoardSort.verdict.rawValue)
+                Text(BoardSort.users.title(span: span == 30 ? 30 : 7)).tag(BoardSort.users.rawValue)
+                Text(BoardSort.name.title(span: span)).tag(BoardSort.name.rawValue)
+            }
+            Toggle("거꾸로", isOn: sort.$reversed)
+        } label: {
+            Label("앱 차례", systemImage: sort.isDefault ? "arrow.up.arrow.down.circle" : "arrow.up.arrow.down.circle.fill")
+                .labelStyle(.iconOnly)
+        }
+    }
+}
+#endif
