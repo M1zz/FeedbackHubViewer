@@ -67,7 +67,7 @@ struct PhoneOverviewView: View {
                 tilesSection(metrics)
                 trendSection
                 if !attention.isEmpty { attentionSection(metrics) }
-                appsSection(appSort.apply(apps, store: store), metrics: metrics)
+                appsSection(appSort.apply(apps, store: store, needs: { key in AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: key)?.count ?? 0) } }), metrics: metrics)
                 timelineLink(apps)
             }
             .padding(.horizontal, 16)
@@ -382,8 +382,7 @@ struct PhoneOverviewView: View {
                 sectionTitle("앱")
                 Spacer()
                 PhoneAppSortMenu()
-                    .font(.title2)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minHeight: 44)
             }
             VStack(spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.key) { index, entry in

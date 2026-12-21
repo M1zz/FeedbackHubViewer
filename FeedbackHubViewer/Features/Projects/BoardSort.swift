@@ -67,26 +67,88 @@ struct BoardSortControl: View {
 
 #if os(iOS)
 /// 아이폰의 앱 차례 — 현황의 앱 목록과 기능마다의 앱 목록이 한 설정을 같이 쓴다.
-/// 판정 순은 화면이 원래 세우던 차례(볼 것이 있는 앱부터)다.
-struct PhoneAppSort: DynamicProperty {
-    @AppStorage("phone-app-sort") var raw = BoardSort.verdict.rawValue
-    @AppStorage("phone-app-sort-reversed") var reversed = false
-    @AppStorage(AppGridHome.activitySpanKey) private var span = 7
+/// 고른 차례는 늘 글로 보인다(`PhoneAppSortMenu`) — 무슨 기준으로 선 줄인지 몰라 헤매지 않게.
+enum PhoneAppOrder: String, CaseIterable, Identifiable {
+    /// 화면이 원래 세우던 차례 — 손볼 것이 있는 앱, 릴리즈가 나쁜 앱, 많이 쓰는 앱 순.
+    /// 옛 설정 값(`BoardSort` 의 글)과 같은 글을 써서 고른 것이 이어진다.
+    case attention = "판정 순"
+    case users = "활성 사용자 많은 순"
+    case growth = "늘어난 순"
+    case needs = "손볼 것 많은 순"
+    case name = "이름순"
+    var id: String { rawValue }
 
-    var isDefault: Bool { sort == .verdict && !reversed }
-    private var sort: BoardSort { BoardSort(rawValue: raw) ?? .verdict }
+    func title(span: Int) -> String {
+        switch self {
+        case .attention: return "볼 것부터"
+        case .users: return span == 30 ? "30일 활성 많은 순" : "7일 활성 많은 순"
+        case .growth: return span == 30 ? "앞 30일보다 늘어난 순" : "앞 7일보다 늘어난 순"
+        case .needs: return "손볼 것 많은 순"
+        case .name: return "이름순"
+        }
+    }
 
-    @MainActor
-    func apply(_ apps: [(key: String, count: Int)], store: FeedbackStore) -> [(key: String, count: Int)] {
-        guard !isDefault else { return apps }
-        let traffic = store.trafficByProject
-        return sort.apply(apps, reversed: reversed, project: { $0.key }, name: { store.displayName(for: $0.key) },
-                          users: { (span == 30 ? traffic[$0]?.mau : traffic[$0]?.activeInstalls7) ?? 0 },
-                          downloads: { _ in 0 })
+    /// 메뉴 머리에 서는 짧은 이름.
+    var short: String {
+        switch self {
+        case .attention: return "볼 것부터"
+        case .users: return "활성 사용자"
+        case .growth: return "늘어난 순"
+        case .needs: return "손볼 것"
+        case .name: return "이름"
+        }
     }
 }
 
-/// 차례 고르기 — 좁은 화면이라 아이콘 하나에 접는다. 기본이 아니면 채워진 아이콘으로 선다.
+struct PhoneAppSort: DynamicProperty {
+    @AppStorage("phone-app-sort") var raw = PhoneAppOrder.attention.rawValue
+    @AppStorage("phone-app-sort-reversed") var reversed = false
+    @AppStorage(AppGridHome.activitySpanKey) private var span = 7
+
+    var order: PhoneAppOrder { PhoneAppOrder(rawValue: raw) ?? .attention }
+    var isDefault: Bool { order == .attention && !reversed }
+
+    /// `apps` 는 화면이 세운 "볼 것부터" 차례로 받는다. 같은 값이면 그 차례를 지킨다.
+    /// `needs` 는 그 앱의 손볼 것 수.
+    @MainActor
+    func apply(_ apps: [(key: String, count: Int)], store: FeedbackStore,
+               needs: (String) -> Int) -> [(key: String, count: Int)] {
+        guard !isDefault else { return apps }
+        let traffic = store.trafficByProject
+        let month = span == 30
+        func ranked(_ value: (String) -> Double) -> [(key: String, count: Int)] {
+            let values = Dictionary(apps.map { ($0.key, value($0.key)) }, uniquingKeysWith: { a, _ in a })
+            return apps.enumerated().sorted {
+                let (a, b) = (values[$0.element.key] ?? 0, values[$1.element.key] ?? 0)
+                return a == b ? $0.offset < $1.offset : a > b
+            }.map(\.element)
+        }
+        let ordered: [(key: String, count: Int)]
+        switch order {
+        case .attention:
+            ordered = apps
+        case .users:
+            ordered = ranked { Double((month ? traffic[$0]?.mau : traffic[$0]?.activeInstalls7) ?? 0) }
+        case .growth:
+            // 비율로 견준다. 앞 창이 0이고 이번에 생긴 앱은 맨 위, 둘 다 0인 앱은 맨 아래.
+            ordered = ranked { key in
+                guard let t = traffic[key] else { return -.infinity }
+                let change = month ? t.monthChange
+                    : FeedbackStore.Traffic.Change(current: t.activeInstalls7, previous: t.previousActiveInstalls7)
+                if change.isEmpty { return -.infinity }
+                if change.isNew { return .infinity }
+                return change.ratio ?? 0
+            }
+        case .needs:
+            ordered = ranked { Double(needs($0)) }
+        case .name:
+            ordered = apps.sorted { store.displayName(for: $0.key).localizedStandardCompare(store.displayName(for: $1.key)) == .orderedAscending }
+        }
+        return reversed ? ordered.reversed() : ordered
+    }
+}
+
+/// 차례 고르기 — 지금 차례를 글로 세운다("볼 것부터 ⌄"). 누르면 차례와 거꾸로를 고른다.
 struct PhoneAppSortMenu: View {
     private let sort = PhoneAppSort()
     @AppStorage(AppGridHome.activitySpanKey) private var span = 7
@@ -94,15 +156,21 @@ struct PhoneAppSortMenu: View {
     var body: some View {
         Menu {
             Picker("차례", selection: sort.$raw) {
-                Text("볼 것부터").tag(BoardSort.verdict.rawValue)
-                Text(BoardSort.users.title(span: span == 30 ? 30 : 7)).tag(BoardSort.users.rawValue)
-                Text(BoardSort.name.title(span: span)).tag(BoardSort.name.rawValue)
+                ForEach(PhoneAppOrder.allCases) { Text($0.title(span: span)).tag($0.rawValue) }
             }
             Toggle("거꾸로", isOn: sort.$reversed)
         } label: {
-            Label("앱 차례", systemImage: sort.isDefault ? "arrow.up.arrow.down.circle" : "arrow.up.arrow.down.circle.fill")
-                .labelStyle(.iconOnly)
+            HStack(spacing: 4) {
+                Text(sort.order.short)
+                Image(systemName: sort.reversed ? "arrow.up" : "chevron.down")
+                    .font(.caption.weight(.bold))
+            }
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(.tint.opacity(sort.isDefault ? 0.1 : 0.18), in: Capsule())
         }
+        .accessibilityLabel("앱 차례: \(sort.order.title(span: span))\(sort.reversed ? ", 거꾸로" : "")")
     }
 }
 #endif

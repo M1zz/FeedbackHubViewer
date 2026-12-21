@@ -52,7 +52,7 @@ struct AppListView: View {
         let flagged = Set(base.map(\.key).filter {
             (rowBadge($0, metrics: metrics) ?? visitBadge($0)) != nil || ($0 == held && $0 == store.selectedProject)
         })
-        let entries = arranged(base.filter { flagged.contains($0.key) } + base.filter { !flagged.contains($0.key) })
+        let entries = arranged(metrics: metrics, base.filter { flagged.contains($0.key) } + base.filter { !flagged.contains($0.key) })
 
         List {
             Section {
@@ -99,9 +99,9 @@ struct AppListView: View {
     }
 
     /// 밀려 들어온 목록(아이폰)은 고른 차례로. 맥 · 아이패드의 옆 칸은 늘 볼 것부터.
-    private func arranged(_ entries: [(key: String, count: Int)]) -> [(key: String, count: Int)] {
+    private func arranged(metrics: SectionMetrics, _ entries: [(key: String, count: Int)]) -> [(key: String, count: Int)] {
         #if os(iOS)
-        if pushes { return phoneSort.apply(entries, store: store) }
+        if pushes { return phoneSort.apply(entries, store: store, needs: { rowBadge($0, metrics: metrics)?.count ?? 0 }) }
         #endif
         return entries
     }
