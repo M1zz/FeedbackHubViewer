@@ -7,7 +7,8 @@ FeedbackHubViewer/Services/GiftCodePool+SubscriptionGifts.swift 를 다시 쓴�
 """
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.expanduser("~/Documents/workspace/code/app-portfolio/scripts/sub-gifts.json")
+SRC = next(p for p in (os.path.expanduser("~/Documents/workspace/Web/app-portfolio/scripts/sub-gifts.json"),
+                       os.path.expanduser("~/Documents/workspace/code/app-portfolio/scripts/sub-gifts.json")) if os.path.exists(p))
 OUT = os.path.join(HERE, "..", "FeedbackHubViewer", "Services", "GiftCodePool+SubscriptionGifts.swift")
 table = json.load(open(SRC))
 def block(term, suffix):
