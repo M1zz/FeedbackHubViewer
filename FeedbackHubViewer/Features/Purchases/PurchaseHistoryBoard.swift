@@ -17,6 +17,9 @@ struct PurchaseHistoryBoard: View {
     @ObservedObject private var icons = StoreIcons.shared
     /// 한 앱만 볼 때 그 번들 ID. nil 이면 모든 앱.
     var project: String? = nil
+    /// 모든 앱의 이력만 — 결제 탭의 '결제 이력' 이 여는 화면.
+    var historyOnly = false
+    @State private var showsHistory = false
     @State private var loaded = false
     /// 모든 앱의 결제를 언제까지 봤는지 — 종의 '새 결제' 수가 이것을 기준으로 센다.
     static let seenKey = "inboxPurchasesSeenAt"
@@ -48,45 +51,11 @@ struct PurchaseHistoryBoard: View {
         VStack(alignment: .leading, spacing: 16) {
             if let receipts {
                 let shown = receipts.filter { !store.isExcluded($0.bundleID) }
-                let days = Dictionary(grouping: shown) { Calendar.current.startOfDay(for: $0.occurredAt) }
-                    .sorted { $0.key > $1.key }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("결제 \(shown.filter(\.isPaid).count) · 환불 \(shown.filter(\.isRefund).count)")
-                        .font(.title3.weight(.semibold))
-                    if let total = total(shown) {
-                        Text("합계 ≈ \(MoneyFormat.krwWithUSD(krw: total.krw, usd: total.usd))")
-                            .font(.title3.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.green)
-                    }
-                    Text("손님이 낸 금액(세금 포함, Apple 수수료 빼기 전)을 오늘 환율로 바꾼 어림값입니다.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                }
-                if shown.isEmpty {
-                    Text("아직 들어온 결제가 없습니다.").foregroundStyle(.secondary)
-                }
-                // 분석 — 모든 앱을 볼 때만. 한 앱의 칸은 바로 위 카드들이 그 앱의 돈을 이미 말한다.
-                if project == nil, !shown.isEmpty {
-                    appRevenue(shown)
-                    PurchaseInsightsCard(insights: PurchaseInsights(
-                        shown.map { .init(receipt: $0, krw: converted($0)?.krw) },
-                        appName: { store.displayName(for: $0) }))
-                    Text("들어온 순서대로").font(.title3.weight(.semibold))
-                }
-                ForEach(days, id: \.key) { day, items in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 8) {
-                            Text(day, format: .dateTime.year().month().day().weekday(.abbreviated)).font(.headline)
-                            Text("\(items.count)건").font(.body).foregroundStyle(.secondary)
-                            Spacer(minLength: 8)
-                            if let total = total(items) {
-                                Text("≈ \(MoneyFormat.krw(total.krw))")
-                                    .font(.body.monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        ForEach(items) { row($0) }
-                    }
+                if project == nil && !historyOnly {
+                    dashboard(shown)
+                } else {
+                    if project != nil { summary(shown) }
+                    history(shown)
                 }
             }
             if purchases.rates != nil {
@@ -155,6 +124,129 @@ struct PurchaseHistoryBoard: View {
         .accessibilityLabel("\(store.displayName(for: receipt.bundleID)), \(receipt.isRefund ? "환불" : "결제"), \(receipt.message), \(AppFormat.time(receipt.occurredAt))")
     }
 
+    // MARK: - 결제 탭 (모든 앱)
+
+    /// 기간 · 큰 숫자 · 앱별로 번 돈 · 최근 결제 · 분석. 날짜순 전체 이력은 '결제 이력' 으로 따로 연다.
+    @ViewBuilder
+    private func dashboard(_ all: [PurchaseReceipt]) -> some View {
+        let inPeriod = all.filter { $0.occurredAt >= periodStart }
+        Picker("기간", selection: $period) {
+            ForEach(RevenuePeriod.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+
+        let money = total(inPeriod)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+            StatTile(title: "번 돈", value: money.map { MoneyFormat.shortKRW($0.krw) } ?? "—",
+                     systemImage: "wonsign.circle", tint: .green)
+            StatTile(title: "결제", value: "\(inPeriod.filter(\.isPaid).count)", unit: "건",
+                     systemImage: "creditcard", tint: .primary)
+            StatTile(title: "환불", value: "\(inPeriod.filter(\.isRefund).count)", unit: "건",
+                     systemImage: "arrow.uturn.backward.circle",
+                     tint: inPeriod.contains(where: \.isRefund) ? .red : .secondary)
+            StatTile(title: "번 앱", value: "\(Set(inPeriod.filter(\.isPaid).map(\.bundleID)).count)", unit: "개",
+                     systemImage: "square.grid.2x2", tint: .primary)
+        }
+
+        if all.isEmpty {
+            Text("아직 들어온 결제가 없습니다.").foregroundStyle(.secondary)
+        } else {
+            appRevenue(inPeriod)
+            recent(all)
+            PurchaseInsightsCard(insights: PurchaseInsights(
+                all.map { .init(receipt: $0, krw: converted($0)?.krw) },
+                appName: { store.displayName(for: $0) }))
+        }
+    }
+
+    /// 기간의 첫날. 전체면 아주 먼 옛날.
+    private var periodStart: Date {
+        guard period != .all else { return .distantPast }
+        let today = Calendar.current.startOfDay(for: Date())
+        return Calendar.current.date(byAdding: .day, value: -(period.rawValue - 1), to: today) ?? .distantPast
+    }
+
+    /// 최근 결제 다섯 줄과 '결제 이력' 으로 가는 길.
+    private func recent(_ all: [PurchaseReceipt]) -> some View {
+        Card(title: "최근 결제", systemImage: "clock.arrow.circlepath") {
+            ForEach(all.prefix(5)) { row($0) }
+            historyLink(count: all.count)
+        }
+    }
+
+    @ViewBuilder
+    private func historyLink(count: Int) -> some View {
+        let label = HStack {
+            Text("결제 이력 전체").font(.body.weight(.semibold))
+            Spacer()
+            Text("\(count)건").font(.body.monospacedDigit()).foregroundStyle(.secondary)
+            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        #if os(iOS)
+        NavigationLink {
+            ScrollView { PurchaseHistoryBoard(historyOnly: true).padding(16) }
+                .background(Color(.systemGroupedBackground))
+                .navigationTitle("결제 이력")
+        } label: { label }
+            .buttonStyle(.plain)
+        #else
+        // 맥 홈은 내비게이션 없이 그리므로 시트로
+        Button { showsHistory = true } label: { label }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $showsHistory) {
+                NavigationStack {
+                    ScrollView { PurchaseHistoryBoard(historyOnly: true).padding(20) }
+                        .navigationTitle("결제 이력")
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("닫기") { showsHistory = false } } }
+                }
+                .frame(minWidth: 560, minHeight: 640)
+            }
+        #endif
+    }
+
+    // MARK: - 이력 (한 앱 · 결제 이력 화면)
+
+    /// 한 앱 칸 맨 위의 합계.
+    private func summary(_ shown: [PurchaseReceipt]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("결제 \(shown.filter(\.isPaid).count) · 환불 \(shown.filter(\.isRefund).count)")
+                .font(.title3.weight(.semibold))
+            if let total = total(shown) {
+                Text("합계 ≈ \(MoneyFormat.krwWithUSD(krw: total.krw, usd: total.usd))")
+                    .font(.title3.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.green)
+            }
+        }
+    }
+
+    /// 날마다 묶은 결제 · 환불, 최근 날이 위.
+    @ViewBuilder
+    private func history(_ shown: [PurchaseReceipt]) -> some View {
+        let days = Dictionary(grouping: shown) { Calendar.current.startOfDay(for: $0.occurredAt) }
+            .sorted { $0.key > $1.key }
+        if shown.isEmpty {
+            Text("아직 들어온 결제가 없습니다.").foregroundStyle(.secondary)
+        }
+        ForEach(days, id: \.key) { day, items in
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Text(day, format: .dateTime.year().month().day().weekday(.abbreviated)).font(.headline)
+                    Text("\(items.count)건").font(.body).foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    if let total = total(items) {
+                        Text("≈ \(MoneyFormat.krw(total.krw))")
+                            .font(.body.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                ForEach(items) { row($0) }
+            }
+        }
+    }
+
     // MARK: - 앱별로 번 돈
 
     /// 앱 하나의 몫 — 결제에서 환불을 뺀 것.
@@ -168,9 +260,7 @@ struct PurchaseHistoryBoard: View {
 
     /// 모든 앱을 번 돈 순으로. 누르면 그 앱의 결제 칸.
     private func appRevenue(_ receipts: [PurchaseReceipt]) -> some View {
-        let start = period == .all ? Date.distantPast
-            : Calendar.current.date(byAdding: .day, value: -(period.rawValue - 1), to: Calendar.current.startOfDay(for: Date())) ?? .distantPast
-        let takes = Dictionary(grouping: receipts.filter { $0.occurredAt >= start }, by: \.bundleID)
+        let takes = Dictionary(grouping: receipts, by: \.bundleID)
             .map { bundleID, items in
                 let money = total(items)
                 return AppTake(id: bundleID, krw: money?.krw ?? 0, usd: money?.usd ?? 0,
@@ -179,19 +269,11 @@ struct PurchaseHistoryBoard: View {
             .filter { $0.paid > 0 || $0.refunds > 0 }
             .sorted { ($0.krw, $0.paid) > ($1.krw, $1.paid) }
         let peak = max(takes.first?.krw ?? 0, 1)
-        let sum = takes.reduce(0) { $0 + $1.krw }
 
         return Card(title: "앱별로 번 돈", systemImage: "wonsign.circle") {
-            Picker("기간", selection: $period) {
-                ForEach(RevenuePeriod.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             if takes.isEmpty {
                 Text("이 기간에 들어온 결제가 없습니다.").font(.body).foregroundStyle(.secondary)
             } else {
-                Text("\(takes.count)개 앱 · ≈ \(MoneyFormat.krw(sum))")
-                    .font(.headline.monospacedDigit())
                 ForEach(Array(takes.enumerated()), id: \.element.id) { index, take in
                     Button {
                         store.open(project: take.id, section: .purchases)
@@ -227,9 +309,11 @@ struct PurchaseHistoryBoard: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(index + 1)위 \(store.displayName(for: take.id)), \(MoneyFormat.krw(take.krw)), 결제 \(take.paid)건")
                 }
+                #if os(macOS)
                 Text("환불을 뺀, 손님이 낸 금액(Apple 수수료 빼기 전)입니다. 결제 알림을 켠 11월 26일부터 셉니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
+                #endif
             }
         }
     }
