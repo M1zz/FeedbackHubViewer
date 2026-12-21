@@ -21,6 +21,21 @@ struct PurchaseHistoryBoard: View {
     /// 모든 앱의 결제를 언제까지 봤는지 — 종의 '새 결제' 수가 이것을 기준으로 센다.
     static let seenKey = "inboxPurchasesSeenAt"
     @AppStorage(PurchaseHistoryBoard.seenKey) private var seenAt: Double = 0
+    /// '앱별로 번 돈' 의 기간.
+    @AppStorage("purchases.revenuePeriod") private var period: RevenuePeriod = .month
+
+    /// 앱별로 번 돈을 어느 기간으로 보나.
+    enum RevenuePeriod: Int, CaseIterable, Identifiable {
+        case week = 7, month = 30, all = 0
+        var id: Int { rawValue }
+        var title: String {
+            switch self {
+            case .week: "7일"
+            case .month: "30일"
+            case .all: "전체"
+            }
+        }
+    }
 
     private var receipts: [PurchaseReceipt]? {
         guard loaded else { return nil }
@@ -52,6 +67,7 @@ struct PurchaseHistoryBoard: View {
                 }
                 // 분석 — 모든 앱을 볼 때만. 한 앱의 칸은 바로 위 카드들이 그 앱의 돈을 이미 말한다.
                 if project == nil, !shown.isEmpty {
+                    appRevenue(shown)
                     PurchaseInsightsCard(insights: PurchaseInsights(
                         shown.map { .init(receipt: $0, krw: converted($0)?.krw) },
                         appName: { store.displayName(for: $0) }))
@@ -137,6 +153,85 @@ struct PurchaseHistoryBoard: View {
         .buttonStyle(.plain)
         .disabled(project != nil)   // 이미 그 앱의 결제 칸이다
         .accessibilityLabel("\(store.displayName(for: receipt.bundleID)), \(receipt.isRefund ? "환불" : "결제"), \(receipt.message), \(AppFormat.time(receipt.occurredAt))")
+    }
+
+    // MARK: - 앱별로 번 돈
+
+    /// 앱 하나의 몫 — 결제에서 환불을 뺀 것.
+    private struct AppTake: Identifiable {
+        let id: String
+        let krw: Double
+        let usd: Double
+        let paid: Int
+        let refunds: Int
+    }
+
+    /// 모든 앱을 번 돈 순으로. 누르면 그 앱의 결제 칸.
+    private func appRevenue(_ receipts: [PurchaseReceipt]) -> some View {
+        let start = period == .all ? Date.distantPast
+            : Calendar.current.date(byAdding: .day, value: -(period.rawValue - 1), to: Calendar.current.startOfDay(for: Date())) ?? .distantPast
+        let takes = Dictionary(grouping: receipts.filter { $0.occurredAt >= start }, by: \.bundleID)
+            .map { bundleID, items in
+                let money = total(items)
+                return AppTake(id: bundleID, krw: money?.krw ?? 0, usd: money?.usd ?? 0,
+                               paid: items.filter(\.isPaid).count, refunds: items.filter(\.isRefund).count)
+            }
+            .filter { $0.paid > 0 || $0.refunds > 0 }
+            .sorted { ($0.krw, $0.paid) > ($1.krw, $1.paid) }
+        let peak = max(takes.first?.krw ?? 0, 1)
+        let sum = takes.reduce(0) { $0 + $1.krw }
+
+        return Card(title: "앱별로 번 돈", systemImage: "wonsign.circle") {
+            Picker("기간", selection: $period) {
+                ForEach(RevenuePeriod.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            if takes.isEmpty {
+                Text("이 기간에 들어온 결제가 없습니다.").font(.body).foregroundStyle(.secondary)
+            } else {
+                Text("\(takes.count)개 앱 · ≈ \(MoneyFormat.krw(sum))")
+                    .font(.headline.monospacedDigit())
+                ForEach(Array(takes.enumerated()), id: \.element.id) { index, take in
+                    Button {
+                        store.open(project: take.id, section: .purchases)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 10) {
+                                Text("\(index + 1)")
+                                    .font(.body.monospacedDigit().weight(.semibold))
+                                    .foregroundStyle(index == 0 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                                    .frame(minWidth: 22, alignment: .trailing)
+                                AppIcon(url: icons.url(for: take.id, keywords: keywords), size: 28)
+                                Text(store.displayName(for: take.id)).font(.body.weight(.semibold)).lineLimit(1)
+                                Spacer(minLength: 8)
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(MoneyFormat.krw(take.krw))
+                                        .font(.body.weight(.semibold).monospacedDigit())
+                                        .foregroundStyle(take.krw < 0 ? .red : .primary)
+                                    Text("결제 \(take.paid)건" + (take.refunds > 0 ? " · 환불 \(take.refunds)건" : ""))
+                                        .font(.body.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            GeometryReader { proxy in
+                                Capsule().fill(Color.green.opacity(0.75))
+                                    .frame(width: max(proxy.size.width * max(take.krw, 0) / peak, 3))
+                            }
+                            .frame(height: 6)
+                            .padding(.leading, 32)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(index + 1)위 \(store.displayName(for: take.id)), \(MoneyFormat.krw(take.krw)), 결제 \(take.paid)건")
+                }
+                Text("환불을 뺀, 손님이 낸 금액(Apple 수수료 빼기 전)입니다. 결제 알림을 켠 11월 26일부터 셉니다.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     // MARK: - 달러 · 원화

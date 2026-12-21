@@ -43,7 +43,7 @@ struct PurchaseInsightsCard: View {
                 .accessibilityLabel("최근 \(insights.window)일 날마다 결제 금액")
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)], spacing: 16) {
-                breakdown("어느 앱에서", "square.grid.2x2", insights.apps)
+                // 앱별은 위 '앱별로 번 돈' 카드가 모든 앱 · 기간별로 보인다
                 breakdown("무엇을 사나", "tag", insights.kinds)
                 breakdown("어느 요금제를", "rectangle.stack", insights.tiers)
                 breakdown("어느 나라에서", "globe", insights.countries)
