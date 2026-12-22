@@ -50,11 +50,11 @@ struct Sparkline: View {
             return AnimatableVector(values: Array(repeating: 0, count: sampleCount))
         }
         // 이동 창 선(오늘 포함)은 값이 늘 크고 하루에 몇 %씩만 움직인다 — 0부터 그리면 옆 숫자가
-        // ▼20% 여도 평평해 보였다. 이 선만 아래를 끌어올려 움직임을 보이되, 범위를 봉우리의 10%보다
-        // 좁히지 않아 1% 흔들림이 절벽처럼 보이지 않게 한다.
+        // ▼20% 여도 평평해 보였다. 이 선만 아래를 끌어올려 움직임을 보이되, 범위를 봉우리의 30%보다
+        // 좁히지 않는다 — 10% 로 두니 ▼4% 가 칸 높이의 절반을 떨어지는 절벽처럼 보였다.
         let floor: Double = {
             guard includesToday, let low = counts.min() else { return 0 }
-            return max(0, min(low, peak - max(peak - low, peak * 0.1)))
+            return max(0, min(low, peak - max(peak - low, peak * 0.3)))
         }()
         let y = counts.map { ($0 - floor) / (peak - floor) }
         let last = y.count - 1
