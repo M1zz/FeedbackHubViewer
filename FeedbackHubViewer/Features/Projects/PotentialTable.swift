@@ -113,6 +113,7 @@ struct PotentialTable: View {
                 .accessibilityElement(children: .combine)
             }
         }
+        .reorderMotion(picks.map(\.id))
     }
 
     /// "받기 1,240 · 유료 6 (0.5%) · 기준만큼 올리면 한 달에 유료 약 20명"
@@ -163,6 +164,7 @@ struct PotentialTable: View {
                 }
             }
         }
+        .reorderMotion(rows.map(\.id))
         .font(.body.monospacedDigit())
     }
 

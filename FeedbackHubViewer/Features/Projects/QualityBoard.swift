@@ -69,6 +69,7 @@ struct QualityBoard: View {
                     .buttonStyle(.plain)
                 }
             }
+            .reorderMotion(shown.map(\.id))
             footnote
         }
         .task(id: apps) { await icons.resolve(apps, keywords: keywords) }
@@ -257,6 +258,7 @@ struct QualityBoard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(rows) { score in row(score) }
                 }
+                .reorderMotion(rows.map(\.id))
             }
             if showsAll {
                 if app.input.platformCount > 1 {

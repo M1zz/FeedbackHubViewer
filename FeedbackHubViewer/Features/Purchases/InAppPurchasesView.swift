@@ -175,6 +175,7 @@ private struct ProjectPurchases: View {
                         if index < products.count - 1 { Divider() }
                     }
                 }
+                .reorderMotion(products.map(\.id))
                 Text("결제는 고객이 돈을 낸 것만 셉니다. 오퍼 · 프로모션 코드로 0원에 받은 것은 \"코드\"로 따로 적어요. 수익금은 Apple 수수료와 세금을 뺀 개발자 몫을 오늘 환율로 원화 · 달러로 바꿔 더한 어림값입니다. 환불은 음수로 들어와 건수에서 빠져요.")
                     .font(.body)
                     .foregroundStyle(HierarchicalShapeStyle.hubFaint)
@@ -366,6 +367,7 @@ private struct PurchaseComparison: View {
                         }
                     }
                 }
+                .reorderMotion(ranked.map(\.0.id))
             }
         }
     }

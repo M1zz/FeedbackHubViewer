@@ -414,6 +414,7 @@ struct PhoneOverviewView: View {
                     .foregroundStyle(.tint)
                 }
             }
+            .reorderMotion(shown.map(\.key))
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
         }
     }

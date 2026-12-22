@@ -189,6 +189,7 @@ private struct PhoneTab: View {
                         .padding(.vertical, 2)
                     }
                 }
+                .reorderMotion(stops.map(\.id))
             }
             .task(id: stops.map(\.id)) { await icons.resolve(stops.compactMap(\.project), keywords: keywords) }
         }

@@ -215,6 +215,7 @@ struct LeeoKitBoard: View {
                         LazyVGrid(columns: HubGrid.columns, spacing: 8) {
                             ForEach(sorted(members, status: status)) { appRow($0, status: status) }
                         }
+                        .reorderMotion(sorted(members, status: status).map(\.id))
                     }
                 }
             }
@@ -269,6 +270,7 @@ struct LeeoKitBoard: View {
             LazyVGrid(columns: HubGrid.columns, spacing: HubGrid.spacing) {
                 ForEach(features) { featureCard($0, lines: lines) }
             }
+            .reorderMotion(features.map(\.id))
         }
     }
 

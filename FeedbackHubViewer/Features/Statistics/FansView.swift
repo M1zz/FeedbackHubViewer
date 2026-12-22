@@ -61,6 +61,7 @@ struct FansView: View {
                 .buttonStyle(.plain)
                 .cardSurface()
             }
+            .reorderMotion(reports.map(\.id))
         }
     }
 }

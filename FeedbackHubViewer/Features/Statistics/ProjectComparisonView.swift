@@ -236,6 +236,7 @@ struct ProjectComparisonView: View {
                                 ratio: peak > 0 ? abs(entry.metric.value) / peak : 0)
                     }
                 }
+                .reorderMotion(ranked.map(\.row.id))
             }
             Text(note)
                 .font(.body)

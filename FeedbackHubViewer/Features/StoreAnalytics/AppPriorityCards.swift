@@ -40,6 +40,7 @@ struct AppPriorityCards: View {
                 ForEach(rows.prefix(Self.leadingRows), id: \.element.id) { index, row in
                     rowButton(rank: index + 1, row: row)
                 }
+                .reorderMotion(rows.map(\.element.id))
                 DetailFold(storageKey: "fold.storeAnalytics.all",
                            summary: rows.count > Self.leadingRows
                             ? "\(Self.leadingRows + 1)위부터 \(rows.count)위까지 · 점수 읽는 법"
@@ -49,6 +50,7 @@ struct AppPriorityCards: View {
                         ForEach(rows.dropFirst(Self.leadingRows), id: \.element.id) { index, row in
                             rowButton(rank: index + 1, row: row)
                         }
+                        .reorderMotion(rows.map(\.element.id))
                     }
                 }
             } else if !purchases.isAnalyzingPriority {
