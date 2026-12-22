@@ -832,26 +832,27 @@ struct AppGridHome: View {
                 UsageRollups.date(fromDayKey: key).map { FeedbackStore.DayCount(date: $0, count: count) }
             }
             if !points.isEmpty {
-                let (current, previous) = windows(points.map(\.count), span: span)
-                return Metric(title: "\(span)일 \(storeDownloadsName)", current: current, previous: previous,
-                              points: points, span: span, rolling: rollingSums(points, span: span))
+                return downloadMetric(title: "\(span)일 \(storeDownloadsName)", points: points, span: span)
             }
         }
         let usage = store.usage(for: project)
         guard usage.hasUsageData else { return nil }
         let points = store.dailyInstalls(for: project).suffix(max(trendDays, span * 2) + 1)
             .map { FeedbackStore.DayCount(date: $0.date, count: $0.count) }
-        guard span != 7 else {
-            return Metric(title: "7일 신규", current: usage.new7, previous: usage.previousNew7, points: points,
-                          rolling: rollingSums(points, span: 7))
-        }
-        let (current, previous) = windows(points.map(\.count), span: span)
-        return Metric(title: "\(span)일 신규", current: current, previous: previous, points: points, span: span,
-                      rolling: rollingSums(points, span: span))
+        return downloadMetric(title: "\(span)일 신규", points: points, span: span)
     }
 
     /// 판매 리포트에서 온 다운로드의 이름 — 허브가 본 신규 설치와 가르는 표.
     private static let storeDownloadsName = "다운로드"
+
+    /// 다운로드 숫자 — 선의 끝(지금 창)과 처음(앞 창)을 그대로 읽는다. 선이 없으면(앞 창이 다 안 참) 견주지 않는다.
+    static func downloadMetric(title: String, points: [FeedbackStore.DayCount], span: Int) -> Metric {
+        guard let line = rollingSums(points, span: span), let first = line.first, let last = line.last else {
+            let current = points.filter { $0.date < Calendar.current.startOfDay(for: Date()) }.suffix(span).map(\.count).reduce(0, +)
+            return Metric(title: title, current: current, previous: current, points: points, span: span)
+        }
+        return Metric(title: title, current: last.count, previous: first.count, points: points, span: span, rolling: line)
+    }
 
     /// 다운로드 숫자와 같은 셈의 선 — 날마다 "그날로 끝나는 `span` 일의 합". 첫 점이 앞 창, 끝 점이 지금 창이라
     /// 선의 처음과 끝이 옆 숫자의 "지난 → 지금" 과 같다. 하루 다운로드를 그리면 숫자는 그대로(–)인데
@@ -859,9 +860,10 @@ struct AppGridHome: View {
     static func rollingSums(_ points: [FeedbackStore.DayCount], span: Int) -> [FeedbackStore.DayCount]? {
         let today = Calendar.current.startOfDay(for: Date())
         let done = points.filter { $0.date < today }
-        guard done.count > span else { return nil }
+        // 첫 점이 온전한 앞 창이어야 한다 — 반쪽 창과 견주면 모든 앱이 몇 배 뛴 것처럼 보인다.
+        guard done.count >= span * 2 else { return nil }
         let counts = done.map(\.count)
-        return (max(span - 1, done.count - span - 1)..<done.count).map { end in
+        return (done.count - span - 1..<done.count).filter { $0 >= span - 1 }.map { end in
             FeedbackStore.DayCount(date: done[end].date, count: counts[(end - span + 1)...end].reduce(0, +))
         }
     }
@@ -880,23 +882,14 @@ struct AppGridHome: View {
         let span = activitySpan
         let fromStore = rows.compactMap(\.shownDownloads).filter { $0.title.hasSuffix(Self.storeDownloadsName) }
         guard !fromStore.isEmpty else {
-            let total = store.usage(for: nil)
             let points = store.dailyInstalls(for: nil).suffix(max(Self.trendDays, span * 2) + 1)
                 .map { FeedbackStore.DayCount(date: $0.date, count: $0.count) }
-            guard span != 7 else {
-                return Metric(title: "7일 신규 설치", current: total.new7, previous: total.previousNew7, points: points,
-                              rolling: Self.rollingSums(points, span: 7))
-            }
-            let (current, previous) = Self.windows(points.map(\.count), span: span)
-            return Metric(title: "\(span)일 신규 설치", current: current, previous: previous, points: points, span: span,
-                          rolling: Self.rollingSums(points, span: span))
+            return Self.downloadMetric(title: "\(span)일 신규 설치", points: points, span: span)
         }
         var byDay: [Date: Int] = [:]
         for metric in fromStore { for point in metric.points { byDay[point.date, default: 0] += point.count } }
         let points = byDay.sorted { $0.key < $1.key }.map { FeedbackStore.DayCount(date: $0.key, count: $0.value) }
-        return Metric(title: "\(span)일 \(Self.storeDownloadsName)", current: fromStore.reduce(0) { $0 + $1.current },
-                      previous: fromStore.reduce(0) { $0 + $1.previous },
-                      points: points, span: span, rolling: Self.rollingSums(points, span: span))
+        return Self.downloadMetric(title: "\(span)일 \(Self.storeDownloadsName)", points: points, span: span)
     }
 
     private func filtered(_ rows: [Row]) -> [Row] {
