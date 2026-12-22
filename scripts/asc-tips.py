@@ -23,6 +23,9 @@ APPS = {  # 번들 ID → 후원 줄이 있는 자리 (심사 메모)
     "com.leeo.hapryu": "Bottom of the trip list > Tip the Developer",
     "com.leeo.EgingLab": "Tackle sheet, last row > Tip the Developer",
     "com.leeo.MicControl": "Bottom left of the menu bar panel > Tip the developer",
+    "com.leeo.manmulpouch": "Bottom of the home screen > Tip the Developer",
+    "com.leeo.balancedmenu": "Settings tab, last row > Tip the Developer",
+    "com.ysoup.KoreaPayReady": "Prepare tab, bottom of the checklist > Tip the Developer",
 }
 PRICES = {"small": "1100", "medium": "3300", "large": "5500"}
 TEXT = {
