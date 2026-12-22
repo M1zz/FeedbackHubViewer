@@ -65,7 +65,7 @@ struct AppPriorityCards: View {
             store.open(project: row.id, section: .storeAnalytics)
         } label: {
             PriorityRowCard(rank: rank, row: row, sort: sort,
-                            iconURL: keywords.storeApp(for: row.id)?.iconURL)
+                            iconURL: keywords.appIconURL(for: row.id))
         }
         .buttonStyle(.plain)
     }

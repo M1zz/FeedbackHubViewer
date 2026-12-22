@@ -19,6 +19,8 @@ export LANG=ko_KR.UTF-8
 if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/qa-todo.py" >/dev/null 2>&1
   python3 "${0:A:h}/app-platforms.py" >/dev/null 2>&1
+  # 허브가 그리는 앱 로고 — 레포의 지금 아이콘(스토어보다 먼저). 아이콘을 바꾼 앱이 다음 날 허브에 보인다.
+  python3 "${0:A:h}/app-icons.py" >/dev/null 2>&1
   # 사람이 QA 할 차례 — 결제 · 유입 순 메인 · 서브. 바뀌었을 때만 QARotation 레포에 올린다.
   python3 "${0:A:h}/qa-focus.py" >/dev/null 2>&1
   # 품질 탭 '내가 가꿀 것' — 기본 · 권장 피처(소스를 다시 읽어 1분쯤), 낼 이유, 디자인 · 접근성 색, QA 체크, 커버리지.

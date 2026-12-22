@@ -2,8 +2,8 @@
 //  AppIcons.swift
 //  FeedbackHubViewer
 //
-//  스토어에 아직 없는 앱의 아이콘 — 레포에서 꺼낸 것(`scripts/app-icons.py`).
-//  허브는 아이콘을 App Store 에서 받으니(`StoreIcons`), 아직 내지 않은 앱은 로고 없이 빈 칸이 됐다.
+//  레포에서 꺼낸 모든 앱의 지금 아이콘(`scripts/app-icons.py`). 스토어 아이콘보다 먼저 쓴다 —
+//  스토어 아이콘은 새 버전이 나가야 바뀌어서, 새로 그린 로고가 배포 전까지 안 보였다.
 //  `workspace/Auto/docs/app-icons.json` 을 맥이 캐시로 옮기고, 아이폰은 iCloud 로 받은 사본을 읽는다.
 //
 

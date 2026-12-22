@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""스토어에 아직 없는 앱의 아이콘을 레포에서 꺼내 한 파일로 — 허브가 로고 없이 빈 칸을 그리지 않게.
+"""모든 앱의 지금 아이콘을 레포에서 꺼내 한 파일로 — 허브가 늘 최신 로고를 그리게.
 
-허브는 앱 아이콘을 App Store 에서 받는다(`StoreIcons`). 아직 내지 않은 앱(맥 전용 시험판 · 준비 중)은
-스토어가 모르니 빈 칸이 된다. 그런 앱만 골라 레포의 아이콘을 작은 그림으로 담는다.
+허브는 이 파일의 아이콘을 먼저 쓰고, 여기 없는 앱만 App Store 아이콘을 쓴다(`KeywordStore.appIconURL`).
+스토어 아이콘은 새 버전이 나가야 바뀌어서, 아이콘을 새로 그린 앱이 배포 전까지 옛 로고로 보였다.
+매일 밤 `deploy-day.sh` 가 다시 만든다.
 
   아이콘 찾는 차례: AppIcon.icon(Icon Composer, ictool 로 그림) → AppIcon.appiconset 의 가장 큰 밝은 그림.
   워치 · 위젯 · 시험 폴더의 아이콘은 쓰지 않는다.
@@ -11,7 +12,7 @@
 
     scripts/app-icons.py
 """
-import base64, glob, importlib.util, json, os, subprocess, tempfile, urllib.parse, urllib.request
+import base64, glob, importlib.util, json, os, subprocess, tempfile
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,18 +42,6 @@ def apps_by_repo():
     return found
 
 
-def on_store(bundles):
-    known = set()
-    for country in ("kr", "us"):
-        left = [b for b in bundles if b not in known]
-        if not left:
-            break
-        url = "https://itunes.apple.com/lookup?" + urllib.parse.urlencode({"bundleId": ",".join(left), "country": country})
-        with urllib.request.urlopen(url, timeout=30) as response:
-            known |= {r["bundleId"].lower() for r in json.load(response).get("results", [])}
-    return known
-
-
 def icon_png(repo, workdir):
     """레포의 앱 아이콘을 SIZE 크기 PNG 로. 못 찾으면 None."""
     def usable(path):
@@ -67,10 +56,11 @@ def icon_png(repo, workdir):
     for folder in sorted(glob.glob(os.path.join(repo, "**", "AppIcon.appiconset"), recursive=True), key=len):
         if not usable(folder):
             continue
-        pngs = [p for p in glob.glob(os.path.join(folder, "*.png"))
+        pngs = [p for ext in ("png", "jpg", "jpeg") for p in glob.glob(os.path.join(folder, f"*.{ext}"))
                 if not any(w in os.path.basename(p).lower() for w in ("dark", "tinted"))]
         if pngs:
-            subprocess.run(["sips", "-Z", str(SIZE), max(pngs, key=os.path.getsize), "--out", out], capture_output=True)
+            subprocess.run(["sips", "-s", "format", "png", "-Z", str(SIZE), max(pngs, key=os.path.getsize), "--out", out],
+                           capture_output=True)
             if os.path.exists(out):
                 return out
     return None
@@ -78,9 +68,8 @@ def icon_png(repo, workdir):
 
 def main():
     repos = apps_by_repo()
-    known = on_store(sorted(repos))
     rows, missing = [], []
-    for bundle in sorted(b for b in repos if b not in known):
+    for bundle in sorted(repos):
         with tempfile.TemporaryDirectory() as workdir:
             png = icon_png(repos[bundle], workdir)
             if png:
@@ -92,7 +81,7 @@ def main():
     now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
     with open(OUT, "w") as f:
         json.dump({"generatedAt": now, "apps": rows}, f, ensure_ascii=False, indent=1)
-    print(f"스토어에 없는 앱 {len(rows) + len(missing)}개 중 아이콘 {len(rows)}개 → {OUT}")
+    print(f"앱 {len(rows) + len(missing)}개 중 아이콘 {len(rows)}개 → {OUT}")
     for row in rows:
         print(f"  {row['repo']} {row['bundleID']}")
     if missing:

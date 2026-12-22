@@ -134,7 +134,7 @@ struct ReleaseHealthView: View {
             store.open(project: row.key, section: .release)
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                AppIcon(url: keywords.storeApp(for: row.key)?.iconURL, size: 26)
+                AppIcon(url: keywords.appIconURL(for: row.key), size: 26)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         // 이름과 버전이 한 줄에 들어가면 나란히, 아니면(아이폰) 버전을 이름 아래로.
@@ -187,7 +187,7 @@ struct ReleaseHealthView: View {
             store.open(project: row.key, section: .release)
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                AppIcon(url: keywords.storeApp(for: row.key)?.iconURL, size: 26)
+                AppIcon(url: keywords.appIconURL(for: row.key), size: 26)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(store.displayName(for: row.key))
                         .font(.body.weight(.semibold))

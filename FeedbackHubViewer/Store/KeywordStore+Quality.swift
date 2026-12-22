@@ -133,3 +133,11 @@ extension CacheFile {
         NotificationCenter.default.post(name: didWrite, object: name)
     }
 }
+
+extension KeywordStore {
+    /// 앱 아이콘. 레포의 지금 아이콘이 먼저다 — 스토어 아이콘은 그 버전이 나가야 바뀌어서,
+    /// 아이콘을 새로 그린 앱이 배포 전까지 옛 로고로 보였다. 레포에서 못 꺼낸 앱만 스토어 아이콘.
+    func appIconURL(for project: String) -> URL? {
+        localIcons[project.lowercased()] ?? storeApp(for: project)?.iconURL
+    }
+}

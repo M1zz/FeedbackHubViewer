@@ -100,7 +100,7 @@ final class KeywordStore: ObservableObject {
     @Published var qaRuns: [String: QARunApp] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).
     @Published var appPlatforms: [String: [String]] = [:]
-    /// 같은 폴더의 `docs/app-icons.json` — 스토어에 아직 없는 앱의 아이콘, 번들 id(소문자) → 그림 파일(`AppIcons.swift`).
+    /// 같은 폴더의 `docs/app-icons.json` — 모든 앱의 레포 아이콘(스토어보다 먼저 쓴다), 번들 id(소문자) → 그림 파일(`AppIcons.swift`).
     @Published var localIcons: [String: URL] = [:]
     /// 같은 폴더의 `docs/leeokit-status.json` — 앱마다 레포 · 스토어의 LeeoKit 버전(`LeeoKitStatus.swift`).
     @Published var leeoKitStatus: LeeoKitStatus?

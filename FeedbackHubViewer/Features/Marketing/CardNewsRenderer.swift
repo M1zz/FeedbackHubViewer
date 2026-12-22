@@ -142,9 +142,8 @@ enum CardNewsExport {
 
 }
 
-/// 앱 아이콘 주소. 키워드 칸이 이어 둔 스토어 앱이 있으면 그 아이콘, 없으면
-/// 번들 ID 로 App Store 에 한 번 물어 본다 — 맥 전용 앱은 키워드 칸의 검색(iOS 앱만)에 안
-/// 잡혀서 아이콘이 비었다. 스토어에 아직 없는 앱은 레포에서 꺼낸 아이콘(`AppIcons`).
+/// 앱 아이콘 주소. 레포의 지금 아이콘(`AppIcons`)이 먼저고, 없으면 스토어 아이콘, 그것도 없으면
+/// 번들 ID 로 App Store 에 한 번 물어 본다 — 맥 전용 앱은 키워드 칸의 검색(iOS 앱만)에 안 잡힌다.
 @MainActor
 final class StoreIcons: ObservableObject {
     static let shared = StoreIcons()
@@ -154,7 +153,7 @@ final class StoreIcons: ObservableObject {
     private var images: [URL: CGImage] = [:]
 
     func url(for project: String, keywords: KeywordStore) -> URL? {
-        keywords.storeApp(for: project)?.iconURL ?? found[project] ?? keywords.localIcons[project.lowercased()]
+        keywords.appIconURL(for: project) ?? found[project]
     }
 
     /// 모르는 앱의 아이콘 주소를 묻는다. 한 번 물은 앱은 이번 실행에서 다시 묻지 않는다.
