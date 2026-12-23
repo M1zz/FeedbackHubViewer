@@ -10,7 +10,7 @@
 #   scripts/deploy-day.sh --dry    오늘 앱이 무엇인지만
 #
 # 자리 계산은 DeployCalendar.swift 와 같다: 기준 2026-11-16, 14일 주기, 자리는 허브가
-# `deploy-calendar-daily`(번들ID<TAB>자리) 에 남긴 것. 플랫폼이 여럿인 앱은 `번들ID#MAC_OS` 처럼 플랫폼마다 자리가 따로다.
+# `deploy-calendar-daily`(번들ID<TAB>자리) 에 남긴 것. 읽는 허브는 사용자가 늘 보는 Xcode 판(…Viewer.prod)이다(사용자, 2026-12-24). 플랫폼이 여럿인 앱은 `번들ID#MAC_OS` 처럼 플랫폼마다 자리가 따로다.
 set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export LANG=ko_KR.UTF-8
@@ -43,9 +43,10 @@ if [[ ${1:-} != --dry ]]; then
 fi
 
 today=$(date +%F)
-days=$(( ( $(date -j -f %F "$today" +%s) - $(date -j -f %F 2026-11-16 +%s) ) / 86400 ))
+# 시각을 정오로 못 박는다 — 안 적으면 `date` 가 지금 시각을 채워, 두 번 부르는 사이 초가 넘어가면 하루가 밀렸다.
+days=$(( ( $(date -j -f '%F %T' "$today 12:00:00" +%s) - $(date -j -f '%F %T' '2026-11-16 12:00:00' +%s) ) / 86400 ))
 slot=$(( (days % 14 + 14) % 14 ))
-slots=$(defaults export com.Ysoup.FeedbackHubViewer - 2>/dev/null \
+slots=$(defaults export com.Ysoup.FeedbackHubViewer.prod - 2>/dev/null \
   | plutil -extract deploy-calendar-daily raw -o - - 2>/dev/null)
 # 더 관리하지 않는 앱은 내지 않는다(허브 FeedbackStore.retiredProjects 와 같게).
 slots=$(print -r -- "$slots" | grep -v -F -e com.devkoan.ScheduleDensityApp)
