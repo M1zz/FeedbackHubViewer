@@ -154,6 +154,8 @@ enum DeployCalendar {
     /// 플랫폼 하나는 어디쯤인가 — 같은 앱도 아이폰은 심사 중, 비전은 아직일 수 있다.
     /// 다음 버전 상태는 그 플랫폼의 것으로 본다. 이번 주기에 나갔다는 것은 앱의 마지막 배포가 이번 주기 안이고,
     /// 그 플랫폼의 판매 버전이 그 배포 버전(`shippedVersion`)과 같을 때다 — 같은 배포에 실려 나갔다.
+    /// 스토어의 배포일은 아이폰 것 하나뿐이라, 플랫폼마다 따로 나간 앱은 판매 버전의 번호(연도.주.회차)로도 본다 —
+    /// 이번 주기의 주에 연 번호가 팔리고 있으면 이번 주기에 나간 것이다.
     static func state(slot: Int, cadence: ReleaseCadence?, release: StorePlatformRelease,
                       shippedVersion: String?, today: Date) -> State {
         if let next = release.next, next.tone != .live {
@@ -165,9 +167,19 @@ enum DeployCalendar {
         let due = date(slot: slot, cycleStart: start)
         let startOfToday = calendar.startOfDay(for: today)
         let sinceStart = calendar.dateComponents([.day], from: start, to: startOfToday).day ?? 0
+        if let live = release.live, let opened = weekStart(ofVersion: live), opened >= start { return .shipped }
         if let days = cadence?.days, days <= sinceStart, let live = release.live, live == shippedVersion { return .shipped }
         if due == startOfToday { return .today }
         return due < startOfToday ? .missed : .upcoming
+    }
+
+    /// 버전 번호 `연도.주.회차` 의 그 주 월요일(ISO 주). 옛 번호(1.0.8)면 nil.
+    static func weekStart(ofVersion version: String) -> Date? {
+        let parts = version.split(separator: ".").compactMap { Int($0) }
+        guard parts.count == 3, parts[0] >= 2026, (1...53).contains(parts[1]) else { return nil }
+        var iso = Calendar(identifier: .iso8601)
+        iso.timeZone = calendar.timeZone
+        return iso.date(from: DateComponents(weekday: 2, weekOfYear: parts[1], yearForWeekOfYear: parts[0]))
     }
 
     /// 이번 주기에 이 앱은 어디쯤인가. 배포일을 모르면(스토어에 없음) 날짜로만 본다.
