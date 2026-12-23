@@ -5,6 +5,7 @@
 //  홈의 배포 캘린더 — 2주 스프린트 안에서 날마다 **배포할 앱**과 **QA 할 앱**(사람이 기기에서 시험)을
 //  한 줄씩 늘어놓는다. 맨 위는 오늘 할 일 두 칸(오늘 테스트 · 오늘 배포), 그 아래 스프린트의 날들.
 //  모든 앱이 2주 안에 하루씩 자리를 갖는다(하루에 두세 개) — 오늘 배포에는 놓친 앱도 함께 선다.
+//  플랫폼이 여럿인 앱은 플랫폼마다 칩이 따로 서고 날도 따로다 — 맥 심사가 늦어도 아이폰은 제 날에 끝난다.
 //  배포한 앱은 초록 체크와 흐린 글씨, 배포해야 할 앱은 굵은 글씨 — 둘이 한눈에 갈린다.
 //  오늘 줄은 주황 테두리. 앱을 다른 날 줄에 끌어 놓으면 그날 배포로 옮겨진다.
 //  날을 나누고 판정하는 것은 `DeployCalendar` 가 한다. 여기는 그린다.
@@ -34,13 +35,36 @@ struct DeployCalendarBoard: View {
         rows.filter { $0.cadence != nil }.sorted { $0.reach == $1.reach ? $0.name < $1.name : $0.reach > $1.reach }
     }
 
+    /// 캘린더의 칩 하나 — 앱의 한 플랫폼. 플랫폼이 하나뿐인 앱은 `release` 가 nil(앱 하나로 본다).
+    private struct Item: Identifiable {
+        let row: AppGridHome.Row
+        let release: StorePlatformRelease?
+        /// 자리의 이름(`DeployCalendar.key`).
+        let key: String
+        var id: String { key }
+        var name: String { [row.name, release?.name].compactMap { $0 }.joined(separator: " ") }
+    }
+
+    /// 아이폰(첫 플랫폼)들이 먼저, 그다음 맥 · 비전 — 새 자리를 고를 때 있던 앱의 차례가 바뀌지 않게.
+    private var items: [Item] {
+        let split = apps.map { row -> [Item] in
+            let releases = DeployCalendar.scheduled(purchases.platformReleases[row.project] ?? [])
+            guard releases.count > 1 else { return [Item(row: row, release: nil, key: row.project)] }
+            return releases.enumerated().map { index, release in
+                Item(row: row, release: release,
+                     key: DeployCalendar.key(row.project, platform: release.platform, isFirst: index == 0))
+            }
+        }
+        return split.compactMap(\.first) + split.flatMap { $0.dropFirst() }
+    }
+
     var body: some View {
-        let apps = apps
-        let slots = DeployCalendar.assign(apps.map(\.project), keeping: DeployCalendar.decode(savedRaw))
+        let apps = items
+        let slots = DeployCalendar.assign(apps.map(\.key), keeping: DeployCalendar.decode(savedRaw))
         let today = Date()
         let start = DeployCalendar.cycleStart(containing: today)
         let todaySlot = DeployCalendar.slot(of: today)
-        let on = { (slot: Int) in apps.filter { slots[$0.project] == slot } }
+        let on = { (slot: Int) in apps.filter { slots[$0.key] == slot } }
 
         VStack(alignment: .leading, spacing: 16) {
             header(start: start, today: today, apps: apps, slots: slots)
@@ -66,25 +90,25 @@ struct DeployCalendarBoard: View {
                     if offset == 0 && showPast { weekDivider("오늘부터") }
                     // 오늘 줄에는 이번 주기에 날을 놓친 앱도 함께 선다 — 오늘 밤 자동 배포가 같이 낸다(빨간 테두리).
                     let late = offset == 0 && start >= DeployCalendar.firstCycle
-                        ? (0..<todaySlot).flatMap(on).filter { appState($0, slot: slots[$0.project] ?? 0, today: today) == .missed } : []
+                        ? (0..<todaySlot).flatMap(on).filter { itemState($0, slot: slots[$0.key] ?? 0, today: today) == .missed } : []
                     dayRow(date: date, start: start, today: today,
                            deploys: on(slot) + late, tests: on(DeployCalendar.deploySlot(forQA: slot)), slots: slots)
                 }
             }
         }
-        .task(id: apps.map(\.project)) {
+        .task(id: apps.map(\.key)) {
             // 처음 보거나 앱이 늘었으면 정한 자리를 남긴다 — 다음에 열어도 같은 날이게.
             let encoded = DeployCalendar.encode(slots)
             if encoded != savedRaw { savedRaw = encoded }
-            await icons.resolve(apps.map(\.project), keywords: keywords)
+            await icons.resolve(self.apps.map(\.project), keywords: keywords)
         }
     }
 
     // MARK: - 맨 위
 
     /// 스프린트 기간과 진행 — "스프린트 11/30 ~ 12/11 · 배포됨 12 · 배포할 것 25 · 놓침 3".
-    private func header(start: Date, today: Date, apps: [AppGridHome.Row], slots: [String: Int]) -> some View {
-        let states = apps.compactMap { row in slots[row.project].map { appState(row, slot: $0, today: today) } }
+    private func header(start: Date, today: Date, apps: [Item], slots: [String: Int]) -> some View {
+        let states = apps.compactMap { item in slots[item.key].map { itemState(item, slot: $0, today: today) } }
         let done = states.filter { $0 == .shipped || $0 == .inFlight }.count
         let late = states.filter { $0 == .missed || $0 == .blocked }.count
         let day = Date.FormatStyle.dateTime.month(.defaultDigits).day()
@@ -119,7 +143,7 @@ struct DeployCalendarBoard: View {
     // MARK: - 하루 줄
 
     private func dayRow(date: Date, start: Date, today: Date,
-                        deploys: [AppGridHome.Row], tests: [AppGridHome.Row], slots: [String: Int]) -> some View {
+                        deploys: [Item], tests: [Item], slots: [String: Int]) -> some View {
         let slot = DeployCalendar.slot(of: date)
         let isToday = Calendar.current.isDate(date, inSameDayAs: today)
         let isPast = date < Calendar.current.startOfDay(for: today)
@@ -134,12 +158,12 @@ struct DeployCalendarBoard: View {
                 .frame(width: 90, alignment: .leading)
                 #endif
             column("배포", tint: .orange) {
-                ForEach(deploys) { row in
-                    deployChip(row, on: date, slot: slots[row.project] ?? slot, start: start, today: today)
+                ForEach(deploys) { item in
+                    deployChip(item, on: date, slot: slots[item.key] ?? slot, start: start, today: today)
                 }
             }
             column("QA", tint: .purple) {
-                ForEach(tests) { row in testChip(row, deploy: deployState(row, on: qaFor, start: start, today: today)) }
+                ForEach(tests) { item in testChip(item, deploy: state(item, on: qaFor, start: start, today: today)) }
             }
         }
         .padding(12)
@@ -149,9 +173,9 @@ struct DeployCalendarBoard: View {
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(isToday ? Color.orange : .clear, lineWidth: 2.5))
         .opacity(isPast && !isToday ? 0.75 : 1)
         .accessibilityAddTraits(isToday ? .isSelected : [])
-        .dropDestination(for: String.self) { projects, _ in
-            guard let project = projects.first else { return false }
-            savedRaw = DeployCalendar.encode(DeployCalendar.move(project, to: slot, in: slots))
+        .dropDestination(for: String.self) { keys, _ in
+            guard let key = keys.first else { return false }
+            savedRaw = DeployCalendar.encode(DeployCalendar.move(key, to: slot, in: slots))
             return true
         } isTargeted: { dropTarget = $0 ? date : (dropTarget == date ? nil : dropTarget) }
     }
@@ -167,36 +191,27 @@ struct DeployCalendarBoard: View {
 
     /// 배포 앱 — 낸 것은 초록 체크와 흐린 글씨, 낼 것은 굵은 글씨, 오늘은 주황 테두리, 놓친 것은 빨간 테두리.
     /// `state` 가 nil 이면 지난 주기 — 그때 냈는지는 기록이 없어 흐리게만.
-    /// 플랫폼이 여럿이면 플랫폼마다 그림이 따로 — 아이폰은 심사 중, 비전은 아직처럼 서로 다를 수 있다.
-    private func deployChip(_ row: AppGridHome.Row, on date: Date, slot: Int, start: Date, today: Date) -> some View {
-        let parts = platformStates(row, on: date, slot: slot, start: start, today: today)
-        let state = Self.worst(parts.map(\.state))
+    private func deployChip(_ item: Item, on date: Date, slot: Int, start: Date, today: Date) -> some View {
+        let row = item.row
+        let state = state(item, on: date, slot: slot, start: start, today: today)
         let done = state == nil || state == .shipped || state == .inFlight
         let border: Color = state == .missed || state == .blocked ? .red : state == .today ? .orange : .clear
-        let releases = purchases.platformReleases[row.project] ?? []
-        let all = parts.map { part in
-            // 스토어에서 온 상태(막힘 · 심사 중)는 그 버전의 App Store Connect 그림 그대로 — 심사 통과는 초록 체크
-            let store = part.state == .blocked || part.state == .inFlight ? part.release?.next : nil
-            return Badge(devices: [part.release?.systemImage ?? deviceImage(row)],
-                  image: store?.ascSymbol ?? part.state?.systemImage ?? "clock", tint: store?.ascTint ?? part.state?.tint ?? .secondary,
-                  label: [part.release?.name, part.state?.label ?? "지난 주기"].compactMap { $0 }.joined(separator: " "))
-        }
-        // 플랫폼끼리 그림이 같으면 하나 — 다를 때만 플랫폼마다 따로 보인다.
-        let badges = Set(all.map(\.image)).count > 1 ? all
-            : [Badge(devices: parts.contains { $0.release != nil }
-                        ? parts.compactMap { $0.release?.systemImage } : platforms(row).map(AppQuality.Platform.systemImage),
-                     image: all.first?.image ?? state?.systemImage ?? "clock", tint: all.first?.tint ?? state?.tint ?? .secondary,
-                     label: state?.label ?? "지난 주기")]
-        let summary = all.map(\.label).joined(separator: ", ")
+        // 스토어에서 온 상태(막힘 · 심사 중)는 그 버전의 App Store Connect 그림 그대로 — 심사 통과는 초록 체크
+        let next = state == .blocked || state == .inFlight ? item.release?.next : nil
+        let label = state?.label ?? "지난 주기"
+        let badge = Badge(devices: item.release.map { [$0.systemImage] } ?? platforms(row).map(AppQuality.Platform.systemImage),
+                          image: next?.ascSymbol ?? state?.systemImage ?? "clock",
+                          tint: next?.ascTint ?? state?.tint ?? .secondary, label: label)
+        let line = item.release?.line ?? row.cadence?.line
         return Button {
             store.open(project: row.project, section: .release)
         } label: {
-            chipLabel(row, badges: badges, faded: done, border: border)
+            chipLabel(row, badges: [badge], faded: done, border: border)
         }
         .buttonStyle(.plain)
-        .draggable(row.project)
-        .help([detail(row), releases.count > 1 ? releases.map(\.line).joined(separator: "\n") : "\(summary)\(row.cadence.map { " · \($0.line)" } ?? "")"].joined(separator: "\n"))
-        .accessibilityLabel("\(row.name) 배포, \(summary), \(detail(row))")
+        .draggable(item.key)
+        .help([item.release == nil ? detail(row) : item.name, [label, line].compactMap { $0 }.joined(separator: " · ")].joined(separator: "\n"))
+        .accessibilityLabel("\(item.name) 배포, \(label)")
     }
 
     /// 칩 오른쪽 그림 하나 — 앞에 어느 기기의 상태인지 기기 그림이 붙는다(아이폰만 있어도).
@@ -207,41 +222,24 @@ struct DeployCalendarBoard: View {
         var label: String
     }
 
-    /// 플랫폼마다 그날의 판정. 스토어 플랫폼 기록이 없으면 앱 하나로 본다.
-    /// 지난 주기는 nil(흐리게), 다음 주기는 예정.
-    private func platformStates(_ row: AppGridHome.Row, on date: Date, slot: Int? = nil, start: Date, today: Date)
-        -> [(release: StorePlatformRelease?, state: DeployCalendar.State?)] {
+    /// 그날의 판정 — 플랫폼이 여럿인 앱은 그 플랫폼의 스토어 상태로, 하나뿐이면 앱의 배포 리듬으로.
+    /// 지난 주기는 기록이 없어 nil(흐리게), 다음 주기는 예정.
+    private func state(_ item: Item, on date: Date, slot: Int? = nil, start: Date, today: Date) -> DeployCalendar.State? {
         let end = Calendar.current.date(byAdding: .day, value: DeployCalendar.slotCount, to: start)!
-        let releases = purchases.platformReleases[row.project] ?? []
+        if date < start { return nil }
+        if date >= end { return .upcoming }
         let slot = slot ?? DeployCalendar.slot(of: date)
-        let judge: (StorePlatformRelease?) -> DeployCalendar.State? = { release in
-            if date < start { return nil }
-            if date >= end { return .upcoming }
-            guard let release, releases.count > 1 else {
-                return DeployCalendar.state(slot: slot, cadence: row.cadence, today: today)
-            }
-            return DeployCalendar.state(slot: slot, cadence: row.cadence, release: release,
-                                        shippedVersion: keywords.storeApp(for: row.project)?.version, today: today)
+        guard let release = item.release else {
+            return DeployCalendar.state(slot: slot, cadence: item.row.cadence, today: today)
         }
-        return releases.count > 1 ? releases.map { ($0, judge($0)) } : [(nil, judge(nil))]
+        return DeployCalendar.state(slot: slot, cadence: item.row.cadence, release: release,
+                                    shippedVersion: keywords.storeApp(for: item.row.project)?.version, today: today)
     }
 
-    /// 앱 전체 — 가장 급한 플랫폼의 판정. 모든 플랫폼이 나가야 그 앱이 나간 것이다.
-    private func appState(_ row: AppGridHome.Row, slot: Int, today: Date) -> DeployCalendar.State {
+    /// 이번 주기의 판정.
+    private func itemState(_ item: Item, slot: Int, today: Date) -> DeployCalendar.State {
         let start = DeployCalendar.cycleStart(containing: today)
-        let date = DeployCalendar.date(slot: slot, cycleStart: start)
-        return Self.worst(platformStates(row, on: date, start: start, today: today).map(\.state)) ?? .upcoming
-    }
-
-    /// 지난 주기(nil)가 하나라도 있으면 nil, 아니면 가장 급한 것.
-    private static func worst(_ states: [DeployCalendar.State?]) -> DeployCalendar.State? {
-        let known = states.compactMap { $0 }
-        return known.count == states.count ? known.min() : nil
-    }
-
-    /// 그날 배포 판정 — 이번 주기 안이면 배포 기록으로, 지난 주기는 기록이 없어 nil(흐리게), 다음 주기는 예정.
-    private func deployState(_ row: AppGridHome.Row, on date: Date, start: Date, today: Date) -> DeployCalendar.State? {
-        Self.worst(platformStates(row, on: date, start: start, today: today).map(\.state))
+        return state(item, on: DeployCalendar.date(slot: slot, cycleStart: start), start: start, today: today) ?? .upcoming
     }
 
     /// QA 할 필요가 없는가 — 그 배포가 이미 나갔거나 심사 중이거나 지난 주기.
@@ -250,19 +248,21 @@ struct DeployCalendarBoard: View {
     }
 
     /// QA 앱 — 사람이 기기에서 시험할 것. 누르면 할 QA 목록(`QATodoSheet`). 다음 날 배포가 이미 끝났으면 흐리게.
-    private func testChip(_ row: AppGridHome.Row, deploy: DeployCalendar.State?) -> some View {
+    private func testChip(_ item: Item, deploy: DeployCalendar.State?) -> some View {
+        let row = item.row
         let done = qaDone(deploy)
         let count = keywords.qaTodos[row.project.lowercased()]?.urgentCount ?? 0
         return Button {
             qaProject = row.project
         } label: {
-            chipLabel(row, badges: [Badge(image: done ? "checkmark.circle.fill" : deviceImage(row),
+            chipLabel(row, badges: [Badge(devices: done ? item.release.map { [$0.systemImage] } ?? [] : [],
+                                          image: done ? "checkmark.circle.fill" : item.release?.systemImage ?? deviceImage(row),
                                           tint: done ? .green : .purple, label: "")],
                       faded: done, border: .clear)
         }
         .buttonStyle(.plain)
         .help(detail(row) + "\n" + (count > 0 ? "먼저 볼 것 \(count)개 — 눌러서 할 QA 보기" : "눌러서 할 QA 보기"))
-        .accessibilityLabel("\(row.name) QA, \(detail(row))")
+        .accessibilityLabel("\(item.name) QA, \(detail(row))")
         .accessibilityHint("할 QA 목록을 엽니다")
     }
 
@@ -336,7 +336,7 @@ private struct DeployCalendarHelp: View {
                         row(state.systemImage, state.tint, state.label, meaning(state))
                     }
                     row("clock", .secondary, "지난 주기", "지난 2주의 자리 — 그때 냈는지는 기록이 없어 흐리게만")
-                    row("visionpro", .secondary, "플랫폼", "아이폰 · 맥 · 비전처럼 플랫폼이 여럿이면 기기 그림 옆에 그 플랫폼의 상태가 따로 붙는다. 모든 플랫폼이 나가야 그 앱이 끝난 것")
+                    row("visionpro", .secondary, "플랫폼", "아이폰 · 맥 · 비전은 심사 속도가 달라 칩과 배포 날이 따로다. 맥이 늦어도 아이폰은 제 날에 끝난다")
                 }
                 section("QA 칸 그림") {
                     row("iphone", .purple, "기기", "그 기기(폰 · 아이패드 · 맥 · 워치)로 시험할 앱. 누르면 할 QA 목록")
@@ -344,7 +344,7 @@ private struct DeployCalendarHelp: View {
                 }
                 section("이렇게 돈다") {
                     Text("""
-                    모든 앱이 2주 안에 하루씩 자리를 갖습니다. 하루에 두세 개.
+                    모든 앱이 2주 안에 플랫폼마다 하루씩 자리를 갖습니다. 하루에 대여섯 개.
                     배포 전날 QA, 그날 밤 10시 자동 배포가 하나씩 차례로 냅니다.
                     배포 날을 놓친 앱은 다음 날 함께 냅니다.
                     앱을 다른 날 줄에 끌어 놓으면 그날로 옮겨집니다.

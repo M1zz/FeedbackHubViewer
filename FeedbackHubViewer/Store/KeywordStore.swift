@@ -298,8 +298,6 @@ final class KeywordStore: ObservableObject {
             // 가게 표시가 생기기 전 기록에는 다른 나라 가게 이름이 섞여 있다 — 한 번은 꼭 다시 읽는다.
             let namesFixed = UserDefaults.standard.bool(forKey: Self.namesLocalizedKey)
             if self.needsListingRefresh || !namesFixed {
-                UserDefaults.standard.set(true, forKey: Self.namesLocalizedKey)
-                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastListingRefreshKey)
                 await self.linkTask?.value
                 self.refreshLinks(bundleIds: Array(Set(bundleIds).union(self.history.links.keys))
                     .filter { $0 != Feedback.unclassifiedProject })
@@ -619,6 +617,9 @@ final class KeywordStore: ObservableObject {
                 // 이어진 앱이 오늘 스토어에서 안 나오면 내린 앱이다.
                 self.noteStore(asked: bundleIds, found: found)
                 self.persist()
+                // 받은 뒤에만 적는다 — 묻기 전에 적으면 못 받고 꺼졌을 때 6시간 동안 옛 버전 · 출시일로 남는다.
+                UserDefaults.standard.set(true, forKey: Self.namesLocalizedKey)
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastListingRefreshKey)
             } catch {
                 self.errorMessage = error.localizedDescription
             }

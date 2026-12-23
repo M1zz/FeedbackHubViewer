@@ -8,8 +8,11 @@
 //  한 날에 몰리면 이 Mac 이 무거워지니(배포는 한 번에 하나) 하루에 두세 개씩 고르게 나눈다.
 //
 //  자리는 한 번 정하면 그대로 둔다 — 사용자 수가 바뀔 때마다 날이 바뀌면 캘린더가 아니다.
-//  새로 생긴 앱만 가장 한가한 날에 들어가고, 손으로 옮긴 자리도 남는다. 사라진 앱은 빠진다.
+//  새로 생긴 앱만 가장 한가한 날에 들어가고, 손으로 옮긴 자리도 남는다. 사라진 앱은 화면에서만 빠진다.
 //  사용자가 많은 앱이 먼저 자리를 골라, 큰 앱끼리 한 날에 겹치지 않는다.
+//
+//  플랫폼이 여럿인 앱은 플랫폼마다 자리가 따로다(2026-12-23). 심사 속도가 서로 달라, 맥 · 비전이 늦으면 아이폰까지
+//  '놓침' 이 됐다. 첫 플랫폼(아이폰)은 앱의 자리(번들 ID)를 그대로 쓰고, 나머지는 `번들ID#MAC_OS` 처럼 제 자리를 갖는다.
 //
 //  판정은 순수 함수다 — 같은 날짜 · 같은 배포 기록이면 같은 말이 나온다.
 //
@@ -62,16 +65,30 @@ enum DeployCalendar {
     /// 스프린트의 마지막 날(둘째 주 일요일).
     static func sprintEnd(cycleStart: Date) -> Date { date(slot: slotCount - 1, cycleStart: cycleStart) }
 
+    // MARK: 플랫폼마다 자리
+
+    /// 자리의 이름. 첫 플랫폼은 번들 ID 그대로 — 플랫폼을 가르기 전에 정한 날이 남는다.
+    static func key(_ project: String, platform: String, isFirst: Bool) -> String {
+        isFirst ? project : "\(project)#\(platform)"
+    }
+
+    /// 자리 이름에서 앱만.
+    static func project(ofKey key: String) -> String { String(key.prefix { $0 != "#" }) }
+
+    /// 캘린더에 세울 플랫폼 — 스토어에 나간 적이 있거나 첫 심사가 움직이는 것. 만들어만 둔 플랫폼은 낼 날이 없다.
+    static func scheduled(_ releases: [StorePlatformRelease]) -> [StorePlatformRelease] {
+        releases.filter { $0.live != nil || ($0.next.map { $0.state != "PREPARE_FOR_SUBMISSION" } ?? false) }
+    }
+
     // MARK: 자리 나누기
 
     /// 모든 앱에 날을 준다 — 하루에 몇 개든 되지만 고르게.
-    /// 있던 자리는 그대로 두고, 자리 없는 앱은 `projects` 순서(사용자 많은 순)로 가장 한가한 날(같으면 앞날)에 들어간다.
+    /// 저장된 자리는 지금 목록에 없는 앱 것도 지우지 않는다 — 허브가 켜질 때는 앱이 하나씩 뒤늦게 뜨는데, 그때마다
+    /// 지웠다가 다시 넣으면 켤 때마다 배포 날이 바뀐다(2026-12-23). 있던 자리는 그대로 두고, 자리 없는 앱은 `projects` 순서(사용자 많은 순)로 가장 한가한 날(같으면 앞날)에 들어간다.
     static func assign(_ projects: [String], keeping saved: [String: Int]) -> [String: Int] {
-        var slots: [String: Int] = [:]
+        var slots = saved.filter { (0..<slotCount).contains($0.value) }
         var load = Array(repeating: 0, count: slotCount)
-        for project in projects {
-            if let slot = saved[project], (0..<slotCount).contains(slot) { slots[project] = slot; load[slot] += 1 }
-        }
+        for slot in slots.values { load[slot] += 1 }
         for project in projects where slots[project] == nil {
             let slot = load.indices.min { load[$0] < load[$1] }!
             slots[project] = slot
@@ -167,6 +184,7 @@ enum DeployCalendar {
         let due = date(slot: slot, cycleStart: start)
         let startOfToday = calendar.startOfDay(for: today)
         let sinceStart = calendar.dateComponents([.day], from: start, to: startOfToday).day ?? 0
+        if let since = release.liveSince, since >= start { return .shipped }
         if let live = release.live, let opened = weekStart(ofVersion: live), opened >= start { return .shipped }
         if let days = cadence?.days, days <= sinceStart, let live = release.live, live == shippedVersion { return .shipped }
         if due == startOfToday { return .today }

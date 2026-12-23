@@ -76,8 +76,18 @@ struct StorePlatformRelease: Hashable, Codable, Identifiable {
     let live: String?
     /// 판매 중인 것보다 뒤에 만든 버전. 없으면 nil.
     let next: AppVersionStatus?
+    /// `live` 가 팔리기 시작한 것을 허브가 본 때. 스토어는 아이폰 출시일만 알려 줘서, 맥 · 비전은 바뀐 것을 본 때를 적는다.
+    var liveSince: Date? = nil
 
     var id: String { platform }
+
+    /// 새로 받은 상태에 나간 때를 잇는다. `watched` 는 바로 전에도 보고 있었는가 — 오래 안 봤으면 언제 나갔는지 모른다.
+    func following(_ old: StorePlatformRelease?, watched: Bool, now: Date = Date()) -> StorePlatformRelease {
+        var release = self
+        if let old, old.live == live { release.liveSince = old.liveSince }
+        else if old != nil, live != nil, watched { release.liveSince = now }
+        return release
+    }
 
     var name: String {
         switch platform {

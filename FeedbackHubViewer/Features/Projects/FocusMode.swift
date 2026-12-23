@@ -24,7 +24,7 @@ enum FocusMode {
     static func todaysApps(today: Date = Date()) -> [String] {
         let saved = DeployCalendar.decode(UserDefaults.standard.string(forKey: "deploy-calendar-daily") ?? "")
         let slot = DeployCalendar.deploySlot(forQA: DeployCalendar.slot(of: today))
-        return saved.filter { $0.value == slot }.map(\.key).sorted()
+        return Set(saved.filter { $0.value == slot }.map { DeployCalendar.project(ofKey: $0.key) }).sorted()
     }
 }
 

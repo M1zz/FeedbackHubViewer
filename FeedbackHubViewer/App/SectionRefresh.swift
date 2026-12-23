@@ -89,7 +89,7 @@ struct SectionRefresh {
 
     /// 받는 것의 목록. 단추에 마우스를 올리면 나온다.
     var sources: String {
-        if isHome { return "피드백 · 사용 현황 · 진단 · 판매 · 결제 · 모든 앱의 리뷰" }
+        if isHome { return "피드백 · 사용 현황 · 진단 · 판매 · 결제 · 모든 앱의 심사 상태 · 출시일 · 리뷰" }
         let scope = project == nil ? "모든 앱의 " : ""
         return switch section {
         case .news: "받아 둔 데이터에서 소식 다시 모으기"
@@ -127,7 +127,7 @@ struct SectionRefresh {
 
     /// 이 화면의 것을 받는 중인가. 단추를 막고 바퀴를 돌린다.
     var isRunning: Bool {
-        if isHome { return store.isRefreshing || connect.isLoadingSales }
+        if isHome { return store.isRefreshing || connect.isLoadingSales || connect.isLoadingVersions }
         switch section {
         case .searchTraffic:
             return SearchConsoleStore.shared.isLoading
@@ -177,11 +177,13 @@ struct SectionRefresh {
         let connect = connect
         let appKeys = appKeys
         if isHome {
+            // 심사 상태와 출시일(배포 캘린더)은 오래 걸리는 판매 · 리뷰를 기다리지 않는다.
+            Task { await connect.loadVersions(appKeys, force: true) }
+            keywords.refreshLinks(bundleIds: appKeys)
             Task {
                 await connect.loadSales(force: true)
                 await connect.loadReceipts()
                 await connect.loadReviews(bundleIDs: appKeys, force: true)
-                await connect.loadVersions(appKeys)
             }
             await store.load()
             return

@@ -406,9 +406,14 @@ struct AppGridHome: View {
         .task(id: all.map(\.project)) {
             await icons.resolve(all.map(\.project), keywords: keywords)
         }
-        // 카드의 "무엇이 어디에 나갔나" — 앱마다 스토어 버전 · 플랫폼. 받은 지 몇 시간 안이면 건너뛴다.
+        // 카드의 "무엇이 어디에 나갔나" — 앱마다 스토어 버전 · 플랫폼. 홈을 켜 두면 30분마다 다시 묻는다.
         .task(id: "versions:" + all.map(\.project).joined(separator: ",")) {
-            await purchases.loadVersions(all.map(\.project))
+            while !Task.isCancelled {
+                await purchases.loadVersions(all.map(\.project))
+                try? await Task.sleep(for: .seconds(AppStoreConnectStore.versionFreshness))
+                // 출시일도 함께 — 심사를 통과한 앱이 캘린더에서 '냄' 이 되게. 켤 때는 `KeywordStore` 가 읽는다.
+                if !Task.isCancelled { keywords.refreshLinks(bundleIds: all.map(\.project)) }
+            }
         }
         // 다운로드 선의 재료. 연결이 없으면 아무 일도 하지 않고, 받아 둔 날은 다시 받지 않는다.
         .task { await purchases.loadSales() }

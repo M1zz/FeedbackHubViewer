@@ -10,7 +10,7 @@
 #   scripts/deploy-day.sh --dry    오늘 앱이 무엇인지만
 #
 # 자리 계산은 DeployCalendar.swift 와 같다: 기준 2026-11-16, 14일 주기, 자리는 허브가
-# `deploy-calendar-daily`(번들ID<TAB>자리) 에 남긴 것.
+# `deploy-calendar-daily`(번들ID<TAB>자리) 에 남긴 것. 플랫폼이 여럿인 앱은 `번들ID#MAC_OS` 처럼 플랫폼마다 자리가 따로다.
 set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export LANG=ko_KR.UTF-8
@@ -49,6 +49,9 @@ slots=$(defaults export com.Ysoup.FeedbackHubViewer - 2>/dev/null \
   | plutil -extract deploy-calendar-daily raw -o - - 2>/dev/null)
 # 더 관리하지 않는 앱은 내지 않는다(허브 FeedbackStore.retiredProjects 와 같게).
 slots=$(print -r -- "$slots" | grep -v -F -e com.devkoan.ScheduleDensityApp)
+# 맥 · 비전 자리가 따로 있는 앱의 번들 ID 자리는 아이폰만의 날이다 — `#IOS` 를 붙여 그 플랫폼만 내게 한다.
+slots=$(print -r -- "$slots" | awk -F'\t' '{ line[NR] = $0; split($1, k, "#"); if ($1 ~ /#/) split_app[k[1]] = 1 }
+  END { for (i = 1; i <= NR; i++) { split(line[i], f, "\t"); print f[1] ((f[1] in split_app) ? "#IOS" : "") "\t" f[2] } }')
 # 오늘 자리의 앱들 — 하루에 여럿일 수 있다(모든 앱이 2주에 한 번 나가게).
 bundle=$(print -r -- "$slots" | awk -F'\t' -v s="$slot" '$2 == s { print $1 }' | paste -sd' ' -)
 # 이번 주기에서 오늘보다 앞 자리의 앱 — 놓쳤으면 오늘 함께 낸다
@@ -92,6 +95,10 @@ claude -p --dangerously-skip-permissions > $log 2>&1 <<EOF
 오늘($today)은 허브 배포 캘린더에서 번들 ID \`${bundle:-없음}\` 앱들의 배포 날이다(여럿이면 공백으로 나뉜다). 사람은 이 Mac 앞에 없다 — 끝까지 혼자 한다.
 배포는 하루에 여러 개 해도 된다. 이번 주기(시작 $cycle_start)에 배포 날이 이미 지난 앱 \`${earlier:-없음}\` 중
 이번 주기에 아직 안 나간 앱(레포의 \`deploy-*\` 태그 날짜가 $cycle_start 보다 앞이고, 심사 중도 아닌 앱)이 있으면 그 앱들도 오늘 낸다.
+번들 ID 뒤에 \`#IOS\` · \`#MAC_OS\` · \`#VISION_OS\` 가 붙은 것은 **그 플랫폼만의** 배포 날이다(심사 속도가 달라 날을 갈랐다, 사용자 2026-12-23).
+그런 것은 \`--platform ios|macos|visionos\` 를 붙여 그 플랫폼만 내고, 같은 앱의 다른 플랫폼은 제 날에 맡긴다.
+\`deploy-*\` 태그는 플랫폼을 가리지 않으므로, 이번 주기에 나갔는지 · 심사 중인지 · 바뀐 것이 있는지는 태그가 아니라
+그 플랫폼의 App Store 버전(\`DeployBar --todo <앱> --platform <플랫폼>\`)으로 본다. 다른 플랫폼이 먼저 낸 변경도 이 플랫폼에는 아직 안 나간 변경이다.
 오늘 앱들을 먼저, 그다음 놓친 앱을 자리 순서대로 — 한 번에 하나씩(빌드 · 배포를 겹치지 않는다). 아래 1~4 를 앱마다 한다.
 
 0. 먼저 지난 배포 날 결과(\`~/Library/Logs/deploy-day/\` 의 최근 로그)에 나온 앱이 출시됐는지
@@ -106,8 +113,8 @@ claude -p --dangerously-skip-permissions > $log 2>&1 <<EOF
    단, 앱 기능 코드를 새로 쓰거나 바꾸지는 않는다. 그런 게 필요하면 배포하지 않고 이유를 남긴다.
    로드맵에 \`.building\` + \`preview: true\` 항목(다다음 버전 미리 써 보기, ~/CLAUDE.md '다다음 버전은 미리 써 보기로')이
    없으면 배포는 하되 결과 줄의 사람이 할 일에 "미리 써 보기 없음" 을 적는다.
-4. \`DeployBar --deploy <앱>\` 를 돌려 끝 코드까지 본다(길면 한 시간). 무거운 일은 하나씩 — 빌드를 동시에 띄우지 않는다.
-5. 맨 마지막 줄은 결과 한 줄만, 앱마다 " / " 로 이어서: "<앱> · v<버전> · 빌드 <n> · <결과> · <사람이 할 일 또는 없음>"
+4. \`DeployBar --deploy <앱>\`(플랫폼이 붙은 것은 \`--platform\` 까지)를 돌려 끝 코드까지 본다(길면 한 시간). 무거운 일은 하나씩 — 빌드를 동시에 띄우지 않는다.
+5. 맨 마지막 줄은 결과 한 줄만, 앱마다 " / " 로 이어서: "<앱>(플랫폼이 붙었으면 그 이름) · v<버전> · 빌드 <n> · <결과> · <사람이 할 일 또는 없음>"
 EOF
 
 # 오늘 배포까지 끝난 뒤의 LeeoKit 배포 현황(허브 홈 LeeoKit 탭). 파일만 읽는다.

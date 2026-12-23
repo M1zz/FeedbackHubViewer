@@ -49,8 +49,8 @@ struct StoreApp: Identifiable, Codable, Hashable {
     var genres: [String]
     let averageRating: Double?
     let ratingCount: Int
-    let version: String?
-    let releasedAt: Date?
+    var version: String?
+    var releasedAt: Date?
     let iconURL: URL?
     /// 이름 · 장르를 읽어 온 가게("kr"). 이 칸이 생기기 전에 적힌 것은 nil — 어느 가게 말인지 모른다.
     var country: String? = nil
@@ -69,9 +69,17 @@ struct StoreApp: Identifiable, Codable, Hashable {
 
     /// 이 앱을 `known` 위에 새로 적을 때의 모습. 숫자(평점 · 버전)는 새 것이고, 이름 · 장르는
     /// 더 앞선 가게의 것을 지킨다 — 중국 가게 검색 결과가 한국어 이름을 덮어쓰지 않게.
+    ///
+    /// 버전 · 출시일은 더 늦게 나온 쪽을 지킨다. 다른 기기의 묵은 기록이나 늦게 바뀌는 가게의 답이
+    /// 새 출시일을 덮으면 배포 캘린더가 낸 앱을 다시 '놓침' 으로 적는다(2026-12-23).
     func keepingBetterName(of known: StoreApp?) -> StoreApp {
-        guard let known, Self.nameRank(known.country) < Self.nameRank(country) else { return self }
+        guard let known else { return self }
         var app = self
+        if let theirs = known.releasedAt, theirs > (releasedAt ?? .distantPast) {
+            app.version = known.version
+            app.releasedAt = theirs
+        }
+        guard Self.nameRank(known.country) < Self.nameRank(country) else { return app }
         app.name = known.name
         app.genres = known.genres
         app.country = known.country
