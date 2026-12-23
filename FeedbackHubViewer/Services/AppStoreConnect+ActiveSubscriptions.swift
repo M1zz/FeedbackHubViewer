@@ -11,6 +11,9 @@
 //  칸 이름은 Apple 원문이다. "Active Standard Price Subscriptions" 가 정가,
 //  "Free Trial" 이 들어간 칸이 무료 체험, 나머지 "… Subscriptions" 칸이 할인 · 오퍼다.
 //
+//  줄마다 한 번 낼 때의 수익금("Developer Proceeds")과 기간이 있어서, 기간으로 나누면 한 달 몫이 나온다.
+//  할인 · 오퍼 줄에는 할인가가 온다 — 다음 갱신 때의 정가는 리포트에 없으므로 지금 내는 값으로만 센다.
+//
 
 import Foundation
 
@@ -20,6 +23,11 @@ struct ActiveSubscriptionCount: Hashable, Codable {
     var trial = 0
     var offer = 0
     var total: Int { paid + trial + offer }
+
+    /// 통화 → 한 달 몫 수익금(1년 구독은 12로 나눈 값). 무료 체험은 0이다. 옛 캐시에는 없어 nil.
+    var monthly: [String: Double]?
+    /// `monthly` 가운데 한 달 이하 구독이 내는 몫 — 실제로 달마다 들어오는 돈.
+    var billedMonthly: [String: Double]?
 }
 
 /// 가장 최근 하루의 구독 리포트를 앱별로 접은 것.
@@ -28,6 +36,9 @@ struct ActiveSubscriptionsDay: Codable {
     let day: String
     /// 앱 Apple ID → 그날 살아 있는 구독.
     let byApp: [String: ActiveSubscriptionCount]
+
+    /// 수익 칸이 생기기 전에 받아 둔 캐시면 false — 같은 날이라도 다시 받는다.
+    var hasRevenue: Bool { byApp.values.allSatisfy { $0.monthly != nil } }
 }
 
 extension AppStoreConnect {
@@ -67,20 +78,49 @@ extension AppStoreConnect {
         guard let app = header.firstIndex(of: "App Apple ID") else { return [:] }
         // 구독 수를 세는 칸만 — "Subscribers" · "Marketing Opt-Ins" · "Billing Retry" 같은 칸은 뺀다.
         let counted = header.indices.filter { header[$0].hasSuffix(" Subscriptions") }
+        let proceeds = header.firstIndex(of: "Developer Proceeds")
+        let currency = header.firstIndex(of: "Proceeds Currency")
+        let duration = header.firstIndex(of: "Standard Subscription Duration")
         var byApp: [String: ActiveSubscriptionCount] = [:]
         for row in rows where row.count == header.count {
             let id = row[app].trimmingCharacters(in: .whitespaces)
             guard !id.isEmpty else { continue }
             var count = byApp[id] ?? ActiveSubscriptionCount()
+            var paying = 0
             for column in counted {
                 let n = Int(Double(row[column].trimmingCharacters(in: .whitespaces)) ?? 0)
                 let name = header[column]
                 if name == "Active Standard Price Subscriptions" { count.paid += n }
                 else if name.contains("Free Trial") { count.trial += n }
                 else { count.offer += n }
+                if !name.contains("Free Trial") { paying += n }
             }
+            var monthly = count.monthly ?? [:], billed = count.billedMonthly ?? [:]
+            if paying > 0, let proceeds, let currency, let duration,
+               let amount = Double(row[proceeds].trimmingCharacters(in: .whitespaces)), amount > 0,
+               let months = months(row[duration]) {
+                let code = row[currency].trimmingCharacters(in: .whitespaces)
+                let share = amount * Double(paying) / months
+                monthly[code, default: 0] += share
+                if months <= 1 { billed[code, default: 0] += share }
+            }
+            count.monthly = monthly
+            count.billedMonthly = billed
             byApp[id] = count
         }
         return byApp
+    }
+
+    /// "1 Month" · "1 Year" · "7 Days" 를 달 수로. 모르는 모양이면 nil.
+    private static func months(_ duration: String) -> Double? {
+        let parts = duration.lowercased().split(separator: " ")
+        guard parts.count == 2, let n = Double(parts[0]), n > 0 else { return nil }
+        switch parts[1].prefix(3) {
+        case "day": return n * 12 / 365
+        case "wee": return n * 7 * 12 / 365
+        case "mon": return n
+        case "yea": return n * 12
+        default: return nil
+        }
     }
 }
