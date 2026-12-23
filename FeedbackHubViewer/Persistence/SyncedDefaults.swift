@@ -59,6 +59,8 @@ enum SyncedDefaults {
         FeedbackStore.trackedAnywayKey: nil,
         // 베타 테스터 준비 체크리스트 — 뗄 수 있어 마지막 쓰기가 이긴다.
         BetaProgramStore.doneKey: nil,
+        // 손으로 꺼낸 코드 — 늘어나기만 하니 합집합. 어느 기기에서 꺼냈든 다시 찾게.
+        TakenGiftCode.defaultsKey: { union($0, $1) },
     ]
 
     /// `@AppStorage` 로 바로 쓰는 키 — 화면이 `SyncedDefaults.set` 을 부르지 않으니

@@ -15,6 +15,7 @@ struct GiftCodesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                GiftCodeTakeCard(project: project)
                 GiftCodePoolCard(project: project)
                 Card(title: "어떻게 도나", systemImage: "arrow.triangle.branch") {
                     DisclosureGroup("펼쳐 보기") {
