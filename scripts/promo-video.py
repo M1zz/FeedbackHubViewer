@@ -16,6 +16,8 @@ spec.json
   cuts     [{"from": 초, "to": 초, "caption": "말 *강조*"}] — 멈춰 있는 구간은 빼고 움직이는 곳만.
            첫 컷은 핵심 기능이 보이는 순간이어야 한다.
   end      {"image": 끝 카드 PNG, "seconds": 3.5} 또는 {"source": 영상, "from": 초, "to": 초}
+           또는 할인 카드: {"icon": PNG, "name": "Sekki", "title": "한 줄\\n두 줄", "now": "$0.99", "was": "$4.99",
+                          "what": "Plus Lifetime", "until": "Until Jan 3", "note": "작은 덧붙임", "seconds": 3.5}
 """
 import json
 import os
@@ -100,6 +102,47 @@ def caption(text, accent, path):
     img.save(path)
 
 
+def sale_card(end, base, colors, accent, path):
+    """끝 할인 카드 — 앱 · 가격 · 끝나는 날 · 어디서 받는지."""
+    background(colors, 0, path)
+    img = Image.open(path).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    white, ink = (255, 255, 255, 255), (28, 24, 16)
+
+    def center(text, y, size, fill):
+        f = font(size)
+        while f.getlength(text) > W - 160:
+            size -= 4
+            f = font(size)
+        d.text(((W - f.getlength(text)) / 2, y), text, font=f, fill=fill)
+        return f.getlength(text)
+
+    size = 260
+    icon = Image.open(os.path.join(base, end["icon"])).convert("RGBA").resize((size, size), Image.LANCZOS)
+    m = Image.new("L", (size * 4, size * 4), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, size * 4 - 1, size * 4 - 1], 58 * 4, fill=255)
+    img.paste(icon, ((W - size) // 2, 300), m.resize((size, size), Image.LANCZOS))
+    center(end["name"], 590, 76, white)
+    y = 720
+    for line in end["title"].split("\n"):
+        center(line, y, 66, white)
+        y += 84
+    box = [90, 950, W - 90, 1390]
+    d.rounded_rectangle(box, 60, fill=white)
+    center(end["what"], 990, 56, ink)
+    now, was = font(170), font(76)
+    gap, wn, ww = 40, now.getlength(end["now"]), was.getlength(end["was"])
+    x = (W - wn - gap - ww) / 2
+    d.text((x, 1060), end["now"], font=now, fill=rgb(accent))
+    d.text((x + wn + gap, 1140), end["was"], font=was, fill=(130, 126, 120))
+    d.line([x + wn + gap - 6, 1188, x + wn + gap + ww + 6, 1188], fill=(130, 126, 120), width=7)
+    center(end["until"], 1290, 56, ink)
+    if end.get("note"):
+        center(end["note"], 1420, 42, white)
+    center(f'Search \u201c{end["name"]}\u201d on the App Store', 1530, 56, white)
+    img.convert("RGB").save(path)
+
+
 def main():
     spec_path, out = sys.argv[1], sys.argv[2]
     spec = json.load(open(spec_path, encoding="utf-8"))
@@ -148,6 +191,10 @@ def main():
         last = f"v{k + 1}"
     end = spec.get("end")
     if end:
+        if end.get("icon"):
+            card = os.path.join(tmp, "end.png")
+            sale_card(end, base, spec.get("bg", ["#F7B32B", "#E8890C"]), spec.get("accent", "#E8890C"), card)
+            end = {"image": card, "seconds": end.get("seconds", 3.5)}
         if end.get("image"):
             seconds = end.get("seconds", 3.5)
             idx = add("-loop", "1", "-t", str(seconds), "-i", os.path.join(base, end["image"]))
