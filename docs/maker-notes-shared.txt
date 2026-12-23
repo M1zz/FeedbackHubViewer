@@ -216,3 +216,6 @@
 2027-05-04 | cooltime-a-cooldown-you-can-break | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/un-enfriamiento-que-se-puede-romper-39ji
 2027-05-05 | rainbow-can-you-start-it-now | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/puedes-empezarlo-ahora-tarde-cuatro-intentos-en-preguntarlo-405p
 2027-05-06 | firetracker-what-was-that-salary-worth | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/cuanto-valia-de-verdad-aquel-sueldo-47m
+2026-12-21 | clipkeyboard-nobody-has-to-open-it | ja | blog | https://note.com/ripe_fox7619/n/n14d45ea3bb72
+2026-12-22 | goldweek-two-screens-two-numbers | ja | blog | https://note.com/ripe_fox7619/n/n9c3d0c812ce6
+2026-12-23 | rereminder-second-ring | ja | blog | https://note.com/ripe_fox7619/n/n74d4f956c2c2
