@@ -48,6 +48,9 @@ extension SectionMetrics {
         case .coldMail:
             let ready = count(.coldMail, project: project)
             return ready > 0 ? "보낼 것 \(ready)" : nil
+        case .snsLog:
+            let waiting = count(.snsLog, project: project)
+            return waiting > 0 ? "답할 것 \(waiting)" : nil
         default:
             return nil
         }

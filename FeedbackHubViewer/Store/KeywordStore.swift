@@ -93,6 +93,8 @@ final class KeywordStore: ObservableObject {
     /// 만든 과정 글 — 글감 계획과 쓴 글(`MakerNotes`).
     @Published var makerNotes: MakerNotes?
     @Published var coldMail: ColdMail?
+    /// X · 스레드에 올린 글과 댓글 · 답글(`SNSLog`).
+    @Published var snsLog: SNSLog?
     @Published var reportOutcomes: ReportOutcomes?
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
