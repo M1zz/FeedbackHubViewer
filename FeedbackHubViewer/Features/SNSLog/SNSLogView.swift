@@ -30,11 +30,12 @@ struct SNSLogView: View {
         }
 
         /// 답할 것은 말마다 센다 — 한 글에 두 사람이 물었으면 둘이다. 활동은 날마다 늘기만 해서 세지 않는다.
-        func label(_ talks: [SNSLog.Conversation]) -> String {
+        func label(_ talks: [SNSLog.Conversation], posts: Int) -> String {
             switch self {
             case .waiting: "\(rawValue) \(talks.reduce(0) { $0 + $1.waiting.count })"
             case .activity: rawValue
-            case .posts, .comments: "\(rawValue) \(talks.filter(holds).count)"
+            case .posts: "\(rawValue) \(posts)"
+            case .comments: "\(rawValue) \(talks.filter(holds).count)"
             }
         }
     }
@@ -62,11 +63,12 @@ struct SNSLogView: View {
         SNSPlaceGrid(log: log, activities: everything, selection: $channel)
 
         let talks = log.conversations.filter { channel.isEmpty || $0.channel == channel }
+        let posts = log.posts(in: channel)
         // 주고받은 말이 아직 없는 곳을 고르면 활동만 보인다.
         let onlyActivity = talks.isEmpty
         if !onlyActivity {
             Picker("보기", selection: $shelf) {
-                ForEach(Shelf.allCases) { Text($0.label(talks)).tag($0) }
+                ForEach(Shelf.allCases) { Text($0.label(talks, posts: posts.count)).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -74,6 +76,14 @@ struct SNSLogView: View {
 
         if onlyActivity || shelf == .activity {
             SNSActivityList(activities: everything.filter { channel.isEmpty || $0.channel == channel })
+        } else if shelf == .posts {
+            ForEach(posts) { post in
+                if let talk = post.talk {
+                    SNSTalkCard(talk: talk, post: post.activity)
+                } else if let activity = post.activity {
+                    CardFrame(minHeight: 0) { SNSActivityRow(activity: activity, showsDay: true) }
+                }
+            }
         } else {
             let shown = talks.filter(shelf.holds).sorted { $0.sortDate > $1.sortDate }
             if shown.isEmpty {
@@ -93,6 +103,10 @@ struct SNSLogView: View {
 /// 대화 하나 — 채널 · 상태 한 줄과, 말한 순서대로의 원문과 뜻.
 private struct SNSTalkCard: View {
     let talk: SNSLog.Conversation
+    /// 블로그 글이면 전문이 여기 있다.
+    var post: SNSLog.Activity? = nil
+
+    @State private var isReading = false
 
     var body: some View {
         CardFrame(minHeight: 0) {
@@ -109,6 +123,11 @@ private struct SNSTalkCard: View {
                 SNSMessageRow(message: message,
                               isReply: message.id != talk.messages.first?.id,
                               isWaiting: waiting.contains(message.id))
+            }
+            if let post, let text = post.body {
+                Button("글 읽기") { isReading = true }
+                    .font(.body)
+                    .sheet(isPresented: $isReading) { SNSPostReader(activity: post, original: text) }
             }
         }
     }

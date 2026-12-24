@@ -43,10 +43,10 @@ struct SNSPlaceGrid: View {
         let waiting = log.conversations.filter { $0.channel == place.name }.reduce(0) { $0 + $1.waiting.count }
         let now = SNSClock.now
         // 글쓴 곳에 남긴 것만 센다 — 팔로우 · 좋아요 · 댓글은 활동 목록에서 본다.
-        let posts = rows.filter { ["글", "영상", "블로그", "사용법 글", "메일"].contains($0.kind) }
+        let posts = rows.filter { $0.isPost || $0.kind == "메일" }
         let done = posts.filter { $0.planned != true }
         // 오늘 직접 올릴 것은 시각이 지나도 남아 있어야 한다.
-        let next = posts.filter { $0.planned == true && ($0.date > now || $0.body != nil) }
+        let next = posts.filter { $0.planned == true && ($0.date > now || $0.isHeld) }
         let isOn = selection == place.name
         return Button {
             selection = isOn ? "" : place.name
@@ -71,9 +71,9 @@ struct SNSPlaceGrid: View {
                 if let soonest = next.last {
                     Group {
                         Text("다음: \(SNSClock.short(soonest))")
-                        Text("\(soonest.body == nil ? "예약" : "허브 예약") \(next.count)개 남음")
+                        Text("\(!soonest.isHeld ? "예약" : "허브 예약") \(next.count)개 남음")
                     }
-                    .foregroundStyle(soonest.body == nil ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
+                    .foregroundStyle(!soonest.isHeld ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
                 } else if place.state == nil {
                     Text("예약 없음").foregroundStyle(.tertiary)
                 }
@@ -136,8 +136,8 @@ struct SNSActivityList: View {
     }
 }
 
-/// 활동 한 줄 — 어디서 · 무엇을. 허브 예약이면 글을, 주소가 있으면 원문을 연다.
-private struct SNSActivityRow: View {
+/// 활동 한 줄 — 어디서 · 무엇을. 전문이 있으면 글을, 없고 주소만 있으면 원문을 연다.
+struct SNSActivityRow: View {
     let activity: SNSLog.Activity
     let showsDay: Bool
 
@@ -149,7 +149,7 @@ private struct SNSActivityRow: View {
             Button { isReading = true } label: { row }
                 .buttonStyle(.plain)
                 .accessibilityHint("글 읽기")
-                .sheet(isPresented: $isReading) { SNSHeldPost(activity: activity, original: text) }
+                .sheet(isPresented: $isReading) { SNSPostReader(activity: activity, original: text) }
         } else if let url = URL(string: activity.url), !activity.url.isEmpty {
             Button { openURL(url) } label: { row }
                 .buttonStyle(.plain)
@@ -163,7 +163,7 @@ private struct SNSActivityRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text("\(activity.channel) · \(activity.kind)").fontWeight(.medium)
-                if activity.body != nil {
+                if activity.isHeld {
                     Text("허브 예약")
                         .padding(.horizontal, 8)
                         .background(.tint.opacity(0.15), in: Capsule())
@@ -188,8 +188,8 @@ private struct SNSActivityRow: View {
     private var late: Bool { activity.planned == true && activity.date < SNSClock.now }
 }
 
-/// 허브 예약 글 한 편 — 한국어로 읽고, 올릴 글을 복사한다.
-private struct SNSHeldPost: View {
+/// 글 한 편 — 한국어로 읽고, 원문을 복사하거나 올라간 곳을 연다.
+struct SNSPostReader: View {
     let activity: SNSLog.Activity
     let original: String
 
@@ -202,10 +202,13 @@ private struct SNSHeldPost: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("\(activity.channel) · \(SNSClock.short(activity))")
                         .foregroundStyle(.secondary)
+                    if let url = URL(string: activity.url), !activity.url.isEmpty {
+                        Link(destination: url) { Label("올라간 글 열기", systemImage: "arrow.up.right.square") }
+                    }
                     if activity.ko != nil {
                         Picker("언어", selection: $showsOriginal) {
                             Text("한국어").tag(false)
-                            Text("올릴 글").tag(true)
+                            Text(activity.isHeld ? "올릴 글" : "올린 글").tag(true)
                         }
                         .pickerStyle(.segmented)
                         .labelsHidden()
@@ -221,7 +224,7 @@ private struct SNSHeldPost: View {
             .navigationTitle(activity.text)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) { CopyButton(text: original, title: "올릴 글 복사") }
+                ToolbarItem(placement: .primaryAction) { CopyButton(text: original, title: activity.isHeld ? "올릴 글 복사" : "올린 글 복사") }
             }
         }
         #if os(macOS)

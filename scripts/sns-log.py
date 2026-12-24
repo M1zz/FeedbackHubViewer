@@ -96,15 +96,17 @@ def add(log, talks):
     return fresh
 
 
-def draft(slug, lang, store):
+def draft(slug, lang):
     """만든 과정 글 초안 한 편 — 제목과 본문. 그림과 앱 주소는 바로 쓸 수 있게 채운다."""
+    page = os.path.join(SITE, "notes/_content", slug + ".md")
+    store = re.search(r"^store: (\S+)", open(page).read(), re.M) if os.path.exists(page) else None
     path = os.path.join(HERE, "../../maker-notes", slug, lang + ".md")
     if not os.path.exists(path):
         return ""
     _, head, body = open(path).read().split("---\n", 2)
     title = re.search(r"^title: (.+)", head, re.M)[1]
     body = body.replace("{img}", f"https://m1zz.github.io/notes/{slug}/img")
-    body = body.replace("{app}", f"https://apps.apple.com/app/id{store}?pt=121139664&ct=blog-{lang}&mt=8")
+    body = body.replace("{app}", f"https://apps.apple.com/app/id{store[1] if store else ""}?pt=121139664&ct=blog-{lang}&mt=8")
     return title + "\n\n" + body.strip()
 
 
@@ -114,9 +116,10 @@ def sync(log):
     rows = {}
 
     def put(when, channel, kind, text, url="", planned=False, body="", ko=""):
-        """body 를 주면 '허브 예약' — 그 플랫폼에는 걸지 않았고, 허브에서 읽고 복사해 직접 올린다."""
+        """body 는 글 전문, ko 는 한국어판. 예약에 body 를 주면 '허브 예약' — 허브에서 읽고 복사해 직접 올린다."""
         rows[(when, channel, text)] = {"date": when, "channel": channel, "kind": kind, "text": text, "url": url,
-                                       "planned": planned, "auto": True} | ({"body": body, "ko": ko} if body else {})
+                                       "planned": planned, "auto": True} | ({"body": body} if body else {}) \
+            | ({"ko": ko} if body and ko and ko != body else {})
 
     for item in json.load(open(SEED)):
         about = item.get("angle", "")
@@ -135,7 +138,8 @@ def sync(log):
         elif item["stage"] == "posted" and channel not in CHANNELS:
             when = (item.get("postedAt") or item.get("plannedAt") or next(iter(re.findall(r"\d{4}-\d\d-\d\d", about)), ""))[:10]
             if when:
-                put(when, channel, "내려간 글" if "내려간 글" in about else kind, item["title"], url)
+                put(when, channel, "내려간 글" if "내려간 글" in about else kind, item["title"], url,
+                    body=item.get("bodyEn") or item.get("body", ""), ko=item.get("body", ""))
 
     titles = {}
     notes = os.path.join(DOCS, "maker-notes.json")
@@ -154,8 +158,10 @@ def sync(log):
             noted.add(slug)
         # 블로그 예약은 매일 22:30 에 나간다. note(일본어)만 그날 손으로 올린 뒤에 적는다.
         when = day if lang == "ja" else day + "T22:30"
+        planned = lang != "ja" and when > now
         put(when, BLOGS.get(lang, lang) if place == "blog" else place, "블로그",
-            titles.get(slug, slug), url, planned=lang != "ja" and when > now)
+            titles.get(slug, slug), url, planned=planned,
+            **({} if planned else {"body": draft(slug, lang), "ko": draft(slug, "ko")}))
 
     # 홈페이지 — 만든 과정 글은 앞머리의 날짜에, 사용법 글은 레포에 처음 들어온 날에 나갔다.
     for name in sorted(os.listdir(os.path.join(SITE, "notes/_content"))):
@@ -166,8 +172,7 @@ def sync(log):
         day = re.search(r"^date: (\S+)", head, re.M)
         if day and day[1] >= "2026":
             # note 는 웹에 예약이 없다. 원글과 같은 날을 차례로 잡아 두고 글을 허브에 들고 있는다.
-            store = re.search(r"^store: (\S+)", head, re.M)
-            ja, ko = (draft(slug, lang, store[1] if store else "") for lang in ("ja", "ko"))
+            ja, ko = draft(slug, "ja"), draft(slug, "ko")
             if ja and slug not in noted:
                 put(day[1], "note", "블로그", titles.get(slug, slug), planned=True, body=ja, ko=ko)
             put(day[1], "홈페이지", "블로그", titles.get(slug, slug), f"https://m1zz.github.io/notes/ko/{slug}/", planned=day[1] > now[:10])

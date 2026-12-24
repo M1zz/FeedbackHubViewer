@@ -66,7 +66,7 @@ struct SNSLog: Decodable, Equatable {
         var url: String
         /// 예약해 둔 것. 올라간 것을 보면 장부에서 걷힌다.
         var planned: Bool?
-        /// 있으면 "허브 예약" — 그 플랫폼에는 걸지 않았다. 여기서 읽고 복사해 직접 올린다.
+        /// 올린(올릴) 글 전문. 예약인데 이것이 있으면 "허브 예약" 이다(`isHeld`).
         var body: String?
         /// `body` 의 한국어판.
         var ko: String?
@@ -74,6 +74,10 @@ struct SNSLog: Decodable, Equatable {
         var id: String { [date, channel, kind, text, url].joined(separator: "|") }
         var day: String { String(date.prefix(10)) }
         var time: String { date.count > 10 ? String(date.suffix(5)) : "" }
+        /// 그 플랫폼에는 예약을 걸지 않았다. 허브에서 읽고 복사해 직접 올린다.
+        var isHeld: Bool { planned == true && body != nil }
+        /// 내 자리에 올린 글인가 — 댓글 · 팔로우 · 메일 · 내려간 글은 아니다.
+        var isPost: Bool { ["글", "영상", "블로그", "사용법 글"].contains(kind) }
     }
 
     /// 한 플랫폼의 지금 — 팔로워와, 사람이 알아야 할 것 한마디("초대 코드 기다림").
@@ -88,6 +92,24 @@ struct SNSLog: Decodable, Equatable {
     var conversations: [Conversation]
     var activities: [Activity]?
     var platforms: [Place]?
+
+    /// 올린 글 하나 — 댓글이 달려 대화로 적힌 것은 `talk` 도 있다.
+    struct Post: Identifiable {
+        var talk: Conversation?
+        var activity: Activity?
+        var id: String { talk?.id ?? activity?.id ?? "" }
+        var date: String { talk?.sortDate ?? activity?.date ?? "" }
+    }
+
+    /// 올린 글 전부 — 새것부터. 빈 `channel` 은 모든 곳.
+    func posts(in channel: String) -> [Post] {
+        let here = (activities ?? []).filter { $0.isPost && $0.planned != true && (channel.isEmpty || $0.channel == channel) }
+        let mine = conversations.filter { $0.mine && (channel.isEmpty || $0.channel == channel) }
+        let told = Set(mine.compactMap { $0.messages.first?.url })
+        let talks = mine.map { talk in Post(talk: talk, activity: here.first { !$0.url.isEmpty && $0.url == talk.messages.first?.url }) }
+        let rest = here.filter { $0.url.isEmpty || !told.contains($0.url) }.map { Post(activity: $0) }
+        return (talks + rest).sorted { $0.date > $1.date }
+    }
 
     /// 대화에서 센 글 · 댓글 · 답글과 장부의 활동을 합친 것 — 새것부터.
     var allActivities: [Activity] {
