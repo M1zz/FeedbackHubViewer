@@ -37,6 +37,7 @@ if [[ ${1:-} != --dry ]]; then
   # 예약해 둔 홍보 글 — 시각이 지난 것을 장부에 '올림' 으로 바꾸고 그 파일만 올린다.
   ( cd "${0:A:h}/.." && f=FeedbackHubViewer/Marketing/marketing-seed.json && git diff --quiet -- $f && python3 scripts/sns-queue.py \
     && ! git diff --quiet -- $f && git commit -qm "마케팅: 예약한 글 올라감" -- $f && git push -q ) >/dev/null 2>&1
+  python3 "${0:A:h}/sns-log.py" sync >/dev/null 2>&1   # 허브 소통 칸 — 오늘 올라간 것 · 남은 예약
   # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
   mkdir -p ~/Library/Logs/competitor-watch
   python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1

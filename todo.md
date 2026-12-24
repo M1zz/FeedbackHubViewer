@@ -34,6 +34,7 @@
 - [x] 쿨타임 할인 영상 · 12-29 예약 (세끼와 같은 시각)
 - [ ] **소통 기록을 먼저**: 시작할 때 threads.com/activity/replies 와 x.com/notifications/mentions, 인스타 알림 ▸ 댓글, 유튜브 스튜디오 ▸ 커뮤니티, note · dev.to · Medium · 티스토리 · Product Hunt 글의 댓글에서 새로 온 말을 모으고, 글 · 댓글 · 답글을 올린 뒤에도 원문을 `scripts/sns-log.py add` 로 적는다(허브 ▸ 마케팅팀 ▸ 소통). 새 댓글보다 "답할 것"에 먼저 답한다
 - [ ] **끝나면 활동과 상황판**: 팔로우 · 좋아요 · 정리는 `scripts/sns-log.py act`, 올라간 예약은 시드를 posted 로 바꾸고 `sync`, 팔로워 수와 막힌 것은 `platform <곳> followers=… state=…`
+- [ ] **허브 예약 글**: note(매일 한 편, 원글과 같은 날)와 Product Hunt(2027-01-06 골드위크 · 01-20 StickyPresenter · 02-03 장표스냅 · 02-17 두번알림 · 03-03 쿨타임, 17:01)는 플랫폼에 걸지 않고 허브 ▸ 소통에 "허브 예약" 으로 들고 있다. 그날 글을 읽고 올린 뒤 note 는 `docs/maker-notes-shared.txt`, Product Hunt 는 시드를 posted 로 → `sync`
 - [ ] 할인 영상: 여울(12-30) → 말문(12-31), 하루 한 앱. 녹화는 scripts/promo-recorder, 끝 카드는 promo-video.py 의 end.icon
 - [ ] note 일본어 글 하루 한 편, 스레드 댓글 10개까지, 인스타 팔로우 15곳까지 (12-24: 1편 · 10 · 8 — 인스타 검색이 빈 결과만 내어 멈춤)
 - [ ] 쿨타임: "사용 완료" 를 누르면 창이 닫히는 순간 "쿨타임 깨기" 경고로 잠깐 바뀜 (홍보 녹화에서 발견)

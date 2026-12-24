@@ -45,7 +45,8 @@ struct SNSPlaceGrid: View {
         // 글쓴 곳에 남긴 것만 센다 — 팔로우 · 좋아요 · 댓글은 활동 목록에서 본다.
         let posts = rows.filter { ["글", "영상", "블로그", "사용법 글", "메일"].contains($0.kind) }
         let done = posts.filter { $0.planned != true }
-        let next = posts.filter { $0.planned == true && $0.date > now }
+        // 오늘 직접 올릴 것은 시각이 지나도 남아 있어야 한다.
+        let next = posts.filter { $0.planned == true && ($0.date > now || $0.body != nil) }
         let isOn = selection == place.name
         return Button {
             selection = isOn ? "" : place.name
@@ -66,7 +67,8 @@ struct SNSPlaceGrid: View {
                     Text(state).foregroundStyle(.orange)
                 }
                 if let soonest = next.last {
-                    Text("예약 \(next.count) · \(SNSClock.short(soonest))").foregroundStyle(.green)
+                    Text("\(soonest.body == nil ? "예약" : "허브 예약") \(next.count) · \(SNSClock.short(soonest))")
+                        .foregroundStyle(soonest.body == nil ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
                 } else if place.state == nil {
                     Text("예약 없음").foregroundStyle(.tertiary)
                 }
@@ -129,15 +131,21 @@ struct SNSActivityList: View {
     }
 }
 
-/// 활동 한 줄 — 어디서 · 무엇을. 주소가 있으면 누르면 열린다.
+/// 활동 한 줄 — 어디서 · 무엇을. 허브 예약이면 글을, 주소가 있으면 원문을 연다.
 private struct SNSActivityRow: View {
     let activity: SNSLog.Activity
     let showsDay: Bool
 
     @Environment(\.openURL) private var openURL
+    @State private var isReading = false
 
     var body: some View {
-        if let url = URL(string: activity.url), !activity.url.isEmpty {
+        if let text = activity.body {
+            Button { isReading = true } label: { row }
+                .buttonStyle(.plain)
+                .accessibilityHint("글 읽기")
+                .sheet(isPresented: $isReading) { SNSHeldPost(activity: activity, original: text) }
+        } else if let url = URL(string: activity.url), !activity.url.isEmpty {
             Button { openURL(url) } label: { row }
                 .buttonStyle(.plain)
                 .accessibilityHint("원문 열기")
@@ -150,6 +158,12 @@ private struct SNSActivityRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text("\(activity.channel) · \(activity.kind)").fontWeight(.medium)
+                if activity.body != nil {
+                    Text("허브 예약")
+                        .padding(.horizontal, 8)
+                        .background(.tint.opacity(0.15), in: Capsule())
+                        .foregroundStyle(.tint)
+                }
                 Spacer(minLength: 8)
                 Text(showsDay ? SNSClock.short(activity) : activity.time)
                     .monospacedDigit()
@@ -167,6 +181,48 @@ private struct SNSActivityRow: View {
 
     /// 예약 시각이 지났는데 아직 올라갔다고 확인하지 않은 것.
     private var late: Bool { activity.planned == true && activity.date < SNSClock.now }
+}
+
+/// 허브 예약 글 한 편 — 한국어로 읽고, 올릴 글을 복사한다.
+private struct SNSHeldPost: View {
+    let activity: SNSLog.Activity
+    let original: String
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var showsOriginal = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("\(activity.channel) · \(SNSClock.short(activity))")
+                        .foregroundStyle(.secondary)
+                    if activity.ko != nil {
+                        Picker("언어", selection: $showsOriginal) {
+                            Text("한국어").tag(false)
+                            Text("올릴 글").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                    }
+                    Text(showsOriginal ? original : activity.ko ?? original)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.body)
+                .padding(Platform.cardPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle(activity.text)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) { CopyButton(text: original, title: "올릴 글 복사") }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 620, minHeight: 640)
+        #endif
+    }
 }
 
 /// 기록의 날짜 글자("2026-12-24T21:50", 한국 시각)를 다루는 것.

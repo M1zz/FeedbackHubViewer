@@ -66,6 +66,10 @@ struct SNSLog: Decodable, Equatable {
         var url: String
         /// 예약해 둔 것. 올라간 것을 보면 장부에서 걷힌다.
         var planned: Bool?
+        /// 있으면 "허브 예약" — 그 플랫폼에는 걸지 않았다. 여기서 읽고 복사해 직접 올린다.
+        var body: String?
+        /// `body` 의 한국어판.
+        var ko: String?
 
         var id: String { [date, channel, kind, text, url].joined(separator: "|") }
         var day: String { String(date.prefix(10)) }

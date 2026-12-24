@@ -96,23 +96,39 @@ def add(log, talks):
     return fresh
 
 
+def draft(slug, lang, store):
+    """만든 과정 글 초안 한 편 — 제목과 본문. 그림과 앱 주소는 바로 쓸 수 있게 채운다."""
+    path = os.path.join(HERE, "../../maker-notes", slug, lang + ".md")
+    if not os.path.exists(path):
+        return ""
+    _, head, body = open(path).read().split("---\n", 2)
+    title = re.search(r"^title: (.+)", head, re.M)[1]
+    body = body.replace("{img}", f"https://m1zz.github.io/notes/{slug}/img")
+    body = body.replace("{app}", f"https://apps.apple.com/app/id{store}?pt=121139664&ct=blog-{lang}&mt=8")
+    return title + "\n\n" + body.strip()
+
+
 def sync(log):
     """다른 장부에 이미 있는 활동을 옮긴다. auto 줄은 매번 새로 만들고, act 로 적은 줄은 그대로 둔다."""
     now = datetime.now().isoformat()[:16]
     rows = {}
 
-    def put(when, channel, kind, text, url="", planned=False):
+    def put(when, channel, kind, text, url="", planned=False, body="", ko=""):
+        """body 를 주면 '허브 예약' — 그 플랫폼에는 걸지 않았고, 허브에서 읽고 복사해 직접 올린다."""
         rows[(when, channel, text)] = {"date": when, "channel": channel, "kind": kind, "text": text, "url": url,
-                                       "planned": planned, "auto": True}
+                                       "planned": planned, "auto": True} | ({"body": body, "ko": ko} if body else {})
 
     for item in json.load(open(SEED)):
         about = item.get("angle", "")
         channel = PLACES.get(item["channel"], item["channel"])
+        held = re.search(r"\[허브 예약 (\d{4}-\d\d-\d\d) (\d\d:\d\d)\]", about)
         booked = re.search(r"\[예약(?:됨|함)[: ]+(\d{4}-\d\d-\d\d) (\d\d:\d\d)", about)
         links = re.findall(r"https?://[^\s\])]+", item.get("postURL", "") + " " + about)
         url = links[0] if links else ""
         kind = "영상" if item.get("kind") == "video" or channel == "유튜브" or "릴스" in item["channel"] + about or "영상" in about[:40] else "글"
-        if item["stage"] == "ready" and booked:
+        if item["stage"] == "ready" and held:
+            put("T".join(held.groups()), channel, kind, item["title"], planned=True, body=item["bodyEn"], ko=item["body"])
+        elif item["stage"] == "ready" and booked:
             when = "T".join(booked.groups())
             if when > now or channel not in CHANNELS:
                 put(when, channel, kind, item["title"], url, planned=True)
@@ -128,11 +144,14 @@ def sync(log):
             for topic in app["topics"]:
                 version = topic.get("versions", {}).get("ko") or next(iter(topic.get("versions", {}).values()), {})
                 titles[topic["slug"]] = version.get("title") or topic["topic"]
+    noted = set()
     for line in open(SHARED):
         parts = [p.strip() for p in line.split(" | ")]
         if line.startswith("#") or len(parts) < 5:
             continue
         day, slug, lang, place, url = parts[:5]
+        if lang == "ja":
+            noted.add(slug)
         # 블로그 예약은 매일 22:30 에 나간다. note(일본어)만 그날 손으로 올린 뒤에 적는다.
         when = day if lang == "ja" else day + "T22:30"
         put(when, BLOGS.get(lang, lang) if place == "blog" else place, "블로그",
@@ -143,8 +162,14 @@ def sync(log):
         if not name.endswith(".md"):  # 언어 폴더
             continue
         slug = name[:-3]
-        day = re.search(r"^date: (\S+)", open(os.path.join(SITE, "notes/_content", name)).read(), re.M)
+        head = open(os.path.join(SITE, "notes/_content", name)).read()
+        day = re.search(r"^date: (\S+)", head, re.M)
         if day and day[1] >= "2026":
+            # note 는 웹에 예약이 없다. 원글과 같은 날을 차례로 잡아 두고 글을 허브에 들고 있는다.
+            store = re.search(r"^store: (\S+)", head, re.M)
+            ja, ko = (draft(slug, lang, store[1] if store else "") for lang in ("ja", "ko"))
+            if ja and slug not in noted:
+                put(day[1], "note", "블로그", titles.get(slug, slug), planned=True, body=ja, ko=ko)
             put(day[1], "홈페이지", "블로그", titles.get(slug, slug), f"https://m1zz.github.io/notes/ko/{slug}/", planned=day[1] > now[:10])
     added = subprocess.run(["git", "-C", SITE, "log", "--diff-filter=A", "--format=@%ad", "--date=short", "--name-only",
                             "--", "howto/_content"], capture_output=True, text=True, check=True).stdout
