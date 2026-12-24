@@ -4,7 +4,7 @@
     python3 scripts/asc-tips.py                     # 아래 APPS 전부 미리 보기
     python3 scripts/asc-tips.py --apply <번들ID> …   # 만들기
 
-값은 ₩1,100 · ₩3,300 · ₩5,500 (사용자 결정 2026-12-19), 한국 원화 기준 애플 환산. 이미 있는 상품은 건드리지 않고
+값은 ₩3,300 · ₩6,600 · ₩11,000 (사용자 결정 2026-12-25, 모든 앱 통일 — 이미 있는 상품의 값은 scripts/tip-prices.py 가 맞춘다), 한국 원화 기준 애플 환산. 이미 있는 상품은 건드리지 않고
 빠진 이름 · 설명만 채운다. 만드는 손은 서로나침반 scripts/asc_iap.py 의 것을 그대로 쓴다.
 첫 소모성 상품은 새 앱 버전과 함께 심사에 내야 한다. 심사 이미지는 환경 변수 TIP_SHOTS 폴더의 <상품 ID>.png.
 """
@@ -28,7 +28,7 @@ APPS = {  # 번들 ID → 후원 줄이 있는 자리 (심사 메모)
     "com.ysoup.KoreaPayReady": "Prepare tab, bottom of the checklist > Tip the Developer",
     "com.leeo.japantransit": "Settings, top section > Support the Developer",
 }
-PRICES = {"small": "1100", "medium": "3300", "large": "5500"}
+PRICES = {"small": "3300", "medium": "6600", "large": "11000"}
 TEXT = {
     "small": {"ko": ("작은 응원", "개발자에게 작은 응원을 보내요"), "en-US": ("Small Tip", "Send the developer a small thank-you")},
     "medium": {"ko": ("응원", "개발자에게 응원을 보내요"), "en-US": ("Tip", "Send the developer a thank-you")},
