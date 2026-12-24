@@ -33,7 +33,7 @@ struct SNSPlaceGrid: View {
                     .font(.body)
                     .padding(.top, 10)
                 } label: {
-                    Text("지금은 쉬는 곳 \(idle.count)").font(.headline)
+                    Text("지금은 쉬는 곳 \(idle.count)곳").font(.headline)
                 }
             }
         }
@@ -61,14 +61,19 @@ struct SNSPlaceGrid: View {
                         Label("\(followers)", systemImage: "person.2").foregroundStyle(.secondary)
                     }
                 }
-                Text("\(place.name == "메일" ? "보냄" : "올림") \(done.count)" + (done.first.map { " · \(SNSClock.ago($0.day))" } ?? ""))
+                Text(place.name == "메일" ? "\(done.count)통 보냄" : "\(done.count)개 올림")
+                    .foregroundStyle(.secondary)
+                Text(done.first.map { "마지막: \(SNSClock.ago($0.day))" } ?? "아직 없음")
                     .foregroundStyle(.secondary)
                 if let state = place.state {
                     Text(state).foregroundStyle(.orange)
                 }
                 if let soonest = next.last {
-                    Text("\(soonest.body == nil ? "예약" : "허브 예약") \(next.count) · \(SNSClock.short(soonest))")
-                        .foregroundStyle(soonest.body == nil ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
+                    Group {
+                        Text("다음: \(SNSClock.short(soonest))")
+                        Text("\(soonest.body == nil ? "예약" : "허브 예약") \(next.count)개 남음")
+                    }
+                    .foregroundStyle(soonest.body == nil ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
                 } else if place.state == nil {
                     Text("예약 없음").foregroundStyle(.tertiary)
                 }
@@ -105,7 +110,7 @@ struct SNSActivityList: View {
                     }
                     .padding(.top, 10)
                 } label: {
-                    Text("예약해 둔 것 \(planned.count)").font(.headline)
+                    Text("예약해 둔 것 \(planned.count)개").font(.headline)
                 }
             }
         }
@@ -245,9 +250,10 @@ private enum SNSClock {
         return days <= 0 ? "오늘" : "\(days)일 전"
     }
 
-    /// "오늘 21:50" · "12-28 19:30".
+    /// "오늘 21:50" · "12월 28일 19:30".
     static func short(_ activity: SNSLog.Activity) -> String {
-        let day = activity.day == now.prefix(10) ? "오늘" : String(activity.day.suffix(5))
+        let parts = activity.day.split(separator: "-").compactMap { Int($0) }
+        let day = activity.day == now.prefix(10) ? "오늘" : parts.count == 3 ? "\(parts[1])월 \(parts[2])일" : activity.day
         return activity.time.isEmpty ? day : "\(day) \(activity.time)"
     }
 }
