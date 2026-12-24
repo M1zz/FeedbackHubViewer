@@ -25,11 +25,13 @@ from datetime import date, datetime
 
 PATH = os.path.expanduser("~/Documents/workspace/Auto/docs/sns-log.json")
 TRANSLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sns-translate.swift")
+# 올린 글을 대화에서 세는 곳 — 나머지는 장부(sync)에서 온다.
 CHANNELS = ("스레드", "X")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED = os.path.join(HERE, "../FeedbackHubViewer/Marketing/marketing-seed.json")
 SHARED = os.path.join(HERE, "../docs/maker-notes-shared.txt")
 DOCS = os.path.dirname(PATH)
+SITE = os.path.join(HERE, "../../m1zz-site")
 BLOGS = {"en": "Medium", "ko": "티스토리", "es": "dev.to", "ja": "note"}
 PLACES = {"인스타그램 릴스": "인스타그램", "유튜브 쇼츠": "유튜브"}
 
@@ -68,7 +70,8 @@ def waiting(talk):
 def add(log, talks):
     fresh = 0
     for talk in talks:
-        assert talk["channel"] in CHANNELS, f"채널은 {CHANNELS} 중 하나"
+        known = [p["name"] for p in log.get("platforms", [])]
+        assert talk["channel"] in known, f"채널은 {known} 중 하나 (새 곳이면 platform 먼저)"
         assert talk["messages"], "말이 하나도 없다"
         for m in talk["messages"]:
             assert m["url"].startswith("https://") and len(m["date"]) == 16, f"주소 · 날짜를 확인: {m}"
@@ -134,6 +137,27 @@ def sync(log):
         when = day if lang == "ja" else day + "T22:30"
         put(when, BLOGS.get(lang, lang) if place == "blog" else place, "블로그",
             titles.get(slug, slug), url, planned=lang != "ja" and when > now)
+
+    # 홈페이지 — 만든 과정 글은 앞머리의 날짜에, 사용법 글은 레포에 처음 들어온 날에 나갔다.
+    for name in sorted(os.listdir(os.path.join(SITE, "notes/_content"))):
+        if not name.endswith(".md"):  # 언어 폴더
+            continue
+        slug = name[:-3]
+        day = re.search(r"^date: (\S+)", open(os.path.join(SITE, "notes/_content", name)).read(), re.M)
+        if day and day[1] >= "2026":
+            put(day[1], "홈페이지", "블로그", titles.get(slug, slug), f"https://m1zz.github.io/notes/ko/{slug}/", planned=day[1] > now[:10])
+    added = subprocess.run(["git", "-C", SITE, "log", "--diff-filter=A", "--format=@%ad", "--date=short", "--name-only",
+                            "--", "howto/_content"], capture_output=True, text=True, check=True).stdout
+    day = ""
+    for line in filter(None, added.splitlines()):
+        path = os.path.join(SITE, line)
+        if line[0] == "@":
+            day = line[1:]
+        elif os.path.exists(path) and "langs" in (guide := json.load(open(path))):
+            slug = os.path.basename(line)[:-5]
+            langs = guide["langs"]
+            lang = "ko" if "ko" in langs else next(iter(langs))
+            put(day, "홈페이지", "사용법 글", langs[lang]["title"], f"https://m1zz.github.io/howto/{lang}/{slug}/")
 
     for contact in json.load(open(os.path.join(DOCS, "cold-mail.json")))["contacts"]:
         if contact.get("sentAt"):

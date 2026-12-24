@@ -27,7 +27,7 @@
 - [ ] 스레드에 올린 V2EX 초대 코드 구하는 글(12-23)에 답이 왔나 — 쪽지까지 본다 (12-24 까지 답 없음)
 - [x] 세끼 할인 영상 · 12-28 예약 (인스타 19:30 · X 21:20 · 스레드 21:50 · 쇼츠 22:15)
 - [x] 쿨타임 할인 영상 · 12-29 예약 (세끼와 같은 시각)
-- [ ] **소통 기록을 먼저**: 시작할 때 threads.com/activity/replies 와 x.com/notifications/mentions 에서 새로 온 말을 모으고, 글 · 댓글 · 답글을 올린 뒤에도 원문을 `scripts/sns-log.py add` 로 적는다(허브 ▸ 마케팅팀 ▸ 소통). 새 댓글보다 "답할 것"에 먼저 답한다
+- [ ] **소통 기록을 먼저**: 시작할 때 threads.com/activity/replies 와 x.com/notifications/mentions, 인스타 알림 ▸ 댓글, 유튜브 스튜디오 ▸ 커뮤니티, note · dev.to · Medium · 티스토리 · Product Hunt 글의 댓글에서 새로 온 말을 모으고, 글 · 댓글 · 답글을 올린 뒤에도 원문을 `scripts/sns-log.py add` 로 적는다(허브 ▸ 마케팅팀 ▸ 소통). 새 댓글보다 "답할 것"에 먼저 답한다
 - [ ] **끝나면 활동과 상황판**: 팔로우 · 좋아요 · 정리는 `scripts/sns-log.py act`, 올라간 예약은 시드를 posted 로 바꾸고 `sync`, 팔로워 수와 막힌 것은 `platform <곳> followers=… state=…`
 - [ ] 할인 영상: 여울(12-30) → 말문(12-31), 하루 한 앱. 녹화는 scripts/promo-recorder, 끝 카드는 promo-video.py 의 end.icon
 - [ ] note 일본어 글 하루 한 편, 스레드 댓글 10개까지, 인스타 팔로우 15곳까지 (12-24: 1편 · 10 · 8 — 인스타 검색이 빈 결과만 내어 멈춤)

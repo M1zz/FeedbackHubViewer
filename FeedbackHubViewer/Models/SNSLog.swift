@@ -2,7 +2,7 @@
 //  SNSLog.swift
 //  FeedbackHubViewer
 //
-//  소통 기록 — X · 스레드에 올린 글, 거기 달린 댓글, 내가 단 답글. 남의 글에 단 내 댓글과 그 뒤에 온 답도 같다.
+//  소통 기록 — 어디든 내가 올린 글, 거기 달린 댓글, 내가 단 답글. 남의 글에 단 내 댓글과 그 뒤에 온 답도 같다.
 //  허브가 읽어 오는 것이 아니다. Claude 가 매일 홍보를 하며 `scripts/sns-log.py` 로
 //  `<Auto>/docs/sns-log.json` 에 쌓는다. 맥이 캐시로 옮기고 iCloud 로 나눈다 — 콜드메일과 같은 길.
 //
@@ -10,11 +10,6 @@
 import Foundation
 
 struct SNSLog: Decodable, Equatable {
-    enum Channel: String, Decodable, CaseIterable {
-        case x = "X"
-        case threads = "스레드"
-    }
-
     /// 말 한 마디 — 글이든 댓글이든 같은 모양.
     struct Message: Decodable, Equatable, Identifiable {
         /// 계정 이름(@ 없이).
@@ -36,7 +31,8 @@ struct SNSLog: Decodable, Equatable {
     /// 한 대화 — 첫 말이 글이고 나머지가 댓글과 답글이다.
     struct Conversation: Decodable, Equatable, Identifiable {
         var id: String
-        var channel: Channel
+        /// 플랫폼 이름(`Place.name`) — "스레드" · "X" · "note" …
+        var channel: String
         var messages: [Message]
         /// 내가 올린 글인가 — 아니면 남의 글에 내가 댓글을 단 것이다.
         var mine: Bool
@@ -98,11 +94,13 @@ struct SNSLog: Decodable, Equatable {
                 let kind = if !talk.mine { before.contains(where: \.me) ? "답글" : "댓글" }
                     else if index == 0 { "글" }
                     else { talk.messages[index - 1].me ? "덧붙임" : "답글" }
-                return Activity(date: message.date, channel: talk.channel.rawValue, kind: kind,
+                return Activity(date: message.date, channel: talk.channel, kind: kind,
                                 text: message.ko ?? message.text, url: message.url)
             }
         }
-        return (spoken + (activities ?? [])).sorted { $0.date > $1.date }
+        // 댓글이 달려 대화로도 적힌 글은 한 번만 센다.
+        let told = Set(spoken.map(\.url))
+        return (spoken + (activities ?? []).filter { $0.url.isEmpty || !told.contains($0.url) }).sorted { $0.date > $1.date }
     }
 
     static let relativePath = "docs/sns-log.json"

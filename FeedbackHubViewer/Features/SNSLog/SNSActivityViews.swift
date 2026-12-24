@@ -14,19 +14,36 @@ struct SNSPlaceGrid: View {
     @Binding var selection: String
 
     var body: some View {
+        let places = log.platforms ?? []
         let byPlace = Dictionary(grouping: activities, by: \.channel)
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 165), spacing: 10)], spacing: 10) {
-            ForEach(log.platforms ?? [], id: \.name) { place in
+            ForEach(places.filter { byPlace[$0.name] != nil }, id: \.name) { place in
                 card(place, byPlace[place.name] ?? [])
+            }
+        }
+        let idle = places.filter { byPlace[$0.name] == nil }
+        if !idle.isEmpty {
+            CardFrame(minHeight: 0) {
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(idle, id: \.name) { place in
+                            LabeledContent(place.name, value: place.state ?? "")
+                        }
+                    }
+                    .font(.body)
+                    .padding(.top, 10)
+                } label: {
+                    Text("지금은 쉬는 곳 \(idle.count)").font(.headline)
+                }
             }
         }
     }
 
     private func card(_ place: SNSLog.Place, _ rows: [SNSLog.Activity]) -> some View {
-        let waiting = log.conversations.filter { $0.channel.rawValue == place.name }.reduce(0) { $0 + $1.waiting.count }
+        let waiting = log.conversations.filter { $0.channel == place.name }.reduce(0) { $0 + $1.waiting.count }
         let now = SNSClock.now
         // 글쓴 곳에 남긴 것만 센다 — 팔로우 · 좋아요 · 댓글은 활동 목록에서 본다.
-        let posts = rows.filter { ["글", "영상", "블로그", "메일"].contains($0.kind) }
+        let posts = rows.filter { ["글", "영상", "블로그", "사용법 글", "메일"].contains($0.kind) }
         let done = posts.filter { $0.planned != true }
         let next = posts.filter { $0.planned == true && $0.date > now }
         let isOn = selection == place.name

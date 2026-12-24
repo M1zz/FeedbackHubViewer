@@ -61,9 +61,9 @@ struct SNSLogView: View {
         let everything = log.allActivities
         SNSPlaceGrid(log: log, activities: everything, selection: $channel)
 
-        let talks = log.conversations.filter { channel.isEmpty || $0.channel.rawValue == channel }
-        // 댓글을 모으는 곳은 X · 스레드뿐이라, 다른 곳을 고르면 활동만 보인다.
-        let onlyActivity = !channel.isEmpty && SNSLog.Channel(rawValue: channel) == nil
+        let talks = log.conversations.filter { channel.isEmpty || $0.channel == channel }
+        // 주고받은 말이 아직 없는 곳을 고르면 활동만 보인다.
+        let onlyActivity = talks.isEmpty
         if !onlyActivity {
             Picker("보기", selection: $shelf) {
                 ForEach(Shelf.allCases) { Text($0.label(talks)).tag($0) }
@@ -97,7 +97,7 @@ private struct SNSTalkCard: View {
     var body: some View {
         CardFrame(minHeight: 0) {
             HStack {
-                Text(talk.channel.rawValue)
+                Text(talk.channel)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Text(status.0)
