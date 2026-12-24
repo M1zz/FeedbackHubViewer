@@ -82,6 +82,6 @@ td{{white-space:nowrap}}.m{{display:inline-block;width:22px;font-size:17px;text-
 <div class="wrap"><table><thead><tr><th></th>{heads}<th>알림</th></tr></thead><tbody>{"".join(map(row, rows))}</tbody></table></div>
 <div class="key"><span><b class="on">●</b> 공개함 (누르면 열림)</span><span><b class="ready">○</b> 글은 있고 아직 안 냄</span><span><b class="none">·</b> 글 없음</span><span>알림: SNS 등에 알린 횟수</span></div>
 </main><script>document.querySelectorAll("button").forEach(b=>b.onclick=()=>{{document.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));document.querySelectorAll("tbody tr").forEach(r=>r.hidden=b.dataset.k!="all"&&r.dataset.k!=b.dataset.k)}})</script></body></html>"""
-out = Path(sys.argv[1]) if sys.argv[1:] else REPO / "FeedbackHubViewer/Blueprints/maker-notes.html"
+out = Path(sys.argv[1]) if sys.argv[1:] and not sys.argv[1].startswith("-") else REPO / "FeedbackHubViewer/Blueprints/maker-notes.html"
 out.write_text(page)
 print(f"{len(rows)}편 · 원글 " + " ".join(f"{l} {count(l, 'site')}/{have(l)}" for l in BLOG), "→", out)
