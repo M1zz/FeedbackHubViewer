@@ -1,0 +1,197 @@
+//
+//  SNSActivityViews.swift
+//  FeedbackHubViewer
+//
+//  소통 칸의 두 조각 — 플랫폼마다 지금 상황 한 장씩(`SNSPlaceGrid`)과 날마다 한 일(`SNSActivityList`).
+//
+
+import SwiftUI
+
+/// 플랫폼마다 카드 한 장: 답할 것이 있나, 마지막으로 언제 했나, 다음은 언제 나가나. 누르면 그곳 것만 본다.
+struct SNSPlaceGrid: View {
+    let log: SNSLog
+    let activities: [SNSLog.Activity]
+    @Binding var selection: String
+
+    var body: some View {
+        let places = log.platforms ?? []
+        let byPlace = Dictionary(grouping: activities, by: \.channel)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 165), spacing: 10)], spacing: 10) {
+            ForEach(places.filter { byPlace[$0.name] != nil }, id: \.name) { place in
+                card(place, byPlace[place.name] ?? [])
+            }
+        }
+        let idle = places.filter { byPlace[$0.name] == nil }
+        if !idle.isEmpty {
+            CardFrame(minHeight: 0) {
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(idle, id: \.name) { place in
+                            LabeledContent(place.name, value: place.state ?? "")
+                        }
+                    }
+                    .font(.body)
+                    .padding(.top, 10)
+                } label: {
+                    Text("지금은 쉬는 곳 \(idle.count)").font(.headline)
+                }
+            }
+        }
+    }
+
+    private func card(_ place: SNSLog.Place, _ rows: [SNSLog.Activity]) -> some View {
+        let waiting = log.conversations.filter { $0.channel == place.name }.reduce(0) { $0 + $1.waiting.count }
+        let now = SNSClock.now
+        // 글쓴 곳에 남긴 것만 센다 — 팔로우 · 좋아요 · 댓글은 활동 목록에서 본다.
+        let posts = rows.filter { ["글", "영상", "블로그", "사용법 글", "메일"].contains($0.kind) }
+        let done = posts.filter { $0.planned != true }
+        let next = posts.filter { $0.planned == true && $0.date > now }
+        let isOn = selection == place.name
+        return Button {
+            selection = isOn ? "" : place.name
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(place.name).fontWeight(.semibold)
+                    Spacer(minLength: 4)
+                    if waiting > 0 {
+                        Text("답할 것 \(waiting)").fontWeight(.semibold).foregroundStyle(.orange)
+                    } else if let followers = place.followers {
+                        Label("\(followers)", systemImage: "person.2").foregroundStyle(.secondary)
+                    }
+                }
+                Text("\(place.name == "메일" ? "보냄" : "올림") \(done.count)" + (done.first.map { " · \(SNSClock.ago($0.day))" } ?? ""))
+                    .foregroundStyle(.secondary)
+                if let state = place.state {
+                    Text(state).foregroundStyle(.orange)
+                }
+                if let soonest = next.last {
+                    Text("예약 \(next.count) · \(SNSClock.short(soonest))").foregroundStyle(.green)
+                } else if place.state == nil {
+                    Text("예약 없음").foregroundStyle(.tertiary)
+                }
+            }
+            .font(.body)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .cardSurface()
+            .overlay {
+                if isOn { RoundedRectangle(cornerRadius: 12).strokeBorder(.tint, lineWidth: 2) }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// 날마다 한 일. 예약해 둔 것은 맨 위에 접혀 있다.
+struct SNSActivityList: View {
+    let activities: [SNSLog.Activity]
+
+    var body: some View {
+        let planned = activities.filter { $0.planned == true }
+        let days = Dictionary(grouping: activities.filter { $0.planned != true }, by: \.day)
+        if !planned.isEmpty {
+            CardFrame(minHeight: 0) {
+                DisclosureGroup {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(planned.reversed()) { SNSActivityRow(activity: $0, showsDay: true) }
+                    }
+                    .padding(.top, 10)
+                } label: {
+                    Text("예약해 둔 것 \(planned.count)").font(.headline)
+                }
+            }
+        }
+        ForEach(days.keys.sorted(by: >), id: \.self) { day in
+            let rows = days[day] ?? []
+            CardFrame(minHeight: 0) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(day).font(.headline.monospacedDigit())
+                    Text(summary(rows)).font(.body).foregroundStyle(.secondary)
+                }
+                ForEach(rows) { SNSActivityRow(activity: $0, showsDay: false) }
+            }
+        }
+        if activities.isEmpty {
+            Text("아직 한 것이 없어요").font(.body).foregroundStyle(.secondary).padding(.vertical, 20)
+        }
+    }
+
+    /// "글 3 · 댓글 10 · 답글 9"
+    private func summary(_ rows: [SNSLog.Activity]) -> String {
+        let counts = Dictionary(grouping: rows, by: \.kind).mapValues(\.count)
+        return counts.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map { "\($0.key) \($0.value)" }.joined(separator: " · ")
+    }
+}
+
+/// 활동 한 줄 — 어디서 · 무엇을. 주소가 있으면 누르면 열린다.
+private struct SNSActivityRow: View {
+    let activity: SNSLog.Activity
+    let showsDay: Bool
+
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let url = URL(string: activity.url), !activity.url.isEmpty {
+            Button { openURL(url) } label: { row }
+                .buttonStyle(.plain)
+                .accessibilityHint("원문 열기")
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text("\(activity.channel) · \(activity.kind)").fontWeight(.medium)
+                Spacer(minLength: 8)
+                Text(showsDay ? SNSClock.short(activity) : activity.time)
+                    .monospacedDigit()
+                    .foregroundStyle(late ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+            }
+            Text(activity.text)
+                .foregroundStyle(.secondary)
+                .lineLimit(activity.kind == "팔로우" ? nil : 2)
+        }
+        .font(.body)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    /// 예약 시각이 지났는데 아직 올라갔다고 확인하지 않은 것.
+    private var late: Bool { activity.planned == true && activity.date < SNSClock.now }
+}
+
+/// 기록의 날짜 글자("2026-12-24T21:50", 한국 시각)를 다루는 것.
+private enum SNSClock {
+    private static let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        return formatter
+    }()
+
+    static var now: String { formatter.string(from: Date()) }
+
+    /// "오늘" · "3일 전".
+    static func ago(_ day: String) -> String {
+        guard let then = formatter.date(from: day + "T00:00"),
+              let today = formatter.date(from: String(now.prefix(10)) + "T00:00") else { return day }
+        let days = Int((today.timeIntervalSince(then) / 86_400).rounded())
+        return days <= 0 ? "오늘" : "\(days)일 전"
+    }
+
+    /// "오늘 21:50" · "12-28 19:30".
+    static func short(_ activity: SNSLog.Activity) -> String {
+        let day = activity.day == now.prefix(10) ? "오늘" : String(activity.day.suffix(5))
+        return activity.time.isEmpty ? day : "\(day) \(activity.time)"
+    }
+}

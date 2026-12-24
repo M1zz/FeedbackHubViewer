@@ -1,8 +1,9 @@
 # 홍보 주간 할인: Plus 평생 이용권을 지금부터 끝 날까지 내리고, 끝 날 다음 날 원래 가격으로 돌린다.
 # 먼저: . ~/Documents/workspace/fastlane-shared/asc.env; export ASC_KEY_ID ASC_ISSUER_ID
-# 쓰는 법: python3 scripts/promo-price.py <iapId> <끝난 뒤 원래 가격으로 돌아오는 날 YYYY-MM-DD> <할인율 0.8> [--apply]
+# 쓰는 법: python3 scripts/promo-price.py <iapId> <끝난 뒤 원래 가격으로 돌아오는 날 YYYY-MM-DD> <할인율 0.8> [--from 시작 날 YYYY-MM-DD] [--apply]
 import os, json, time, base64, subprocess, urllib.request, urllib.error, sys
 iap,back,rate=sys.argv[1],sys.argv[2],float(sys.argv[3]); apply="--apply" in sys.argv
+begin=sys.argv[sys.argv.index("--from")+1] if "--from" in sys.argv else None  # 없으면 지금부터
 sys.argv=[sys.argv[0],"/dev/null"]
 kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
 key = os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{kid}.p8")
@@ -44,11 +45,11 @@ for terr,(pid,price) in cur.items():
     target=price*(1-rate)
     low=max([p for p in allp if 0<p[0]<=target*1.0001],key=lambda p:p[0])
     plan[terr]=(price,low[0])
-    for point,start,end in ((low[1],None,back),(pid,back,None)):
+    for point,start,end in ([(pid,None,begin)] if begin else [])+[(low[1],begin,back),(pid,back,None)]:
         n+=1;k=f"${{p{n}}}"
         inc.append({"type":"inAppPurchasePrices","id":k,"attributes":{"startDate":start,"endDate":end},"relationships":{"inAppPurchaseV2":{"data":{"type":"inAppPurchases","id":iap}},"inAppPurchasePricePoint":{"data":{"type":"inAppPurchasePricePoints","id":point}}}})
         rel.append({"type":"inAppPurchasePrices","id":k})
-print("기준 지역",base,"|",{t:f"{a:g} → {b:g} ({(1-b/a)*100:.0f}% 할인), {back} 에 {a:g} 로 복귀" for t,(a,b) in plan.items()})
+print("기준 지역",base,"|",{t:f"{a:g} → {b:g} ({(1-b/a)*100:.0f}% 할인) {begin or "지금"} 부터, {back} 에 {a:g} 로 복귀" for t,(a,b) in plan.items()})
 if not apply: raise SystemExit(0)
 body={"data":{"type":"inAppPurchasePriceSchedules","relationships":{"inAppPurchase":{"data":{"type":"inAppPurchases","id":iap}},"baseTerritory":{"data":{"type":"territories","id":base}},"manualPrices":{"data":rel}}},"included":inc}
 req=urllib.request.Request(B+"/v1/inAppPurchasePriceSchedules",data=json.dumps(body).encode(),method="POST",headers={"Authorization":"Bearer "+T,"Content-Type":"application/json"})

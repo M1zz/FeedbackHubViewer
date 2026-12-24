@@ -35,6 +35,11 @@ struct BetaProgramView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 verdict(diagnosis)
+                if !diagnosis.apps.isEmpty {
+                    Card(title: "지원과 참여", systemImage: "person.2") {
+                        BetaRecruitFigures(apps: diagnosis.apps.map(\.app))
+                    }
+                }
                 if let error = beta.lastError {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)
@@ -138,7 +143,7 @@ struct BetaProgramView: View {
         let this = BetaAppStatus.reporters(app.feedback(cycleAgo: 0, now: now))
         let last = BetaAppStatus.reporters(app.feedback(cycleAgo: 1, now: now))
         return VStack(alignment: .trailing, spacing: 2) {
-            Text("테스터 \(app.testers)").monospacedDigit()
+            Text("지원 \(store.betaInterest(for: app.bundleID).map { "\($0.joined)명" } ?? "—") · 테스트 중 \(app.activeTesters)명").monospacedDigit()
             Text("보고 \(this) · 지난 \(last)").monospacedDigit().foregroundStyle(.secondary)
         }
     }

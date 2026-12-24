@@ -1,0 +1,77 @@
+{
+ "name": "App Design Lab",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/디자인실습-1024.png",
+ "accent": "2456C8",
+ "accent2": "7A3FD1",
+ "kicker": "Did you know? · App Design Lab",
+ "cover": "Can you feel\na badly made\nscreen?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/디자인실습/docs/screenshots/raw/en/02-try.png",
+ "coverTop": 0.14,
+ "coverCallout": {
+  "symbol": "hand.tap.fill",
+  "text": "Something's off",
+  "x": 0.7,
+  "y": 0.16
+ },
+ "features": [
+  {
+   "label": "Use it",
+   "headline": "A screen that's\nwrong on purpose",
+   "text": "Try the task with one hand.\nNotice where it gets annoying.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/디자인실습/docs/screenshots/raw/en/02-try.png",
+   "top": 0.14,
+   "callout": {
+    "symbol": "hand.thumbsup.fill",
+    "text": "Use one hand",
+    "x": 0.72,
+    "y": 0.76
+   }
+  },
+  {
+   "label": "Write it",
+   "headline": "Say what\nfelt wrong",
+   "text": "Before you see the answer,\nwrite down what your hand noticed.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/디자인실습/docs/screenshots/raw/en/03-write.png",
+   "top": 0.14,
+   "callout": {
+    "symbol": "pencil",
+    "text": "No right answer",
+    "x": 0.72,
+    "y": 0.82
+   }
+  },
+  {
+   "label": "See why",
+   "headline": "The reason,\nnext to yours",
+   "text": "See the decision, why it was made,\nand what breaks if you flip it.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/디자인실습/docs/screenshots/raw/en/04-reason.png",
+   "top": 0.15,
+   "callout": {
+    "symbol": "lightbulb.fill",
+    "text": "Closer to the thumb",
+    "x": 0.68,
+    "y": 0.82
+   }
+  },
+  {
+   "label": "Compare",
+   "headline": "Broken and fixed,\nsame spot",
+   "text": "Switch between the two\nand see what one button changes.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/디자인실습/docs/screenshots/raw/en/05-compare.png",
+   "top": 0.13,
+   "callout": {
+    "symbol": "arrow.left.arrow.right",
+    "text": "Only one change",
+    "x": 0.7,
+    "y": 0.5
+   }
+  }
+ ],
+ "outro": "Learn design\nby feeling it\ngo wrong.",
+ "points": [
+  "Try three lessons for free",
+  "23 hands-on lessons",
+  "Small decisions, one at a time"
+ ],
+ "search": "Search “App Design Lab” on the App Store"
+}

@@ -45,7 +45,7 @@ struct FeedbackListView: View {
                                                  set: { if !$0 { bulkStatus = nil } }),
                             titleVisibility: .visible) {
             if let status = bulkStatus {
-                Button(status.actionLabel) {
+                Button(status.actionLabel(for: store.kindFilter)) {
                     withAnimation { store.setStatusForFiltered(status) }
                     bulkStatus = nil
                 }
@@ -56,7 +56,7 @@ struct FeedbackListView: View {
 
     private var bulkPrompt: String {
         guard let status = bulkStatus else { return "" }
-        return "표시된 \(store.filteredFeedback.count)건을 '\(status.label)'으로 표시할까요?"
+        return "표시된 \(store.filteredFeedback.count)건을 '\(status.label(for: store.kindFilter))'으로 표시할까요?"
     }
 
     // MARK: - Controls
@@ -187,14 +187,16 @@ struct FeedbackListView: View {
                     Button {
                         bulkStatus = .applied
                     } label: {
-                        Label("표시된 \(store.filteredFeedback.count)건 모두 반영함",
+                        Label("표시된 \(store.filteredFeedback.count)건 모두 \(FeedbackStatus.applied.label(for: store.kindFilter))",
                               systemImage: FeedbackStatus.applied.systemImage)
                     }
-                    Button {
-                        bulkStatus = .dismissed
-                    } label: {
-                        Label("표시된 \(store.filteredFeedback.count)건 모두 반영 안 함",
-                              systemImage: FeedbackStatus.dismissed.systemImage)
+                    if store.kindFilter == .feedback {
+                        Button {
+                            bulkStatus = .dismissed
+                        } label: {
+                            Label("표시된 \(store.filteredFeedback.count)건 모두 반영 안 함",
+                                  systemImage: FeedbackStatus.dismissed.systemImage)
+                        }
                     }
                 }
             }
@@ -254,6 +256,7 @@ struct FeedbackListView: View {
     private var list: some View {
         #if os(macOS)
         List(selection: $selection) {
+            kindSection
             statusSection
             ForEach(store.filteredFeedback(keeping: selection)) { feedback in
                 triageAffordances(row(for: feedback).tag(feedback.id), for: feedback)
@@ -263,16 +266,17 @@ struct FeedbackListView: View {
         // Rebuilt when the filter flips: rows swapped into a live List keep the
         // height the list measured for what was there before, which clips a
         // three-line row down to its first line.
-        .id(store.statusFilter)
+        .id("\(store.kindFilter.rawValue)·\(store.statusFilter.rawValue)")
         #else
         List {
+            kindSection
             statusSection
             ForEach(store.filteredFeedback) { feedback in
                 triageAffordances(row(for: feedback), for: feedback)
             }
             handledSwitch
         }
-        .id(store.statusFilter)
+        .id("\(store.kindFilter.rawValue)·\(store.statusFilter.rawValue)")
         #endif
     }
 
@@ -282,7 +286,7 @@ struct FeedbackListView: View {
     @ViewBuilder
     private var handledSwitch: some View {
         let showingPending = store.statusFilter == .pending
-        if store.scopedHandledCount > 0 || !showingPending {
+        if store.kindFilter == .feedback && (store.scopedHandledCount > 0 || !showingPending) {
             Section {
                 Button {
                     // Deliberately not animated: swapping the whole list
@@ -316,14 +320,16 @@ struct FeedbackListView: View {
                 swipeButton(to: status == .applied ? .pending : .applied, for: feedback)
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                swipeButton(to: status == .dismissed ? .pending : .dismissed, for: feedback)
+                if feedback.kind == .feedback {
+                    swipeButton(to: status == .dismissed ? .pending : .dismissed, for: feedback)
+                }
             }
             .contextMenu {
-                ForEach(FeedbackStatus.allCases.filter { $0 != status }) { option in
+                ForEach(FeedbackStatus.choices(for: feedback.kind).filter { $0 != status }) { option in
                     Button {
                         setStatus(option, for: feedback)
                     } label: {
-                        Label(option.actionLabel, systemImage: option.systemImage)
+                        Label(option.actionLabel(for: feedback.kind), systemImage: option.systemImage)
                     }
                 }
                 if store.isUnread(feedback) {
@@ -341,9 +347,71 @@ struct FeedbackListView: View {
         Button {
             setStatus(status, for: feedback)
         } label: {
-            Label(status.label, systemImage: status.systemImage)
+            Label(status.label(for: feedback.kind), systemImage: status.systemImage)
         }
         .tint(status == .dismissed ? .gray : status.tint)
+    }
+
+    /// 피드백 · 한마디 · 설문을 나눠 본다. 피드백만 답장할 것이라 답장률이 붙는다.
+    private var kindSection: some View {
+        let scoped = store.scopedFeedback
+        let byKind = Dictionary(grouping: scoped, by: \.kind)
+        return Section {
+            HStack(spacing: 2) {
+                ForEach(Feedback.Kind.allCases) { kind in
+                    kindTab(kind, items: byKind[kind] ?? [])
+                }
+            }
+            .padding(2)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.12)))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("종류")
+            Group {
+                if store.kindFilter == .feedback {
+                    if let rate = store.replyRate(in: scoped) {
+                        Text("답장률 \(Int((Double(rate.replied) / Double(rate.total) * 100).rounded()))% · \(rate.total)건 중 \(rate.replied)건 답장")
+                    }
+                } else {
+                    Text(store.kindFilter == .note ? "한마디는 답장하지 않아요 · 읽으면 뱃지에서 빠집니다"
+                                                   : "설문 답은 답장하지 않아요 · 읽으면 뱃지에서 빠집니다")
+                }
+            }
+            .font(.hubCaption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    /// 종류 탭 하나 — 이름 · 전체 수와, 손이 가야 할 것이 있으면 사이드바와 같은 빨간 뱃지.
+    /// 세그먼트 고르개는 글자만 받아 뱃지를 달 수 없으므로 직접 그린다(`ProjectSectionView.memberTab` 과 같은 모양).
+    private func kindTab(_ kind: Feedback.Kind, items: [Feedback]) -> some View {
+        let selected = store.kindFilter == kind
+        let open = store.countOpen(in: items)
+        return Button {
+            store.kindFilter = kind
+        } label: {
+            HStack(spacing: 6) {
+                Text("\(kind.rawValue) \(items.count)")
+                    .font(.body.weight(selected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if open > 0 {
+                    Text(open > 99 ? "99+" : "\(open)")
+                        .font(.body.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 22, minHeight: 22)
+                        .background(Capsule().fill(.red))
+                }
+            }
+            .foregroundStyle(selected ? Color.white : Color.primary)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .background(RoundedRectangle(cornerRadius: 6).fill(selected ? Color.accentColor : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(open > 0 ? "\(kind.rawValue), 볼 것 \(open)개" : kind.rawValue)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -368,6 +436,8 @@ struct FeedbackListView: View {
     private var emptyMessage: String {
         if let notice = store.noticeMessage { return notice }
         if store.scopedFeedback.isEmpty { return "표시할 피드백이 없습니다." }
+        if store.kindFilter == .note { return "받은 한마디가 없습니다." }
+        if store.kindFilter == .survey { return "받은 설문 답이 없습니다." }
         if store.statusFilter == .pending {
             return "확인이 필요한 피드백이 없습니다. 모두 처리했습니다."
         }
@@ -383,7 +453,8 @@ struct FeedbackListView: View {
                         status: status,
                         isReplied: store.isReplied(feedback),
                         isReplyRead: store.replyReadAt(feedback) != nil,
-                        note: store.note(for: feedback))
+                        note: store.note(for: feedback),
+                        sender: store.senderLine(for: feedback))
                 #if os(iOS)
                 // A plain tap target rather than a `NavigationLink`: a link
                 // inside the row would draw its own chevron next to the List's,
@@ -416,7 +487,7 @@ struct FeedbackListView: View {
                 // 붙박여 있어 넓어질 자리가 없고, 그 안에서 이름은 "반…"이
                 // 된다 — 음성 안내는 아래 `accessibilityLabel`이 온전히 읽는다.
                 if !typeSize.isAccessibilitySize {
-                    Text(status.isHandled ? status.label : "반영함")
+                    Text((status.isHandled ? status : .applied).label(for: feedback.kind))
                         .font(.hubCaption2)
                 }
             }
@@ -428,8 +499,8 @@ struct FeedbackListView: View {
         }
         .buttonStyle(.borderless)
         .help(status.isHandled ? "확인 필요로 되돌리고 목록에 다시 보이게 합니다"
-                               : "반영함으로 표시하고 목록에서 감춥니다")
-        .accessibilityLabel(status.isHandled ? "확인 필요로 되돌리기" : "반영함으로 표시")
+                               : "\(FeedbackStatus.applied.label(for: feedback.kind))으로 표시하고 목록에서 감춥니다")
+        .accessibilityLabel(status.isHandled ? "확인 필요로 되돌리기" : FeedbackStatus.applied.actionLabel(for: feedback.kind))
     }
 
     /// Deciding the selected row hides it, and a `List` fills the gap by moving
@@ -446,7 +517,7 @@ struct FeedbackListView: View {
 
 }
 
-/// 한 피드백 줄. "할 일"(`InboxView`)도 같은 줄을 쓴다.
+/// 한 피드백 줄.
 struct FeedbackRow: View {
     let feedback: Feedback
     let projectLabel: String
@@ -457,8 +528,8 @@ struct FeedbackRow: View {
     /// 사용자가 그 답장을 읽었다(허브의 읽음 확인).
     var isReplyRead = false
     let note: String
-    /// 앱별로 묶인 목록(할 일)에서는 머리글이 이미 앱 이름을 말한다.
-    var showsProject = true
+    /// 보낸 사람 — "사용자 3F9A · 3번째"(`FeedbackStore.senderLine`). 모르면 nil.
+    var sender: String? = nil
 
     // A phone row has no detail column beside it, so it carries a little more
     // of the body text and every badge the record has.
@@ -482,13 +553,11 @@ struct FeedbackRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 8) {
                 UnreadDot(isUnread: isUnread)
-                if showsProject {
-                    Tag(text: projectLabel, systemImage: "square.grid.2x2")
-                }
+                AppChip(project: feedback.projectKey)
                 if let rating = feedback.rating {
                     StarRatingView(rating: rating)
                 }
-                StatusChip(status: status)
+                StatusChip(status: status, kind: feedback.kind)
                 if feedback.isVoice {
                     VoiceTags(feedback: feedback)
                 }
@@ -503,6 +572,9 @@ struct FeedbackRow: View {
                 if !feedback.screenshotKeys.isEmpty {
                     Tag(text: "사진 \(feedback.screenshotKeys.count)", systemImage: "photo", tint: .purple,
                         font: .hubCaption2.weight(.medium))
+                }
+                if let sender {
+                    Tag(text: sender, systemImage: "person.fill", tint: .indigo, font: .hubCaption2.weight(.medium))
                 }
                 Spacer(minLength: 4)
                 Text(dateLabel)

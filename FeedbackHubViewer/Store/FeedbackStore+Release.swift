@@ -86,9 +86,14 @@ extension FeedbackStore {
     func onboarding(for project: String) -> AppQuality.Onboarding? {
         memoized(\.onboarding, project) {
             let now = Date()
+            let windowStart = now.addingTimeInterval(-30 * 86_400)
+            // 설치일이 창 앞인 설치 — 허브가 이제야 처음 봤을 뿐 새 설치가 아니다.
+            let earlier = Set(snapshots(for: project).filter { ($0.installDate ?? .distantFuture) < windowStart }.map(\.installID))
             return AppQuality.onboarding(days(for: project, audience: .all),
                                          today: UsageRollups.dayKey(now),
-                                         windowStart: UsageRollups.dayKey(now.addingTimeInterval(-30 * 86_400)))
+                                         windowStart: UsageRollups.dayKey(windowStart),
+                                         installedEarlier: earlier,
+                                         versions: rollups.versionTallies[project] ?? [:])
         }
     }
 

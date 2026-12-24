@@ -1,0 +1,49 @@
+{
+ "name": "TetraTint",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/tetratint-1024.png",
+ "accent": "474B7A",
+ "kicker": "Did you know? · TetraTint",
+ "cover": "Does your\nbrand color\nsurvive dark?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/tetratint-화면/contrast.png",
+  "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/tetratint-화면/variants.png",
+  "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/tetratint-화면/vision.png"
+ ],
+ "features": [
+  {
+   "label": "The gap",
+   "headline": "System colors adapt.\nYours don't",
+   "text": "Dark Mode and Increased Contrast\nleave your brand color behind.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/tetratint-화면/contrast.png",
+   "top": 0
+  },
+  {
+   "label": "One color in",
+   "headline": "Four versions\nout",
+   "text": "Light, dark and a high contrast\nversion of each, side by side.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/tetratint-화면/variants.png",
+   "top": 0.1
+  },
+  {
+   "label": "Everyone's eyes",
+   "headline": "Check it for\ncolor blindness",
+   "text": "See your color the way others do\nand get safe palettes to switch to.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/tetratint-화면/vision.png",
+   "top": 0
+  },
+  {
+   "label": "Into your app",
+   "headline": "Copy it\nstraight to code",
+   "text": "Export a .colorset, Contents.json,\nUIKit or SwiftUI code.",
+   "screen": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/tetratint-화면/export.png",
+   "top": 0
+  }
+ ],
+ "outro": "One color in.\nFour that\nwork.",
+ "points": [
+  "Free to start",
+  "Checks against WCAG contrast",
+  "A Mac app for app makers"
+ ],
+ "search": "Search “TetraTint” on the App Store"
+}

@@ -272,7 +272,16 @@ struct NewsView: View {
                         Text(detail)
                             .font(.body)
                             .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                            .lineLimit(isUnfolded(group) ? nil : 2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    if isUnfolded(group) {
+                        // 인사이트는 글이 본문이다 — 눌러서 다 읽고, 숫자를 보고 싶을 때만 통계로 간다.
+                        Button("통계에서 숫자 보기") {
+                            store.open(project: group.first.project, section: group.first.kind.section)
+                        }
+                        .font(.body)
+                        .buttonStyle(.borderless)
                     }
                 }
             }
@@ -293,8 +302,13 @@ struct NewsView: View {
             }
             .joined(separator: " · ")
         }
-        guard group.first.kind.tone == .bad, !group.first.body.isEmpty else { return nil }
+        // 인사이트는 해석이 본문에 있다 — 제목만 보이고 누르면 통계로 넘어가 버려 무슨 말인지 알 수 없었다.
+        guard group.first.kind.tone == .bad || group.first.kind == .insight, !group.first.body.isEmpty else { return nil }
         return group.first.body
+    }
+
+    private func isUnfolded(_ group: NewsGroup) -> Bool {
+        group.count == 1 && group.first.kind == .insight && expanded.contains(group.first.id)
     }
 
     /// 브리핑에 오르지 않는 일(심사 시작 · 차트에서 빠짐 · 새 나라 설치)은 하루에 한 줄로 접는다.
@@ -344,7 +358,10 @@ struct NewsView: View {
     }
 
     private func open(_ item: NewsItem) {
-        if let url = item.url {
+        if item.kind == .insight, !item.body.isEmpty {
+            // 다른 칸으로 보내지 않고 그 자리에서 본문을 편다.
+            if expanded.contains(item.id) { expanded.remove(item.id) } else { expanded.insert(item.id) }
+        } else if let url = item.url {
             openURL(url)
         } else {
             store.open(project: item.project, section: item.kind.section)

@@ -7,13 +7,13 @@
 //  기능을 무리별로 늘어놓는다. 줄마다 그 앱에 대한 한마디와 뱃지(`SectionMetrics`, 다른
 //  목록과 같은 셈).
 //
-//  맥 · 아이패드는 사이드바가 이 구실을 한다(`FeedbackStore.focusedApp`). 이 화면은 아이폰에서
+//  맥 · 아이패드는 가운데 앱 목록에서 앱을 고르고 사이드바로 기능을 넘긴다. 이 화면은 아이폰에서
 //  현황의 앱 카드를 누르면 밀려 들어온다.
 //
 
 import SwiftUI
 
-/// 할 일 · 소식은 모든 앱을 한 목록에 두는 칸이라 한 앱의 기능 목록에서는 뺀다.
+/// 소식처럼 모든 앱을 한 목록에 두는 칸이라 한 앱의 기능 목록에서는 뺀다.
 enum AppScopedSections {
     static func groups() -> [(group: FeedbackStore.ProjectSection.Group, sections: [FeedbackStore.ProjectSection])] {
         FeedbackStore.ProjectSection.Group.allCases.compactMap { group in

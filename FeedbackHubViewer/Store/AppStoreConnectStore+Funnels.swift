@@ -87,14 +87,14 @@ extension AppStoreConnectStore {
         }
         let calendar = Calendar(identifier: .gregorian)
         let yesterday = calendar.date(byAdding: .day, value: -1, to: Date()).map(AppStoreConnect.day.string(from:))
-        guard force || activeSubscriptions?.day != yesterday, !isLoadingActiveSubscriptions else { return }
+        guard force || activeSubscriptions?.day != yesterday || activeSubscriptions?.hasRevenue == false, !isLoadingActiveSubscriptions else { return }
         isLoadingActiveSubscriptions = true
         defer { isLoadingActiveSubscriptions = false }
 
         for offset in 1...3 {
             guard let date = calendar.date(byAdding: .day, value: -offset, to: Date()) else { continue }
             let key = AppStoreConnect.day.string(from: date)
-            if let held = activeSubscriptions?.day, held >= key { return }   // 이미 더 새 날을 들고 있다
+            if let held = activeSubscriptions, held.hasRevenue, held.day >= key { return }   // 이미 더 새 날을 들고 있다
             do {
                 guard let byApp = try await client.activeSubscriptions(on: date, vendorNumber: vendor) else { continue }
                 let day = ActiveSubscriptionsDay(day: key, byApp: byApp)

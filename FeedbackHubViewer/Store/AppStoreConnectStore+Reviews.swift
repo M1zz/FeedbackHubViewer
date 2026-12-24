@@ -19,7 +19,6 @@ struct ReviewFeed {
     var isLoading = false
     var error: String?
 
-    var unanswered: Int { reviews.filter { $0.response == nil }.count }
     var average: Double? { PriorityScorer.average(reviews) }
 }
 
@@ -163,10 +162,6 @@ extension AppStoreConnectStore {
 
     // MARK: - 읽기
 
-    func unansweredReviews(for bundleID: String) -> Int {
-        reviewFeeds[bundleID]?.unanswered ?? 0
-    }
-
     func loadReviews(bundleID: String, force: Bool = false) async {
         guard let client else { return }
         // 다른 기기가 30분 안에 받은 리뷰면 그것으로 — iCloud 것을 먼저 들인다.
@@ -207,21 +202,26 @@ extension AppStoreConnectStore {
     }
 
     /// 버전 상태만 — 리뷰가 디스크에서 와서 새로 받을 필요가 없을 때.
-    /// 디스크에 둔 버전 상태를 바로 보이고, 어느 기기든 몇 시간 안에 받지 않았으면 조용히 새로 받는다.
-    /// 예전에는 기억에만 두어 화면에 들어갈 때마다 "판매 중" 꼬리표가 늦게 붙었다.
-    func loadVersion(bundleID: String) async {
+    /// 디스크에 둔 버전 상태를 바로 보이고, 어느 기기든 `versionFreshness` 안에 받지 않았으면 조용히 새로 받는다.
+    /// 심사 상태는 하루에도 여러 번 바뀐다. `shouldFetch` 는 한 번 켠 동안 한 번만 받아, 켜 둔 허브가 낮에 심사에 낸
+    /// 앱을 밤까지 '놓침' 으로 보여 줬다(2026-12-23) — 그래서 여기는 받은 시각만 본다. `force` 는 손으로 누른 새로고침.
+    func loadVersion(bundleID: String, force: Bool = false) async {
         guard let client else { return }
         let key = "version:\(bundleID)"
-        guard await shouldFetch(key, force: false,
-                                 has: versions[bundleID] != nil && platformReleases[bundleID] != nil) else { return }
-        guard let app = try? await resolveApp(bundleID),
-              let summary = try? await client.versionSummary(appID: app.id) else {
-            refreshed.remove(key)
-            return
+        if !force {
+            await initialCloudPull?.value
+            if versions[bundleID] != nil, platformReleases[bundleID] != nil,
+               let at = fetchedAt[key], Date().timeIntervalSince(at) < Self.versionFreshness { return }
         }
+        guard let app = try? await resolveApp(bundleID),
+              let summary = try? await client.versionSummary(appID: app.id) else { return }
         if let latest = summary.latest { setVersion(latest, for: bundleID) }
-        if platformReleases[bundleID] != summary.platforms {
-            platformReleases[bundleID] = summary.platforms
+        let watched = fetchedAt[key].map { Date().timeIntervalSince($0) < 2 * 86400 } ?? false
+        let platforms = summary.platforms.map { new in
+            new.following(platformReleases[bundleID]?.first { $0.platform == new.platform }, watched: watched)
+        }
+        if platformReleases[bundleID] != platforms {
+            platformReleases[bundleID] = platforms
             CacheFile.write(platformReleases, to: Self.platformReleasesFile)
         }
         markFetched(key)
@@ -237,12 +237,20 @@ extension AppStoreConnectStore {
         platformReleases = CacheFile.read([String: [StorePlatformRelease]].self, at: Self.platformReleasesFile) ?? [:]
     }
 
-    /// 앱 전부의 스토어 버전 · 플랫폼 — 홈 카드가 "무엇이 어디에 나갔나" 를 적는다. 받은 지 몇 시간 안이면 건너뛴다.
-    func loadVersions(_ bundleIDs: [String]) async {
+    /// 심사 상태를 이만큼은 다시 묻지 않는다.
+    static let versionFreshness: TimeInterval = 30 * 60
+
+    /// 앱 전부의 스토어 버전 · 플랫폼 — 홈 카드와 배포 캘린더가 "무엇이 어디에 나갔나" 를 적는다. 네 앱씩 묻는다.
+    func loadVersions(_ bundleIDs: [String], force: Bool = false) async {
         guard client != nil else { return }
-        for bundleID in bundleIds(bundleIDs) {
-            guard !Task.isCancelled else { return }
-            await loadVersion(bundleID: bundleID)
+        isLoadingVersions = true
+        defer { isLoadingVersions = false }
+        await withTaskGroup(of: Void.self) { group in
+            for (index, bundleID) in bundleIds(bundleIDs).enumerated() {
+                guard !Task.isCancelled else { return }
+                if index >= 4 { await group.next() }
+                group.addTask { await self.loadVersion(bundleID: bundleID, force: force) }
+            }
         }
     }
 

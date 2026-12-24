@@ -18,6 +18,8 @@ struct ContentView: View {
 
     var body: some View {
         layout
+            // 맨 위 한 줄: 네트워크가 끊겼거나 데이터를 받는 중일 때만 선다(`HubStatusBanner`).
+            .safeAreaInset(edge: .top, spacing: 0) { HubStatusBanner() }
             // 개발 빌드는 강조색부터 다르다(`EnvironmentBadge.swift`).
             .environmentTint()
             // 리뷰 · 피드백을 한국어로 옮기는 세션이 도는 자리(`KoreanTranslator`).

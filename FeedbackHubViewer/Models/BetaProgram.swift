@@ -27,6 +27,8 @@ struct BetaGroupInfo: Identifiable, Hashable {
     let created: Date?
     var testers: Int
     var emailTesters: Int
+    /// 최근 30일 공개 링크를 연 횟수(Apple 집계). 못 읽었거나 링크가 없으면 nil.
+    var linkViews: Int? = nil
 
     /// 베타 프로그램이 새로 만든 외부 그룹 "테스터" — 앱 안 모집 카드 · 설정 줄이 이 그룹의 공개 링크를 연다.
     /// 이름으로 가린다: 외부 그룹이 다 프로그램은 아니다(전부터 있던 "초대손님" 같은 그룹은 세지 않는다).
@@ -122,6 +124,9 @@ struct BetaAppStatus: Identifiable {
     var coreGroup: BetaGroupInfo? { groups.first(where: \.isCoreTesters) }
     var testers: Int { externalGroups.reduce(0) { $0 + $1.testers } }
     var hasProgram: Bool { !externalGroups.isEmpty }
+    /// 지금 실제로 테스트하는 사람 — 테스트 버전을 설치한 테스터. 초대만 받았거나 수락만 한 사람은 뺀다.
+    var activeTesters: Int { testerList.filter { $0.state == "INSTALLED" }.count }
+    var linkViews: Int? { publicGroup?.linkViews }
 
     /// 프로그램을 시작한 때 — 가장 먼저 만든 외부 그룹. 다만 프로그램(2026-12-14)보다 앞서 만든
     /// 그룹은 그날부터 센다 — 예전에 만들어 둔 그룹 때문에 "31주기째" · "첫 졸업" 으로 잘못 서던 것.

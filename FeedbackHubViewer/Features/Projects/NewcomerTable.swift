@@ -112,6 +112,7 @@ struct NewcomerTable: View {
                 }
             }
         }
+        .reorderMotion(lines.map(\.id))
         .font(.body.monospacedDigit())
     }
 

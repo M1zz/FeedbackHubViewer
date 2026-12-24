@@ -2,11 +2,11 @@
 //  SplitRootView.swift
 //  FeedbackHubViewer
 //
-//  왼쪽부터 기능 → 그 기능으로 본 앱 목록 → 그 앱의 화면. 할 일은 이미 모든 앱을
-//  앱별로 묶은 화면이라 앱 목록 칸 없이 바로 넓게 연다.
+//  왼쪽부터 기능 → 그 기능으로 본 앱 목록 → 그 앱의 화면. 소식은 이미 모든 앱을
+//  한 목록에 둔 화면이라 앱 목록 칸 없이 바로 넓게 연다.
 //
 //  The selected feedback opens as a panel on the right only while one is
-//  selected **and 피드백 (or 할 일) is the open feature** — on 리뷰 · 통계 and
+//  selected **and 피드백 is the open feature** — on 리뷰 · 통계 and
 //  the rest a feedback detail has nothing to do with what is on screen, so the
 //  feature gets the full width. Nothing sits there empty. The Mac's layout, and
 //  the iPad's at a regular width (where rows push their detail instead).
@@ -65,15 +65,10 @@ struct SplitRootView: View {
         // 사이드바에서 칸이나 앱을 고르면 홈에서 나간다. 같은 칸을 다시 누른 것은 줄의 단추가
         // 직접 끈다(`FeatureListView`).
         .onChange(of: store.projectSection) { store.showsHome = false }
-        // 앱을 고를 때만 — 고름을 푸는 것은 홈으로 가는 길이기도 하다(`goHome`).
-        .onChange(of: store.focusedApp) { _, app in if app != nil { store.showsHome = false } }
         // The app screen sits beside the app list here rather than on top of
         // it, so cross-screen links re-scope the column instead of pushing
         // (see `FeedbackStore.open(project:section:)`).
         .task { store.usesStackNavigation = false }
-        .task(id: store.focusedApp) {
-            if let app = store.focusedApp { store.selectedProject = app }
-        }
         #if os(macOS)
         .toolbar { macToolbarContent }
         #endif
@@ -103,8 +98,7 @@ struct SplitRootView: View {
     /// 둘 다 가게(`store`)에 적힌다.
     private var contentColumn: some View {
         HStack(spacing: 0) {
-            // 앱 하나로 보는 중이면 앱 목록 칸은 걷는다 — 앱은 사이드바 맨 위에서 이미 골랐다.
-            if store.projectSection.usesAppList && store.focusedApp == nil {
+            if store.projectSection.usesAppList {
                 AppListView(section: store.projectSection)
                     .frame(width: Self.appListWidth)
                 Divider()
@@ -233,7 +227,7 @@ struct SplitRootView: View {
 
     /// 앱을 고르는 칸에서 "전체 앱"을 골랐나.
     private var isAllApps: Bool {
-        store.projectSection.usesAppList && store.focusedApp == nil && store.selectedProject == nil
+        store.projectSection.usesAppList && store.selectedProject == nil
     }
 
     /// 가운데에 전체 대시보드를 세울까.

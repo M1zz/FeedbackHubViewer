@@ -436,7 +436,7 @@ struct StabilizationOverview: View {
             store.open(project: key, section: .release)
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                AppIcon(url: keywords.storeApp(for: key)?.iconURL, size: 26)
+                AppIcon(url: keywords.appIconURL(for: key), size: 26)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(store.displayName(for: key))
                         .font(.body.weight(.semibold))

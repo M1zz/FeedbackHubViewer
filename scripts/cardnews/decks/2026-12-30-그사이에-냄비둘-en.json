@@ -1,0 +1,49 @@
+{
+ "name": "Geusaie",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/그사이에-1024.png",
+ "accent": "D9432A",
+ "kicker": "Did you know? · Geusaie",
+ "cover": "Sauce ready?\nWhere's the\npasta?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/그사이에/docs/screenshots/marketing/en/02-start.png",
+  "/Users/hyunholee/Documents/workspace/Auto/그사이에/docs/screenshots/marketing/en/04-deadline.png",
+  "/Users/hyunholee/Documents/workspace/Auto/그사이에/docs/screenshots/marketing/en/03-prep.png"
+ ],
+ "features": [
+  {
+   "label": "Why it's hard",
+   "headline": "Two pots,\ntwo clocks",
+   "text": "The pasta won't wait for you.\nSlicing garlic can happen any time.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/그사이에/docs/screenshots/marketing/en/03-prep.png",
+   "top": 0.54
+  },
+  {
+   "label": "One thing",
+   "headline": "Only what your\nhands do now",
+   "text": "The top of the screen shows one task\nin large type, with how to do it.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/그사이에/docs/screenshots/marketing/en/03-prep.png",
+   "top": 0.115
+  },
+  {
+   "label": "Can it wait?",
+   "headline": "Red means\nright now",
+   "text": "A color tells you if the task can wait\nor needs you this second.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/그사이에/docs/screenshots/marketing/en/04-deadline.png",
+   "top": 0.115
+  },
+  {
+   "label": "Running late",
+   "headline": "The plan moves\nwith you",
+   "text": "Turn the heat on late\nand the later steps shift along.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/그사이에/docs/screenshots/marketing/en/02-start.png",
+   "top": 0.49
+  }
+ ],
+ "outro": "The sauce is\ndone when the\npasta is.",
+ "points": [
+  "Free to start",
+  "Say \"next\" with messy hands",
+  "Alerts you when a pot is done"
+ ],
+ "search": "Search “Geusaie” on the App Store"
+}

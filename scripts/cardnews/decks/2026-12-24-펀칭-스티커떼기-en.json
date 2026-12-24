@@ -1,0 +1,49 @@
+{
+ "name": "Punching",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/펀칭-1024.png",
+ "accent": "E0592A",
+ "kicker": "Did you know? · Punching",
+ "cover": "What if your\ndog were\na sticker?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/펀칭/docs/screenshots/raw/en/02-album.png",
+  "/Users/hyunholee/Documents/workspace/Auto/펀칭/docs/screenshots/raw/en/01-pick.png",
+  "/Users/hyunholee/Documents/workspace/Auto/펀칭/docs/screenshots/raw/en/06-chat.png"
+ ],
+ "features": [
+  {
+   "label": "Press and hold",
+   "headline": "Tear it off\nthe world",
+   "text": "Line it up in the window, press and hold.\nIt comes off as a moving sticker.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/펀칭/docs/screenshots/raw/en/01-pick.png",
+   "top": 0.1
+  },
+  {
+   "label": "Cut out",
+   "headline": "Only the part\nyou want",
+   "text": "A pet, a person, your lunch.\nThe background is cut away.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/펀칭/docs/screenshots/raw/en/02-album.png",
+   "top": 0.13
+  },
+  {
+   "label": "Send it",
+   "headline": "Drop it in\nthe chat",
+   "text": "Your stickers show up in Messages,\nand moving ones are sent moving.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/펀칭/docs/screenshots/raw/en/06-chat.png",
+   "top": 0.14
+  },
+  {
+   "label": "Keep it",
+   "headline": "One book\nper theme",
+   "text": "Collect them into sticker books\nand see where you got each one.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/펀칭/docs/screenshots/raw/en/07-tags.png",
+   "top": 0.1
+  }
+ ],
+ "outro": "Punch a hole\nin your day.",
+ "points": [
+  "Free to start",
+  "Moving stickers, not just photos",
+  "Saved only on your device"
+ ],
+ "search": "Search “Punching” on the App Store"
+}

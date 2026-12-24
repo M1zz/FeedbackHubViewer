@@ -15,7 +15,7 @@ import Charts
 struct HomeSummaryDetail: View {
 
     enum Kind: String, Identifiable {
-        case apps, activity, downloads, good, release, critical
+        case apps, activity, downloads, fans, good, release, critical
         var id: String { rawValue }
 
         var title: String {
@@ -23,6 +23,7 @@ struct HomeSummaryDetail: View {
             case .apps: return "오른 앱 · 내린 앱"
             case .activity: return "앱마다 사용"
             case .downloads: return "앱마다 다운로드"
+            case .fans: return "앱마다 팬"
             case .good: return "좋은 소식"
             case .release: return "2주 배포"
             case .critical: return "급한 앱"
@@ -34,6 +35,7 @@ struct HomeSummaryDetail: View {
             case .apps: return "지난 \(AppGridHome.activitySpan)일을 그 앞 \(AppGridHome.activitySpan)일과 견줬습니다. 사용 숫자가 있으면 사용으로, 없으면 다운로드로 봅니다."
             case .activity: return "\(AppGridHome.activitySpan)일 동안 한 번이라도 쓴 기기 수입니다. 사용 통계를 안 보내는 앱은 스토어의 하루 사용 기기입니다."
             case .downloads: return "판매 리포트의 첫 다운로드입니다. 스토어와 안 이어진 앱은 허브가 본 신규 설치입니다."
+            case .fans: return "지난 28일 중 8일 넘게 연 기기 수입니다. 증감은 일주일 전에 같은 방법으로 센 수와 견준 것입니다."
             case .good: return "지난 3일 안에 일어난 사용 늘어남 · 구매 · 새 유입처입니다."
             case .release: return "마지막으로 스토어에 나간 날부터 센 날수입니다. 목표는 \(ReleaseCadence.goalDays)일에 한 번입니다."
             case .critical: return "크래시 · 릴리즈 빨강 · 사용 급감이 있는 앱입니다."
@@ -105,9 +107,9 @@ struct HomeSummaryDetail: View {
     @ViewBuilder
     private var chart: some View {
         switch kind {
-        case .activity, .downloads:
+        case .activity, .downloads, .fans:
             if let total, !total.points.isEmpty {
-                let tint: Color = kind == .activity ? AppGridHome.activityTint : AppGridHome.downloadTint
+                let tint = metricTint
                 Chart(total.points, id: \.date) { point in
                     AreaMark(x: .value("날", point.date, unit: .day), y: .value("수", point.count))
                         .foregroundStyle(tint.opacity(0.18))
@@ -122,8 +124,7 @@ struct HomeSummaryDetail: View {
                 .frame(height: 180)
             }
             // 앱마다 몫 — 위 다섯.
-            barChart(metricBars(kind == .activity ? \.shownActivity : \.shownDownloads, tint: kind == .activity
-                                ? AppGridHome.activityTint : AppGridHome.downloadTint))
+            barChart(metricBars(metricKey, tint: metricTint))
         case .apps:
             barChart(moverBars)
         case .good:
@@ -149,6 +150,23 @@ struct HomeSummaryDetail: View {
             }
             .chartYAxis { AxisMarks { _ in AxisValueLabel().font(.body) } }
             .frame(height: CGFloat(max(bars.count, 2)) * 34)
+        }
+    }
+
+    /// 활성 · 다운로드 · 팬 중 지금 보는 숫자와 그 색.
+    private var metricKey: KeyPath<AppGridHome.Row, AppGridHome.Metric?> {
+        switch kind {
+        case .fans: \.fans
+        case .downloads: \.shownDownloads
+        default: \.shownActivity
+        }
+    }
+
+    private var metricTint: Color {
+        switch kind {
+        case .fans: AppGridHome.fansTint
+        case .downloads: AppGridHome.downloadTint
+        default: AppGridHome.activityTint
         }
     }
 
@@ -193,9 +211,8 @@ struct HomeSummaryDetail: View {
     /// 요약 — 첫 줄이 결론, 그다음이 근거.
     private var insights: [String] {
         switch kind {
-        case .activity, .downloads:
-            let key: KeyPath<AppGridHome.Row, AppGridHome.Metric?> = kind == .activity ? \.shownActivity : \.shownDownloads
-            let items = rows.compactMap { row in row[keyPath: key].map { (row.name, $0) } }
+        case .activity, .downloads, .fans:
+            let items = rows.compactMap { row in row[keyPath: metricKey].map { (row.name, $0) } }
             var lines: [String] = []
             if let total {
                 let pct = total.previous > 0 ? Double(total.delta) / Double(total.previous) * 100 : nil
@@ -272,6 +289,8 @@ struct HomeSummaryDetail: View {
             metricSection(rows.compactMap { row in row.shownActivity.map { (row, $0) } }, section: .stats)
         case .downloads:
             metricSection(rows.compactMap { row in row.downloads.map { (row, $0) } }, section: .stats)
+        case .fans:
+            metricSection(rows.compactMap { row in row.fans.map { (row, $0) } }, section: .fans)
         case .good:
             signalSection(rows.filter { !$0.good.isEmpty }, signals: \.good, tint: .green,
                           empty: "이번 주는 아직 좋은 소식이 없습니다.")

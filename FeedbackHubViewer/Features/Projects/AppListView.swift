@@ -34,6 +34,9 @@ struct AppListView: View {
     let section: FeedbackStore.ProjectSection
     /// 아이폰은 고르면 민다. 맥 · 아이패드는 `store.selectedProject` 만 바꾼다.
     var pushes = false
+    #if os(iOS)
+    private let phoneSort = PhoneAppSort()
+    #endif
 
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases, design: design, charts: charts, news: news)
@@ -47,9 +50,9 @@ struct AppListView: View {
             return a == b ? $0.offset < $1.offset : (a ?? 0) > (b ?? 0)
         }.map(\.element)
         let flagged = Set(base.map(\.key).filter {
-            (metrics.badge(section, project: $0) ?? visitBadge($0)) != nil || ($0 == held && $0 == store.selectedProject)
+            (rowBadge($0, metrics: metrics) ?? visitBadge($0)) != nil || ($0 == held && $0 == store.selectedProject)
         })
-        let entries = base.filter { flagged.contains($0.key) } + base.filter { !flagged.contains($0.key) }
+        let entries = arranged(metrics: metrics, base.filter { flagged.contains($0.key) } + base.filter { !flagged.contains($0.key) })
 
         List {
             Section {
@@ -95,6 +98,14 @@ struct AppListView: View {
         }
     }
 
+    /// 밀려 들어온 목록(아이폰)은 고른 차례로. 맥 · 아이패드의 옆 칸은 늘 볼 것부터.
+    private func arranged(metrics: SectionMetrics, _ entries: [(key: String, count: Int)]) -> [(key: String, count: Int)] {
+        #if os(iOS)
+        if pushes { return phoneSort.apply(entries, store: store, needs: { rowBadge($0, metrics: metrics)?.count ?? 0 }) }
+        #endif
+        return entries
+    }
+
     // MARK: - Rows
 
     @ViewBuilder
@@ -114,13 +125,16 @@ struct AppListView: View {
             // 뱃지("차트 1")까지 달면 같은 일이 세 자리에 다른 수로 서서 무엇을 세는지 알 수 없었다.
             // 본 바뀜은 화면 맨 위 "지난번 본 뒤 바뀐 것" 이, 옆 탭은 탭 이름 옆 뱃지가 말한다.
             // (본 바뀜이 있는 앱은 목록 위쪽에 남는다 — 차례는 그대로.)
-            badge: metrics.badge(section, project: project),
+            badge: rowBadge(project, metrics: metrics),
             release: section == .release ? project.flatMap(store.releaseLevel(for:)) : nil,
             stats: section == .stats ? StatsGlance(traffic: traffic, cycle: project.flatMap(store.usageCycle(for:))) : nil,
+            fan: section == .fans ? project.map { store.fanReport(for: $0).verdict } : nil,
             isSelected: isSelected)
 
         if pushes {
-            NavigationLink(value: FeedbackStore.ProjectRoute(project: project, section: section)) { content }
+            // 뱃지가 딸린 탭(진단 · 키워드 …)의 것이면 그 탭으로 연다.
+            let target = project.flatMap { metrics.badgeTrail(section, scope: $0).first?.section } ?? section
+            NavigationLink(value: FeedbackStore.ProjectRoute(project: project, section: target)) { content }
         } else {
             Button {
                 let hasBadge = project.flatMap { metrics.badge(section, project: $0) ?? visitBadge($0) } != nil
@@ -131,6 +145,11 @@ struct AppListView: View {
                 .buttonStyle(.plain)
                 .listRowBackground(Rectangle().fill(isSelected ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(.clear)))
         }
+    }
+
+    /// 줄의 뱃지. 아이폰 목록에는 딸린 탭으로 가는 다른 길이 없어 그 탭들의 것까지 더한다.
+    private func rowBadge(_ project: String?, metrics: SectionMetrics) -> SectionMetrics.Badge? {
+        (pushes ? metrics.hostBadge(section, project: project) : nil) ?? metrics.badge(section, project: project)
     }
 
     /// 이 칸을 열자마자 본 것으로 넘어간 바뀜 — 사이드바 뱃지는 사라져도 여기 줄에는 남는다.
@@ -234,6 +253,7 @@ private struct PushedTitle: ViewModifier {
                 .navigationTitle(title)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { PhoneAppSortMenu() } }
                 #endif
         } else {
             content
@@ -281,6 +301,8 @@ private struct AppRow: View {
     var elsewhere: String? = nil
     let release: ReleaseHealth.Level?
     let stats: StatsGlance?
+    /// 팬 칸에서 이 앱의 판정 — 줄 오른쪽에 색 동그라미로.
+    var fan: FanReport.Verdict? = nil
     let isSelected: Bool
 
     var body: some View {
@@ -320,6 +342,9 @@ private struct AppRow: View {
             if let badge, badge.action == nil {
                 CountBadge(count: badge.count, systemImage: badge.systemImage,
                            tint: badge.tint, name: badge.name)
+            }
+            if let fan {
+                VerdictBadge(verdict: fan, size: 26)
             }
             if let stats, stats.traffic.hasUsageData {
                 VStack(alignment: .trailing, spacing: 3) {

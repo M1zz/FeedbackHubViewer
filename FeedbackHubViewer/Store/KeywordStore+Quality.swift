@@ -48,7 +48,14 @@ extension KeywordStore {
     nonisolated static let buyerOddsFile = "buyer-odds"
     nonisolated static let promoCalendarFile = "promo-calendar"
     nonisolated static let competitorReportFile = "competitor-report"
+    nonisolated static let teamReportsFile = "team-reports"
+    nonisolated static let makerNotesFile = "maker-notes"
+    nonisolated static let coldMailFile = "cold-mail"
+    nonisolated static let snsLogFile = "sns-log"
+    nonisolated static let reportOutcomesFile = "report-outcomes"
     nonisolated static let appPlatformsFile = "app-platforms"
+    nonisolated static let appIconsFile = "app-icons"
+    nonisolated static let leeoKitStatusFile = "leeokit-status"
 
     /// 별점은 하루에 크게 움직이지 않는다.
     private static let ratingsFreshness: TimeInterval = 24 * 3600
@@ -81,8 +88,22 @@ extension KeywordStore {
         if promoCalendar != promos { promoCalendar = promos }
         let rivals = CompetitorReport.load(CacheFile.url(Self.competitorReportFile).flatMap { try? Data(contentsOf: $0) })
         if competitorReport != rivals { competitorReport = rivals }
+        let reports = TeamReports.load(CacheFile.url(Self.teamReportsFile).flatMap { try? Data(contentsOf: $0) })
+        if teamReports != reports { teamReports = reports }
+        let notes = MakerNotes.load(CacheFile.url(Self.makerNotesFile).flatMap { try? Data(contentsOf: $0) })
+        if makerNotes != notes { makerNotes = notes }
+        let mail = ColdMail.load(CacheFile.url(Self.coldMailFile).flatMap { try? Data(contentsOf: $0) })
+        if coldMail != mail { coldMail = mail }
+        let talks = SNSLog.load(CacheFile.url(Self.snsLogFile).flatMap { try? Data(contentsOf: $0) })
+        if snsLog != talks { snsLog = talks }
+        let outcomes = ReportOutcomes.load(CacheFile.url(Self.reportOutcomesFile).flatMap { try? Data(contentsOf: $0) })
+        if reportOutcomes != outcomes { reportOutcomes = outcomes }
         let platforms = AppPlatforms.load(CacheFile.url(Self.appPlatformsFile).flatMap { try? Data(contentsOf: $0) })
         if appPlatforms != platforms { appPlatforms = platforms }
+        let icons = AppIcons.load(CacheFile.url(Self.appIconsFile).flatMap { try? Data(contentsOf: $0) })
+        if localIcons != icons { localIcons = icons }
+        let kit = LeeoKitStatus.load(CacheFile.url(Self.leeoKitStatusFile).flatMap { try? Data(contentsOf: $0) })
+        if leeoKitStatus != kit { leeoKitStatus = kit }
     }
 
     /// 나라마다 한 번씩 묻는다. 어느 기기든 하루 안에 받았으면 묻지 않는다. 못 받은 나라는 지난 값을 둔다.
@@ -113,5 +134,13 @@ extension CacheFile {
         guard let url = url(name), (try? Data(contentsOf: url)) != data,
               (try? data.write(to: url, options: .atomic)) != nil else { return }
         NotificationCenter.default.post(name: didWrite, object: name)
+    }
+}
+
+extension KeywordStore {
+    /// 앱 아이콘. 레포의 지금 아이콘이 먼저다 — 스토어 아이콘은 그 버전이 나가야 바뀌어서,
+    /// 아이콘을 새로 그린 앱이 배포 전까지 옛 로고로 보였다. 레포에서 못 꺼낸 앱만 스토어 아이콘.
+    func appIconURL(for project: String) -> URL? {
+        localIcons[project.lowercased()] ?? storeApp(for: project)?.iconURL
     }
 }

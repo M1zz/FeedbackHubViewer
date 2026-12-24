@@ -1,0 +1,77 @@
+{
+ "name": "Japan Transit",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/일본길찾기-1024.png",
+ "accent": "2F5FBF",
+ "accent2": "E5484D",
+ "kicker": "Did you know? · Japan Transit",
+ "cover": "Is this\nthe right\ntrain?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/일본길찾기/docs/screenshots/raw/en-US/express.png",
+ "coverTop": 0.1,
+ "coverCallout": {
+  "symbol": "tram.fill",
+  "text": "Check before you board",
+  "x": 0.66,
+  "y": 0.1
+ },
+ "features": [
+  {
+   "label": "The problem",
+   "headline": "The board doesn't\nshow your stop",
+   "text": "Boards in Japan show the train type\nand where it ends. Not your stop.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일본길찾기/docs/screenshots/raw/en-US/route.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "questionmark",
+    "text": "Where does it stop?",
+    "x": 0.72,
+    "y": 0.09
+   }
+  },
+  {
+   "label": "The sign",
+   "headline": "Match it with\nthe real sign",
+   "text": "Your direction is written in Japanese,\nexactly as it looks on the platform.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일본길찾기/docs/screenshots/raw/en-US/express.png",
+   "top": 0.38,
+   "callout": {
+    "symbol": "arrow.right",
+    "text": "Same as the sign",
+    "x": 0.68,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "Camera check",
+   "headline": "Point your camera\nat the train",
+   "text": "Green means it's right for your route.\nRed means it isn't.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일본길찾기/docs/screenshots/raw/en-US/route.png",
+   "top": 0.46,
+   "callout": {
+    "symbol": "camera.fill",
+    "text": "Green or red",
+    "x": 0.7,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "Where to",
+   "headline": "Search the place,\nnot the station",
+   "text": "Look up a sight and see which station\nto get off at and how far the walk is.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/일본길찾기/docs/screenshots/raw/en-US/place.png",
+   "top": 0.06,
+   "callout": {
+    "symbol": "figure.walk",
+    "text": "7 min walk",
+    "x": 0.72,
+    "y": 0.16
+   }
+  }
+ ],
+ "outro": "Stop guessing\non the platform.",
+ "points": [
+  "Free to start",
+  "Works offline",
+  "Tokyo, Osaka, Kyoto and six more cities"
+ ],
+ "search": "Search “Japan Transit” on the App Store"
+}

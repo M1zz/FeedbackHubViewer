@@ -3,7 +3,7 @@
 //  FeedbackHubViewer
 //
 //  운영 — 앱을 새로 내지 않고 사용자에게 닿는 것들을 한 화면에서(`OperationsCenter`).
-//  공지는 여기서 쓰고 내리고, 킬스위치는 켜고 끄고, 할인 일정은 읽기만 한다.
+//  공지는 여기서 쓰고 내리고, 킬스위치는 켜고 끄고, 할인 일정 · 해지 메시지는 읽기만 한다.
 //  운영 도구가 늘면 위의 고르개에 한 칸씩 더한다.
 //
 
@@ -14,6 +14,7 @@ struct OperationsView: View {
         case notices = "공지"
         case flags = "킬스위치"
         case sale = "할인 일정"
+        case retention = "해지 메시지"
         var id: String { rawValue }
     }
 
@@ -38,7 +39,7 @@ struct OperationsView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(maxWidth: 360)
+                .frame(maxWidth: 480)
 
                 if let error = actionError ?? center.lastError {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -51,6 +52,7 @@ struct OperationsView: View {
                 case .notices: noticesTool
                 case .flags: flagsTool
                 case .sale: saleTool
+                case .retention: RetentionBoardTool()
                 }
             }
             .padding(Platform.cardPadding)

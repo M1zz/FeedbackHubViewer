@@ -61,6 +61,22 @@ enum FeedbackStatus: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// 한마디 · 설문은 고치거나 말 것이 아니라 읽고 모으는 것이라 "확인함" 하나뿐이다.
+/// 저장하는 값은 같은 `applied` 이고, 이름과 고를 수 있는 것만 종류를 따른다.
+extension FeedbackStatus {
+    static func choices(for kind: Feedback.Kind) -> [FeedbackStatus] {
+        kind == .feedback ? allCases : [.pending, .applied]
+    }
+
+    func label(for kind: Feedback.Kind) -> String {
+        self == .applied && kind != .feedback ? "확인함" : label
+    }
+
+    func actionLabel(for kind: Feedback.Kind) -> String {
+        self == .applied && kind != .feedback ? "확인함으로 표시" : actionLabel
+    }
+}
+
 /// One record's triage decision as stored on disk.
 struct FeedbackTriageEntry: Codable, Hashable {
     var status: FeedbackStatus

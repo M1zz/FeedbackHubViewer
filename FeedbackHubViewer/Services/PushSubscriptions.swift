@@ -40,10 +40,18 @@ enum PushSubscriptions {
                                                        subscriptionID: id,
                                                        options: [.firesOnRecordCreation])
                 let info = CKSubscription.NotificationInfo()
-                info.title = kind == .feedback ? "새 피드백" : "새 진단"
-                info.alertBody = kind == .feedback
-                    ? "허브에 새 피드백이 도착했습니다"
-                    : "크래시·멈춤 리포트가 올라왔습니다"
+                // 어느 앱 일인지가 먼저 보이게 — 레코드의 앱 이름(피드백) · 번들 ID(진단)를 제목에 싣는다.
+                // 키는 Localizable.strings 에 있다. 앱 이름이 없는 옛 레코드는 제목이 " · 새 피드백" 이 된다.
+                if kind == .feedback {
+                    info.titleLocalizationKey = "%1$@ · 새 피드백"
+                    info.titleLocalizationArgs = ["appName"]
+                    info.alertLocalizationKey = "%1$@"
+                    info.alertLocalizationArgs = ["message"]
+                } else {
+                    info.titleLocalizationKey = "%1$@ · 새 진단"
+                    info.titleLocalizationArgs = ["appId"]
+                    info.alertBody = "크래시·멈춤 리포트가 올라왔습니다"
+                }
                 info.soundName = "default"
                 // 앱이 돌고 있으면 깨워서 목록을 바로 새로 읽게 한다.
                 info.shouldSendContentAvailable = true

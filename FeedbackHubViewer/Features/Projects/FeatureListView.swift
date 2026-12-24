@@ -29,11 +29,19 @@ struct FeatureListView: View {
     @ObservedObject private var betaReports = BetaProgramStore.shared
     /// 마케팅 칸의 "올렸나요?" 뱃지.
     @ObservedObject private var marketing = MarketingStore.shared
+    /// 보고서를 열어 보면 결정할 것 뱃지가 내려가게 — 값이 바뀌면 사이드바를 다시 그린다.
+    @AppStorage(SectionMetrics.seenReportKey) private var seenDaily = ""
+    /// 집중 중인 앱 — 있으면 사이드바의 할 일 · 뱃지 · 한마디가 그 앱 것만 선다(`FocusMode`).
+    @AppStorage(FocusMode.key) private var focus = ""
 
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases, design: design, charts: charts, news: news)
+        let _ = seenDaily
+        let scope: String? = focus.isEmpty ? nil : focus
 
         List {
+            FocusSection(metrics: metrics)
+
             if CloudKitEnvironment.current == .development {
                 Section {
                     DevelopmentBanner()
@@ -58,8 +66,7 @@ struct FeatureListView: View {
                     Button {
                         store.goHome()
                     } label: {
-                        HomeRow(appCount: store.projectCounts.filter { $0.key != Feedback.unclassifiedProject }.count,
-                                isSelected: store.showsHome)
+                        HomeRow(todo: metrics.todoTotal(project: scope), isSelected: store.showsHome)
                     }
                     .buttonStyle(.plain)
                     .listRowBackground(Rectangle().fill(store.showsHome ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(.clear)))
@@ -68,7 +75,7 @@ struct FeatureListView: View {
 
             // 읽어서 사라지는 뱃지를 한 번에(`BadgeReset`). 할 일 · 올렸나요는 남는다.
             let readable = BadgeReset.readableCount(metrics)
-            if readable > 0 {
+            if readable > 0, scope == nil {
                 Section {
                     Button {
                         BadgeReset.markAllRead(metrics: metrics)
@@ -77,19 +84,12 @@ struct FeatureListView: View {
                             .font(.body)
                     }
                     .buttonStyle(.borderless)
-                    .help("안 읽은 피드백 · 새 리뷰 · 새 진단 · 새 소식 · 릴리즈 빨강 · 본 뒤 바뀐 것을 모두 읽음으로. 할 일 · 올렸나요는 남습니다")
+                    .help("안 읽은 한마디 · 설문 · 새 리뷰 · 새 진단 · 새 소식 · 릴리즈 빨강 · 본 뒤 바뀐 것을 모두 읽음으로. 할 일 · 답할 피드백 · 올렸나요는 남습니다")
                 }
             }
 
-            Section {
-                AppFocusPicker()
-            }
-
-            if let app = store.focusedApp, !store.usesStackNavigation {
-                focusedSections(app, metrics: metrics)
-            } else {
-                allSections(metrics)
-            }
+            // 앱은 가운데 앱 목록 한 곳에서만 고른다 — 고른 앱은 기능을 넘겨도 그대로 남는다.
+            allSections(metrics, scope: scope)
         }
         .hubSidebarListStyle()
         .modifier(SectionChangesBaseline(metrics: metrics))
@@ -102,54 +102,39 @@ struct FeatureListView: View {
         #endif
     }
 
-    /// 앱 하나로 보는 중 — 그 앱의 기능을 무리별로, 숫자와 뱃지도 그 앱의 것으로.
-    @ViewBuilder
-    private func focusedSections(_ app: String, metrics: SectionMetrics) -> some View {
-        ForEach(AppScopedSections.groups(), id: \.group) { entry in
-            Section(entry.group.rawValue) {
-                ForEach(entry.sections) { section in
-                    let isSelected = !store.showsHome && store.projectSection.host == section
-                    Button {
-                        store.showsHome = false
-                        store.selectedProject = app
-                        store.projectSection = section
-                    } label: {
-                        FeatureRow(section: section,
-                                   detail: metrics.label(section, project: app),
-                                   badge: metrics.hostBadge(section, project: app),
-                                   isSelected: isSelected)
-                    }
-                    .buttonStyle(.plain)
-                    .listRowBackground(Rectangle().fill(isSelected ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(.clear)))
-                }
-            }
-        }
-    }
-
     /// 무리별로 목록에 선 칸만(`Group.hosts`). 칸마다 볼 것은 줄의 뱃지로 선다.
     @ViewBuilder
-    private func allSections(_ metrics: SectionMetrics) -> some View {
+    private func allSections(_ metrics: SectionMetrics, scope: String?) -> some View {
         ForEach(FeedbackStore.ProjectSection.Group.allCases) { group in
             Section {
                 ForEach(group.hosts) { section in
-                    row(section, metrics: metrics)
+                    row(section, metrics: metrics, scope: scope)
                 }
             } header: {
-                // 할 일은 맨 위 한 줄이라 무리 이름이 없어도 읽힌다.
-                if group != .today { Text(group.rawValue) }
+                // 부서마다 할 일 합 — 어느 부서부터 볼지가 머리글에서 보이게.
+                let todo = metrics.todoCount(group, project: scope)
+                HStack {
+                    Text(group.rawValue)
+                    Spacer()
+                    if todo > 0 {
+                        Text("할 일 \(AppFormat.count(todo))")
+                            .monospacedDigit()
+                            .foregroundStyle(.red)
+                    }
+                }
             }
         }
     }
 
-    private func row(_ section: FeedbackStore.ProjectSection, metrics: SectionMetrics) -> some View {
+    private func row(_ section: FeedbackStore.ProjectSection, metrics: SectionMetrics, scope: String?) -> some View {
         let isSelected = !store.showsHome && store.projectSection.host == section
         return Button {
             store.showsHome = false
             store.projectSection = section
         } label: {
             FeatureRow(section: section,
-                       detail: metrics.label(section, project: nil),
-                       badge: metrics.hostBadge(section, project: nil),
+                       detail: metrics.sidebarNote(section, project: scope),
+                       badge: metrics.hostBadge(section, project: scope),
                        isSelected: isSelected)
         }
         .buttonStyle(.plain)
@@ -166,65 +151,11 @@ struct FeatureListView: View {
     }
 }
 
-/// 사이드바 맨 위 — "모든 앱" 이면 기능 → 앱 차례, 앱을 고르면 그 앱 하나로 기능을 넘겨 본다.
-struct AppFocusPicker: View {
-    @EnvironmentObject private var store: FeedbackStore
-    @EnvironmentObject private var keywords: KeywordStore
-    @ObservedObject private var icons = StoreIcons.shared
-
-    var body: some View {
-        Menu {
-            Button {
-                store.focusedApp = nil
-            } label: {
-                Label("모든 앱 (기능부터 고르기)", systemImage: "square.grid.2x2")
-            }
-            Divider()
-            ForEach(store.projectCounts.map(\.key).filter { $0 != Feedback.unclassifiedProject }, id: \.self) { key in
-                Button(store.displayName(for: key)) { store.focusedApp = key }
-            }
-        } label: {
-            HStack(spacing: 10) {
-                if let app = store.focusedApp {
-                    AppIcon(url: icons.url(for: app, keywords: keywords), size: 28)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(store.displayName(for: app))
-                            .font(.headline)
-                            .lineLimit(1)
-                        Text("이 앱 하나로 보는 중")
-                            .font(.hubCaption)
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    Image(systemName: "square.grid.2x2")
-                        .font(.title3)
-                        .foregroundStyle(.purple)
-                        .frame(width: 28)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("모든 앱")
-                            .font(.headline)
-                        Text("앱 하나로 보려면 고르세요")
-                            .font(.hubCaption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.up.chevron.down")
-                    .foregroundStyle(.secondary)
-            }
-            .contentShape(Rectangle())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .accessibilityLabel(store.focusedApp.map { "\(store.displayName(for: $0)) 하나로 보는 중, 앱 바꾸기" } ?? "앱 하나로 보기")
-    }
-}
-
 /// 기능 한 줄: 아이콘 · 이름 · 전체 앱 기준 한마디 · 손볼 것 뱃지.
 /// 사이드바 맨 위 "모든 앱 한눈에" — `FeatureRow` 와 같은 자리 · 같은 크기.
 private struct HomeRow: View {
-    let appCount: Int
+    /// 모든 칸의 할 일 합 — 사이드바 뱃지들의 합.
+    let todo: Int
     let isSelected: Bool
 
     var body: some View {
@@ -237,9 +168,9 @@ private struct HomeRow: View {
                 Text("모든 앱 한눈에")
                     .font(.body)
                     .fontWeight(isSelected ? .semibold : .regular)
-                Text("앱 \(AppFormat.count(appCount))개")
-                    .font(.hubCaption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                Text(todo > 0 ? "할 일 \(AppFormat.count(todo))" : "할 일 없음")
+                    .font(todo > 0 ? .callout.monospacedDigit().weight(.bold) : .hubCaption)
+                    .foregroundStyle(todo > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
             }
             Spacer(minLength: 4)
         }
@@ -252,7 +183,8 @@ private struct HomeRow: View {
 
 struct FeatureRow: View {
     let section: FeedbackStore.ProjectSection
-    let detail: String
+    /// 이름 아래 한마디. nil 이면 이름만 — 사이드바는 할 일이 있을 때만 적는다.
+    let detail: String?
     let badge: SectionMetrics.Badge?
     let isSelected: Bool
 
@@ -266,10 +198,13 @@ struct FeatureRow: View {
                 Text(section.listTitle)
                     .font(.body)
                     .fontWeight(isSelected ? .semibold : .regular)
-                Text(detail)
-                    .font(.hubCaption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                // 나에게 할 일을 말하는 줄이라 이름만큼 크고 굵게, 강조색으로 — 작게 흐리면 지나친다.
+                if let detail {
+                    Text(detail)
+                        .font(.callout.monospacedDigit().weight(.bold))
+                        .foregroundStyle(.tint)
+                        .lineLimit(2)
+                }
             }
             Spacer(minLength: 4)
             if let badge {

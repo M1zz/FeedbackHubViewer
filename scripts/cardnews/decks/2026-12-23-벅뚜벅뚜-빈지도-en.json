@@ -1,0 +1,49 @@
+{
+ "name": "Buktu Buktu",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/벅뚜벅뚜-1024.png",
+ "accent": "A6261E",
+ "kicker": "Did you know? · Buktu Buktu",
+ "cover": "How much of\nyour city have\nyou walked?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/벅뚜벅뚜/docs/screenshots/raw/en/02-compass.png",
+  "/Users/hyunholee/Documents/workspace/Auto/벅뚜벅뚜/docs/screenshots/raw/en/01-map.png",
+  "/Users/hyunholee/Documents/workspace/Auto/벅뚜벅뚜/docs/screenshots/raw/en/04-calendar.png"
+ ],
+ "features": [
+  {
+   "label": "Blank paper",
+   "headline": "Only your steps\nget drawn",
+   "text": "The map starts empty. Cars and subways\ndon't count, only your own two feet.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/벅뚜벅뚜/docs/screenshots/raw/en/01-map.png",
+   "top": 0.28
+  },
+  {
+   "label": "New streets",
+   "headline": "Same road,\nsame map",
+   "text": "Walking it a hundred times won't widen\nthe map. You have to take a new path.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/벅뚜벅뚜/docs/screenshots/raw/en/05-diary.png",
+   "top": 0.2
+  },
+  {
+   "label": "Where next",
+   "headline": "It points to the\nleast walked side",
+   "text": "Pioneer Compass checks eight directions\nand shows where you've gone the least.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/벅뚜벅뚜/docs/screenshots/raw/en/02-compass.png",
+   "top": 0.2
+  },
+  {
+   "label": "Each day",
+   "headline": "A calendar of\nwalk shapes",
+   "text": "Every day keeps the shape of the path\nyou drew instead of a number.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/벅뚜벅뚜/docs/screenshots/raw/en/04-calendar.png",
+   "top": 0.14
+  }
+ ],
+ "outro": "Take a new\nstreet today.",
+ "points": [
+  "Free to start",
+  "Counts only what you walk",
+  "212 stamps for the places you find"
+ ],
+ "search": "Search “Buktu Buktu” on the App Store"
+}

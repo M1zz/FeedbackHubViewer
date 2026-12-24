@@ -1,8 +1,9 @@
 # 홍보 주간: 구독 상품에 "새 구독자 첫 달 무료" 를 끝 날까지 건다 (모든 나라).
 # 먼저: . ~/Documents/workspace/fastlane-shared/asc.env; export ASC_KEY_ID ASC_ISSUER_ID
-# 쓰는 법: python3 scripts/promo-trial.py <구독 id> <끝 날 YYYY-MM-DD> [--apply]
+# 쓰는 법: python3 scripts/promo-trial.py <구독 id> <끝 날 YYYY-MM-DD> [--from 시작 날] [--apply]
 import os, json, time, base64, subprocess, urllib.request, urllib.error, sys
 sub, end = sys.argv[1], sys.argv[2]; apply = "--apply" in sys.argv
+begin = sys.argv[sys.argv.index("--from")+1] if "--from" in sys.argv else None  # 없으면 지금부터
 kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
 key = os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{kid}.p8")
 b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=")
@@ -39,7 +40,7 @@ while u:
     d=call("GET",u); terr+=[t["id"] for t in d["data"]]; n=d.get("links",{}).get("next"); u=n.replace(B,"") if n else None
 ok=0; bad=[]
 for t in terr:
-    body={"data":{"type":"subscriptionIntroductoryOffers","attributes":{"offerMode":"FREE_TRIAL","duration":"ONE_MONTH","numberOfPeriods":1,"endDate":end},
+    body={"data":{"type":"subscriptionIntroductoryOffers","attributes":{"offerMode":"FREE_TRIAL","duration":"ONE_MONTH","numberOfPeriods":1,"startDate":begin,"endDate":end},
           "relationships":{"subscription":{"data":{"type":"subscriptions","id":sub}},"territory":{"data":{"type":"territories","id":t}}}}}
     try: call("POST","/v1/subscriptionIntroductoryOffers",body); ok+=1
     except SystemExit as e: bad.append((t,str(e)[-200:]))

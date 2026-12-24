@@ -41,7 +41,7 @@
 ---
 
 화면 위계는 **기능 우선**입니다. 먼저 무엇을 볼지(할 일 · 피드백 · 리뷰 · 진단 · 통계 …)를 고르고,
-그 기능의 숫자로 선 앱 목록에서 앱을 고릅니다. 기능은 오늘 · 사용자 목소리 · 품질 · 성장 · 수익 · 만들기로 묶여 있습니다.
+그 기능의 숫자로 선 앱 목록에서 앱을 고릅니다. 기능은 허브를 한 회사로 본 부서로 묶여 있습니다 — 경영기획실 · CX팀 · QA팀 · 데이터분석팀 · 그로스팀 · 마케팅팀 · 시장조사팀 · 재무 · 세일즈팀 · 릴리즈 · 운영팀 · 디자인팀. 같은 부서 나눔으로 아침 보고 재료를 뽑습니다(`--dump-report`, `DailyReport`).
 
 - **Mac / iPad**: 기능(사이드바) + 그 기능의 앱 목록 + 그 앱의 화면. 앱 목록 맨 위의 "전체 앱"은 그 기능의
   앱별 모아보기입니다. 할 일은 이미 모든 앱을 앱별로 묶은 화면이라 앱 목록 칸 없이 엽니다. 피드백 상세는
@@ -143,7 +143,7 @@ CloudKit은 어느 환경을 읽을지 **빌드에 박히는 entitlement**
 
 > **Production에서는 스키마를 한 번 배포해야 합니다.**
 > CloudKit의 레코드 타입은 컨테이너 단위라, 비공개 DB에 쓰는 것이라도 Production 스키마에 있어야
-> 합니다. Development 스킴으로 한 번 실행해서 새로고침하면 `HubSummary` 타입이 자동으로 만들어지고,
+> 합니다. Development 빌드로 한 번 실행해서 새로고침하면 `HubSummary` 타입이 자동으로 만들어지고,
 > [CloudKit Console](https://icloud.developer.apple.com/dashboard/) → 컨테이너 → Schema →
 > **Deploy Schema Changes**로 Production에 올리면 됩니다. 배포 전에는 요약본만 못 오가고
 > (메뉴에 안내 문구가 뜹니다) 나머지는 지금까지처럼 동작합니다.
@@ -564,7 +564,10 @@ CloudKit Public DB는 필드가 **Queryable**로 표시돼 있어야 조회되�
 2. 조회에 쓰는 시스템 인덱스 `recordName`(및 필요한 필드)이 **Queryable**로 설정돼 있는지 확인.
 3. 정렬용으로 `createdTimestamp`가 **Sortable**인지 확인. (아니어도 앱은 자동으로 정렬 없이 다시 조회합니다.)
 4. **Environment**: 개발 중에는 Development, 배포된 데이터는 Production에 있습니다.
-   `FeedbackHubViewer` 스킴은 Development, `FeedbackHubViewer (Production)` 스킴은 Production을 봅니다(위 2-1 참고).
+   스킴은 `FeedbackHubViewer (Production)` 하나이고 Production을 봅니다(위 2-1 참고).
+   Development 를 봐야 할 때(새 CloudKit 레코드 타입 · 푸시 구독을 처음 만들 때 — Production 에서는 처음 만들 수 없다)만
+   Debug 설정으로 빌드해 한 번 띄운다: `xcodebuild -project FeedbackHubViewer.xcodeproj -target FeedbackHubViewer -configuration Debug`
+   (맥 · 아이폰 각각). 평소에 쓰지 않아 Xcode 스킴 목록에서는 뺐다.
 5. **권한**: LeeoKit은 World에서 read를 빼고 저장하므로, CloudKit Console → Security Roles의 admin 역할에
    내 iCloud **userRecordName**을 등록하고 피드백 레코드 타입에 read를 줘야 합니다.
    권한 오류가 나면 앱이 등록에 쓸 userRecordName을 오류 메시지와 "내 계정 ID" 메뉴에 표시합니다.

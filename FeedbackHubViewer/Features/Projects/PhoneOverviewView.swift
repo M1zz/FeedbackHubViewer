@@ -32,12 +32,13 @@ struct PhoneOverviewView: View {
 
     /// 앱 카드를 처음엔 이만큼만 — 나머지는 "모두 보기".
     @State private var showsAllApps = false
+    private let appSort = PhoneAppSort()
     /// 사용 숫자가 보는 창 — 7일 또는 30일. 맥 홈의 단추와 같은 설정이다.
     @AppStorage(AppGridHome.activitySpanKey) private var span = 7
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let initialApps = 5
 
-    /// 숫자 타일 — 넷만. 피드백 · 리뷰는 "지금 볼 것" 에 글로 서고, 차트 · 키워드 · 소식은 앱 상태 · 할 일 탭에.
+    /// 숫자 타일 — 넷만. 피드백 · 리뷰는 "지금 볼 것" 에 글로 서고, 차트 · 키워드 · 소식은 앱 상태 · 피드백 탭에.
     private static let tileSections: [FeedbackStore.ProjectSection] = [
         .stats, .release, .crashes, .reviews,
     ]
@@ -66,7 +67,7 @@ struct PhoneOverviewView: View {
                 tilesSection(metrics)
                 trendSection
                 if !attention.isEmpty { attentionSection(metrics) }
-                appsSection(apps, metrics: metrics)
+                appsSection(appSort.apply(apps, store: store, needs: { key in AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: key)?.count ?? 0) } }), metrics: metrics)
                 timelineLink(apps)
             }
             .padding(.horizontal, 16)
@@ -75,7 +76,6 @@ struct PhoneOverviewView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("현황")
-        .refreshable { await HubRefresh.now(store, purchases) }
         .task(id: apps.count) { await icons.resolve(apps.map(\.key), keywords: keywords) }
         // 앱 카드의 "무엇이 어디에 나갔나" — 받은 지 몇 시간 안이면 건너뛴다.
         .task(id: "versions:\(apps.count)") { await purchases.loadVersions(apps.map(\.key)) }
@@ -139,8 +139,6 @@ struct PhoneOverviewView: View {
     }
 
     private func attentionItems(_ metrics: SectionMetrics) -> [Attention] {
-        // 할 일은 안 읽은 피드백 · 답 안 한 리뷰를 다시 센 것이라 따로 세지 않는다 — 그 글들은
-        // 피드백 · 리뷰 카드에 그대로 나온다.
         Self.attentionSections
             .compactMap { section in
                 metrics.badge(section, project: nil).map {
@@ -160,7 +158,7 @@ struct PhoneOverviewView: View {
         }
     }
 
-    /// 뱃지가 선 칸마다 그 안의 것 자체 — "안 읽은 피드백 4" 가 아니라 그 피드백 글, 새 리뷰의
+    /// 뱃지가 선 칸마다 그 안의 것 자체 — "답할 피드백 4" 가 아니라 그 피드백 글, 새 리뷰의
     /// 별과 본문, 빨강인 까닭, 바뀐 숫자. 칸을 열지 않아도 무슨 일인지 읽힌다. 무거운 것부터.
     private func findings(_ metrics: SectionMetrics) -> [Finding] {
         var result: [Finding] = []
@@ -223,11 +221,11 @@ struct PhoneOverviewView: View {
             result.append(Finding(section: .reviews, badge: badge, items: items))
         }
 
-        // 피드백 — 안 읽은 것, 최근 것부터. 누르면 그 피드백이 바로 열린다.
+        // 피드백 — 답할 것과 안 읽은 한마디 · 설문, 최근 것부터. 누르면 그 피드백이 바로 열린다.
         if let badge = metrics.badge(.feedback, project: nil) {
-            let unread = store.feedback(for: nil).filter(store.isUnread)
+            let pending = store.feedback(for: nil).filter(store.isOpen)
                 .sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
-            let items = unread.map { feedback -> Finding.Item in
+            let items = pending.map { feedback -> Finding.Item in
                 var meta: [String] = []
                 if let type = feedback.typeLabel { meta.append(type) }
                 if let usefulness = feedback.usefulnessLabel { meta.append(usefulness) }
@@ -373,12 +371,19 @@ struct PhoneOverviewView: View {
     }
 
     /// 처음엔 손볼 앱만(많아야 다섯). 손볼 앱이 없으면 많이 쓰는 앱 셋. 나머지는 "모든 앱".
+    /// 차례를 골랐으면 그 차례의 앞 다섯.
     private func appsSection(_ apps: [(key: String, count: Int)], metrics: SectionMetrics) -> some View {
         let flagged = apps.filter { needsLook($0.key, metrics: metrics) }
-        let initial = flagged.isEmpty ? Array(apps.prefix(3)) : Array(flagged.prefix(Self.initialApps))
+        let initial = !appSort.isDefault ? Array(apps.prefix(Self.initialApps))
+            : flagged.isEmpty ? Array(apps.prefix(3)) : Array(flagged.prefix(Self.initialApps))
         let shown = showsAllApps ? apps : initial
         return VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("앱")
+            HStack {
+                sectionTitle("앱")
+                Spacer()
+                PhoneAppSortMenu()
+                    .frame(minHeight: 44)
+            }
             VStack(spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.key) { index, entry in
                     if index > 0 { Divider().padding(.leading, 66) }
@@ -409,6 +414,7 @@ struct PhoneOverviewView: View {
                     .foregroundStyle(.tint)
                 }
             }
+            .reorderMotion(shown.map(\.key))
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
         }
     }
@@ -423,7 +429,7 @@ struct PhoneOverviewView: View {
 
 }
 
-/// 기능 하나로 가는 링크 — 앱 목록을 거치는 기능은 앱 목록으로, 할 일 · 소식은 그 화면으로.
+/// 기능 하나로 가는 링크 — 앱 목록을 거치는 기능은 앱 목록으로, 소식은 그 화면으로.
 private struct SectionLink<Label: View>: View {
     let section: FeedbackStore.ProjectSection
     @ViewBuilder let label: Label

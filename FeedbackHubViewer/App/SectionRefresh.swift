@@ -23,11 +23,27 @@ struct SectionRefresh {
     let news: NewsStore
     let design: DesignDocsStore
 
-    var section: FeedbackStore.ProjectSection { store.projectSection }
+    /// 아이폰 탭의 맨 앞 화면인가. 그때는 전에 보던 칸 · 앱이 아니라 탭이 무엇을 보는지 정한다.
+    private var isPhoneRoot: Bool {
+        store.usesStackNavigation && store.phonePaths[store.phoneTab]?.isEmpty != false
+    }
+
+    /// 모든 앱을 한눈에 보는 화면인가 — 맥 · 아이패드의 홈, 아이폰의 현황 · 기능 목록.
+    /// `projectSection` 에는 마지막에 본 칸이 남아 있어, 이것을 먼저 보지 않으면 홈의 단추가
+    /// 엉뚱하게 "차트 순위 새로고침" 이 된다.
+    var isHome: Bool {
+        guard store.usesStackNavigation else { return store.showsHome }
+        return isPhoneRoot && store.phoneTab != .feedback && store.phoneTab != .purchases
+    }
+
+    var section: FeedbackStore.ProjectSection {
+        guard isPhoneRoot else { return store.projectSection }
+        return store.phoneTab == .purchases ? .payments : .feedback
+    }
 
     /// 고른 앱. 분류 안 된 피드백 묶음은 스토어에 없는 앱이라 전체로 친다.
     var project: String? {
-        store.selectedProject == Feedback.unclassifiedProject ? nil : store.selectedProject
+        isPhoneRoot || store.selectedProject == Feedback.unclassifiedProject ? nil : store.selectedProject
     }
 
     private var appKeys: [String] {
@@ -36,8 +52,8 @@ struct SectionRefresh {
 
     /// 단추 이름 — 무엇을 받는지가 이름에 있다.
     var title: String {
-        switch section {
-        case .inbox: "할 일 새로고침"
+        if isHome { return "모든 앱 새로고침" }
+        return switch section {
         case .news: "소식 새로 찾기"
         case .feedback: "피드백 새로고침"
         case .reviews: "리뷰 새로고침"
@@ -50,6 +66,8 @@ struct SectionRefresh {
         case .qa: "QA 결과 다시 읽기"
         case .keywords: "키워드 순위 확인"
         case .charts: "차트 순위 새로고침"
+        case .payments: "결제 새로고침"
+        case .subscribers: "구독자 새로고침"
         case .purchases: "앱 내 구입 새로고침"
         case .giftCodes: "선물 코드 묶음 새로고침"
         case .design: "설계 문서 다시 읽기"
@@ -58,6 +76,13 @@ struct SectionRefresh {
         case .competitors: "경쟁사 보고서 다시 읽기"
         case .experience: "앱 소개 다시 읽기"
         case .supporters: "후원 건수 새로고침"
+        case .fans: "팬 다시 세기"
+        case .searchTraffic: "검색 유입 새로고침"
+        case .acquisitionMap: "유입 설계도 다시 읽기"
+        case .makerTopics: "만들 글 다시 읽기"
+        case .reports: "보고서 다시 읽기"
+        case .coldMail: "콜드메일 다시 읽기"
+        case .snsLog: "소통 기록 다시 읽기"
         case .operations: "운영 새로고침"
         case .beta: "TestFlight 다시 읽기"
         }
@@ -65,9 +90,9 @@ struct SectionRefresh {
 
     /// 받는 것의 목록. 단추에 마우스를 올리면 나온다.
     var sources: String {
+        if isHome { return "피드백 · 사용 현황 · 진단 · 판매 · 결제 · 모든 앱의 심사 상태 · 출시일 · 리뷰" }
         let scope = project == nil ? "모든 앱의 " : ""
         return switch section {
-        case .inbox: "피드백 · 진단 · 모든 앱의 리뷰"
         case .news: "받아 둔 데이터에서 소식 다시 모으기"
         case .feedback: "피드백"
         case .reviews: "\(scope)App Store 리뷰"
@@ -80,6 +105,8 @@ struct SectionRefresh {
         case .qa: "분리된 QA 세션이 남긴 실행 기록 파일"
         case .keywords: "오늘 아직 확인 안 한 키워드 순위"
         case .charts: "나라마다 인기 차트 순위"
+        case .payments: "들어온 결제 · 환불"
+        case .subscribers: "App Store Connect 구독 리포트 · 구독 이벤트"
         case .purchases: project == nil ? "판매 · 모든 앱의 상품" : "판매 · 상품 · 노출 · 전환"
         case .giftCodes: "\(scope)선물 코드 묶음(iCloud) · 나간 장은 지우고 예비로 100장까지 채움"
         case .design: "리포의 설계 문서 목록"
@@ -88,6 +115,13 @@ struct SectionRefresh {
         case .competitors: "경쟁사 보고서(scripts/competitor-watch.py 가 2주마다 만든 것)"
         case .experience: "app-portfolio 의 앱 소개 · vision"
         case .supporters: "App Store Connect 최근 판매(팁 건수) · 상품. 이름은 허브에 적은 것(iCloud)"
+        case .fans: "사용 현황 · 피드백"
+        case .searchTraffic: "구글 서치 콘솔 · App Store 캠페인"
+        case .acquisitionMap: "앱에 묶인 그림(scripts/acquisition-map.py 가 다시 그린 것)"
+        case .makerTopics: "초안 폴더의 read.py 가 쓴 글 목록(iCloud 로 아이폰에도)"
+        case .reports: "부서별 보고서 파일(scripts/team-report.py 가 쌓은 것)"
+        case .coldMail: "콜드메일 목록 파일(scripts/cold-mail.py 가 쌓은 것)"
+        case .snsLog: "X · 스레드 소통 기록 파일(scripts/sns-log.py 가 쌓은 것)"
         case .operations: "공지 · 킬스위치(iCloud) · 할인 일정(LeeoKit sale.json)"
         case .beta: "TestFlight 그룹 · 테스터 수 · 최근 빌드 · 피드백(App Store Connect)"
         }
@@ -95,10 +129,11 @@ struct SectionRefresh {
 
     /// 이 화면의 것을 받는 중인가. 단추를 막고 바퀴를 돌린다.
     var isRunning: Bool {
+        if isHome { return store.isRefreshing || connect.isLoadingSales || connect.isLoadingVersions }
         switch section {
-        case .inbox:
-            return store.isRefreshing || appKeys.contains { connect.reviewFeeds[$0]?.isLoading == true }
-        case .feedback, .stats, .crashes, .tended, .qa:
+        case .searchTraffic:
+            return SearchConsoleStore.shared.isLoading
+        case .feedback, .stats, .crashes, .tended, .qa, .fans:
             return store.isRefreshing
         case .release:
             return store.isRefreshing || project.map { connect.reviewFeeds[$0]?.isLoading == true } == true
@@ -118,13 +153,15 @@ struct SectionRefresh {
             return keywords.isChecking
         case .charts:
             return charts.isScanning
+        case .subscribers:
+            return connect.isLoadingActiveSubscriptions || connect.isLoadingSubscriptionEvents
         case .purchases:
             return connect.isLoadingSales || project.map(connect.isCatalogLoading) == true
         case .giftCodes:
             return !GiftCodePool.shared.working.isEmpty
         case .supporters:
             return connect.isLoadingSales
-        case .promoCalendar, .competitors:
+        case .promoCalendar, .competitors, .payments, .acquisitionMap, .makerTopics, .reports, .coldMail, .snsLog:
             return false
         case .operations:
             return OperationsCenter.shared.isLoading
@@ -141,10 +178,19 @@ struct SectionRefresh {
         let project = project
         let connect = connect
         let appKeys = appKeys
+        if isHome {
+            // 심사 상태와 출시일(배포 캘린더)은 오래 걸리는 판매 · 리뷰를 기다리지 않는다.
+            Task { await connect.loadVersions(appKeys, force: true) }
+            keywords.refreshLinks(bundleIds: appKeys)
+            Task {
+                await connect.loadSales(force: true)
+                await connect.loadReceipts()
+                await connect.loadReviews(bundleIDs: appKeys, force: true)
+            }
+            await store.load()
+            return
+        }
         switch section {
-        case .inbox:
-            Task { await connect.loadReviews(bundleIDs: appKeys, force: true) }
-            await store.load([.feedback, .crashes])
         case .news:
             news.collect()
         case .feedback:
@@ -155,8 +201,11 @@ struct SectionRefresh {
             } else {
                 await connect.loadReviews(bundleIDs: appKeys, force: true)
             }
-        case .stats:
+        case .stats, .fans:
             await store.load(.numbers)
+        case .searchTraffic:
+            await SearchConsoleStore.shared.load(force: true)
+            for key in project.map({ [$0] }) ?? appKeys { await connect.loadReferrals(bundleID: key, force: true) }
         case .release:
             if let project {
                 Task {
@@ -191,7 +240,7 @@ struct SectionRefresh {
         case .qa:
             keywords.reloadRepoKeywords()
         case .tended:
-            // 지원 응답은 피드백에서, 나머지는 레포 폴더의 결과 파일에서 온다.
+            // 답장률은 피드백에서, 나머지는 레포 폴더의 결과 파일에서 온다.
             keywords.reloadRepoKeywords()
             await store.load(.feedback)
         case .keywords:
@@ -220,7 +269,7 @@ struct SectionRefresh {
             await PortfolioStore.shared.load(workspace: design.workspace, force: true)
         case .marketing:
             MarketingStore.shared.pullFromCloud()
-        case .promoCalendar, .competitors:
+        case .promoCalendar, .competitors, .reports, .coldMail, .snsLog:
             keywords.reloadRepoKeywords()
             keywords.restoreQualityCaches()
         case .supporters:
@@ -232,6 +281,13 @@ struct SectionRefresh {
             }
         case .operations:
             await OperationsCenter.shared.load(apps: SectionMetrics.keywordProjects(store))
+        case .payments:
+            await connect.loadReceipts()
+        case .subscribers:
+            await connect.loadActiveSubscriptions(force: true)
+            await connect.loadSubscriptionEvents(force: true)
+        case .acquisitionMap, .makerTopics:
+            break
         case .beta:
             await BetaProgramStore.shared.load(connect: connect)
         }

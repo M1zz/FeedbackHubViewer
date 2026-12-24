@@ -96,6 +96,7 @@ struct PotentialBoard: View {
                             .buttonStyle(.plain)
                         }
                     }
+                    .reorderMotion(group.map(\.id))
                 }
             }
             footnote

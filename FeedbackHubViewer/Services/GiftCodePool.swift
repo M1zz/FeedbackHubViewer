@@ -55,12 +55,12 @@ final class GiftCodePool: ObservableObject {
     static let claimRecordType = "LeeoOfferCodeClaim"
 
     @Published private(set) var statuses: [String: GiftPoolStatus] = [:]
-    @Published private(set) var working: Set<String> = []
+    @Published var working: Set<String> = []
     @Published var lastError: [String: String] = [:]
     /// 마지막 `fillFromStore` 가 한 일 한 줄(만든 장 수 · 오퍼) — `--fill-gift-codes` 기록용.
     private(set) var lastFill: [String: String] = [:]
 
-    private var database: CKDatabase {
+    var database: CKDatabase {
         CKContainer(identifier: CloudKitService.containerIdentifier).publicCloudDatabase
     }
 
@@ -68,11 +68,11 @@ final class GiftCodePool: ObservableObject {
 
     private static func reserveKey(_ bundleID: String) -> String { "giftpool.reserve.\(bundleID)" }
 
-    private func reserve(_ bundleID: String) -> [String] {
+    func reserve(_ bundleID: String) -> [String] {
         UserDefaults.standard.stringArray(forKey: Self.reserveKey(bundleID)) ?? []
     }
 
-    private func setReserve(_ codes: [String], _ bundleID: String) {
+    func setReserve(_ codes: [String], _ bundleID: String) {
         UserDefaults.standard.set(codes, forKey: Self.reserveKey(bundleID))
         // 예비에서 빠진 코드의 만료일은 버린다.
         let kept = Set(codes)
@@ -82,7 +82,7 @@ final class GiftCodePool: ObservableObject {
     /// 예비 코드 → 만료일. App Store Connect 로 만든 코드만 있다(파일로 넣은 것은 모른다).
     private static func expiryKey(_ bundleID: String) -> String { "giftpool.reserveExpiry.\(bundleID)" }
 
-    private func expiries(_ bundleID: String) -> [String: Date] {
+    func expiries(_ bundleID: String) -> [String: Date] {
         UserDefaults.standard.dictionary(forKey: Self.expiryKey(bundleID)) as? [String: Date] ?? [:]
     }
 
@@ -157,7 +157,7 @@ final class GiftCodePool: ObservableObject {
     }
 
     /// 열쇠를 번들 ID 와 받는 상품 ID 로. 번들 ID 만이면 상품은 nil(= Pro 를 짐작한다).
-    static func split(_ key: String) -> (bundleID: String, productID: String?) {
+    nonisolated static func split(_ key: String) -> (bundleID: String, productID: String?) {
         guard let mark = key.firstIndex(of: "#") else { return (key, nil) }
         return (String(key[..<mark]), String(key[key.index(after: mark)...]))
     }
@@ -219,7 +219,7 @@ final class GiftCodePool: ObservableObject {
         }
     }
 
-    private func topUpFromStore(_ bundleID: String, connect: AppStoreConnectStore, below mark: Int) async throws {
+    func topUpFromStore(_ bundleID: String, connect: AppStoreConnectStore, below mark: Int) async throws {
         let left = statuses[bundleID]?.left ?? 0
         guard left < mark else { return }
         guard let client = connect.client else { throw AppStoreConnect.Failure.missing("App Store Connect 키") }
@@ -291,7 +291,7 @@ final class GiftCodePool: ObservableObject {
 
     // MARK: - 안쪽
 
-    private func sync(_ bundleID: String) async throws {
+    func sync(_ bundleID: String) async throws {
         let pool = try await query(Self.poolRecordType, bundleID: bundleID)
         let claims = try await query(Self.claimRecordType, bundleID: bundleID)
         let claimNames = Set(claims.map(\.recordID.recordName))
@@ -351,9 +351,10 @@ final class GiftCodePool: ObservableObject {
         let pool = try await query(Self.poolRecordType, bundleID: bundleID)
         let claims = try await query(Self.claimRecordType, bundleID: bundleID)
         return Set((pool + claims).compactMap { $0["code"] as? String })
+            .union(TakenGiftCode.all.map(\.code))
     }
 
-    private func query(_ type: String, bundleID: String) async throws -> [CKRecord] {
+    func query(_ type: String, bundleID: String) async throws -> [CKRecord] {
         let query = CKQuery(recordType: type, predicate: NSPredicate(format: "bundleId == %@", bundleID))
         var records: [CKRecord] = []
         let first: (matchResults: [(CKRecord.ID, Result<CKRecord, Error>)], queryCursor: CKQueryOperation.Cursor?)
@@ -373,7 +374,7 @@ final class GiftCodePool: ObservableObject {
         return records
     }
 
-    private static func describe(_ error: Error) -> String {
+    static func describe(_ error: Error) -> String {
         if let ck = error as? CKError {
             switch ck.code {
             case .unknownItem:

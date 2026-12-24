@@ -155,11 +155,11 @@ struct FeedbackDetailView: View {
         return Button {
             store.setStatus(status.isHandled ? .pending : .applied, for: feedback)
         } label: {
-            Label(status.isHandled ? FeedbackStatus.pending.label : FeedbackStatus.applied.label,
+            Label(status.isHandled ? FeedbackStatus.pending.label : FeedbackStatus.applied.label(for: feedback.kind),
                   systemImage: status.isHandled ? status.systemImage : "circle")
         }
         .help(status.isHandled ? "확인 필요로 되돌리고 목록에 다시 보이게 합니다"
-                               : "반영함으로 표시하고 목록에서 감춥니다")
+                               : "\(FeedbackStatus.applied.label(for: feedback.kind))으로 표시하고 목록에서 감춥니다")
     }
 
     /// Plain-text rendering of the record, for sharing/copying from a phone.
@@ -172,7 +172,7 @@ struct FeedbackDetailView: View {
         let status = store.status(of: feedback)
         if status.isHandled {
             let note = store.note(for: feedback)
-            lines.append("처리: \(status.label)\(note.isEmpty ? "" : " — \(note)")")
+            lines.append("처리: \(status.label(for: feedback.kind))\(note.isEmpty ? "" : " — \(note)")")
         }
         lines.append("")
         lines.append(contentsOf: feedback.allFields.map { "\($0.key): \($0.value)" })
@@ -202,8 +202,8 @@ struct FeedbackDetailView: View {
             Picker("처리 상태", selection: statusBinding) {
                 // Text, not Label: a segmented control shows either a title or
                 // an icon, and "반영 안 함" needs the words to be unambiguous.
-                ForEach(FeedbackStatus.allCases) { option in
-                    Text(option.label).tag(option)
+                ForEach(FeedbackStatus.choices(for: feedback.kind)) { option in
+                    Text(option.label(for: feedback.kind)).tag(option)
                 }
             }
             .pickerStyle(.segmented)
@@ -215,7 +215,9 @@ struct FeedbackDetailView: View {
 
             Text(status.isHandled
                  ? "처리한 피드백은 목록에서 숨겨집니다. 목록 아래 '처리한 피드백 보기'로 다시 볼 수 있어요. 이 \(Platform.deviceNoun)에만 저장되고 CloudKit 레코드는 그대로입니다."
-                 : "반영했거나 반영하지 않기로 했다면 위에서 표시해 두세요. 표시하면 목록에서 자동으로 빠집니다.")
+                 : feedback.kind == .feedback
+                    ? "반영했거나 반영하지 않기로 했다면 위에서 표시해 두세요. 표시하면 목록에서 자동으로 빠집니다."
+                    : "읽었으면 확인함으로 표시해 두세요. 표시하면 목록에서 자동으로 빠집니다.")
                 .font(.hubCaption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -260,8 +262,7 @@ struct FeedbackDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Label(projectLabel, systemImage: "square.grid.2x2")
-                    .font(.title3.weight(.semibold))
+                AppChip(project: feedback.projectKey, size: 26, font: .title3.weight(.semibold))
                 if feedback.isVoice {
                     VoiceTags(feedback: feedback, font: .hubSubheadline)
                 } else if feedback.isSurvey {
@@ -270,7 +271,7 @@ struct FeedbackDetailView: View {
                 } else if let type = feedback.typeLabel {
                     Tag(text: type, tint: .teal)
                 }
-                StatusChip(status: store.status(of: feedback))
+                StatusChip(status: store.status(of: feedback), kind: feedback.kind)
                 Spacer(minLength: 8)
                 ClaudeTerminalButton(
                     project: feedback.projectKey,
@@ -288,7 +289,20 @@ struct FeedbackDetailView: View {
             Text(feedback.createdAtDisplay)
                 .font(.body)
                 .foregroundStyle(.secondary)
+            if let sender = store.sender(of: feedback), let ordinal = store.senderOrdinal(of: feedback) {
+                Label(senderText(sender, ordinal: ordinal), systemImage: "person.fill")
+                    .font(.body)
+                    .foregroundStyle(.indigo)
+                    .textSelection(.enabled)
+            }
         }
+    }
+
+    /// "사용자 3F9A · 이 사람의 3번째 피드백 · 모두 5개 · 앱 2개".
+    private func senderText(_ sender: FeedbackStore.Sender, ordinal: Int) -> String {
+        guard sender.feedback.count > 1 else { return "\(sender.label) · 이 사람의 첫 피드백" }
+        let apps = sender.apps > 1 ? " · 앱 \(sender.apps)개" : ""
+        return "\(sender.label) · 이 사람의 \(ordinal)번째 피드백 · 모두 \(sender.feedback.count)개\(apps)"
     }
 
     /// Reply that lands in the sender's app (Settings > 보낸 의견). Works
@@ -360,11 +374,12 @@ struct FeedbackDetailView: View {
     /// "채택함 · 이 사람의 이 앱 채택 7개 · 5개 씀 · 2개 남음".
     private var walletText: String {
         let count = store.adoptedCount(sameSenderAs: feedback)
-        guard let wallet else { return "채택함 · 이 사람의 이 앱 채택 \(count)개" }
+        let mine = store.adoptionOrdinal(of: feedback).map { "내 \($0)번째 채택" } ?? "채택함"
+        guard let wallet else { return "\(mine) · 이 사람의 이 앱 채택 \(count)개" }
         let earned = max(wallet.earned, count)
         let spent = wallet.spends.isEmpty ? "아직 안 씀"
             : "\(wallet.spends.map { Self.readable($0.tier) }.joined(separator: " · ")) 로 \(wallet.spent)개 씀"
-        return "채택함 · 이 사람의 이 앱 채택 \(earned)개 · \(spent) · \(max(0, earned - wallet.spent))개 남음"
+        return "\(mine) · 이 사람의 이 앱 채택 \(earned)개 · \(spent) · \(max(0, earned - wallet.spent))개 남음"
     }
 
     /// 보상 등급 "Pro·1m" → "Pro 1개월".
@@ -376,7 +391,8 @@ struct FeedbackDetailView: View {
     private func planText(_ plan: FeedbackStore.AdoptionPlan) -> String {
         let prices = plan.adoption.shop.map { "\(Self.readable($0.tier)) \($0.cost)개" }.joined(separator: " · ")
         let tail = prices.isEmpty ? "이 앱엔 월 구독이 없어 바꿀 보상이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
-        return "채택하면 이 사람의 \(plan.count)개째 · \(tail)"
+        let ordinal = store.senderOrdinal(of: feedback).map { "이 사람의 \($0)번째 피드백 · " } ?? ""
+        return "\(ordinal)채택하면 내 \(store.adoptedFeedback.count + 1)번째 채택 · 이 사람의 이 앱 \(plan.count)개째 · \(tail)"
     }
 
     /// 사용자가 이 답장을 읽은 시각 — 허브의 읽음 확인. 스토어가 10분마다 새로 보니 여기 상태로 두지 않는다.

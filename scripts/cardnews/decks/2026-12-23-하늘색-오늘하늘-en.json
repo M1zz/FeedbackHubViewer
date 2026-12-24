@@ -1,0 +1,77 @@
+{
+ "name": "SkyDex",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/하늘색-1024.png",
+ "accent": "2E86E0",
+ "accent2": "F08A4B",
+ "kicker": "Did you know? · SkyDex",
+ "cover": "What color\nwas today's\nsky?",
+ "coverScreen": "/Users/hyunholee/Documents/workspace/Auto/하늘색/docs/screenshots/raw/en-US/01-board.png",
+ "coverTop": 0.2,
+ "coverCallout": {
+  "symbol": "camera.fill",
+  "text": "48 colors in a day",
+  "x": 0.64,
+  "y": 0.14
+ },
+ "features": [
+  {
+   "label": "Shoot it",
+   "headline": "One photo fills\none color",
+   "text": "Photograph the sky and the closest\nof the 48 colors fills in.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/하늘색/docs/screenshots/raw/en-US/01-board.png",
+   "top": 0.2,
+   "callout": {
+    "symbol": "circle.grid.3x3.fill",
+    "text": "Nothing is rejected",
+    "x": 0.68,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "It gets a name",
+   "headline": "Today was\nthin ice",
+   "text": "Each color gets a few words\nthat sound like it.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/하늘색/docs/screenshots/raw/en-US/02-name.png",
+   "top": 0.52,
+   "callout": {
+    "symbol": "snowflake",
+    "text": "Thin ice",
+    "x": 0.74,
+    "y": 0.12
+   }
+  },
+  {
+   "label": "One line",
+   "headline": "Keep what\nyou thought",
+   "text": "A card opens after you shoot.\nWrite one line and it stays with the sky.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/하늘색/docs/screenshots/raw/en-US/03-card.png",
+   "top": 0.1,
+   "callout": {
+    "symbol": "text.bubble.fill",
+    "text": "One line is enough",
+    "x": 0.68,
+    "y": 0.14
+   }
+  },
+  {
+   "label": "Empty cells",
+   "headline": "See which sky\nis missing",
+   "text": "Tap an empty one to see\nthe time of day it belongs to.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/하늘색/docs/screenshots/raw/en-US/05-empty.png",
+   "top": 0.38,
+   "callout": {
+    "symbol": "sunrise.fill",
+    "text": "Look up at dawn",
+    "x": 0.7,
+    "y": 0.12
+   }
+  }
+ ],
+ "outro": "Look up\nonce a day.",
+ "points": [
+  "Free to start",
+  "No account, no sign-in",
+  "One photo and one line a day"
+ ],
+ "search": "Search “SkyDex” on the App Store"
+}

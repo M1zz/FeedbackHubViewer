@@ -88,12 +88,24 @@ final class KeywordStore: ObservableObject {
     @Published var promoCalendar: PromoCalendar?
     /// 같은 폴더의 `docs/competitor-report.json` — 앱마다 경쟁 앱이 2주 동안 바꾼 것(`CompetitorReport.swift`).
     @Published var competitorReport: CompetitorReport?
+    /// 같은 폴더의 `docs/team-reports.json` — 부서별 일간 · 주간 보고서(`TeamReports.swift`).
+    @Published var teamReports: TeamReports?
+    /// 만든 과정 글 — 글감 계획과 쓴 글(`MakerNotes`).
+    @Published var makerNotes: MakerNotes?
+    @Published var coldMail: ColdMail?
+    /// X · 스레드에 올린 글과 댓글 · 답글(`SNSLog`).
+    @Published var snsLog: SNSLog?
+    @Published var reportOutcomes: ReportOutcomes?
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
     /// 분리된 QA 세션의 실행 기록 — 번들 id(소문자) → 기록(`QARuns.swift`).
     @Published var qaRuns: [String: QARunApp] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).
     @Published var appPlatforms: [String: [String]] = [:]
+    /// 같은 폴더의 `docs/app-icons.json` — 모든 앱의 레포 아이콘(스토어보다 먼저 쓴다), 번들 id(소문자) → 그림 파일(`AppIcons.swift`).
+    @Published var localIcons: [String: URL] = [:]
+    /// 같은 폴더의 `docs/leeokit-status.json` — 앱마다 레포 · 스토어의 LeeoKit 버전(`LeeoKitStatus.swift`).
+    @Published var leeoKitStatus: LeeoKitStatus?
     /// 나라 가게마다 받은 별점 — 품질 탭의 만족도(`KeywordStore+Quality.swift`).
     @Published var storeRatings: StoreRatings?
     var qualityCacheObserver: NSObjectProtocol?
@@ -288,8 +300,6 @@ final class KeywordStore: ObservableObject {
             // 가게 표시가 생기기 전 기록에는 다른 나라 가게 이름이 섞여 있다 — 한 번은 꼭 다시 읽는다.
             let namesFixed = UserDefaults.standard.bool(forKey: Self.namesLocalizedKey)
             if self.needsListingRefresh || !namesFixed {
-                UserDefaults.standard.set(true, forKey: Self.namesLocalizedKey)
-                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastListingRefreshKey)
                 await self.linkTask?.value
                 self.refreshLinks(bundleIds: Array(Set(bundleIds).union(self.history.links.keys))
                     .filter { $0 != Feedback.unclassifiedProject })
@@ -609,6 +619,9 @@ final class KeywordStore: ObservableObject {
                 // 이어진 앱이 오늘 스토어에서 안 나오면 내린 앱이다.
                 self.noteStore(asked: bundleIds, found: found)
                 self.persist()
+                // 받은 뒤에만 적는다 — 묻기 전에 적으면 못 받고 꺼졌을 때 6시간 동안 옛 버전 · 출시일로 남는다.
+                UserDefaults.standard.set(true, forKey: Self.namesLocalizedKey)
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastListingRefreshKey)
             } catch {
                 self.errorMessage = error.localizedDescription
             }

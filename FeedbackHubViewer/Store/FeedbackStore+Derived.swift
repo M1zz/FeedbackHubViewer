@@ -46,6 +46,8 @@ extension FeedbackStore {
         var trafficByProject: [String: Traffic]?
         /// 이동 창 활성 선(`rollingActive`). 키는 "앱|창".
         var rollingActive: [String: [DayCount]] = [:]
+        /// 날마다의 진짜 사용자(`realUsersLine`). 키는 앱(전체는 "*").
+        var realUsers: [String: [DayCount]] = [:]
         var overallTraffic: Traffic?
         var crashingProjects: [(key: String, displayName: String, total: Int, last7Days: Int)]?
 
@@ -148,6 +150,9 @@ extension FeedbackStore {
     /// Drop what reads the day buckets. Folding new events changes the usage
     /// numbers and nothing else — not feedback, not diagnostics.
     func invalidateUsageRollups() {
+        // 스냅샷의 마지막 활동 시각을 합계로 바로잡는다(`PhantomOpens.corrected`).
+        derived.snapshots = nil
+        derived.snapshotsByProject = nil
         derived.projectKeys = nil
         derived.projectCounts = nil
         derived.projectSummaries = nil
@@ -177,7 +182,7 @@ extension FeedbackStore {
         memoized(\.feedback) { visible(fetchedFeedback) }
     }
     var allSnapshots: [UsageSnapshot] {
-        memoized(\.snapshots) { visible(fetchedSnapshots) }
+        memoized(\.snapshots) { PhantomOpens.corrected(visible(fetchedSnapshots), rollups: rollups) }
     }
     var allEvents: [UsageEvent] {
         memoized(\.events) { visible(fetchedEvents) }

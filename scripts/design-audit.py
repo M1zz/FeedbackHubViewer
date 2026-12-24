@@ -7,7 +7,7 @@
      고치지 않고 남긴 곳은 <Auto>/디자인-점검-고치지-않은-것.md. 둘의 차가 고친 곳이다.
      점검을 다시 하거나 남긴 것을 더 고쳐 그 두 파일을 고치면 이 스크립트를 다시 돌린다.
   3. 접근성 색 — 에셋 colorset 이 라이트 · 다크 · 고대비 값을 다 가졌는가, 흰 바탕에서 안 읽히는
-     시스템 색(.orange · .yellow · .mint · .cyan)을 글자색으로 쓴 곳이 몇인가.
+     시스템 색(.orange · .yellow · .mint · .cyan)을 글자색으로 쓴 곳이 몇인가. 아이콘(Image)에 쓴 색은 세지 않는다.
   4. 색 · 화면 시안이 어디까지 갔나 — <Auto>/docs/design-review.json 에 사람(또는 Claude)이 적는다.
      {"앱 폴더": {"stage": "applied" | "working" | "proposed", "note": "한 줄"}}
 
@@ -70,6 +70,16 @@ def bundle_ids(root):
     return sorted(ids)
 
 
+# 색을 붙인 뷰 — 수식어 바로 앞에서 가장 가까운 생성자. 아이콘(Image)에 쓴 색은 글자가 아니라 세지 않는다.
+VIEW_START = re.compile(r"\b(Text|Label|Image|TextField|Button|Link)\(")
+
+
+def on_text(text, at):
+    """`at` 의 색 수식어가 글자에 붙었나 — 앞 300자 안에서 가장 가까운 뷰가 Image 면 아이콘이다."""
+    near = list(VIEW_START.finditer(text, max(0, at - 300), at))
+    return not near or near[-1].group(1) != "Image"
+
+
 def scan_swift(root):
     """(온보딩 화면이 든 파일 이름 또는 None, 안 읽히는 시스템 색을 글자색으로 쓴 곳 수)."""
     onboarding, risky = None, 0
@@ -78,7 +88,7 @@ def scan_swift(root):
             text = fh.read()
         if TEST_IMPORT.search(text):
             continue
-        risky += len(RISKY_TEXT.findall(text))
+        risky += sum(1 for m in RISKY_TEXT.finditer(text) if on_text(text, m.start()))
         if onboarding is None and (ONBOARDING_NAME.search(os.path.basename(path)) or ONBOARDING_TYPE.search(text)):
             onboarding = os.path.basename(path)
     return onboarding, risky

@@ -1,0 +1,49 @@
+{
+ "name": "PairCompass",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/서로나침반-1024.png",
+ "accent": "2B6FD6",
+ "kicker": "Did you know? · PairCompass",
+ "cover": "Which way\nis the one\nyou miss?",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/서로나침반/docs/screenshots/raw/en/aiming.png",
+  "/Users/hyunholee/Documents/workspace/Auto/서로나침반/docs/screenshots/raw/en/mutual.png",
+  "/Users/hyunholee/Documents/workspace/Auto/서로나침반/docs/screenshots/raw/en/facingMe.png"
+ ],
+ "features": [
+  {
+   "label": "The arrow",
+   "headline": "It points to\nyour person",
+   "text": "Hold up your phone and turn\nuntil the arrow points straight up.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/서로나침반/docs/screenshots/raw/en/aiming.png",
+   "top": 0.18
+  },
+  {
+   "label": "They turn too",
+   "headline": "See when they\nface you",
+   "text": "If they turn toward you,\nyou know it right away.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/서로나침반/docs/screenshots/raw/en/facingMe.png",
+   "top": 0.18
+  },
+  {
+   "label": "At the same time",
+   "headline": "Both phones\nrespond",
+   "text": "Turn toward each other together\nand send a light to their screen.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/서로나침반/docs/screenshots/raw/en/mutual.png",
+   "top": 0.18
+  },
+  {
+   "label": "Your people only",
+   "headline": "A code, and\na blurred spot",
+   "text": "No account. Only people with your code\ncan join, and location stays blurred.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/서로나침반/docs/screenshots/raw/en/group.png",
+   "top": 0.56
+  }
+ ],
+ "outro": "Far apart,\nfacing each\nother.",
+ "points": [
+  "Free to start",
+  "No account, no login",
+  "Works from Seoul to New York"
+ ],
+ "search": "Search “PairCompass” on the App Store"
+}

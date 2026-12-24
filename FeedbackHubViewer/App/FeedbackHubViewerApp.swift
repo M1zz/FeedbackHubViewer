@@ -54,6 +54,22 @@ struct FeedbackHubViewerApp: App {
                         await GiftCodePool.shared.fillFromCommandLine(which, connect: purchases)
                         exit(0)
                     }
+                    // 화면 없이 진단 탭의 이슈를 적고 끝낸다: --dump-diagnostics (CrashIssue+CommandLine)
+                    if CrashIssue.dumpRequested {
+                        await CrashIssue.dumpFromCommandLine(store: store)
+                        exit(0)
+                    }
+                    // 화면 없이 해지 메시지를 보거나 올리고 끝낸다: --dump-retention · --upload-retention <json> [--dry]
+                    if RetentionCommandLine.dumpRequested {
+                        exit(await RetentionCommandLine.dump(client: purchases.client))
+                    }
+                    if let path = RetentionCommandLine.uploadPath {
+                        // 화면의 task 는 창이 바뀌면 취소된다(실제로 39번째 앱에서 '취소됨' 으로 멈췄다).
+                        // 오래 걸리는 올리기는 창과 상관없는 task 로 돌린다.
+                        let client = purchases.client
+                        Task { exit(await RetentionCommandLine.upload(path: path, dry: RetentionCommandLine.isDry, client: client)) }
+                        return
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()
@@ -125,6 +141,12 @@ struct FeedbackHubViewerApp: App {
                     keywords.start(bundleIds: store.allProjectKeys)
                     startChartsIfDue()
                     news.start(store: store, keywords: keywords, charts: charts, purchases: purchases)
+                    // 화면 없이 부서별 아침 보고 재료를 적고 끝낸다: --dump-report [--report-hours 24] (DailyReport)
+                    if DailyReport.isRequested {
+                        await DailyReport.run(store: store, keywords: keywords, purchases: purchases,
+                                              design: designDocs, charts: charts, news: news)
+                        exit(0)
+                    }
                     #if DEBUG
                     // 품질 탭을 화면 없이 센다(조사용): -QualityCensus YES — `QualityCensus` 참고.
                     if QualityCensus.isRequested { await QualityCensus.run(store: store, keywords: keywords) }
@@ -187,7 +209,7 @@ struct FeedbackHubViewerApp: App {
                     #endif
                 }
                 // 앱 아이콘 뱃지에 새 스토어 리뷰도 — 리뷰는 App Store Connect 쪽이 쥐고 있다.
-                // 할 일에 서는 것만(답했거나 완료로 둔 것 · 숨긴 앱은 빼고).
+                // 답할 것만(답했거나 완료로 둔 것 · 숨긴 앱은 빼고).
                 .onChange(of: purchases.newOpenReviewCount { store.isExcluded($0) || store.isReviewDone($1) },
                           initial: true) { _, count in
                     store.newStoreReviewCount = count

@@ -88,7 +88,6 @@ struct ProjectSectionView: View {
             // Everything downstream reads the scope off the store, so the pushed
             // screen and the store can never disagree about which project this is.
             // 다시 보일 때마다(아이폰 탭을 오갈 때도) 맞춘다 — 다른 탭이 가게를 바꿔 놓았을 수 있다.
-            // 할 일은 앱을 가리지 않으므로 다른 기능에서 고른 앱을 지우지 않는다.
             .onAppear(perform: syncStore)
             .onChange(of: project) { syncStore() }
             // 진단 · 리뷰는 열면 확인한 것으로 — 보고 있는 동안 새로 들어온 것도.
@@ -197,10 +196,10 @@ struct ProjectSectionView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// 사이드바가 뱃지를 세는 범위 — 앱 하나로 보는 중이면 그 앱, 모든 앱으로 보는 중이면 nil.
+    /// 사이드바가 뱃지를 세는 범위 — 맥 · 아이패드 사이드바는 늘 모든 앱(nil).
     /// 아이폰은 밀려 들어온 화면의 앱 그대로.
     private var sidebarScope: String? {
-        store.usesStackNavigation ? project : store.focusedApp
+        store.usesStackNavigation ? project : nil
     }
 
     /// 뱃지가 선 곳으로 가는 길 — 사이드바의 숫자가 지금 보는 탭 · 앱이 아닌 곳의 것일 때, 어느
@@ -357,8 +356,6 @@ struct ProjectSectionView: View {
     @ViewBuilder
     private var content: some View {
         switch section {
-        case .inbox:
-            InboxView(selection: $selection)
         case .news:
             NewsView()
         case .feedback:
@@ -369,6 +366,16 @@ struct ProjectSectionView: View {
             ReleaseHealthView(project: project)
         case .acquisition:
             AcquisitionView(project: project)
+        case .acquisitionMap:
+            AcquisitionBlueprintView(project: project)
+        case .makerTopics:
+            MakerNotesView()
+        case .reports:
+            TeamReportsView()
+        case .coldMail:
+            ColdMailView()
+        case .snsLog:
+            SNSLogView()
         case .crashes:
             CrashListView(project: project)
         case .tended:
@@ -379,6 +386,10 @@ struct ProjectSectionView: View {
             KeywordsView(project: project)
         case .charts:
             ChartRanksView(project: project)
+        case .payments:
+            ScrollView { PurchaseHistoryBoard().padding(20) }
+        case .subscribers:
+            SubscribersView()
         case .purchases:
             InAppPurchasesView(project: project)
         case .giftCodes:
@@ -391,6 +402,10 @@ struct ProjectSectionView: View {
             DesignDocsView(project: project)
         case .storeAnalytics:
             StoreAnalyticsView(project: project)
+        case .fans:
+            FansView(project: project)
+        case .searchTraffic:
+            SearchTrafficView(project: project)
         case .marketing:
             MarketingView(project: project)
         case .promoCalendar:

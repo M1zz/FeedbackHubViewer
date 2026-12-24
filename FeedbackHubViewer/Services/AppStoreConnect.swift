@@ -692,12 +692,14 @@ struct ASCResource: Decodable {
     struct Relationship: Decodable {
         struct Link: Decodable { let id: String; let type: String }
         let data: Link?
+        /// 여럿을 가리키는 관계(배열). `include` 로 부탁한 관계에만 실려 온다.
+        let many: [Link]
 
         enum CodingKeys: String, CodingKey { case data }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            // 여럿을 가리키는 관계(배열)는 여기서 안 쓴다.
             data = try? c.decodeIfPresent(Link.self, forKey: .data)
+            many = (try? c.decodeIfPresent([Link].self, forKey: .data)) ?? []
         }
     }
 
@@ -723,6 +725,7 @@ struct ASCResource: Decodable {
     }
 
     func relationshipID(_ key: String) -> String? { relationships?[key]?.data?.id }
+    func relationshipIDs(_ key: String) -> [String] { relationships?[key]?.many.map(\.id) ?? [] }
 }
 
 enum ASCValue: Decodable {

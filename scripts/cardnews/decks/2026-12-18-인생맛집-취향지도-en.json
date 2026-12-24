@@ -1,0 +1,49 @@
+{
+ "name": "Insaeng Matjip",
+ "icon": "/Users/hyunholee/Documents/workspace/개발중/FeedbackHubViewer/scripts/cardnews/decks/icons/인생맛집-1024.png",
+ "accent": "C62E1F",
+ "kicker": "Did you know? · Insaeng Matjip",
+ "cover": "Do you know\nwhat you\nlike to eat?",
+ "features": [
+  {
+   "label": "Stars aren't enough",
+   "headline": "Five stars\ndon't say why",
+   "text": "Was it the broth, the spice, the char?\nA month later, all you have is a number.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/인생맛집/docs/screenshots/raw/en/01-map.png",
+   "top": 0.36
+  },
+  {
+   "label": "Right after the meal",
+   "headline": "Note how\nit tasted",
+   "text": "Light or rich, mild or spicy.\nTap the dots. Meat gets its own notes.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/인생맛집/docs/screenshots/raw/en/04-taste-review.png",
+   "top": 0.1
+  },
+  {
+   "label": "Your taste map",
+   "headline": "Every place\nlands on a map",
+   "text": "The more stars you gave a place,\nthe harder it pulls your own pin.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/인생맛집/docs/screenshots/raw/en/05-profile.png",
+   "top": 0.1
+  },
+  {
+   "label": "The fun part",
+   "headline": "You, versus\nyour records",
+   "text": "The dotted pin is who you think you are.\nThe red one is what you actually loved.",
+   "screen": "/Users/hyunholee/Documents/workspace/Auto/인생맛집/docs/screenshots/raw/en/05-profile.png",
+   "top": 0.2
+  }
+ ],
+ "outro": "Your favorites\nknow you better\nthan you do",
+ "points": [
+  "Free for up to 30 places",
+  "No ads, no sign-up",
+  "Your records stay on your device"
+ ],
+ "search": "Search “Insaeng Matjip” on the App Store",
+ "coverScreens": [
+  "/Users/hyunholee/Documents/workspace/Auto/인생맛집/docs/screenshots/raw/en/04-taste-review.png",
+  "/Users/hyunholee/Documents/workspace/Auto/인생맛집/docs/screenshots/raw/en/05-profile.png",
+  "/Users/hyunholee/Documents/workspace/Auto/인생맛집/docs/screenshots/raw/en/01-map.png"
+ ]
+}

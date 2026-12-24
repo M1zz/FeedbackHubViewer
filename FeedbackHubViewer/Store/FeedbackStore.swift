@@ -38,11 +38,8 @@ final class FeedbackStore: ObservableObject {
     /// app — these are the three things you can look at *inside* it, and they
     /// are peers of each other, never of the project.
     enum ProjectSection: String, CaseIterable, Identifiable {
-        /// 전체 프로젝트에만 있는 칸 — 모든 앱의 답 안 한 리뷰 · 처리 안 한 버그 리포트 ·
-        /// 피드백(`InboxView`). 전체 프로젝트를 고르면 이 칸으로 연다.
-        case inbox = "할 일"
         /// 전체 프로젝트의 소식 — 차트 진입 · 링크 · 출시 · 이정표처럼 한 번 일어난 일
-        /// (`NewsView`, `AppNews.swift`). 할 일처럼 처음부터 모든 앱을 한 목록에 둔다.
+        /// (`NewsView`, `AppNews.swift`). 처음부터 모든 앱을 한 목록에 둔다.
         case news = "소식"
         case feedback = "피드백"
         /// App Store 리뷰와 개발자 응답. 피드백 바로 옆에 둔다 — 앱 안에서 온 목소리와
@@ -58,11 +55,27 @@ final class FeedbackStore: ObservableObject {
         /// 사람이 앱에 어떻게 닿고 어디서 새는가 — 앱 리포의 유입 지도로 판정한다
         /// (`Models/Acquisition.swift`).
         case acquisition = "유입"
+        /// 구글 검색 → 내 사이트 → App Store → 다운로드, 답변 페이지 주제마다(`SearchTrafficView`, `SearchFunnel`).
+        case searchTraffic = "검색 유입"
+        /// 앱마다 사람이 들어오는 길과 다시 부르는 장치를 그린 지도(`AcquisitionBlueprintView`).
+        /// 유입 화면 위의 단추였는데 눈에 안 띄어 제 칸으로 세웠다. 그림 안에서 앱을 고르므로 앱 목록을 거치지 않는다.
+        /// 부서별 일간 · 주간 보고서 — 결정할 것과 선택지(`TeamReportsView`, `TeamReports`). 모든 앱을 한 화면에.
+        case reports = "보고서"
+        case acquisitionMap = "유입 설계도"
+        /// 만든 과정 글 계획 표(`MakerWritingView`) — 글감마다 작성 해야 함 · 작성함 · 배포됨. 이 Mac 의 초안 폴더를 연다.
+        case makerTopics = "만들 글"
+        /// 근거 있는 잠재 고객에게 보내는 콜드메일 — 전략 · 받는 사람과 근거 · 초안 · 보냄 · 답장(`ColdMailView`, `ColdMail`).
+        /// 모든 앱을 한 화면에.
+        case coldMail = "콜드메일"
+        /// X · 스레드에 올린 글 · 달린 댓글 · 내 답글, 아직 답 안 한 것(`SNSLogView`, `SNSLog`). 모든 앱을 한 화면에.
+        case snsLog = "소통"
         /// App Store Connect 분석 리포트 — 세션 · 설치와 삭제 · 다운로드 구성 · 스토어 행동 ·
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
+        /// 이 앱에 팬이 있나 — 쓰는 날 곡선 · "없으면 안 돼요" · 돌아온 목소리(`FanReport`, `FansView`).
+        case fans = "팬"
         case crashes = "진단"
-        /// 내가 일하면 바로 바뀌는 품질 — 지원 응답 · 기기 테스트 · QA 체크 · 기본 피처 · 낼 이유 …
+        /// 내가 일하면 바로 바뀌는 품질 — 답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 낼 이유 …
         /// (`AppQuality.Side.tended`, `QualityTendedView`). 릴리즈 · 진단은 사용자가 겪는 쪽이다.
         case tended = "내가 가꿀 것"
         /// 분리된 QA 세션이 앱을 검사한 기록 — 통과 · 실패 · 의심 · 못 본 것(`QARunsView`, `QARuns.swift`).
@@ -74,6 +87,11 @@ final class FeedbackStore: ObservableObject {
         case keywords = "키워드"
         /// 나라마다 App Store 인기 차트 몇 위인가 — 공개 차트 피드를 읽는다(`ChartStore`).
         case charts = "차트"
+        /// 들어온 결제 · 환불 전부를 날짜 순으로(`PurchaseHistoryBoard`) — 맥 홈 · 아이폰 탭의 '결제' 와 같은 것.
+        /// 소식처럼 처음부터 모든 앱을 한 화면에 둔다.
+        case payments = "결제"
+        /// 지금 몇 명이 구독 중인가 — 모든 앱 한 화면(`SubscribersView`).
+        case subscribers = "구독자"
         /// App Store Connect에 걸린 상품과 판매 — 키워드처럼 허브 밖을 읽는다
         /// (`AppStoreConnectStore`).
         case purchases = "앱 내 구입"
@@ -112,16 +130,23 @@ final class FeedbackStore: ObservableObject {
             switch self {
             case .crashes: .release
             case .storeAnalytics: .stats
-            case .keywords, .charts: .acquisition
+            case .keywords, .charts, .searchTraffic: .acquisition
             case .giftCodes: .purchases
-            case .promoCalendar, .competitors: .marketing
+            case .promoCalendar: .marketing
             case .experience: .design
             default: self
             }
         }
         var isHost: Bool { host == self }
         /// 기능 목록에 서는 이름. 릴리즈 칸은 진단과 묶여 "사용자가 겪는 것" 으로 선다 — 탭 이름은 그대로 릴리즈 · 진단.
-        var listTitle: String { self == .release ? AppQuality.Side.felt.rawValue : rawValue }
+        /// 마케팅 칸은 부서 이름(마케팅팀)과 같은 말이라 무엇이 든 칸인지 안 읽혔다 — "마케팅 콘텐츠" 로 선다.
+        var listTitle: String {
+            switch self {
+            case .release: AppQuality.Side.felt.rawValue
+            case .marketing: "마케팅 콘텐츠"
+            default: rawValue
+            }
+        }
         /// 한 칸에 사는 탭들 — 집 칸이 먼저.
         var members: [ProjectSection] {
             let host = host
@@ -130,33 +155,37 @@ final class FeedbackStore: ObservableObject {
                 .filter { $0 != .design }
                 #endif
         }
-        /// 할 일은 처음부터 모든 앱을 앱별로 묶어 보여 주는 칸이라 앱 목록을 거치지 않는다.
+        /// 소식처럼 처음부터 모든 앱을 한 목록에 보여 주는 칸은 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .inbox && self != .news && self != .operations }
-        /// 기능 목록에서 이 칸이 놓이는 무리.
+        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .subscribers && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail && self != .snsLog }
+        /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
-            case .inbox, .news: .today
-            case .feedback, .reviews, .beta: .voice
-            case .crashes, .release, .tended, .qa: .quality
-            case .stats, .acquisition, .keywords, .charts, .storeAnalytics: .growth
-            case .purchases, .giftCodes: .revenue
-            case .marketing, .promoCalendar, .competitors: .marketing
-            case .design, .experience, .supporters: .build
+            case .news, .reports: .planning
+            case .feedback, .reviews, .supporters, .fans: .cx
+            case .crashes, .release, .tended, .qa: .qa
+            case .stats, .storeAnalytics: .data
+            case .acquisition, .keywords, .charts, .searchTraffic, .beta, .acquisitionMap: .growth
+            case .marketing, .promoCalendar, .makerTopics, .coldMail, .snsLog: .marketing
+            case .competitors: .research
+            case .payments, .subscribers, .purchases, .giftCodes: .finance
             case .operations: .operations
+            case .design, .experience: .design
             }
         }
-        /// 기능 목록의 무리. 열한 칸을 한 줄로 늘어놓으면 무엇이 어디 있는지 읽히지 않는다 —
-        /// "무엇을 알고 싶은가" 로 묶는다.
+        /// 기능 목록의 무리 — 허브를 한 회사로 보고 나눈 부서. 사이드바의 묶음이자
+        /// 아침 보고(`DailyReport`)의 장이다: 칸이 어느 부서 것인지는 여기 한 곳에서만 정한다.
         enum Group: String, CaseIterable, Identifiable {
-            case today = "오늘"
-            case voice = "사용자 목소리"
-            case quality = "품질"
-            case growth = "성장"
-            case revenue = "수익"
-            case marketing = "마케팅"
-            case operations = "운영"
-            case build = "만들기"
+            case planning = "경영기획실"
+            case cx = "CX팀"
+            case qa = "QA팀"
+            case data = "데이터분석팀"
+            case growth = "그로스팀"
+            case marketing = "마케팅팀"
+            case research = "시장조사팀"
+            case finance = "재무 · 세일즈팀"
+            case operations = "릴리즈 · 운영팀"
+            case design = "디자인팀"
             var id: String { rawValue }
             var sections: [ProjectSection] { ProjectSection.allCases.filter { $0.group == self } }
             /// 목록에 서는 칸 — 딸린 칸(`ProjectSection.host`)은 그 칸 안의 탭으로 들어간다.
@@ -167,39 +196,50 @@ final class FeedbackStore: ObservableObject {
                 #if os(macOS)
                 sections
                 #else
-                sections.filter { $0 != .design }
+                // 결제는 아이폰에 제 탭이 있다(`PhoneTab.purchases`).
+                sections.filter { $0 != .design && !(UIDevice.current.userInterfaceIdiom == .phone && $0 == .payments) }
                 #endif
             }
             var systemImage: String {
                 switch self {
-                case .today: "tray.full"
-                case .voice: "bubble.left.and.bubble.right"
-                case .quality: "checkmark.shield"
+                case .planning: "tray.full"
+                case .cx: "bubble.left.and.bubble.right"
+                case .qa: "checkmark.shield"
+                case .data: "chart.bar"
                 case .growth: "chart.line.uptrend.xyaxis"
-                case .revenue: "creditcard"
                 case .marketing: "megaphone"
+                case .research: "person.2.wave.2"
+                case .finance: "creditcard"
                 case .operations: "antenna.radiowaves.left.and.right"
-                case .build: "pencil.and.ruler"
+                case .design: "pencil.and.ruler"
                 }
             }
         }
         /// 고른 피드백을 맥의 오른쪽 상세 칸에 여는 칸.
-        var showsFeedbackDetail: Bool { self == .feedback || self == .inbox }
+        var showsFeedbackDetail: Bool { self == .feedback }
         var systemImage: String {
             switch self {
-            case .inbox: return "tray.full"
             case .news: return "newspaper"
+            case .reports: return "doc.text.below.ecg"
+            case .coldMail: return "envelope.badge"
+            case .snsLog: return "bubble.left.and.text.bubble.right"
             case .feedback: return "text.bubble"
             case .stats: return "chart.bar"
             case .release: return "stethoscope"
             case .acquisition: return "point.3.connected.trianglepath.dotted"
             case .storeAnalytics: return "chart.xyaxis.line"
+            case .fans: return "heart.circle"
+            case .searchTraffic: return "magnifyingglass.circle"
+            case .acquisitionMap: return "point.topleft.down.to.point.bottomright.curvepath"
+            case .makerTopics: return "list.bullet.rectangle"
             case .crashes: return "exclamationmark.triangle"
             case .tended: return AppQuality.Side.tended.systemImage
             case .qa: return "checklist.checked"
             case .keywords: return "magnifyingglass"
             case .charts: return "list.number"
-            case .purchases: return "creditcard"
+            case .payments: return "creditcard"
+            case .subscribers: return "person.3"
+            case .purchases: return "bag"
             case .giftCodes: return "gift"
             case .reviews: return "star.bubble"
             case .design: return "pencil.and.ruler"
@@ -269,7 +309,20 @@ final class FeedbackStore: ObservableObject {
     /// `UsageRollups`. This, not `fetchedEvents`, is what every usage number on
     /// screen is computed from: `fetchedEvents` only holds the recent window
     /// the 사용 내역 list shows individually.
-    private(set) var rollups = UsageRollups() { didSet { invalidateUsageRollups() } }
+    private(set) var rawRollups = UsageRollups() {
+        didSet {
+            cleanRollups = nil
+            invalidateUsageRollups()
+        }
+    }
+    private var cleanRollups: UsageRollups?
+    /// 화면이 읽는 합계 — 사람이 열지 않은 기록을 뺀 것(`PhantomOpens`). 저장하고 합치는 것은 `rawRollups` 다.
+    var rollups: UsageRollups {
+        if let cleanRollups { return cleanRollups }
+        let clean = PhantomOpens.removed(from: rawRollups)
+        cleanRollups = clean
+        return clean
+    }
 
     /// The rollup cache. Not `private` only because the aggregation that fills
     /// it lives in `FeedbackStore+Derived.swift` and `+Usage.swift`.
@@ -298,7 +351,7 @@ final class FeedbackStore: ObservableObject {
     var hasContent: Bool {
         // A hub whose raw events have all aged out of the retained window still
         // has every number on its statistics screen.
-        hasFetchedRecords || !rollups.isEmpty
+        hasFetchedRecords || !rawRollups.isEmpty
     }
     /// Whether any *record* is held, rollups aside. What the cache restore asks
     /// before painting: it must not overwrite a refresh that already landed.
@@ -357,9 +410,8 @@ final class FeedbackStore: ObservableObject {
     enum PhoneTab: String, CaseIterable, Identifiable {
         /// 첫 탭 — 모든 기능의 지금을 한 장에(`PhoneOverviewView`). 담는 무리는 없다.
         case overview = "현황"
-        /// 할 일 — 안 읽은 피드백 · 답할 리뷰를 곧바로. 피드백 · 리뷰 전체 목록 · 소식은 이 탭 오른쪽 위에서.
-        /// (예전 "목소리" 탭은 같은 글을 한 번 더 세어 뱃지가 둘로 섰다 — 이 탭에 합쳤다.)
-        case today = "할 일"
+        /// 모든 앱의 피드백을 곧바로. 리뷰 · 소식 · 보고서 · 팬은 이 탭 오른쪽 위에서.
+        case feedback = "피드백"
         /// 결제 · 환불만 날짜 순으로(`PurchaseHistoryBoard`) — 맥 홈의 '결제' 와 같은 것. 담는 무리는 없다.
         case purchases = "결제"
         case status = "앱 상태"
@@ -370,10 +422,10 @@ final class FeedbackStore: ObservableObject {
         var groups: [ProjectSection.Group] {
             switch self {
             case .overview: []
-            case .today: [.today, .voice]
+            case .feedback: [.planning, .cx]
             case .purchases: []
-            case .status: [.quality, .growth, .revenue, .operations, .build]
-            case .marketing: [.marketing]
+            case .status: [.qa, .data, .growth, .finance, .operations, .design]
+            case .marketing: [.marketing, .research]
             }
         }
 
@@ -382,7 +434,7 @@ final class FeedbackStore: ObservableObject {
         var systemImage: String {
             switch self {
             case .overview: "square.grid.2x2"
-            case .today: "tray.full"
+            case .feedback: "text.bubble"
             case .purchases: "creditcard"
             case .status: "waveform.path.ecg"
             case .marketing: "megaphone"
@@ -404,22 +456,10 @@ final class FeedbackStore: ObservableObject {
         let project: String
     }
 
-    /// 맥 · 아이패드의 "앱 하나로 보기". 고르면 앱 목록 칸을 걷고, 기능 목록이 이 앱의
-    /// 숫자로 바뀐다 — 기능을 넘겨도 앱이 그대로라 한 앱을 리뷰 · 통계 · 진단으로 넘겨 본다.
-    @Published var focusedApp: String? = UserDefaults.standard.string(forKey: "focused-app") {
-        didSet {
-            UserDefaults.standard.set(focusedApp, forKey: "focused-app")
-            if let focusedApp {
-                selectedProject = focusedApp
-                if !projectSection.usesAppList { projectSection = .feedback }
-            }
-        }
-    }
-
     // Navigation
 
     /// 지금 고른 기능. 화면의 첫 단계다 — 앱은 그 안에서 고른다.
-    @Published var projectSection: ProjectSection = .inbox
+    @Published var projectSection: ProjectSection = .feedback
     /// 맥 · 아이패드에서 앱 화면 위에 밀려 들어온 것(아이패드의 피드백 상세).
     @Published var path = NavigationPath()
     /// 아이폰의 하단 탭.
@@ -446,17 +486,10 @@ final class FeedbackStore: ObservableObject {
     /// have to be spelled out at each call site.
     func open(project: String?, section: ProjectSection? = nil) {
         showsHome = false
-        // 맥 · 아이패드: 앱이 걸린 링크는 늘 그 앱 하나로 보는 상태로 연다 — 어느 모드로 갈지
-        // 헤아리지 않아도 되게. 전체(nil)로 가는 링크면 앱 하나로 보기를 푼다.
-        if !usesStackNavigation, focusedApp != project {
-            focusedApp = project == Feedback.unclassifiedProject ? nil : project
-        }
         selectedProject = project
         if let section {
             projectSection = section
             if project == nil { showsAllAppsDashboard = false }
-        } else if projectSection == .inbox {
-            projectSection = .feedback
         }
         if usesStackNavigation {
             // 지금 탭 안에서 민다. 예전에는 그 기능이 사는 탭으로 건너가 밀어서, 뒤로 가도
@@ -470,8 +503,6 @@ final class FeedbackStore: ObservableObject {
     @Published var searchText = ""
     @Published var sortOption: SortOption = .newest
     /// 기능 안에서 고른 앱. 기능을 바꿔도 그대로 남아, 한 앱을 여러 기능으로 넘겨 볼 수 있다.
-    /// 할 일은 앱을 가리지 않으므로 할 일에서 앱 링크를 누르면 그 앱의 피드백으로 간다
-    /// (`open(project:section:)`).
     @Published var selectedProject: String? = nil   // nil == all projects
     /// 맥 · 아이패드에서 "전체 앱"을 고르면 가운데가 모든 앱 대시보드다(`AppDashboardPanel`).
     /// 칸을 고르면(사이드바 · 카드) 그 칸의 전체 모아보기로 넘어간다 — 맨 위 전환으로 오간다.
@@ -480,9 +511,8 @@ final class FeedbackStore: ObservableObject {
     /// 카드 · 링크 · 사이드바 어느 것으로든 어딘가로 들어가면 꺼진다.
     @Published var showsHome = true
 
-    /// 홈으로. 앱 하나로 보던 중이면 그 고름도 푼다 — 모든 앱을 펴 놓고 한 앱이 골라진 채 남지 않게.
+    /// 홈으로.
     func goHome() {
-        focusedApp = nil
         showsHome = true
     }
     @Published var selectedVersion: String? = nil     // nil == all versions
@@ -490,6 +520,8 @@ final class FeedbackStore: ObservableObject {
     /// Which triage decisions the list shows (see `FeedbackTriage.swift`).
     /// Defaults to 확인 필요: deciding a feedback takes it out of the list, and
     /// the "처리한 피드백 보기" switch at the bottom of the list brings it back.
+    /// 목록이 보이는 종류. 피드백만 처리 상태(확인 필요 · 처리함)로 거르고, 한마디 · 설문은 다 보인다.
+    @Published var kindFilter: Feedback.Kind = .feedback
     @Published var statusFilter: FeedbackStatusFilter = .pending {
         didSet {
             guard statusFilter != oldValue else { return }
@@ -942,7 +974,7 @@ final class FeedbackStore: ObservableObject {
         if parts.contains(.crashes) { usageTypes.insert(CloudKitService.crashRecordType) }
         var usageKnown: [String: Set<String>] = [:]
         if watermarks[CloudKitService.eventRecordType] != nil {
-            usageKnown[CloudKitService.eventRecordType] = rollups.knownEventIDs()
+            usageKnown[CloudKitService.eventRecordType] = rawRollups.knownEventIDs()
         }
         // 원본이 릴리즈 창 시작까지 닿지 않으면(예전 상한에 잘려 나간 날들) 이벤트는 창 시작부터,
         // 아는 기록에서 멈추지 않고 다시 읽는다. 아는 기록에서 멈추는 읽기로는 잘린 앞쪽이 영영
@@ -1030,12 +1062,12 @@ final class FeedbackStore: ObservableObject {
             // screen permanent; the raw records below are only the recent
             // window the 사용 내역 list reads, and are merged (never replaced)
             // because a read that stopped early returns only the new tail.
-            let folded = rollups.fold(events)
+            let folded = rawRollups.fold(events)
             if folded > 0 {
-                rollups.pruneIdentifiers()
+                rawRollups.pruneIdentifiers()
                 // Only the weeks, months and years the fold above actually
                 // touched — usually today's three — are added up again.
-                rollups.rebuildDirtyPeriods()
+                rawRollups.rebuildDirtyPeriods()
                 rollupsChanged = true
                 changed = true
             }
@@ -1116,7 +1148,7 @@ final class FeedbackStore: ObservableObject {
         // they are what every usage number reads, and they reach back much
         // further than the records below. Skipped if a refresh has already
         // folded its own — that read is the newer of the two.
-        if rollups.isEmpty {
+        if rawRollups.isEmpty {
             var restored = await RollupCache.shared.load() ?? UsageRollups()
             // Idempotent, so this only does work on the first launch after a
             // device upgrades into rollups and has to seed them from the
@@ -1129,7 +1161,7 @@ final class FeedbackStore: ObservableObject {
             // 이벤트별 설치 집합이 생기기 전의 날을, 들고 있는 원본만큼 채운다(한 번이면 된다).
             let backfilled = restored.backfillEventInstalls(cached?.events ?? [])
             if folded || backfilled { persistRollups(restored) }
-            if !restored.isEmpty { rollups = restored }
+            if !restored.isEmpty { rawRollups = restored }
         }
 
         guard let cached, !cached.isEmpty else { return false }
@@ -1185,7 +1217,7 @@ final class FeedbackStore: ObservableObject {
         summaryUpdatedAt = remote.generatedAt
         summaryDevice = remote.generatedBy
 
-        var (hub, merged, rollupsChanged) = await Self.combine(currentHub, rollups, with: remote)
+        var (hub, merged, rollupsChanged) = await Self.combine(currentHub, rawRollups, with: remote)
         // 합친 뒤에 자른다. 이 기기가 들고 있을 것과 다음에 올릴 것이 같은
         // 값이어야 하기 때문이다 — 자르기 전의 수로 "내가 더 갖고 있다"를
         // 판단하면, 잘려 나갈 몫 때문에 실행할 때마다 헛되이 올리게 된다.
@@ -1207,7 +1239,7 @@ final class FeedbackStore: ObservableObject {
         guard recordsChanged || rollupsChanged else { return hasContent }
 
         if rollupsChanged {
-            rollups = merged
+            rawRollups = merged
             persistRollups()
         }
         if recordsChanged {
@@ -1274,7 +1306,7 @@ final class FeedbackStore: ObservableObject {
         let mine = HubSummary(generatedAt: lastUpdated ?? Date(),
                               generatedBy: HubSummary.deviceName,
                               hub: currentHub,
-                              rollups: rollups)
+                              rollups: rawRollups)
         do {
             try await summarySync.publish(mine) { theirs in
                 // 부딪혔다: 그 사이 다른 기기가 올렸다. 덮어쓰기로 지정된
@@ -1350,7 +1382,7 @@ final class FeedbackStore: ObservableObject {
     func flushCache() {
         guard hasUnsavedChanges else { return }
         FeedbackCache.saveNow(currentHub)
-        RollupCache.saveNow(rollups)
+        RollupCache.saveNow(rawRollups)
         lastPersist = Date()
         hasUnsavedChanges = false
     }
@@ -1359,7 +1391,7 @@ final class FeedbackStore: ObservableObject {
     /// `persistCache()` so a refresh that only added a handful of events
     /// rewrites a few kilobytes of sums instead of every record the hub holds.
     private func persistRollups(_ value: UsageRollups? = nil) {
-        let rollups = value ?? self.rollups
+        let rollups = value ?? rawRollups
         Task { await RollupCache.shared.save(rollups) }
     }
 
@@ -1376,7 +1408,7 @@ final class FeedbackStore: ObservableObject {
         // The one path that rebuilds the sums from scratch: without this the
         // day buckets would survive the reset and keep counting events the
         // fresh read is about to hand back.
-        rollups = UsageRollups()
+        rawRollups = UsageRollups()
         watermarks = [:]
         await load(mode: .full)
     }
@@ -1487,7 +1519,7 @@ final class FeedbackStore: ObservableObject {
         }
     }
 
-    /// 앱 아이콘 뱃지 — 설정에서 켠 것(기본: 새 스토어 리뷰 + 안 읽은 피드백). 알림 토글과 따로
+    /// 앱 아이콘 뱃지 — 설정에서 켠 것(기본: 새 스토어 리뷰 + 답할 피드백). 알림 토글과 따로
     /// 늘 붙인다(맥 Dock 은 허락이 필요 없고, 아이폰은 알림을 허락했을 때만 보인다).
     func refreshBadge() {
         NotificationService.setBadge(attentionCount)
@@ -1510,16 +1542,8 @@ final class FeedbackStore: ObservableObject {
         !readIDs.contains(feedback.id) && !repliedIDs.contains(feedback.id)
     }
 
-    /// Unread across every project — the number the tab badge shows.
-    var unreadCount: Int { countUnread(in: allFeedback) }
-
     /// Unread inside the current project scope.
     var scopedUnreadCount: Int { countUnread(in: scopedFeedback) }
-
-    /// Unread inside one project (nil == 전체) — what the project rows show.
-    func unreadCount(for project: String?) -> Int {
-        countUnread(in: feedback(for: project))
-    }
 
     /// Not `private`: the project summaries in `FeedbackStore+Projects.swift`
     /// count unread per project as they build each card.
@@ -1675,6 +1699,7 @@ final class FeedbackStore: ObservableObject {
         if !ids.isSubset(of: repliedIDs) {
             repliedIDs.formUnion(ids)
             defaults.set(Array(repliedIDs), forKey: Self.repliedIDsKey)
+            refreshBadge()
         }
         let adopted = adoptedIDs.union(replies.filter { $0.value.adoptedCount != nil }.map(\.key))
         if adopted != adoptedIDs {
@@ -1715,6 +1740,7 @@ final class FeedbackStore: ObservableObject {
         apply(status: status, note: note, to: feedback.id)
         persistTriage()
         markRead(feedback)
+        refreshBadge()
     }
 
     /// Change several records at once — the list's multi-selection actions.
@@ -1763,10 +1789,28 @@ final class FeedbackStore: ObservableObject {
     /// Still waiting on a decision inside the current project scope.
     var scopedPendingCount: Int { countPending(in: scopedFeedback) }
     /// Already decided inside the current project scope.
-    var scopedHandledCount: Int { scopedFeedback.count - scopedPendingCount }
+    var scopedHandledCount: Int { scopedFeedback.filter(\.needsReply).count - scopedPendingCount }
 
+    /// 할 일로 남은 피드백 수. 한마디 · 설문은 답장하지 않으니 세지 않는다.
     func countPending(in items: [Feedback]) -> Int {
-        items.reduce(0) { $0 + (isHandled($1) ? 0 : 1) }
+        items.reduce(0) { $0 + ($1.needsReply && !isHandled($1) ? 1 : 0) }
+    }
+
+    /// 아직 손이 가야 하는 글 — 피드백은 답장 · 처리할 때까지, 한마디 · 설문은 읽을 때까지.
+    /// 피드백 칸 · 앱 아이콘 뱃지가 모두 이 하나로 세어 숫자가 어긋나지 않는다.
+    func isOpen(_ feedback: Feedback) -> Bool {
+        feedback.needsReply ? !isHandled(feedback) : isUnread(feedback)
+    }
+
+    func countOpen(in items: [Feedback]) -> Int {
+        items.reduce(0) { $0 + (isOpen($1) ? 1 : 0) }
+    }
+
+    /// 답장률 — 답장해야 하는 피드백(한마디 · 설문 빼고) 중 답장을 보낸 몫. 없으면 nil.
+    func replyRate(in items: [Feedback]) -> (replied: Int, total: Int)? {
+        let due = items.filter(\.needsReply)
+        guard !due.isEmpty else { return nil }
+        return (due.filter(isReplied).count, due.count)
     }
 
     private func persistTriage() {
@@ -1779,14 +1823,17 @@ final class FeedbackStore: ObservableObject {
         defaults.set(data, forKey: Self.triageKey)
     }
 
-    // MARK: - 리뷰 완료 (할 일)
+    // MARK: - 리뷰 완료
 
-    /// App Store 리뷰 id → 할 일에서 완료로 뒀는지. 읽음 · 처리와 같은 길로 기기 사이에
+    /// App Store 리뷰 id → 답 없이 완료로 뒀는지. 읽음 · 처리와 같은 길로 기기 사이에
     /// 오간다(`ReviewStateSync`).
     @Published private(set) var reviewsDone: [String: ReviewDoneEntry] = [:]
     private static let reviewsDoneKey = "reviewsDone"
 
     func isReviewDone(_ id: String) -> Bool { reviewsDone[id]?.isDone == true }
+
+    /// 답할 리뷰인가 — 리뷰 칸의 "답 안 함" 과 뱃지가 같은 셈을 쓴다.
+    func needsAnswer(_ review: CustomerReview) -> Bool { review.response == nil && !isReviewDone(review.id) }
 
     func setReviewDone(_ done: Bool, id: String) {
         guard isReviewDone(id) != done else { return }
@@ -1856,6 +1903,7 @@ final class FeedbackStore: ObservableObject {
         if state.triage != triage {
             triage = state.triage
             persistTriageLocally()
+            refreshBadge()
         }
         if state.reviewsDone != reviewsDone {
             reviewsDone = state.reviewsDone

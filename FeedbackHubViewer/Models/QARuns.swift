@@ -58,6 +58,17 @@ struct QARun: Decodable, Equatable, Identifiable {
         var id: String { "\(feature)|\(test ?? what ?? "")" }
     }
 
+    /// 확인한 일 하나 — 무엇을 했고 결과가 어땠나(통과 · 실패 · 못 함 모두).
+    struct Check: Decodable, Equatable, Identifiable {
+        var area: String?
+        var feature: String
+        var what: String?
+        var result: String
+        var locale: String?
+        var test: String?
+        var id: String { "\(area ?? "")|\(feature)|\(what ?? "")|\(locale ?? "")" }
+    }
+
     enum Verdict: String {
         case pass, fail, needsHuman = "needs-human"
 
@@ -89,8 +100,24 @@ struct QARun: Decodable, Equatable, Identifiable {
     var device: String?
     var locales: [String]?
     var recordedAt: Date?
+    /// 확인한 일 목록 — QA 세션이 `checks` 를 남기기 시작한 뒤의 실행에만 있다.
+    var checks: [Check]?
+    /// 보고서 전문(마크다운) — 가장 새 실행에만 있다.
+    var report: String?
 
     var id: String { "\(date)|\(commit)" }
+    var checkList: [Check] { checks ?? [] }
+    /// 확인한 일을 영역별로 — 나온 차례대로.
+    var checksByArea: [(area: String, checks: [Check])] {
+        var order: [String] = []
+        var groups: [String: [Check]] = [:]
+        for check in checkList {
+            let area = check.area ?? "그 밖"
+            if groups[area] == nil { order.append(area) }
+            groups[area, default: []].append(check)
+        }
+        return order.map { ($0, groups[$0] ?? []) }
+    }
     var judged: Verdict { Verdict(rawValue: verdict) ?? .needsHuman }
     var suspectList: [Finding] { suspects ?? [] }
     var failureList: [Failure] { failures ?? [] }

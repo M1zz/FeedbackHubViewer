@@ -10,7 +10,7 @@
 #   scripts/deploy-day.sh --dry    오늘 앱이 무엇인지만
 #
 # 자리 계산은 DeployCalendar.swift 와 같다: 기준 2026-11-16, 14일 주기, 자리는 허브가
-# `deploy-calendar-daily`(번들ID<TAB>자리) 에 남긴 것.
+# `deploy-calendar-daily`(번들ID<TAB>자리) 에 남긴 것. 읽는 허브는 사용자가 늘 보는 Xcode 판(…Viewer.prod)이다(사용자, 2026-12-24). 플랫폼이 여럿인 앱은 `번들ID#MAC_OS` 처럼 플랫폼마다 자리가 따로다.
 set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export LANG=ko_KR.UTF-8
@@ -19,6 +19,8 @@ export LANG=ko_KR.UTF-8
 if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/qa-todo.py" >/dev/null 2>&1
   python3 "${0:A:h}/app-platforms.py" >/dev/null 2>&1
+  # 허브가 그리는 앱 로고 — 레포의 지금 아이콘(스토어보다 먼저). 아이콘을 바꾼 앱이 다음 날 허브에 보인다.
+  python3 "${0:A:h}/app-icons.py" >/dev/null 2>&1
   # 사람이 QA 할 차례 — 결제 · 유입 순 메인 · 서브. 바뀌었을 때만 QARotation 레포에 올린다.
   python3 "${0:A:h}/qa-focus.py" >/dev/null 2>&1
   # 품질 탭 '내가 가꿀 것' — 기본 · 권장 피처(소스를 다시 읽어 1분쯤), 낼 이유, 디자인 · 접근성 색, QA 체크, 커버리지.
@@ -28,18 +30,29 @@ if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/design-audit.py" >/dev/null 2>&1
   python3 "${0:A:h}/qa-checklist.py" >/dev/null 2>&1
   python3 "${0:A:h}/test-coverage.py" >/dev/null 2>&1
+  # 만든 과정 글 — 예약한 날짜가 된 글을 사이트 목록 · 검색에 공개한다(m1zz-site build_notes.py --queue 로 예약).
+  ( cd "${0:A:h}/../../m1zz-site" && git pull -q --ff-only && python3 scripts/build_notes.py && git add index.html feed.rss notes \
+    && ! git diff --cached --quiet && git commit -qm "notes: 오늘 글 공개" && git push -q ) >/dev/null 2>&1
+  python3 "${0:A:h}/maker-notes-board.py" >/dev/null 2>&1   # 오늘 블로그에 올라가는 글을 그림에
+  # 예약해 둔 홍보 글 — 시각이 지난 것을 장부에 '올림' 으로 바꾸고 그 파일만 올린다.
+  ( cd "${0:A:h}/.." && f=FeedbackHubViewer/Marketing/marketing-seed.json && git diff --quiet -- $f && python3 scripts/sns-queue.py \
+    && ! git diff --quiet -- $f && git commit -qm "마케팅: 예약한 글 올라감" -- $f && git push -q ) >/dev/null 2>&1
   # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
   mkdir -p ~/Library/Logs/competitor-watch
   python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1
 fi
 
 today=$(date +%F)
-days=$(( ( $(date -j -f %F "$today" +%s) - $(date -j -f %F 2026-11-16 +%s) ) / 86400 ))
+# 시각을 정오로 못 박는다 — 안 적으면 `date` 가 지금 시각을 채워, 두 번 부르는 사이 초가 넘어가면 하루가 밀렸다.
+days=$(( ( $(date -j -f '%F %T' "$today 12:00:00" +%s) - $(date -j -f '%F %T' '2026-11-16 12:00:00' +%s) ) / 86400 ))
 slot=$(( (days % 14 + 14) % 14 ))
-slots=$(defaults export com.Ysoup.FeedbackHubViewer - 2>/dev/null \
+slots=$(defaults export com.Ysoup.FeedbackHubViewer.prod - 2>/dev/null \
   | plutil -extract deploy-calendar-daily raw -o - - 2>/dev/null)
 # 더 관리하지 않는 앱은 내지 않는다(허브 FeedbackStore.retiredProjects 와 같게).
 slots=$(print -r -- "$slots" | grep -v -F -e com.devkoan.ScheduleDensityApp)
+# 맥 · 비전 자리가 따로 있는 앱의 번들 ID 자리는 아이폰만의 날이다 — `#IOS` 를 붙여 그 플랫폼만 내게 한다.
+slots=$(print -r -- "$slots" | awk -F'\t' '{ line[NR] = $0; split($1, k, "#"); if ($1 ~ /#/) split_app[k[1]] = 1 }
+  END { for (i = 1; i <= NR; i++) { split(line[i], f, "\t"); print f[1] ((f[1] in split_app) ? "#IOS" : "") "\t" f[2] } }')
 # 오늘 자리의 앱들 — 하루에 여럿일 수 있다(모든 앱이 2주에 한 번 나가게).
 bundle=$(print -r -- "$slots" | awk -F'\t' -v s="$slot" '$2 == s { print $1 }' | paste -sd' ' -)
 # 이번 주기에서 오늘보다 앞 자리의 앱 — 놓쳤으면 오늘 함께 낸다
@@ -55,7 +68,8 @@ fi
 logs=~/Library/Logs/deploy-day; mkdir -p $logs
 log=$logs/$today.log
 [[ -e $log ]] && exit 0          # 오늘 이미 돌았다
-notify() { osascript -e "display notification \"$2\" with title \"$1\" sound name \"Glass\"" }
+# 글은 인자로 넘긴다 — 결과 글에 따옴표가 있으면 AppleScript 문장이 깨져 알림이 안 떴다.
+notify() { osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"' -e 'end run' -- "$1" "$2" >/dev/null }
 
 # 토요일 밤에는 배포가 다 끝난 뒤(쉬는 날이어도) 품질 탭 '기기 테스트' 를 모든 앱에 다시 잰다(사용자, 2026-12-11).
 # 빌드 · 설치를 하니 몇 시간 걸린다 — 배포와 겹치지 않게 맨 끝에, 앱 하나씩 차례로.
@@ -82,19 +96,30 @@ claude -p --dangerously-skip-permissions > $log 2>&1 <<EOF
 오늘($today)은 허브 배포 캘린더에서 번들 ID \`${bundle:-없음}\` 앱들의 배포 날이다(여럿이면 공백으로 나뉜다). 사람은 이 Mac 앞에 없다 — 끝까지 혼자 한다.
 배포는 하루에 여러 개 해도 된다. 이번 주기(시작 $cycle_start)에 배포 날이 이미 지난 앱 \`${earlier:-없음}\` 중
 이번 주기에 아직 안 나간 앱(레포의 \`deploy-*\` 태그 날짜가 $cycle_start 보다 앞이고, 심사 중도 아닌 앱)이 있으면 그 앱들도 오늘 낸다.
+번들 ID 뒤에 \`#IOS\` · \`#MAC_OS\` · \`#VISION_OS\` 가 붙은 것은 **그 플랫폼만의** 배포 날이다(심사 속도가 달라 날을 갈랐다, 사용자 2026-12-23).
+그런 것은 \`--platform ios|macos|visionos\` 를 붙여 그 플랫폼만 내고, 같은 앱의 다른 플랫폼은 제 날에 맡긴다.
+\`deploy-*\` 태그는 플랫폼을 가리지 않으므로, 이번 주기에 나갔는지 · 심사 중인지 · 바뀐 것이 있는지는 태그가 아니라
+그 플랫폼의 App Store 버전(\`DeployBar --todo <앱> --platform <플랫폼>\`)으로 본다. 다른 플랫폼이 먼저 낸 변경도 이 플랫폼에는 아직 안 나간 변경이다.
 오늘 앱들을 먼저, 그다음 놓친 앱을 자리 순서대로 — 한 번에 하나씩(빌드 · 배포를 겹치지 않는다). 아래 1~4 를 앱마다 한다.
 
 0. 먼저 지난 배포 날 결과(\`~/Library/Logs/deploy-day/\` 의 최근 로그)에 나온 앱이 출시됐는지
    \`/Applications/DeployBar.app/Contents/MacOS/DeployBar --ready\` 로 보고, 거절됐으면 이유를 한 줄 적는다.
 1. 그 번들 ID 의 레포와 DeployBar 앱 이름(\`--ready\` 에 나온 그대로)을 찾는다. 레포에서 \`git pull --ff-only\`.
 2. 지난 배포 뒤 바뀐 것이 없으면 배포하지 않고 "변경 없음" 으로 끝낸다.
+   LeeoKit 버전만 올라간 것(Package.resolved · pbxproj 의 LeeoKit 줄뿐인 커밋)과 문서 · 소개 페이지 · 스크린샷만 바뀐 것도
+   "변경 없음" 으로 친다(사용자, 2026-12-17). 앱 화면 · 기능 코드나 아이콘이 바뀌었을 때만 낸다.
 3. ~/CLAUDE.md 의 '배포 실행' 0 · 0-1 (LeeoKit 최신 · 모든 플랫폼 빌드)과 '버전 번호' · '릴리즈 노트 작성 규칙'을 지킨다.
    릴리즈노트는 \`DeployBar --todo <앱>\` 의 다음 번호 절에 지난 배포 뒤 커밋을 사용자 말로, LOCALES 모든 언어로.
    레포에서 고칠 수 있는 막힘은 묻지 않고 고쳐 커밋 · 푸시한다 — 사용자가 이 배포를 맡겼다.
    단, 앱 기능 코드를 새로 쓰거나 바꾸지는 않는다. 그런 게 필요하면 배포하지 않고 이유를 남긴다.
-4. \`DeployBar --deploy <앱>\` 를 돌려 끝 코드까지 본다(길면 한 시간). 무거운 일은 하나씩 — 빌드를 동시에 띄우지 않는다.
-5. 맨 마지막 줄은 결과 한 줄만, 앱마다 " / " 로 이어서: "<앱> · v<버전> · 빌드 <n> · <결과> · <사람이 할 일 또는 없음>"
+   로드맵에 \`.building\` + \`preview: true\` 항목(다다음 버전 미리 써 보기, ~/CLAUDE.md '다다음 버전은 미리 써 보기로')이
+   없으면 배포는 하되 결과 줄의 사람이 할 일에 "미리 써 보기 없음" 을 적는다.
+4. \`DeployBar --deploy <앱>\`(플랫폼이 붙은 것은 \`--platform\` 까지)를 돌려 끝 코드까지 본다(길면 한 시간). 무거운 일은 하나씩 — 빌드를 동시에 띄우지 않는다.
+5. 맨 마지막 줄은 결과 한 줄만, 앱마다 " / " 로 이어서: "<앱>(플랫폼이 붙었으면 그 이름) · v<버전> · 빌드 <n> · <결과> · <사람이 할 일 또는 없음>"
 EOF
+
+# 오늘 배포까지 끝난 뒤의 LeeoKit 배포 현황(허브 홈 LeeoKit 탭). 파일만 읽는다.
+python3 "${0:A:h}/leeokit-status.py" >/dev/null 2>&1
 
 result=$(grep -v '^\s*$' $log | tail -1)
 notify "배포 날 · $today" "${result:0:200}"

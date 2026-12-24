@@ -15,6 +15,9 @@ struct QARunsView: View {
     @EnvironmentObject private var keywords: KeywordStore
     @ObservedObject private var icons = StoreIcons.shared
     let project: String?
+    /// 앱 하나 화면에서 펼쳐 볼 검사 — 없으면 가장 새 것.
+    @State private var selectedRun: String?
+    @State private var showReport = false
 
     var body: some View {
         ScrollView {
@@ -27,6 +30,10 @@ struct QARunsView: View {
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onChange(of: project) {
+            selectedRun = nil
+            showReport = false
         }
         .task(id: keywords.qaRuns.count) {
             await icons.resolve(keywords.qaRuns.values.map(\.bundleID), keywords: keywords)
@@ -85,8 +92,9 @@ struct QARunsView: View {
 
     @ViewBuilder
     private func app(_ project: String) -> some View {
-        if let record = keywords.qaRuns[project.lowercased()], let latest = record.latest {
-            Card(title: "가장 새 검사", systemImage: "checklist.checked") {
+        if let record = keywords.qaRuns[project.lowercased()], let newest = record.latest {
+            let latest = record.runs.first { $0.id == selectedRun } ?? newest
+            Card(title: latest == newest ? "가장 새 검사" : "앞선 검사", systemImage: "checklist.checked") {
                 HStack(spacing: 10) {
                     VerdictChip(verdict: latest.judged)
                     counts(latest)
@@ -95,6 +103,7 @@ struct QARunsView: View {
                         .monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
                 }
             }
+            checks(latest)
             if !latest.failureList.isEmpty {
                 Card(title: "실패한 기능 \(latest.failedFeatures.count)", systemImage: "xmark.octagon.fill") {
                     VStack(alignment: .leading, spacing: 10) {
@@ -123,18 +132,36 @@ struct QARunsView: View {
                     }
                 }
             }
+            if let report = latest.report, !report.isEmpty {
+                Card(title: "보고서 전문", systemImage: "doc.text") {
+                    DisclosureGroup(isExpanded: Binding(get: { showReport || latest.checkList.isEmpty },
+                                                        set: { showReport = $0 })) {
+                        QAReportText(markdown: report).padding(.top, 8)
+                    } label: {
+                        Text("QA 세션이 쓴 보고서 그대로").foregroundStyle(.secondary)
+                    }
+                }
+            }
             if record.runs.count > 1 {
-                Card(title: "앞선 검사", systemImage: "clock.arrow.circlepath") {
+                Card(title: "모든 검사 \(record.runs.count)", systemImage: "clock.arrow.circlepath") {
                     VStack(spacing: 0) {
-                        ForEach(record.runs.dropFirst()) { run in
-                            HStack(spacing: 10) {
-                                Text(run.date).monospacedDigit()
-                                Text(run.commit).monospaced().foregroundStyle(.secondary)
-                                Spacer(minLength: 8)
-                                counts(run)
-                                VerdictChip(verdict: run.judged)
+                        ForEach(record.runs) { run in
+                            Button {
+                                selectedRun = run.id
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: run == latest ? "largecircle.fill.circle" : "circle")
+                                        .foregroundStyle(run == latest ? Color.accentColor : .secondary)
+                                    Text(run.date).monospacedDigit()
+                                    Text(run.commit).monospaced().foregroundStyle(.secondary)
+                                    Spacer(minLength: 8)
+                                    counts(run)
+                                    VerdictChip(verdict: run.judged)
+                                }
+                                .padding(.vertical, 6)
+                                .contentShape(Rectangle())
                             }
-                            .padding(.vertical, 6)
+                            .buttonStyle(.plain)
                             Divider()
                         }
                     }
@@ -142,6 +169,39 @@ struct QARunsView: View {
             }
         } else {
             ContentUnavailableView("아직 검사한 적이 없습니다", systemImage: "checklist.checked")
+        }
+    }
+
+    /// 확인한 일 — 영역마다 무엇을 했고 결과가 어땠는지 한 줄씩.
+    @ViewBuilder
+    private func checks(_ run: QARun) -> some View {
+        if !run.checkList.isEmpty {
+            Card(title: "확인한 일 \(run.checkList.count)", systemImage: "list.bullet.clipboard") {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(run.checksByArea, id: \.area) { group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(group.area).font(.hubFootnote.weight(.semibold)).foregroundStyle(.secondary)
+                            ForEach(group.checks) { check in
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    CheckMark(result: check.result)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(check.feature).fontWeight(.semibold)
+                                        if let what = check.what {
+                                            Text(what).fixedSize(horizontal: false, vertical: true)
+                                        }
+                                        let meta = [check.locale, check.test].compactMap { $0 }
+                                        if !meta.isEmpty {
+                                            Text(meta.joined(separator: " · "))
+                                                .font(.hubFootnote).foregroundStyle(.secondary).lineLimit(2)
+                                        }
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -173,6 +233,72 @@ struct QARunsView: View {
         .monospacedDigit()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("통과 \(run.passed), 실패 \(run.failed)")
+    }
+}
+
+/// 확인한 일 한 줄의 결과 표시 — 통과 · 실패 · 못 함.
+private struct CheckMark: View {
+    let result: String
+
+    var body: some View {
+        let (image, tint, label): (String, Color, String) = switch result {
+        case "pass": ("checkmark.circle.fill", .green, "통과")
+        case "fail": ("xmark.circle.fill", .red, "실패")
+        default: ("minus.circle", .secondary, "못 함")
+        }
+        Image(systemName: image)
+            .foregroundStyle(tint)
+            .accessibilityLabel(label)
+    }
+}
+
+/// QA 보고서(마크다운)를 줄 단위로 그린다 — 제목 · 글머리 · 표 · 굵게 · 코드.
+/// 보고서는 QA 세션이 정해진 모양(`~/.claude/qa/brief.md`)으로 쓰므로 이 정도로 충분하다.
+private struct QAReportText: View {
+    let markdown: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(markdown.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                row(line)
+            }
+        }
+        .textSelection(.enabled)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func row(_ raw: String) -> some View {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        if line.isEmpty {
+            Spacer().frame(height: 4)
+        } else if line.hasPrefix("#") {
+            let level = line.prefix { $0 == "#" }.count
+            inline(String(line.dropFirst(level)).trimmingCharacters(in: .whitespaces))
+                .font(level <= 1 ? .title3.bold() : level == 2 ? .headline : .subheadline.bold())
+                .padding(.top, level <= 2 ? 8 : 4)
+        } else if line.hasPrefix("|") {
+            if !line.contains("---") {
+                Text(line.trimmingCharacters(in: CharacterSet(charactersIn: "|"))
+                    .components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "  ·  "))
+                    .font(.hubFootnote)
+            }
+        } else if let bullet = ["- ", "* "].first(where: line.hasPrefix) {
+            let indent = CGFloat(raw.prefix { $0 == " " }.count / 2) * 14
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("•").foregroundStyle(.secondary)
+                inline(String(line.dropFirst(bullet.count)))
+            }
+            .padding(.leading, indent)
+        } else {
+            inline(line)
+        }
+    }
+
+    private func inline(_ text: String) -> Text {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        let attributed = (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+        return Text(attributed)
     }
 }
 

@@ -141,7 +141,7 @@ struct ChartRanksView: View {
         let best = charts.history.bestCurrent(for: trackId)
         let byCountry = charts.history.bestByCountry(for: trackId)
         return HStack(spacing: 10) {
-            AppIcon(url: keywords.storeApp(for: project)?.iconURL, size: 28)
+            AppIcon(url: keywords.appIconURL(for: project), size: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(store.displayName(for: project))
                     .lineLimit(2)
