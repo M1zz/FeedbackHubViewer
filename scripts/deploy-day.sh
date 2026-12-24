@@ -23,7 +23,7 @@ if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/app-icons.py" >/dev/null 2>&1
   # 사람이 QA 할 차례 — 결제 · 유입 순 메인 · 서브. 바뀌었을 때만 QARotation 레포에 올린다.
   python3 "${0:A:h}/qa-focus.py" >/dev/null 2>&1
-  # 품질 탭 '내가 가꿀 것' — 기본 · 권장 피처(소스를 다시 읽어 1분쯤), 낼 이유, 디자인 · 접근성 색, QA 체크, 커버리지.
+  # 품질 탭 '내가 가꿀 것' — 기본 · 권장 피처(소스 · 스토어 영어 소개 · 소개 페이지를 다시 재어 몇 분), 낼 이유, 디자인 · 접근성 색, QA 체크, 커버리지.
   # 모두 읽기만 한다. 기기 테스트(device-qa.py)는 빌드하고 폰에 깔아 무거워 여기서 돌리지 않는다.
   python3 "${0:A:h}/service-maturity.py" --sync >/dev/null 2>&1
   python3 "${0:A:h}/buyer-odds.py" >/dev/null 2>&1

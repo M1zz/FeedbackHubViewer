@@ -8,7 +8,7 @@
 결과: <Auto>/docs/service-maturity.json — 허브 품질 탭 "내가 가꿀 것" 의 "기본 피처" · "권장 피처" 줄(`ServiceMaturity.swift`).
 
     scripts/service-maturity.py           # 지금 값으로 파일만 쓴다
-    scripts/service-maturity.py --sync    # 먼저 소스를 다시 읽어 값을 새로 잰다(1분쯤, 지원 페이지 조회는 생략)
+    scripts/service-maturity.py --sync    # 먼저 소스와 스토어(영어 소개 · 소개 페이지)를 다시 잰다(몇 분, 지원 페이지 조회는 생략)
 """
 import datetime, importlib.util, json, os, subprocess, sys
 
@@ -18,6 +18,11 @@ OUT = os.path.expanduser("~/Documents/workspace/Auto/docs/service-maturity.json"
 
 def main():
     if "--sync" in sys.argv:
+        # 스토어에서 재는 칸(영어 소개 · 소개 페이지)도 함께 — 안 재면 배포로 채운 뒤에도 "빠짐" 으로 남는다.
+        # 영어는 빠졌다고 적힌 앱만 다시 본다. 네트워크가 안 되면 지난 값을 그대로 둔다.
+        for script, *args in (("sync-global-reach.py", "--missing"), ("sync-intro-pages.py",)):
+            subprocess.run([sys.executable, os.path.join(PORTFOLIO, "scripts", script), *args],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run([sys.executable, os.path.join(PORTFOLIO, "scripts/sync-service-maturity.py"), "--offline"],
                        check=True, stdout=subprocess.DEVNULL)
     spec = importlib.util.spec_from_file_location("hub", os.path.join(PORTFOLIO, "scripts/build-portfolio-hub.py"))
