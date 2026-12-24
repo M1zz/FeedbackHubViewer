@@ -28,7 +28,7 @@
 - [x] 세끼 할인 영상 · 12-28 예약 (인스타 19:30 · X 21:20 · 스레드 21:50 · 쇼츠 22:15)
 - [x] 쿨타임 할인 영상 · 12-29 예약 (세끼와 같은 시각)
 - [ ] **소통 기록을 먼저**: 시작할 때 threads.com/activity/replies 와 x.com/notifications/mentions 에서 새로 온 말을 모으고, 글 · 댓글 · 답글을 올린 뒤에도 원문을 `scripts/sns-log.py add` 로 적는다(허브 ▸ 마케팅팀 ▸ 소통). 새 댓글보다 "답할 것"에 먼저 답한다
-- [ ] 12-24 에 남은 답할 것 8건 — 스레드: releaf100(조물조물 · 불기와 소리를 어떻게 가르나) · onlyapps_org · swaroopgrs · moon_letter1, X: sr_hash · Choy6Choy(쿨타임) · sofdiedev(쿨타임) · buildbyatul(골드위크 · 아일랜드)
+- [ ] **끝나면 활동과 상황판**: 팔로우 · 좋아요 · 정리는 `scripts/sns-log.py act`, 올라간 예약은 시드를 posted 로 바꾸고 `sync`, 팔로워 수와 막힌 것은 `platform <곳> followers=… state=…`
 - [ ] 할인 영상: 여울(12-30) → 말문(12-31), 하루 한 앱. 녹화는 scripts/promo-recorder, 끝 카드는 promo-video.py 의 end.icon
 - [ ] note 일본어 글 하루 한 편, 스레드 댓글 10개까지, 인스타 팔로우 15곳까지 (12-24: 1편 · 10 · 8 — 인스타 검색이 빈 결과만 내어 멈춤)
 - [ ] 쿨타임: "사용 완료" 를 누르면 창이 닫히는 순간 "쿨타임 깨기" 경고로 잠깐 바뀜 (홍보 녹화에서 발견)

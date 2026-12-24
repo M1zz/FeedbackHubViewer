@@ -60,8 +60,50 @@ struct SNSLog: Decodable, Equatable {
         }
     }
 
+    /// 한 일 한 줄 — 글 · 댓글 · 답글(대화에서 센다)과 팔로우 · 좋아요 · 블로그 · 메일(장부에 적힌다).
+    struct Activity: Decodable, Equatable, Identifiable {
+        /// "2026-12-24" 또는 "2026-12-24T21:50".
+        var date: String
+        var channel: String
+        var kind: String
+        var text: String
+        var url: String
+        /// 예약해 둔 것. 올라간 것을 보면 장부에서 걷힌다.
+        var planned: Bool?
+
+        var id: String { [date, channel, kind, text, url].joined(separator: "|") }
+        var day: String { String(date.prefix(10)) }
+        var time: String { date.count > 10 ? String(date.suffix(5)) : "" }
+    }
+
+    /// 한 플랫폼의 지금 — 팔로워와, 사람이 알아야 할 것 한마디("초대 코드 기다림").
+    struct Place: Decodable, Equatable {
+        var name: String
+        var followers: Int?
+        var url: String?
+        var state: String?
+    }
+
     var updated: String
     var conversations: [Conversation]
+    var activities: [Activity]?
+    var platforms: [Place]?
+
+    /// 대화에서 센 글 · 댓글 · 답글과 장부의 활동을 합친 것 — 새것부터.
+    var allActivities: [Activity] {
+        let spoken = conversations.flatMap { talk in
+            talk.messages.enumerated().compactMap { index, message -> Activity? in
+                guard message.me else { return nil }
+                let before = talk.messages[..<index]
+                let kind = if !talk.mine { before.contains(where: \.me) ? "답글" : "댓글" }
+                    else if index == 0 { "글" }
+                    else { talk.messages[index - 1].me ? "덧붙임" : "답글" }
+                return Activity(date: message.date, channel: talk.channel.rawValue, kind: kind,
+                                text: message.ko ?? message.text, url: message.url)
+            }
+        }
+        return (spoken + (activities ?? [])).sorted { $0.date > $1.date }
+    }
 
     static let relativePath = "docs/sns-log.json"
 

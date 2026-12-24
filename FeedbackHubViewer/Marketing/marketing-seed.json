@@ -4292,8 +4292,8 @@
   "kind": "post",
   "channel": "Product Hunt",
   "title": "ClipKeyboard: The iOS keyboard that remembers what you always type",
-  "angle": "[예약함: 2026-12-23 17:01 한국 시각, https://www.producthunt.com/posts/clipkeyboard-2 — 2026-02 에 이은 두 번째 출시. 태그 Productivity] 프로덕트헌트 런칭(2026-11-18 이후 화~목 00:01 PT). 영어판이 실제로 올릴 글, 한국어판은 확인용",
-  "stage": "ready",
+  "angle": "[예약대로 올라감 2026-12-23 17:01 한국 시각, https://www.producthunt.com/posts/clipkeyboard-2 — 2026-02 에 이은 두 번째 출시. 태그 Productivity] 프로덕트헌트 런칭(2026-11-18 이후 화~목 00:01 PT). 영어판이 실제로 올릴 글, 한국어판은 확인용",
+  "stage": "posted",
   "body": "[태그라인]\n늘 치는 말을 기억하는 iPhone 키보드\n\n[소개 (260자 이내)]\n계좌번호, 주소, 답장, 빈칸이 있는 템플릿처럼 다시 치는 것을 iPhone 키보드 안에 둡니다. 23개 언어로 치면서 키보드를 바꾸지 않고 단축어를 넣습니다. 무료로 시작, 서드파티 분석 도구 없음.\n\n[메이커 첫 댓글]\n안녕하세요, 한국에서 혼자 앱을 만드는 Leeo입니다. 계좌번호를 한 자리 틀리게 고객에게 보낼 뻔한 날 저녁, 이 키보드를 만들기 시작했습니다.\n\n지금의 클립키보드는\n23개 언어 자판과 단축어가 한 키보드에\n복사한 것을 종류별로 나누는 스마트 클립보드\n빈칸이 있는 템플릿\n여러 값을 차례로 넣는 스택\n단축어는 기기와 본인 iCloud에만\n\n단축어를 100번 넣을 때까지 모든 기능이 무료이고, Pro는 한 번 결제 또는 연 구독입니다. 의견 주시면 하루 종일 답하겠습니다.",
   "bodyEn": "[Tagline]\nThe iOS keyboard that remembers what you always type\n\n[Description, under 260 chars]\nClipKeyboard keeps what you retype (account numbers, addresses, replies, templates with blanks) inside your iPhone keyboard. Type in 23 languages and drop in a snippet without switching keyboards. Free to start, no third-party analytics.\n\n[Maker's first comment]\nHi Product Hunt! I'm Leeo, a solo developer from Korea.\n\nI built ClipKeyboard because I kept retyping the same things: my bank account number, my address, \"In a meeting, will get back to you soon.\" The day I almost sent a client an account number with one wrong digit, I started building a keyboard that remembers them for me.\n\nToday ClipKeyboard is:\nA full keyboard in 23 languages, with your saved text on the same keyboard. Japanese and Chinese type kana, Pinyin and Zhuyin for now; kanji conversion is on the roadmap.\nA smart clipboard that sorts what you copy: emails, phone numbers, addresses, IBANs, card numbers.\nTemplates with blanks: \"Hi {name}, invoice {number} is due {date}.\"\nStacks that insert several values in order.\nSnippets that stay on your device, and in your own iCloud if you turn on backup. No third-party analytics SDK.\n\nEvery feature is free for your first 100 inserts, and what you made keeps working after that. Pro is a one-time purchase or a yearly subscription.\n\nI'd love feedback, especially from freelancers and anyone who answers customers from their phone. I'll be here all day.\n\nhttps://apps.apple.com/app/id1543660502",
   "plannedAt": "2026-12-23T08:01:00Z"
@@ -7604,9 +7604,9 @@
   "kind": "post",
   "channel": "인스타그램",
   "title": "What if your dog were a sticker?",
-  "angle": "[예약됨 2026-12-24 12:30] [프로필 링크 안내 있음] 카드 marketing/cardnews/2026-12-24-punching-tear-off-en",
+  "angle": "[예약대로 올라감 2026-12-24 12:30] [프로필 링크 안내 있음] 카드 marketing/cardnews/2026-12-24-punching-tear-off-en",
   "plannedAt": "2026-12-24T00:00:00Z",
-  "stage": "ready",
+  "stage": "posted",
   "body": "",
   "bodyEn": "What if your dog were a sticker?\n\nLine something up in the window, press and hold, and it tears off as a moving sticker.\nYour dog, your lunch, the view. Then send it in Messages. The app is called Punching.\n\nPunching for iPhone. Free to start.\nSearch \"Punching\" on the App Store, or tap the link in my bio.\n\n#stickers #dogsofinstagram #imessage #cameraapp #iosapp"
  },

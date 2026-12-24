@@ -4,6 +4,9 @@
     scripts/sns-log.py add 대화.json     대화를 더하거나 이어 붙인다(같은 말은 주소로 알아본다). 한국어 뜻은 저절로 붙는다
     scripts/sns-log.py skip <주소>...    그 말에는 답하지 않아도 된다고 적는다(인사 · 답이 끝난 말)
     scripts/sns-log.py fill              뜻이 빠진 말에 이어서 붙인다
+    scripts/sns-log.py act <날짜> <곳> <종류> <내용> [주소]   글 · 댓글이 아닌 활동 한 줄 (팔로우 · 좋아요 · 정리)
+    scripts/sns-log.py sync              인스타 · 유튜브 · 예약(marketing-seed.json), 블로그(maker-notes-shared.txt), 콜드메일을 활동에 옮긴다
+    scripts/sns-log.py platform <곳> 칸=값 ...   그곳의 지금 상황 (followers=109 url=… state="초대 코드 기다림", 빈 값이면 지움)
     scripts/sns-log.py list              아직 답 안 한 말
 
 대화 하나의 모양 (add 에 주는 배열의 원소, 말한 순서대로):
@@ -14,14 +17,21 @@
     이미 있는 대화면 그 안의 말 하나와 새 말만 주어도 된다 — 새 말은 앞에 적힌 말 바로 뒤에 들어간다.
 
 받은 댓글은 threads.com/activity/replies 와 x.com/notifications/mentions 에 모여 있다.
+X · 스레드에 올라간 글은 대화에서 세니 act 로 적지 않는다. 하루 일이 끝나면 sync 와 platform 을 한 번씩.
 프로필에 뜨는 답글 수는 늦게 바뀌니 믿지 않는다.
 """
-import json, os, subprocess, sys
-from datetime import date
+import json, os, re, subprocess, sys
+from datetime import date, datetime
 
 PATH = os.path.expanduser("~/Documents/workspace/Auto/docs/sns-log.json")
 TRANSLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sns-translate.swift")
 CHANNELS = ("스레드", "X")
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEED = os.path.join(HERE, "../FeedbackHubViewer/Marketing/marketing-seed.json")
+SHARED = os.path.join(HERE, "../docs/maker-notes-shared.txt")
+DOCS = os.path.dirname(PATH)
+BLOGS = {"en": "Medium", "ko": "티스토리", "es": "dev.to", "ja": "note"}
+PLACES = {"인스타그램 릴스": "인스타그램", "유튜브 쇼츠": "유튜브"}
 
 
 def load():
@@ -83,6 +93,56 @@ def add(log, talks):
     return fresh
 
 
+def sync(log):
+    """다른 장부에 이미 있는 활동을 옮긴다. auto 줄은 매번 새로 만들고, act 로 적은 줄은 그대로 둔다."""
+    now = datetime.now().isoformat()[:16]
+    rows = {}
+
+    def put(when, channel, kind, text, url="", planned=False):
+        rows[(when, channel, text)] = {"date": when, "channel": channel, "kind": kind, "text": text, "url": url,
+                                       "planned": planned, "auto": True}
+
+    for item in json.load(open(SEED)):
+        about = item.get("angle", "")
+        channel = PLACES.get(item["channel"], item["channel"])
+        booked = re.search(r"\[예약(?:됨|함)[: ]+(\d{4}-\d\d-\d\d) (\d\d:\d\d)", about)
+        links = re.findall(r"https?://[^\s\])]+", item.get("postURL", "") + " " + about)
+        url = links[0] if links else ""
+        kind = "영상" if item.get("kind") == "video" or channel == "유튜브" or "릴스" in item["channel"] + about or "영상" in about[:40] else "글"
+        if item["stage"] == "ready" and booked:
+            when = "T".join(booked.groups())
+            if when > now or channel not in CHANNELS:
+                put(when, channel, kind, item["title"], url, planned=True)
+        elif item["stage"] == "posted" and channel not in CHANNELS:
+            when = (item.get("postedAt") or item.get("plannedAt") or next(iter(re.findall(r"\d{4}-\d\d-\d\d", about)), ""))[:10]
+            if when:
+                put(when, channel, "내려간 글" if "내려간 글" in about else kind, item["title"], url)
+
+    titles = {}
+    notes = os.path.join(DOCS, "maker-notes.json")
+    if os.path.exists(notes):
+        for app in json.load(open(notes))["apps"]:
+            for topic in app["topics"]:
+                version = topic.get("versions", {}).get("ko") or next(iter(topic.get("versions", {}).values()), {})
+                titles[topic["slug"]] = version.get("title") or topic["topic"]
+    for line in open(SHARED):
+        parts = [p.strip() for p in line.split(" | ")]
+        if line.startswith("#") or len(parts) < 5:
+            continue
+        day, slug, lang, place, url = parts[:5]
+        # 블로그 예약은 매일 22:30 에 나간다. note(일본어)만 그날 손으로 올린 뒤에 적는다.
+        when = day if lang == "ja" else day + "T22:30"
+        put(when, BLOGS.get(lang, lang) if place == "blog" else place, "블로그",
+            titles.get(slug, slug), url, planned=lang != "ja" and when > now)
+
+    for contact in json.load(open(os.path.join(DOCS, "cold-mail.json")))["contacts"]:
+        if contact.get("sentAt"):
+            put(contact["sentAt"], "메일", "메일", f"{contact['app']} 소개 — {contact['org'] or contact['name']}")
+
+    kept = [a for a in log.get("activities", []) if not a.get("auto")]
+    log["activities"] = sorted(kept + list(rows.values()), key=lambda a: a["date"], reverse=True)
+
+
 def fill():
     """한국어가 아닌 말에 뜻(ko)을 붙인다. 한 문장에 1~2초라 20개씩 옮기고 그때마다 저장한다 — 끊겨도 이어서 하면 된다."""
     tried = set()
@@ -116,6 +176,30 @@ def main(args):
         save(log)
         print(f"새 말 {count} · 대화 {len(log['conversations'])} · 답할 것 {sum(len(waiting(t)) for t in log['conversations'])}")
         fill()
+    elif args[:1] == ["act"] and len(args) in (5, 6):
+        row = dict(zip(("date", "channel", "kind", "text", "url"), args[1:] + [""]))
+        rows = log.setdefault("activities", [])
+        if row not in rows:
+            rows.append(row)
+        rows.sort(key=lambda a: a["date"], reverse=True)
+        save(log)
+    elif args == ["sync"]:
+        sync(log)
+        save(log)
+        print(f"활동 {len(log['activities'])} · 예약 {sum(bool(a.get('planned')) for a in log['activities'])}")
+    elif args[:1] == ["platform"] and len(args) > 2:
+        rows = log.setdefault("platforms", [])
+        row = next((r for r in rows if r["name"] == args[1]), None)
+        if row is None:
+            row = {"name": args[1]}
+            rows.append(row)
+        for pair in args[2:]:
+            key, value = pair.split("=", 1)
+            assert key in ("followers", "url", "state"), "칸은 followers · url · state"
+            row.pop(key, None)
+            if value:
+                row[key] = int(value) if key == "followers" else value
+        save(log)
     elif args == ["fill"]:
         fill()
     elif args[:1] == ["skip"] and len(args) > 1:

@@ -2,8 +2,8 @@
 //  SNSLogView.swift
 //  FeedbackHubViewer
 //
-//  소통 칸 — X · 스레드에서 무슨 글을 올렸고, 어떤 댓글이 달렸고, 내가 뭐라고 답했나(`SNSLog`).
-//  처음 여는 선반은 "답할 것" 이다. 카드 하나가 대화 하나 — 위에서 아래로 말한 순서대로 읽는다.
+//  소통 칸 — 어디서 무엇을 했나(`SNSLog`). 맨 위는 플랫폼마다 지금 상황(`SNSPlaceGrid`)이고, 누르면 그곳 것만 본다.
+//  아래는 답할 것 · 활동(날마다 한 일 전부) · 내 글 · 단 댓글. 대화 카드는 위에서 아래로 말한 순서대로 읽는다.
 //
 
 import SwiftUI
@@ -15,21 +15,27 @@ struct SNSLogView: View {
 
     enum Shelf: String, CaseIterable, Identifiable {
         case waiting = "답할 것"
+        case activity = "활동"
         case posts = "내 글"
-        case comments = "내가 단 댓글"
+        case comments = "단 댓글"
         var id: String { rawValue }
 
         func holds(_ talk: SNSLog.Conversation) -> Bool {
             switch self {
             case .waiting: !talk.waiting.isEmpty
+            case .activity: false
             case .posts: talk.mine
             case .comments: !talk.mine
             }
         }
 
-        /// 답할 것은 말마다 센다 — 한 글에 두 사람이 물었으면 둘이다.
-        func count(_ talks: [SNSLog.Conversation]) -> Int {
-            self == .waiting ? talks.reduce(0) { $0 + $1.waiting.count } : talks.filter(holds).count
+        /// 답할 것은 말마다 센다 — 한 글에 두 사람이 물었으면 둘이다. 활동은 날마다 늘기만 해서 세지 않는다.
+        func label(_ talks: [SNSLog.Conversation]) -> String {
+            switch self {
+            case .waiting: "\(rawValue) \(talks.reduce(0) { $0 + $1.waiting.count })"
+            case .activity: rawValue
+            case .posts, .comments: "\(rawValue) \(talks.filter(holds).count)"
+            }
         }
     }
 
@@ -52,29 +58,32 @@ struct SNSLogView: View {
 
     @ViewBuilder
     private func content(_ log: SNSLog) -> some View {
-        let talks = log.conversations.filter { channel.isEmpty || $0.channel.rawValue == channel }
-        Picker("채널", selection: $channel) {
-            Text("전체").tag("")
-            ForEach(SNSLog.Channel.allCases, id: \.self) { Text($0.rawValue).tag($0.rawValue) }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        Picker("보기", selection: $shelf) {
-            ForEach(Shelf.allCases) { shelf in
-                Text("\(shelf.rawValue) \(shelf.count(talks))").tag(shelf)
-            }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        let everything = log.allActivities
+        SNSPlaceGrid(log: log, activities: everything, selection: $channel)
 
-        let shown = talks.filter(shelf.holds).sorted { $0.sortDate > $1.sortDate }
-        if shown.isEmpty {
-            Label(shelf == .waiting ? "모두 답했어요" : "없어요", systemImage: "checkmark.circle")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .padding(.vertical, 20)
+        let talks = log.conversations.filter { channel.isEmpty || $0.channel.rawValue == channel }
+        // 댓글을 모으는 곳은 X · 스레드뿐이라, 다른 곳을 고르면 활동만 보인다.
+        let onlyActivity = !channel.isEmpty && SNSLog.Channel(rawValue: channel) == nil
+        if !onlyActivity {
+            Picker("보기", selection: $shelf) {
+                ForEach(Shelf.allCases) { Text($0.label(talks)).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
         }
-        ForEach(shown) { SNSTalkCard(talk: $0) }
+
+        if onlyActivity || shelf == .activity {
+            SNSActivityList(activities: everything.filter { channel.isEmpty || $0.channel == channel })
+        } else {
+            let shown = talks.filter(shelf.holds).sorted { $0.sortDate > $1.sortDate }
+            if shown.isEmpty {
+                Label(shelf == .waiting ? "모두 답했어요" : "없어요", systemImage: "checkmark.circle")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 20)
+            }
+            ForEach(shown) { SNSTalkCard(talk: $0) }
+        }
         Text("\(log.updated) 기준")
             .font(.body)
             .foregroundStyle(.secondary)

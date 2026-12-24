@@ -695,7 +695,7 @@ struct SectionMetrics {
         case .coldMail:
             return "근거 있는 잠재 고객에게만 · 왜 그 사람인지 · 초안 → 보냄 → 답장"
         case .snsLog:
-            return "X · 스레드에 올린 글 · 달린 댓글 · 내가 단 답 · 아직 답 안 한 것"
+            return "플랫폼마다 지금 상황 · 한 일 전부 · 아직 답 안 한 것"
         case .acquisitionMap:
             return "앱마다 사람이 들어오는 길과 다시 부르는 장치 · 이어짐 · 고칠 것 · 만들 것"
         case .makerTopics:
