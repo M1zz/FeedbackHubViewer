@@ -41,6 +41,8 @@ struct InAppPurchasesView: View {
                 } else {
                     BusinessOverviewCard()
                 }
+                // 가격표는 스크립트가 만든 파일을 읽어 App Store Connect 키가 없어도 보인다.
+                PriceTableCard(project: project)
                 if !purchases.isConfigured {
                     Card(title: "App Store Connect 연결 안 됨", systemImage: "key") {
                         Text("설정에서 App Store Connect API 키(Issuer ID · Key ID · .p8)를 넣으면 상품과 판매가 여기 나옵니다. 키는 iCloud 키체인에 저장되어 다른 기기에도 들어갑니다.")

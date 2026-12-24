@@ -56,6 +56,7 @@ extension KeywordStore {
     nonisolated static let appPlatformsFile = "app-platforms"
     nonisolated static let appIconsFile = "app-icons"
     nonisolated static let leeoKitStatusFile = "leeokit-status"
+    nonisolated static let priceTableFile = "price-table"
 
     /// 별점은 하루에 크게 움직이지 않는다.
     private static let ratingsFreshness: TimeInterval = 24 * 3600
@@ -104,6 +105,8 @@ extension KeywordStore {
         if localIcons != icons { localIcons = icons }
         let kit = LeeoKitStatus.load(CacheFile.url(Self.leeoKitStatusFile).flatMap { try? Data(contentsOf: $0) })
         if leeoKitStatus != kit { leeoKitStatus = kit }
+        let prices = PriceTable.load(CacheFile.url(Self.priceTableFile).flatMap { try? Data(contentsOf: $0) })
+        if priceTable != prices { priceTable = prices }
     }
 
     /// 나라마다 한 번씩 묻는다. 어느 기기든 하루 안에 받았으면 묻지 않는다. 못 받은 나라는 지난 값을 둔다.

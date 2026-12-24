@@ -106,6 +106,8 @@ final class KeywordStore: ObservableObject {
     @Published var localIcons: [String: URL] = [:]
     /// 같은 폴더의 `docs/leeokit-status.json` — 앱마다 레포 · 스토어의 LeeoKit 버전(`LeeoKitStatus.swift`).
     @Published var leeoKitStatus: LeeoKitStatus?
+    /// 같은 폴더의 `docs/price-table.json` — 모든 앱의 상품 값과 어긋난 곳(`PriceTable.swift`).
+    @Published var priceTable: PriceTable?
     /// 나라 가게마다 받은 별점 — 품질 탭의 만족도(`KeywordStore+Quality.swift`).
     @Published var storeRatings: StoreRatings?
     var qualityCacheObserver: NSObjectProtocol?

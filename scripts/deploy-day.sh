@@ -120,6 +120,7 @@ EOF
 
 # 오늘 배포까지 끝난 뒤의 LeeoKit 배포 현황(허브 홈 LeeoKit 탭). 파일만 읽는다.
 python3 "${0:A:h}/leeokit-status.py" >/dev/null 2>&1
+python3 "${0:A:h}/price-table.py" >/dev/null 2>&1
 
 result=$(grep -v '^\s*$' $log | tail -1)
 notify "배포 날 · $today" "${result:0:200}"
