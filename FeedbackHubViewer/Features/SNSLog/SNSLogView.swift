@@ -111,8 +111,9 @@ private struct SNSTalkCard: View {
     var body: some View {
         CardFrame(minHeight: 0) {
             HStack {
-                Text(talk.channel)
-                    .foregroundStyle(.secondary)
+                Text("\(talk.channel) · \(whose)")
+                    .fontWeight(.medium)
+                    .lineLimit(1)
                 Spacer()
                 Text(status.0)
                     .fontWeight(.semibold)
@@ -130,6 +131,13 @@ private struct SNSTalkCard: View {
                     .sheet(isPresented: $isReading) { SNSPostReader(activity: post, original: text) }
             }
         }
+    }
+
+    /// 누구 글에서 오간 말인가 — 바로 아래 첫 말이 그 글이다.
+    private var whose: String {
+        if talk.mine { return "내 글" }
+        guard let first = talk.messages.first, !first.me else { return "남의 글에 단 댓글" }
+        return "@\(first.who) 글에 단 댓글"
     }
 
     private var waiting: Set<String> { Set(talk.waiting.map(\.id)) }

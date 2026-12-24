@@ -70,10 +70,19 @@ struct SNSLog: Decodable, Equatable {
         var body: String?
         /// `body` 의 한국어판.
         var ko: String?
+        /// `text` 가 한국어 뜻일 때의 원문 — 대화에서 센 말에만 있다.
+        var original: String?
+        /// 댓글 · 답글이면 어디에 단 것인지 — 원글, 그리고 남의 댓글에 답했으면 그 댓글.
+        var about: [Message]?
 
         var id: String { [date, channel, kind, text, url].joined(separator: "|") }
         var day: String { String(date.prefix(10)) }
         var time: String { date.count > 10 ? String(date.suffix(5)) : "" }
+        /// 한국어 뜻 위에 보일 원문. 블로그는 전문의 첫 줄이 올라간 제목이다. 한국어로 올린 글이면 없다.
+        var originalLine: String? {
+            let line = original ?? (kind == "블로그" ? body?.split(separator: "\n").first.map(String.init) : nil)
+            return line == text ? nil : line
+        }
         /// 그 플랫폼에는 예약을 걸지 않았다. 허브에서 읽고 복사해 직접 올린다.
         var isHeld: Bool { planned == true && body != nil }
         /// 내 자리에 올린 글인가 — 댓글 · 팔로우 · 메일 · 내려간 글은 아니다.
@@ -120,8 +129,13 @@ struct SNSLog: Decodable, Equatable {
                 let kind = if !talk.mine { before.contains(where: \.me) ? "답글" : "댓글" }
                     else if index == 0 { "글" }
                     else { talk.messages[index - 1].me ? "덧붙임" : "답글" }
+                // 첫 말이 원글이 아닌 대화(원글을 못 적은 것)에서는 비워 둔다.
+                let post = talk.messages.first.flatMap { talk.mine || !$0.me ? $0 : nil }
+                let about = index == 0 ? [] : [post, before.last { !$0.me }].compactMap { $0 }
                 return Activity(date: message.date, channel: talk.channel, kind: kind,
-                                text: message.ko ?? message.text, url: message.url)
+                                text: message.ko ?? message.text, url: message.url,
+                                original: message.ko == nil ? nil : message.text,
+                                about: about.count == 2 && about[0] == about[1] ? [about[0]] : about)
             }
         }
         // 댓글이 달려 대화로도 적힌 글은 한 번만 센다.

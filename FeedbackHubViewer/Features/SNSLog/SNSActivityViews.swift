@@ -174,6 +174,22 @@ struct SNSActivityRow: View {
                     .monospacedDigit()
                     .foregroundStyle(late ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
             }
+            // 어떤 글에 단 것인지 먼저 — 원글, 그다음 답한 댓글.
+            ForEach(Array((activity.about ?? []).enumerated()), id: \.offset) { index, message in
+                HStack(alignment: .top, spacing: 8) {
+                    RoundedRectangle(cornerRadius: 2).fill(.quaternary).frame(width: 4)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(message.me ? "내" : "@\(message.who)") \(index == 0 ? "글" : "댓글")").fontWeight(.medium)
+                        Text(message.ko ?? message.text).lineLimit(2)
+                    }
+                }
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 4)
+            }
+            if let line = activity.originalLine {
+                Text(line).lineLimit(2)
+            }
             Text(activity.text)
                 .foregroundStyle(.secondary)
                 .lineLimit(activity.kind == "팔로우" ? nil : 2)
@@ -188,13 +204,12 @@ struct SNSActivityRow: View {
     private var late: Bool { activity.planned == true && activity.date < SNSClock.now }
 }
 
-/// 글 한 편 — 한국어로 읽고, 원문을 복사하거나 올라간 곳을 연다.
+/// 글 한 편 — 올린 원문과 한국어를 함께 읽고, 원문을 복사하거나 올라간 곳을 연다.
 struct SNSPostReader: View {
     let activity: SNSLog.Activity
     let original: String
 
     @Environment(\.dismiss) private var dismiss
-    @State private var showsOriginal = false
 
     var body: some View {
         NavigationStack {
@@ -205,19 +220,19 @@ struct SNSPostReader: View {
                     if let url = URL(string: activity.url), !activity.url.isEmpty {
                         Link(destination: url) { Label("올라간 글 열기", systemImage: "arrow.up.right.square") }
                     }
-                    if activity.ko != nil {
-                        Picker("언어", selection: $showsOriginal) {
-                            Text("한국어").tag(false)
-                            Text(activity.isHeld ? "올릴 글" : "올린 글").tag(true)
+                    if activity.kind == "블로그" {
+                        paragraphs
+                    } else {
+                        Text(original)
+                        if let ko = activity.ko {
+                            Divider()
+                            Text(ko).foregroundStyle(.secondary)
                         }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
                     }
-                    Text(showsOriginal ? original : activity.ko ?? original)
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.body)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(Platform.cardPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -230,6 +245,24 @@ struct SNSPostReader: View {
         #if os(macOS)
         .frame(minWidth: 620, minHeight: 640)
         #endif
+    }
+
+    /// 블로그 글은 번역이 문단까지 같아서, 원문 문단 바로 아래에 한국어를 붙인다. 첫 문단은 제목이다.
+    private var paragraphs: some View {
+        let lines = original.components(separatedBy: "\n\n")
+        let korean = activity.ko?.components(separatedBy: "\n\n") ?? []
+        return ForEach(lines.indices, id: \.self) { index in
+            VStack(alignment: .leading, spacing: 6) {
+                blocks(index == 0 ? "# " + lines[0] : lines[index])
+                if korean.indices.contains(index) {
+                    blocks(korean[index]).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func blocks(_ text: String) -> some View {
+        ForEach(Array(MarkdownBlock.parse(text).enumerated()), id: \.offset) { _, block in block.view }
     }
 }
 
