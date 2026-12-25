@@ -259,6 +259,16 @@ struct FeedbackDetailView: View {
         return parts.filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
+    /// Claude 에게 함께 넘길 사진 — 붙은 것 전부. 한 장이라도 못 받으면 열지 않고 알린다.
+    private func claudePhotos() async throws -> [URL] {
+        let files = await store.screenshots(for: feedback)
+        let expected = feedback.screenshotKeys.count
+        guard files.count == expected else {
+            throw ClaudeTerminal.Failure.missingPhotos(got: files.count, expected: expected)
+        }
+        return files
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
@@ -276,7 +286,8 @@ struct FeedbackDetailView: View {
                 ClaudeTerminalButton(
                     project: feedback.projectKey,
                     prompt: ClaudeTerminal.prompt(kind: "피드백", appName: projectLabel, text: claudeText),
-                    promptTitle: "이 피드백을 들고 열기")
+                    promptTitle: "이 피드백을 들고 열기",
+                    attachments: claudePhotos)
             }
             if let rating = feedback.rating {
                 HStack(spacing: 8) {

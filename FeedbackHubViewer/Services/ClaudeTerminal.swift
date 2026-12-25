@@ -30,18 +30,22 @@ enum ClaudeTerminal {
 
     enum Failure: LocalizedError {
         case badProject
+        case missingPhotos(got: Int, expected: Int)
         case script(String)
 
         var errorDescription: String? {
             switch self {
             case .badProject: return "이 앱의 번들 ID 를 몰라 레포를 찾을 수 없습니다."
+            case .missingPhotos(let got, let expected):
+                return "첨부 사진 \(expected)장 중 \(got)장만 받았습니다. 잠시 뒤 다시 눌러 주세요."
             case .script(let message): return "터미널을 열지 못했습니다: \(message)"
             }
         }
     }
 
-    /// 레포에서 터미널을 연다. `prompt` 가 있으면 Claude 를 그 글로 시작한다.
-    static func open(project: String, prompt: String? = nil) throws {
+    /// 레포에서 터미널을 연다. `prompt` 가 있으면 Claude 를 그 글로 시작하고, `attachments` 는 `@경로` 로 적어
+    /// 사진까지 읽은 채로 시작하게 한다(사진 폴더는 `--add-dir` 로 열어 준다).
+    static func open(project: String, prompt: String? = nil, attachments: [URL] = []) throws {
         #if os(macOS)
         // 셸 · AppleScript 에 그대로 들어가는 값이라 번들 ID 꼴만 받는다.
         guard project.range(of: #"^[A-Za-z0-9][A-Za-z0-9.\-]*$"#, options: .regularExpression) != nil else {
@@ -52,13 +56,18 @@ enum ClaudeTerminal {
         try Self.script.write(to: script, atomically: true, encoding: .utf8)
 
         var promptPath = ""
-        if let prompt = prompt?.trimmingCharacters(in: .whitespacesAndNewlines), !prompt.isEmpty {
+        var photoFolder = ""
+        if var prompt = prompt?.trimmingCharacters(in: .whitespacesAndNewlines), !prompt.isEmpty {
+            if let first = attachments.first {
+                prompt += "\n\n첨부 사진 \(attachments.count)장:\n" + attachments.map { "@\($0.path)" }.joined(separator: "\n")
+                photoFolder = first.deletingLastPathComponent().path
+            }
             let file = folder.appendingPathComponent("prompt-\(UUID().uuidString).txt")
             try prompt.write(to: file, atomically: true, encoding: .utf8)
             promptPath = file.path
         }
 
-        let command = "source \(shellQuoted(script.path)) \(project) \(shellQuoted(promptPath))"
+        let command = "source \(shellQuoted(script.path)) \(project) \(shellQuoted(promptPath)) \(shellQuoted(photoFolder))"
         let source = """
         tell application "Terminal"
             activate
@@ -101,7 +110,7 @@ enum ClaudeTerminal {
         text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
     }
 
-    /// 터미널이 `source` 하는 스크립트. 인자: 번들 ID, 첫 말 파일(없으면 빈 글).
+    /// 터미널이 `source` 하는 스크립트. 인자: 번들 ID, 첫 말 파일(없으면 빈 글), 사진 폴더(없으면 빈 글).
     /// 세 폴더(Auto → 개발중 → code 순서)에서 그 번들 ID 를 가진 프로젝트 파일을 찾고, 여럿이면 경로가 가장 짧은 것
     /// (레포 맨 위의 프로젝트 — 안쪽에 복사해 둔 옛 사본보다).
     private static let script = #"""
@@ -135,7 +144,7 @@ enum ClaudeTerminal {
     if __hub_open_claude "$@"; then
       if [[ -n "$2" && -s "$2" ]]; then
         __hub_prompt="$(<"$2")"; rm -f "$2"
-        claude "$__hub_prompt"
+        claude "$__hub_prompt" ${3:+--add-dir} ${3:+"$3"}
         unset __hub_prompt
       else
         claude
