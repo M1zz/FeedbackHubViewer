@@ -3,7 +3,7 @@
 //  FeedbackHubViewer
 //
 //  모든 칸을 차례로 열어 그림으로 남긴다 — 만든 화면을 눈으로 확인할 때:
-//      FeedbackHubViewer -screenTour YES -peek YES [-tourProject <번들 ID>]
+//      FeedbackHubViewer -screenTour YES -peek YES [-tourProject <번들 ID>] [-tourSection 성과]
 //  그림은 앱 컨테이너의 임시 폴더 `screen-tour/` 에 쌓이고, 끝나면 앱이 저절로 끝난다.
 //  `-peek YES` 를 함께 줘야 사용자의 뱃지가 읽음으로 바뀌지 않는다(`SectionChanges.isPeeking`).
 //
@@ -61,8 +61,11 @@ enum ScreenTour {
             }
         }
 
+        // `-tourSection` 을 주면 그 칸 하나만 찍는다.
+        let only = UserDefaults.standard.string(forKey: "tourSection")
+
         // 홈 탭은 실행 인자 칸에만 적는다 — 사용자가 마지막에 본 탭을 바꾸지 않는다.
-        for mode in HomeMode.allCases {
+        for mode in HomeMode.allCases where only == nil {
             var arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
             arguments["home-mode"] = mode.rawValue
             UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
@@ -71,11 +74,12 @@ enum ScreenTour {
             store.showsHome = true
             await shootScrolled("00 홈 \(mode.rawValue)")
         }
-        for (index, section) in FeedbackStore.ProjectSection.allCases.enumerated() {
+        for (index, section) in FeedbackStore.ProjectSection.allCases.enumerated() where only == nil || only == section.rawValue {
             store.showsHome = false
             store.selectedProject = section.usesAppList ? project : nil
             store.projectSection = section
             store.showsAllAppsDashboard = false
+            if only != nil { try? await Task.sleep(for: .seconds(6)) }   // 켜자마자는 아직 읽는 중이다
             await shootScrolled(String(format: "%02d ", index + 1) + section.rawValue)
         }
         say("끝")

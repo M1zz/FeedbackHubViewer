@@ -21,6 +21,15 @@ struct MarketingResults: Decodable, Equatable {
         var id: String { to }
     }
 
+    /// 하루 치. 글을 올린 날 방문이 뛰었는지 막대로 본다.
+    struct Day: Decodable, Equatable, Identifiable {
+        var day: String
+        var posts: Int
+        var linkVisits: Int
+        var linkDownloads: Int
+        var id: String { day }
+    }
+
     struct App: Decodable, Equatable, Identifiable {
         var project: String
         var name: String
@@ -47,7 +56,7 @@ struct MarketingResults: Decodable, Equatable {
         }
     }
 
-    enum Verdict {
+    enum Verdict: CaseIterable {
         case up, same, down, unknown
 
         var label: String {
@@ -56,6 +65,15 @@ struct MarketingResults: Decodable, Equatable {
             case .same: "그대로"
             case .down: "줄었어요"
             case .unknown: "아직 모름"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .up: "arrow.up.right"
+            case .same: "equal"
+            case .down: "arrow.down.right"
+            case .unknown: "questionmark"
             }
         }
     }
@@ -80,6 +98,8 @@ struct MarketingResults: Decodable, Equatable {
     /// 글이 없던 앱까지 같이 늘어 견주기에서 뺀 날.
     var noisyDays: [String]
     var weeks: [Week]
+    /// 견주는 기간의 날마다, 오래된 날부터. 옛 파일에는 없다.
+    var days: [Day]?
     var apps: [App]
     var campaigns: [Campaign]
 

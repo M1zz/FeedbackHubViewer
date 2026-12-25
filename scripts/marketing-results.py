@@ -120,12 +120,18 @@ def main():
                 "visits": add(ENGAGE, is_view), "linkVisits": add(ENGAGE, lambda r: is_view(r) and is_link(r)),
                 "downloads": add(LOADS, is_first), "linkDownloads": add(LOADS, lambda r: is_first(r) and is_link(r))}
 
+    def day(x):
+        add = lambda report, keep: sum(total(d[report + "Standard"], x, x, keep) for d in data.values())
+        return {"day": x, "posts": sum(p[0] == x for ps in posts.values() for p in ps),
+                "linkVisits": add(ENGAGE, link_view), "linkDownloads": add(LOADS, link_load)}
+
     rows.sort(key=lambda r: (-(r["posts"] + r["waiting"] > 0), -r["linkVisits"]))
     result = {
         "updated": datetime.now().strftime("%Y-%m-%d %H:%M"), "through": through,
         "detailedThrough": max((max(d[ENGAGE + "Detailed"], default="") for d in data.values()), default=""),
         "appsRead": len(data), "appsStale": sum((end - date.fromisoformat(n)).days > 3 if n else True for n in fresh.values()),
-        "noisyDays": noisy, "weeks": [week(i) for i in range(4)], "apps": rows,
+        "noisyDays": noisy, "weeks": [week(i) for i in range(4)],
+        "days": [day(x) for x in window], "apps": rows,
         "campaigns": [{"project": b, "tag": t, "visits": v, "downloads": n}
                       for (b, t), (v, n) in sorted(campaigns.items(), key=lambda x: (-x[1][1], -x[1][0]))],
         "sources": [{"id": s, "visits": v, "downloads": n}
