@@ -69,6 +69,8 @@ final class FeedbackStore: ObservableObject {
         case coldMail = "콜드메일"
         /// X · 스레드에 올린 글 · 달린 댓글 · 내 답글, 아직 답 안 한 것(`SNSLogView`, `SNSLog`). 모든 앱을 한 화면에.
         case snsLog = "소통"
+        /// 올린 글이 스토어 방문 · 다운로드로 이어졌나(`MarketingResultsView`, `MarketingResults`). 모든 앱을 한 화면에.
+        case marketingResults = "성과"
         /// App Store Connect 분석 리포트 — 세션 · 설치와 삭제 · 다운로드 구성 · 스토어 행동 ·
         /// 구매 · 웹 미리보기 · 설치 성능 · 크래시(`StoreAnalytics`), 그리고 리포트 전부 훑기.
         case storeAnalytics = "스토어 분석"
@@ -157,7 +159,7 @@ final class FeedbackStore: ObservableObject {
         }
         /// 소식처럼 처음부터 모든 앱을 한 목록에 보여 주는 칸은 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .subscribers && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail && self != .snsLog }
+        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .subscribers && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail && self != .snsLog && self != .marketingResults }
         /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
@@ -166,7 +168,7 @@ final class FeedbackStore: ObservableObject {
             case .crashes, .release, .tended, .qa: .qa
             case .stats, .storeAnalytics: .data
             case .acquisition, .keywords, .charts, .searchTraffic, .beta, .acquisitionMap: .growth
-            case .marketing, .promoCalendar, .makerTopics, .coldMail, .snsLog: .marketing
+            case .marketing, .promoCalendar, .makerTopics, .coldMail, .snsLog, .marketingResults: .marketing
             case .competitors: .research
             case .payments, .subscribers, .purchases, .giftCodes: .finance
             case .operations: .operations
@@ -223,6 +225,7 @@ final class FeedbackStore: ObservableObject {
             case .reports: return "doc.text.below.ecg"
             case .coldMail: return "envelope.badge"
             case .snsLog: return "bubble.left.and.text.bubble.right"
+            case .marketingResults: return "arrow.up.right.circle"
             case .feedback: return "text.bubble"
             case .stats: return "chart.bar"
             case .release: return "stethoscope"

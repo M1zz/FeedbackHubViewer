@@ -70,6 +70,12 @@ struct FeedbackHubViewerApp: App {
                         Task { exit(await RetentionCommandLine.upload(path: path, dry: RetentionCommandLine.isDry, client: client)) }
                         return
                     }
+                    // 화면 없이 모든 앱의 스토어 방문 · 다운로드 자료를 받고 끝낸다: --fetch-analytics (AnalyticsFetch)
+                    if AnalyticsFetch.isRequested {
+                        let client = purchases.client
+                        Task { exit(await AnalyticsFetch.run(client: client)) }
+                        return
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()

@@ -38,6 +38,8 @@ if [[ ${1:-} != --dry ]]; then
   ( cd "${0:A:h}/.." && f=FeedbackHubViewer/Marketing/marketing-seed.json && git diff --quiet -- $f && python3 scripts/sns-queue.py \
     && ! git diff --quiet -- $f && git commit -qm "마케팅: 예약한 글 올라감" -- $f && git push -q ) >/dev/null 2>&1
   python3 "${0:A:h}/sns-log.py" sync >/dev/null 2>&1   # 허브 소통 칸 — 오늘 올라간 것 · 남은 예약
+  # 허브 성과 칸 — 모든 앱의 스토어 방문 · 다운로드를 받아 올린 글과 견준다(1분쯤).
+  python3 "${0:A:h}/marketing-results.py" --fetch >/dev/null 2>&1
   # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
   mkdir -p ~/Library/Logs/competitor-watch
   python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1

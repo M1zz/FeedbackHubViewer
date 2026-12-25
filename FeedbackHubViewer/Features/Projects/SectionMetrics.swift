@@ -196,7 +196,7 @@ struct SectionMetrics {
             // 앱 카드마다 숫자가 서서 시선을 뺏었다. 소식은 열었을 때 새 것이 위에 서고, 하루 한 번
             // 아침 브리핑으로 온다. 급한 것(크래시 · 릴리즈 빨강 · 심사 거절)은 그 칸의 뱃지가 따로 선다.
             return nil
-        case .operations, .payments, .subscribers, .coldMail, .snsLog:
+        case .operations, .payments, .subscribers, .coldMail, .snsLog, .marketingResults:
             return nil
         case .reports:
             // 부서 보고서의 결정할 것 — 앱으로 가르지 않는다. 보고서 칸을 열면 내려간다.
@@ -272,7 +272,7 @@ struct SectionMetrics {
             let report = store.fanReport(for: project)
             let rank: Int = switch report.verdict { case .yes: 3; case .budding: 2; case .notYet: 1; case .unknown: 0 }
             return then(rank, report.habitual)
-        case .news, .stats, .operations, .payments, .subscribers, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail, .snsLog: return nil
+        case .news, .stats, .operations, .payments, .subscribers, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail, .snsLog, .marketingResults: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -395,6 +395,7 @@ struct SectionMetrics {
         case .reports: return keywords.teamReports?.reports.first { !$0.isWeekly }?.count ?? 0
         // 보낼 차례인 초안.
         case .coldMail: return keywords.coldMail?.contacts.filter { $0.stage == .drafted }.count ?? 0
+        case .marketingResults: return keywords.marketingResults?.weeks.first?.linkVisits ?? 0
         case .snsLog: return keywords.snsLog?.conversations.reduce(0) { $0 + $1.waiting.count } ?? 0
         case .experience:
             guard let project else {
@@ -534,6 +535,8 @@ struct SectionMetrics {
         case .snsLog:
             guard let log = keywords.snsLog else { return "아직 없음" }
             return "답할 것 \(count) · 받은 댓글 \(log.conversations.reduce(0) { $0 + $1.received.count })"
+        case .marketingResults:
+            return keywords.marketingResults == nil ? "아직 없음" : "링크로 온 방문 \(count) · 7일"
         case .searchTraffic:
             return SearchConsoleStore.shared.hasKey ? "검색 클릭 \(count)" : "연결 안 됨"
         }
@@ -696,6 +699,8 @@ struct SectionMetrics {
             return "근거 있는 잠재 고객에게만 · 왜 그 사람인지 · 초안 → 보냄 → 답장"
         case .snsLog:
             return "플랫폼마다 지금 상황 · 한 일 전부 · 아직 답 안 한 것"
+        case .marketingResults:
+            return "글을 올린 날에 스토어 방문 · 다운로드가 평소보다 늘었나"
         case .acquisitionMap:
             return "앱마다 사람이 들어오는 길과 다시 부르는 장치 · 이어짐 · 고칠 것 · 만들 것"
         case .makerTopics:

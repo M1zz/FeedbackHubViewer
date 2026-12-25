@@ -267,7 +267,7 @@ struct SNSPostReader: View {
 }
 
 /// 기록의 날짜 글자("2026-12-24T21:50", 한국 시각)를 다루는 것.
-private enum SNSClock {
+enum SNSClock {
     private static let formatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -286,10 +286,15 @@ private enum SNSClock {
         return days <= 0 ? "오늘" : "\(days)일 전"
     }
 
+    /// "12월 28일".
+    static func shortDay(_ day: String) -> String {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        return parts.count == 3 ? "\(parts[1])월 \(parts[2])일" : day
+    }
+
     /// "오늘 21:50" · "12월 28일 19:30".
     static func short(_ activity: SNSLog.Activity) -> String {
-        let parts = activity.day.split(separator: "-").compactMap { Int($0) }
-        let day = activity.day == now.prefix(10) ? "오늘" : parts.count == 3 ? "\(parts[1])월 \(parts[2])일" : activity.day
+        let day = activity.day == now.prefix(10) ? "오늘" : shortDay(activity.day)
         return activity.time.isEmpty ? day : "\(day) \(activity.time)"
     }
 }

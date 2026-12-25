@@ -376,6 +376,8 @@ struct ProjectSectionView: View {
             ColdMailView()
         case .snsLog:
             SNSLogView()
+        case .marketingResults:
+            MarketingResultsView()
         case .crashes:
             CrashListView(project: project)
         case .tended:

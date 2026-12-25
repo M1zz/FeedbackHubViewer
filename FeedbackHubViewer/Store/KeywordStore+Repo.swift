@@ -149,6 +149,7 @@ extension KeywordStore {
                                  (MakerNotes.relativePath, KeywordStore.makerNotesFile),
                                  (ColdMail.relativePath, KeywordStore.coldMailFile),
                                  (SNSLog.relativePath, KeywordStore.snsLogFile),
+                                 (MarketingResults.relativePath, KeywordStore.marketingResultsFile),
                                  (ReportOutcomes.relativePath, KeywordStore.reportOutcomesFile),
                                  (AppPlatforms.relativePath, KeywordStore.appPlatformsFile),
                                  (AppIcons.relativePath, KeywordStore.appIconsFile),
