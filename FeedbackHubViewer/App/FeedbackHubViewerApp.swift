@@ -143,6 +143,8 @@ struct FeedbackHubViewerApp: App {
                         say("🏷 [audit] done")
                     }
                     #endif
+                    // 보관 기간(2년)이 지난 기록을 지우지 않고 세어만 본다: --count-expired (RecordExpiry)
+                    if RecordExpiry.countRequested { await RecordExpiry.reportCount(); exit(0) }
                     await store.awaitRestore()
                     keywords.start(bundleIds: store.allProjectKeys)
                     startChartsIfDue()

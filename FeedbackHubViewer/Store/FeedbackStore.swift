@@ -1010,6 +1010,9 @@ final class FeedbackStore: ObservableObject {
         }
         changed = apply(usage, incremental: isIncremental) || changed
         usageNotice = usage.notice
+        if readsNumbers, let problem = await RecordExpiry.sweepIfDue() {
+            usageNotice = [usageNotice, problem].compactMap { $0 }.joined(separator: "\n\n")
+        }
         }
 
         // Only after both fetches: a notification should reflect the whole
