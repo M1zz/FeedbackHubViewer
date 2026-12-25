@@ -7280,9 +7280,9 @@
   "kind": "post",
   "channel": "스레드",
   "title": "Your brand color doesn't know Dark Mode",
-  "angle": "[예약됨 2026-12-24 23:10]",
+  "angle": "[예약대로 올라감 2026-12-24 23:10]",
   "plannedAt": "2026-12-24T00:00:00Z",
-  "stage": "ready",
+  "stage": "posted",
   "body": "",
   "bodyEn": "System colors adapt to Dark Mode and Increased Contrast. Your brand color doesn't.\n\nTetraTint for Mac works out the versions your custom colors need, and checks them for color blindness too.\n\nhttps://m1zz.github.io/tetratint/en/?ct=threads-tetratint-1224"
  },
@@ -7304,9 +7304,9 @@
   "kind": "post",
   "channel": "스레드",
   "title": "The question you forgot to ask",
-  "angle": "[예약됨 2026-12-25 09:10]",
+  "angle": "[예약대로 올라감 2026-12-25 09:10]",
   "plannedAt": "2026-12-25T00:00:00Z",
-  "stage": "ready",
+  "stage": "posted",
   "body": "",
   "bodyEn": "You had a question during the lecture. By the end it was gone.\n\nLectureQ lets you type it in seconds, keeps it next to your notes, and waits for you to write the answer in your own words.\n\nhttps://m1zz.github.io/LectureQ/en/?ct=threads-lectureq-1225"
  },
@@ -7376,9 +7376,9 @@
   "kind": "post",
   "channel": "X",
   "title": "A map that starts blank",
-  "angle": "[예약됨 2026-12-24 23:40]",
+  "angle": "[예약대로 올라감 2026-12-24 23:40]",
   "plannedAt": "2026-12-24T00:00:00Z",
-  "stage": "ready",
+  "stage": "posted",
   "body": "",
   "bodyEn": "A map that starts as a blank sheet of paper. Only the places you've walked get drawn, one dot at a time.\n\nCars and subways don't count. To make it bigger you have to take a new street.\n\nhttps://m1zz.github.io/FootprintDiary/en/?ct=x-buktu-1224"
  },
@@ -7388,9 +7388,9 @@
   "kind": "post",
   "channel": "X",
   "title": "Watch your evening burn",
-  "angle": "[예약됨 2026-12-25 09:10]",
+  "angle": "[예약대로 올라감 2026-12-25 09:10]",
   "plannedAt": "2026-12-25T00:00:00Z",
-  "stage": "ready",
+  "stage": "posted",
   "body": "",
   "bodyEn": "Your evening, shown as a sheet of parchment on fire instead of a number.\n\nIt burns from the moment you wake up until bedtime. Near the end you can blow on your phone to put it out.\n\nhttps://m1zz.github.io/BurningParchment/en/?ct=x-parchment-1225"
  },
@@ -8099,5 +8099,53 @@
   "stage": "ready",
   "body": "[태그라인]\n충동구매에 게임 스킬처럼 쿨타임을\n\n[소개]\n자주 과소비하는 것을 고르고, 다음까지 얼마나 기다릴지 정합니다. 시간이 갈수록 게이지가 줄고, 참아서 아낀 돈이 보입니다. 홈 · 잠금 화면 위젯. 계정 없음.\n\n[메이커 첫 댓글]\n안녕하세요, 한국에서 혼자 앱을 만드는 Leeo입니다.\n\n가계부는 이미 쓴 돈을 알려 줍니다. 저는 쓰기 직전에 쓸 것이 필요했습니다. 게임엔 오래전부터 답이 있었죠. 스킬을 쓰면 쿨타임이 돕니다.\n\n그래서 쿨타임에서는 배달은 3일, 옷은 한 달처럼 정합니다. 홈 화면이 지금 되는 것과 아닌 것을 보여 줍니다. 일찍 쓰려고 하면 남은 시간을 보여 주며 한 번 더 묻습니다. 그래도 필요하면 괜찮습니다. 실제 금액을 적고 넘어가면 됩니다.\n\n쌓이면 얼마나 지켰는지, 대략 얼마를 아꼈는지 보입니다.\n\n결제 화면을 막지는 못합니다. 자물쇠가 아니라 잠깐 멈춤입니다.\n\n가장 먼저 무엇에 쿨타임을 거시겠어요?",
   "bodyEn": "[Tagline]\nPut a cooldown on impulse buys, like a game skill\n\n[Description]\nPick the things you overspend on and set how long to wait before the next one. A gauge shrinks as time runs down, and you see what you saved by holding off. Widgets for Home and Lock Screen. No account needed.\n\n[Link]\nhttps://apps.apple.com/app/id6755988507?pt=121139664&ct=producthunt-cooltime&mt=8\n\n[Maker's first comment]\nHi Product Hunt! I'm Leeo, a solo developer from Korea.\n\nBudget apps tell me what I already spent. I wanted something for the moment before. Games have had an answer for years: you use the skill, then it's on cooldown.\n\nSo in CoolTime, takeout can have 3 days and clothes can have a month. The home screen shows what's ready and what isn't. If you go for it early, the app shows the time left and asks once more. If you still need it, that's fine: note the real cost and move on.\n\nOver time you see how often you kept your cooldowns and roughly how much you saved.\n\nIt can't block a checkout page. It's a pause, not a lock.\n\nWhat would you put on cooldown first?"
+ },
+ {
+  "id": "8dcf6a3b-3281-5e77-bd48-9345b4ec85f9",
+  "project": "com.leeo.yeoul",
+  "kind": "post",
+  "channel": "X",
+  "title": "3 days sit close (New Year sale)",
+  "angle": "[예약됨 2026-12-30 21:20] 영상",
+  "plannedAt": "2026-12-30T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "3 days sit close. 5 months sit far apart.\nYeoul is a photo timeline where the gaps are as real as the moments.\nLooking for you if the years blur together!\nPlus Lifetime $0.99 (was $4.99), until Jan 3.\nhttps://apps.apple.com/app/id6808471728?pt=121139664&ct=x-yeoul-1230&mt=8"
+ },
+ {
+  "id": "e94dd481-cbe7-58c7-9b74-0b08f03dcc8e",
+  "project": "com.leeo.yeoul",
+  "kind": "post",
+  "channel": "스레드",
+  "title": "3 days sit close (New Year sale)",
+  "angle": "[예약됨 2026-12-30 21:50] 영상",
+  "plannedAt": "2026-12-30T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "3 days sit close. 5 months sit far apart.\n\nYeoul is a photo timeline where the space between events grows with the time that really passed. Tap a moment and its photo and note open right there.\n\nLooking for you if the years blur together!\n\nNew Year sale, until Jan 3:\nPlus Lifetime $0.99, down from $4.99\nPlus Monthly, first month free, then renews at the regular price, cancel anytime\n\nhttps://m1zz.github.io/Gyeol/en/?ct=threads-yeoul-1230"
+ },
+ {
+  "id": "84aa45a2-47e8-5013-ba99-66404d09220a",
+  "project": "com.leeo.yeoul",
+  "kind": "post",
+  "channel": "인스타그램",
+  "title": "3 days sit close (New Year sale)",
+  "angle": "[예약됨 2026-12-30 19:30] 릴스",
+  "plannedAt": "2026-12-30T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "3 days sit close. 5 months sit far apart.\n\nYeoul is a photo timeline where the space between events grows with the time that really passed. Tap a moment and its photo and note open right there.\n\nLooking for you if the years blur together!\n\nNew Year sale, until Jan 3\nPlus Lifetime $0.99, down from $4.99\nPlus Monthly, first month free, then renews at the regular price, cancel anytime\n\nSearch \"Yeoul\" on the App Store or use the link in bio.\n\n#Journaling #MemoryKeeping #PhotoJournal #Timeline #NewYearGoals"
+ },
+ {
+  "id": "748f4b95-f6da-5077-9ff2-349a0cbe13a0",
+  "project": "com.leeo.yeoul",
+  "kind": "post",
+  "channel": "유튜브 쇼츠",
+  "title": "A timeline where the gaps are real",
+  "angle": "[예약됨 2026-12-30 22:15] https://youtube.com/shorts/kA9epYcroDM",
+  "plannedAt": "2026-12-30T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "The space between events grows with the time that really passed. New Year sale, until Jan 3: Plus Lifetime $0.99 (was $4.99).\nhttps://m1zz.github.io/Gyeol/en/?ct=youtube-yeoul-1230"
  }
 ]
