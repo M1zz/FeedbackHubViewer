@@ -36,7 +36,7 @@
 - [ ] **소통 기록을 먼저**: 시작할 때 threads.com/activity/replies 와 x.com/notifications/mentions, 인스타 알림 ▸ 댓글, 유튜브 스튜디오 ▸ 커뮤니티, note · dev.to · Medium · 티스토리 · Product Hunt 글의 댓글에서 새로 온 말을 모으고, 글 · 댓글 · 답글을 올린 뒤에도 원문을 `scripts/sns-log.py add` 로 적는다(허브 ▸ 마케팅팀 ▸ 소통). 새 댓글보다 "답할 것"에 먼저 답한다
 - [ ] **끝나면 활동과 상황판**: 팔로우 · 좋아요 · 정리는 `scripts/sns-log.py act`, 올라간 예약은 시드를 posted 로 바꾸고 `sync`, 팔로워 수와 막힌 것은 `platform <곳> followers=… state=…`
 - [ ] **허브 예약 글**: note(매일 한 편, 원글과 같은 날)와 Product Hunt(2027-01-06 골드위크 · 01-20 StickyPresenter · 02-03 장표스냅 · 02-17 두번알림 · 03-03 쿨타임, 17:01)는 플랫폼에 걸지 않고 허브 ▸ 소통에 "허브 예약" 으로 들고 있다. 그날 글을 읽고 올린 뒤 note 는 `docs/maker-notes-shared.txt`, Product Hunt 는 시드를 posted 로 → `sync`
-- [ ] 방문 수 재기: 코드 · 방침은 올라감(m1zz-site/visit.js, 소개 페이지는 scripts/site-visits.py). GoatCounter 가입(사용자) 뒤 visit.js 의 SITE 에 계정 이름을 넣고 실제로 세어지는지 본다
+- 방문 수 재기 켜짐(2026-12-25): https://lee25.goatcounter.com — 소개 페이지 방문 · `store/…` 스토어 단추 누름 · `/go/<앱>/<글>` 홍보 글. 그날의 `test-1225` 와 첫 방문 몇 건은 시험. 새 소개 페이지에는 scripts/site-visits.py
 - [ ] 집중 홍보 2주(2027-01-04~17, 골드위크 · 장표스냅 · 세끼): 첫 주는 X · 스레드 예약 끝, 둘째 주 14건은 허브 예약. 01-10 무렵 /go/ 방문 · 스토어 숫자를 보고 고쳐서 예약한다
 - [ ] 골드위크: 다음 연휴 전에 돌아왔는지 재기 (스레드 onlyapps_org 와 나눈 이야기, 12-25)
 - [ ] 12-22 에 글이 없던 앱(내패드 · 셔터링크 · 링롱)까지 링크로 받은 사람이 뛴 까닭 찾기 — 미국 아이폰이 많다
