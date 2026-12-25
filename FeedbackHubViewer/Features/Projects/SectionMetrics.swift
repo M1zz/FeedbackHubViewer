@@ -389,7 +389,8 @@ struct SectionMetrics {
             guard let project else { return store.fanProjects.filter { store.fanReport(for: $0).verdict == .yes }.count }
             return store.fanReport(for: project).habitual
         case .searchTraffic:
-            return SearchConsoleStore.shared.pages?.reduce(0) { $0 + $1.clicks } ?? 0
+            guard let project else { return SearchConsoleStore.shared.pages?.reduce(0) { $0 + $1.clicks } ?? 0 }
+            return SearchFunnel.current(purchases).rows.filter { $0.project == project }.reduce(0) { $0 + $1.clicks }
         case .acquisitionMap, .makerTopics: return 0
         // 가장 새 일간 보고서의 결정할 것.
         case .reports: return keywords.teamReports?.reports.first { !$0.isWeekly }?.count ?? 0
@@ -484,7 +485,9 @@ struct SectionMetrics {
             return count > 0 ? "\(AppFormat.count(count))건" : "리뷰 없음"
         case .giftCodes:
             guard let project else { return count > 0 ? "묶음 \(count)개" : "묶음 없음" }
-            guard let status = GiftCodePool.shared.statuses[project], !status.isEmptyEverywhere else { return "비어 있음" }
+            // 아직 안 읽은 앱을 "비어 있음" 이라 하지 않는다 — 묶음은 앱을 열 때 읽는다.
+            guard let status = GiftCodePool.shared.statuses[project] else { return "열면 읽습니다" }
+            guard !status.isEmptyEverywhere else { return "비어 있음" }
             return "남음 \(status.left) · 나감 \(status.issued)"
         case .storeAnalytics:
             guard purchases.isConfigured else { return "연결 안 됨" }
@@ -538,7 +541,8 @@ struct SectionMetrics {
         case .marketingResults:
             return keywords.marketingResults == nil ? "아직 없음" : "링크로 온 방문 \(count) · 7일"
         case .searchTraffic:
-            return SearchConsoleStore.shared.hasKey ? "검색 클릭 \(count)" : "연결 안 됨"
+            guard SearchConsoleStore.shared.hasKey else { return "연결 안 됨" }
+            return project != nil && count == 0 ? "이어진 클릭 없음" : "검색 클릭 \(count)"
         }
     }
 

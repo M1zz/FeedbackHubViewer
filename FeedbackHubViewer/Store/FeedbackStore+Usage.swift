@@ -824,6 +824,20 @@ extension FeedbackStore {
         }
     }
 
+    /// 지난 `days` 일(어제까지)에 요금제 화면을 열고, 여태 산 기록이 없는 기기 수 — 모든 앱을 합쳐.
+    func paywallLookers(days: Int) -> Int {
+        let window = UsageRollups.windowKeys(days: days, endingDaysAgo: 1)
+        return allProjectKeys.reduce(0) { sum, project in
+            guard let buckets = rollups.projects[project] else { return sum }
+            let looked = window.reduce(into: Set<String>()) { $0.formUnion(buckets[$1]?.eventInstalls?["paywall_shown"] ?? []) }
+            guard !looked.isEmpty else { return sum }
+            let bought = (rollups.eventTotals[project] ?? [:]).reduce(into: Set<String>()) { set, item in
+                if item.key.hasPrefix("purchase_completed") { set.formUnion(item.value.installs) }
+            }
+            return sum + looked.subtracting(bought).count
+        }
+    }
+
     /// Event names with the install sets behind them, all-time. `eventStats`
     /// only carries counts, and a funnel cannot be built from counts: a step
     /// written as `paywall_cta_tapped` has to union the install sets of every

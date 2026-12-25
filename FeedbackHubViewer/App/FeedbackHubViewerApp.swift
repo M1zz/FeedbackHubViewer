@@ -89,6 +89,9 @@ struct FeedbackHubViewerApp: App {
                     // each result list are the hub's project keys, and before
                     // the restore there are none.
                     #if DEBUG
+                    #if os(macOS)
+                    if ScreenTour.isRequested { Task { await ScreenTour.run(store: store) } }
+                    #endif
                     // 확인용으로 칸 하나를 바로 연다: -openSection 베타 [-openProject <번들 ID>]
                     if let raw = UserDefaults.standard.string(forKey: "openSection"),
                        let section = FeedbackStore.ProjectSection(rawValue: raw) {

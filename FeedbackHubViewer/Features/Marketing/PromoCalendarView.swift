@@ -43,7 +43,7 @@ struct PromoCalendarView: View {
         let today = Calendar.current.startOfDay(for: Date())
         let soon = calendar.soon(today)
         let soonIDs = Set(soon.map(\.id))
-        let later = calendar.chances.filter { !soonIDs.contains($0.id) }
+        let later = calendar.chances.filter { !soonIDs.contains($0.id) && ($0.start?.date ?? .distantPast) > today }
         let recentDone = calendar.done.filter { $0.end.date >= Calendar.current.date(byAdding: .day, value: -14, to: today)! }
 
         if !soon.isEmpty {
@@ -67,7 +67,7 @@ struct PromoCalendarView: View {
         ForEach(months(today), id: \.self) { month in
             let inMonth = later.filter { chance in
                 guard let start = chance.start?.date else { return false }
-                return Calendar.current.isDate(max(start, month), equalTo: month, toGranularity: .month)
+                return Calendar.current.isDate(start, equalTo: month, toGranularity: .month)
             }
             if !inMonth.isEmpty {
                 section(month.formatted(.dateTime.year().month(.wide)), systemImage: "calendar", tint: .accentColor) {

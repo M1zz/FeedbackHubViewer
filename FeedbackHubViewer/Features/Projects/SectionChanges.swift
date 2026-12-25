@@ -232,10 +232,14 @@ final class SectionChanges: ObservableObject {
         persist()
     }
 
+    /// 화면만 확인하려고 띄운 창(-peek YES)은 아무것도 본 것으로 치지 않는다 — 사용자의 뱃지가 iCloud 로 함께 지워지지 않게.
+    static let isPeeking = UserDefaults.standard.bool(forKey: "peek")
+
     /// 열어 봤다 — 지금 말을 본 것으로. 달라져 있던 것은 띠에 남긴다. `visiting` 이면 칸을
     /// 실제로 연 것이라 바뀌어 있던 앱을 `visit` 에도 적는다("모두 읽음" 은 열지 않은 것).
     func markSeen(_ section: FeedbackStore.ProjectSection, signatures: [String: String], visiting: Bool = false,
                   quiet: Set<String> = []) {
+        guard !Self.isPeeking else { return }
         var next = seen
         var nextRecent = recent
         var nextVisit = visit?.section == section.rawValue ? visit! : Visit(section: section.rawValue, counts: [:])

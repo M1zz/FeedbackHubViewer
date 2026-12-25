@@ -81,7 +81,7 @@ struct MarketingResultsView: View {
     private func appCard(_ app: MarketingResults.App) -> some View {
         CardFrame(minHeight: 0) {
             HStack {
-                Text(store.displayName(for: app.project)).fontWeight(.semibold).lineLimit(1)
+                Text(displayName(app)).fontWeight(.semibold).lineLimit(1)
                 Text("글 \(app.posts)개").foregroundStyle(.secondary)
                 Spacer(minLength: 4)
                 Text(app.verdict.label).fontWeight(.semibold).foregroundStyle(color(app.verdict))
@@ -101,6 +101,12 @@ struct MarketingResultsView: View {
 
     private func number(_ value: Double?) -> String {
         value.map { $0.formatted(.number.precision(.fractionLength(0...1))) } ?? "없음"
+    }
+
+    /// 허브 기록이 아직 없는 앱은 번들 ID 가 나온다 — 자료에 적힌 이름으로.
+    private func displayName(_ app: MarketingResults.App) -> String {
+        let name = store.displayName(for: app.project)
+        return name.caseInsensitiveCompare(app.project) == .orderedSame ? app.name : name
     }
 
     private func color(_ verdict: MarketingResults.Verdict) -> Color {

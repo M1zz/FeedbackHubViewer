@@ -85,7 +85,7 @@ def changes(old, new):
         out.append(("screenshots", f"스크린샷 {old['screenshots']} → {new['screenshots']}장"))
     gained = new["ratings"] - old["ratings"]
     if gained or abs(new["rating"] - old["rating"]) >= 0.05:
-        out.append(("ratings", f"평점 수 +{gained} ({old['ratings']} → {new['ratings']}) · 평균 {old['rating']:.1f} → {new['rating']:.1f}"))
+        out.append(("ratings", f"평점 수 {gained:+d} ({old['ratings']} → {new['ratings']}) · 평균 {old['rating']:.1f} → {new['rating']:.1f}"))
     return out
 
 
@@ -170,7 +170,7 @@ def main():
             if previous and mine["gained"] is not None:
                 grown = max((t for t in theirs if t["gained"] is not None), key=lambda t: t["gained"], default=None)
                 if grown and grown["gained"] > 0:
-                    compare.append(f"2주 동안 늘어난 평점: {grown['name']} +{grown['gained']}, 우리 +{mine['gained']}")
+                    compare.append(f"2주 동안 늘어난 평점: {grown['name']} +{grown['gained']}, 우리 {mine['gained']:+d}")
             ages = sorted(a for a in (days_ago(t["updated"], today) for t in theirs) if a is not None)
             mine_age = days_ago(mine["updated"], today)
             if ages and mine_age is not None:

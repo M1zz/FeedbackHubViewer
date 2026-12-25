@@ -111,6 +111,16 @@ struct SearchFunnel {
         }
     }
 
+    /// 지금 받아 둔 것으로 — 구글 검색 페이지와 앱마다의 캠페인 셈을 잇는다.
+    @MainActor
+    static func current(_ connect: AppStoreConnectStore) -> SearchFunnel {
+        var campaigns: [String: [String: ReferralReport.Tally]] = [:]
+        for (key, entry) in connect.referrals {
+            if case .ready(_, let report)? = entry.value { campaigns[key] = report.campaigns }
+        }
+        return SearchFunnel(pages: SearchConsoleStore.shared.pages ?? [], campaigns: campaigns)
+    }
+
     /// 답변 페이지면 그 캠페인 이름(`seo-<주제>`), 아니면 경로 그대로.
     static func campaign(of url: String) -> String {
         let path = URL(string: url)?.path ?? url

@@ -49,11 +49,7 @@ struct SearchTrafficView: View {
     // MARK: - 이어 붙인 숫자
 
     private var funnel: SearchFunnel {
-        var campaigns: [String: [String: ReferralReport.Tally]] = [:]
-        for (key, entry) in connect.referrals {
-            if case .ready(_, let report)? = entry.value { campaigns[key] = report.campaigns }
-        }
-        return SearchFunnel(pages: console.pages ?? [], campaigns: campaigns)
+        SearchFunnel.current(connect)
     }
 
     @ViewBuilder private var content: some View {
