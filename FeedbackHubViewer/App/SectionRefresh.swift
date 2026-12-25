@@ -36,6 +36,11 @@ struct SectionRefresh {
         return isPhoneRoot && store.phoneTab != .feedback && store.phoneTab != .purchases
     }
 
+    /// 홈에서 잠재력 탭을 보고 있는가. 판정의 재료(노출 · 전환)는 홈의 다른 탭이 쓰지 않아 여기서만 받는다.
+    private var isPotential: Bool {
+        isHome && UserDefaults.standard.string(forKey: "home-mode") == HomeMode.potential.rawValue
+    }
+
     var section: FeedbackStore.ProjectSection {
         guard isPhoneRoot else { return store.projectSection }
         return store.phoneTab == .purchases ? .payments : .feedback
@@ -52,6 +57,7 @@ struct SectionRefresh {
 
     /// 단추 이름 — 무엇을 받는지가 이름에 있다.
     var title: String {
+        if isPotential { return "잠재력 새로고침" }
         if isHome { return "모든 앱 새로고침" }
         return switch section {
         case .news: "소식 새로 찾기"
@@ -91,6 +97,7 @@ struct SectionRefresh {
 
     /// 받는 것의 목록. 단추에 마우스를 올리면 나온다.
     var sources: String {
+        if isPotential { return "사용 현황 · 판매 · 모든 앱의 노출 · 전환 · 출시일" }
         if isHome { return "피드백 · 사용 현황 · 진단 · 판매 · 결제 · 모든 앱의 심사 상태 · 출시일 · 리뷰" }
         let scope = project == nil ? "모든 앱의 " : ""
         return switch section {
@@ -131,6 +138,9 @@ struct SectionRefresh {
 
     /// 이 화면의 것을 받는 중인가. 단추를 막고 바퀴를 돌린다.
     var isRunning: Bool {
+        if isPotential {
+            return store.isRefreshing || connect.isLoadingSales || connect.fetching.contains { $0.hasPrefix("funnel:") }
+        }
         if isHome { return store.isRefreshing || connect.isLoadingSales || connect.isLoadingVersions }
         switch section {
         case .searchTraffic:
@@ -180,6 +190,17 @@ struct SectionRefresh {
         let project = project
         let connect = connect
         let appKeys = appKeys
+        if isPotential {
+            let apps = SectionMetrics.keywordProjects(store)
+            keywords.refreshLinks(bundleIds: apps)
+            Task {
+                await connect.loadSales(force: true)
+                // 차례로 하나씩. 받는 동안에도 지금 판정은 그대로 보인다.
+                for key in apps { await connect.loadFunnel(bundleID: key, force: true, keepsValue: true) }
+            }
+            await store.load(.numbers)
+            return
+        }
         if isHome {
             // 심사 상태와 출시일(배포 캘린더)은 오래 걸리는 판매 · 리뷰를 기다리지 않는다.
             Task { await connect.loadVersions(appKeys, force: true) }

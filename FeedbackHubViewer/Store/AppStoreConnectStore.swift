@@ -323,8 +323,9 @@ final class AppStoreConnectStore: ObservableObject {
 
     // MARK: - 노출 · 전환
 
-    func loadFunnel(bundleID: String, force: Bool = false) async {
-        await loadAnalytics("funnel", bundleID: bundleID, force: force, into: \.funnels,
+    /// `keepsValue` 면 새로 받는 동안 지금 숫자를 그대로 보인다 — 여러 앱을 한 판에 세운 화면(잠재력)에서.
+    func loadFunnel(bundleID: String, force: Bool = false, keepsValue: Bool = false) async {
+        await loadAnalytics("funnel", bundleID: bundleID, force: force, keepsValue: keepsValue, into: \.funnels,
                             noRequest: .noRequest) { client, requestID, appID in
             let funnel = try await client.funnel(requestID: requestID, appID: appID, days: Self.salesDays)
             return requestID == nil && funnel.instances == 0 ? nil : .ready(funnel)
@@ -337,7 +338,7 @@ final class AppStoreConnectStore: ObservableObject {
     /// 처음 보면 디스크에 둔 리포트 파일로 먼저 그린다(`read` 에 요청 id 없이). 그다음
     /// 요청 id 를 붙여 다시 부르면, 인스턴스 목록만 새로 묻고 새 파일만 받아 덮는다.
     /// `read` 가 nil 이면 디스크에 그릴 것이 없다는 뜻이다.
-    func loadAnalytics<Value>(_ kind: String, bundleID: String, force: Bool,
+    func loadAnalytics<Value>(_ kind: String, bundleID: String, force: Bool, keepsValue: Bool = false,
                               into state: ReferenceWritableKeyPath<AppStoreConnectStore, [String: LoadState<Value>]>,
                               noRequest: Value,
                               read: (AppStoreConnect, _ requestID: String?, _ appID: String) async throws -> Value?) async {
@@ -354,7 +355,7 @@ final class AppStoreConnectStore: ObservableObject {
         // 몇 시간 안에 받은 것이면 네트워크로 다시 묻지 않는다 — 리포트는 하루 한 번 나온다.
         if !force, self[keyPath: state][bundleID]?.value != nil, let at = fetchedAt[key],
            Date().timeIntervalSince(at) < Self.analyticsFreshness { return }
-        if force || self[keyPath: state][bundleID]?.value == nil {
+        if (force && !keepsValue) || self[keyPath: state][bundleID]?.value == nil {
             self[keyPath: state][bundleID] = .loading
         }
         // 디스크에서 그린 값이 있으면 상태는 .loaded 그대로라, 네트워크로 받는 중인지는 따로 센다 —
