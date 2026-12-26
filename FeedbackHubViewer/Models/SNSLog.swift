@@ -54,6 +54,31 @@ struct SNSLog: Decodable, Equatable {
                 return !(index + 1 < messages.count && messages[index + 1].me)
             }
         }
+
+        /// 내 글에 달린 댓글 하나와, 그 아래로 이어진 답글.
+        struct Branch: Equatable, Identifiable {
+            var comment: Message
+            var replies: [Message] = []
+            var id: String { comment.id }
+            var all: [Message] { [comment] + replies }
+        }
+
+        /// 글 아래를 댓글별로 가른 것 — 먼저 달린 댓글부터. 기록에는 말한 순서만 있어 순서로 가른다:
+        /// 남의 말 바로 뒤의 내 말은 그 답글, 내 답글 뒤에 같은 사람이 또 말하면 이어진 답글, 나머지는 새 댓글이다.
+        var branches: [Branch] {
+            var out: [Branch] = []
+            for (index, message) in messages.enumerated().dropFirst() {
+                let before = messages[index - 1]
+                let continues = message.me ? !before.me
+                    : before.me && out.last?.all.contains { $0.who == message.who } == true
+                if continues, !out.isEmpty {
+                    out[out.count - 1].replies.append(message)
+                } else {
+                    out.append(Branch(comment: message))
+                }
+            }
+            return out.sorted { $0.comment.date < $1.comment.date }
+        }
     }
 
     /// 한 일 한 줄 — 글 · 댓글 · 답글(대화에서 센다)과 팔로우 · 좋아요 · 블로그 · 메일(장부에 적힌다).
