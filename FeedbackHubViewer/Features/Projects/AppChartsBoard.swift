@@ -230,7 +230,8 @@ struct AppChartsBoard: View {
                         }
                 }
                 .chartYAxis {
-                    AxisMarks { _ in AxisValueLabel().font(.body) }
+                    // 이름은 막대 왼쪽 바깥에 — 안에 두면 짧은 막대의 아이콘과 겹친다.
+                    AxisMarks(preset: .extended, position: .leading) { _ in AxisValueLabel().font(.body) }
                 }
                 .chartXAxis {
                     AxisMarks { _ in AxisGridLine(); AxisValueLabel().font(.body) }

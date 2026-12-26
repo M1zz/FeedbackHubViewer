@@ -33,7 +33,7 @@ struct SNSPlaceGrid: View {
                     .font(.body)
                     .padding(.top, 10)
                 } label: {
-                    Text("지금은 쉬는 곳 \(idle.count)").font(.headline)
+                    Text("지금은 쉬는 곳 \(idle.count)곳").font(.headline)
                 }
             }
         }
@@ -43,9 +43,10 @@ struct SNSPlaceGrid: View {
         let waiting = log.conversations.filter { $0.channel == place.name }.reduce(0) { $0 + $1.waiting.count }
         let now = SNSClock.now
         // 글쓴 곳에 남긴 것만 센다 — 팔로우 · 좋아요 · 댓글은 활동 목록에서 본다.
-        let posts = rows.filter { ["글", "영상", "블로그", "사용법 글", "메일"].contains($0.kind) }
+        let posts = rows.filter { $0.isPost || $0.kind == "메일" }
         let done = posts.filter { $0.planned != true }
-        let next = posts.filter { $0.planned == true && $0.date > now }
+        // 오늘 직접 올릴 것은 시각이 지나도 남아 있어야 한다.
+        let next = posts.filter { $0.planned == true && ($0.date > now || $0.isHeld) }
         let isOn = selection == place.name
         return Button {
             selection = isOn ? "" : place.name
@@ -60,13 +61,19 @@ struct SNSPlaceGrid: View {
                         Label("\(followers)", systemImage: "person.2").foregroundStyle(.secondary)
                     }
                 }
-                Text("\(place.name == "메일" ? "보냄" : "올림") \(done.count)" + (done.first.map { " · \(SNSClock.ago($0.day))" } ?? ""))
+                Text(place.name == "메일" ? "\(done.count)통 보냄" : "\(done.count)개 올림")
+                    .foregroundStyle(.secondary)
+                Text(done.first.map { "마지막: \(SNSClock.ago($0.day))" } ?? "아직 없음")
                     .foregroundStyle(.secondary)
                 if let state = place.state {
                     Text(state).foregroundStyle(.orange)
                 }
                 if let soonest = next.last {
-                    Text("예약 \(next.count) · \(SNSClock.short(soonest))").foregroundStyle(.green)
+                    Group {
+                        Text("다음: \(SNSClock.short(soonest))")
+                        Text("\(!soonest.isHeld ? "예약" : "허브 예약") \(next.count)개 남음")
+                    }
+                    .foregroundStyle(!soonest.isHeld ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
                 } else if place.state == nil {
                     Text("예약 없음").foregroundStyle(.tertiary)
                 }
@@ -103,7 +110,7 @@ struct SNSActivityList: View {
                     }
                     .padding(.top, 10)
                 } label: {
-                    Text("예약해 둔 것 \(planned.count)").font(.headline)
+                    Text("예약해 둔 것 \(planned.count)개").font(.headline)
                 }
             }
         }
@@ -129,15 +136,21 @@ struct SNSActivityList: View {
     }
 }
 
-/// 활동 한 줄 — 어디서 · 무엇을. 주소가 있으면 누르면 열린다.
-private struct SNSActivityRow: View {
+/// 활동 한 줄 — 어디서 · 무엇을. 전문이 있으면 글을, 없고 주소만 있으면 원문을 연다.
+struct SNSActivityRow: View {
     let activity: SNSLog.Activity
     let showsDay: Bool
 
     @Environment(\.openURL) private var openURL
+    @State private var isReading = false
 
     var body: some View {
-        if let url = URL(string: activity.url), !activity.url.isEmpty {
+        if let text = activity.body {
+            Button { isReading = true } label: { row }
+                .buttonStyle(.plain)
+                .accessibilityHint("글 읽기")
+                .sheet(isPresented: $isReading) { SNSPostReader(activity: activity, original: text) }
+        } else if let url = URL(string: activity.url), !activity.url.isEmpty {
             Button { openURL(url) } label: { row }
                 .buttonStyle(.plain)
                 .accessibilityHint("원문 열기")
@@ -150,10 +163,32 @@ private struct SNSActivityRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text("\(activity.channel) · \(activity.kind)").fontWeight(.medium)
+                if activity.isHeld {
+                    Text("허브 예약")
+                        .padding(.horizontal, 8)
+                        .background(.tint.opacity(0.15), in: Capsule())
+                        .foregroundStyle(.tint)
+                }
                 Spacer(minLength: 8)
                 Text(showsDay ? SNSClock.short(activity) : activity.time)
                     .monospacedDigit()
                     .foregroundStyle(late ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+            }
+            // 어떤 글에 단 것인지 먼저 — 원글, 그다음 답한 댓글.
+            ForEach(Array((activity.about ?? []).enumerated()), id: \.offset) { index, message in
+                HStack(alignment: .top, spacing: 8) {
+                    RoundedRectangle(cornerRadius: 2).fill(.quaternary).frame(width: 4)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(message.me ? "내" : "@\(message.who)") \(index == 0 ? "글" : "댓글")").fontWeight(.medium)
+                        Text(message.ko ?? message.text).lineLimit(2)
+                    }
+                }
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 4)
+            }
+            if let line = activity.originalLine {
+                Text(line).lineLimit(2)
             }
             Text(activity.text)
                 .foregroundStyle(.secondary)
@@ -169,8 +204,70 @@ private struct SNSActivityRow: View {
     private var late: Bool { activity.planned == true && activity.date < SNSClock.now }
 }
 
+/// 글 한 편 — 올린 원문과 한국어를 함께 읽고, 원문을 복사하거나 올라간 곳을 연다.
+struct SNSPostReader: View {
+    let activity: SNSLog.Activity
+    let original: String
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("\(activity.channel) · \(SNSClock.short(activity))")
+                        .foregroundStyle(.secondary)
+                    if let url = URL(string: activity.url), !activity.url.isEmpty {
+                        Link(destination: url) { Label("올라간 글 열기", systemImage: "arrow.up.right.square") }
+                    }
+                    if activity.kind == "블로그" {
+                        paragraphs
+                    } else {
+                        Text(original)
+                        if let ko = activity.ko {
+                            Divider()
+                            Text(ko).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .font(.body)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(Platform.cardPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle(activity.text)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) { CopyButton(text: original, title: activity.isHeld ? "올릴 글 복사" : "올린 글 복사") }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 620, minHeight: 640)
+        #endif
+    }
+
+    /// 블로그 글은 번역이 문단까지 같아서, 원문 문단 바로 아래에 한국어를 붙인다. 첫 문단은 제목이다.
+    private var paragraphs: some View {
+        let lines = original.components(separatedBy: "\n\n")
+        let korean = activity.ko?.components(separatedBy: "\n\n") ?? []
+        return ForEach(lines.indices, id: \.self) { index in
+            VStack(alignment: .leading, spacing: 6) {
+                blocks(index == 0 ? "# " + lines[0] : lines[index])
+                if korean.indices.contains(index) {
+                    blocks(korean[index]).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func blocks(_ text: String) -> some View {
+        ForEach(Array(MarkdownBlock.parse(text).enumerated()), id: \.offset) { _, block in block.view }
+    }
+}
+
 /// 기록의 날짜 글자("2026-12-24T21:50", 한국 시각)를 다루는 것.
-private enum SNSClock {
+enum SNSClock {
     private static let formatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -189,9 +286,15 @@ private enum SNSClock {
         return days <= 0 ? "오늘" : "\(days)일 전"
     }
 
-    /// "오늘 21:50" · "12-28 19:30".
+    /// "12월 28일".
+    static func shortDay(_ day: String) -> String {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        return parts.count == 3 ? "\(parts[1])월 \(parts[2])일" : day
+    }
+
+    /// "오늘 21:50" · "12월 28일 19:30".
     static func short(_ activity: SNSLog.Activity) -> String {
-        let day = activity.day == now.prefix(10) ? "오늘" : String(activity.day.suffix(5))
+        let day = activity.day == now.prefix(10) ? "오늘" : shortDay(activity.day)
         return activity.time.isEmpty ? day : "\(day) \(activity.time)"
     }
 }

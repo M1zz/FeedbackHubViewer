@@ -52,10 +52,12 @@ extension KeywordStore {
     nonisolated static let makerNotesFile = "maker-notes"
     nonisolated static let coldMailFile = "cold-mail"
     nonisolated static let snsLogFile = "sns-log"
+    nonisolated static let marketingResultsFile = "marketing-results"
     nonisolated static let reportOutcomesFile = "report-outcomes"
     nonisolated static let appPlatformsFile = "app-platforms"
     nonisolated static let appIconsFile = "app-icons"
     nonisolated static let leeoKitStatusFile = "leeokit-status"
+    nonisolated static let priceTableFile = "price-table"
 
     /// 별점은 하루에 크게 움직이지 않는다.
     private static let ratingsFreshness: TimeInterval = 24 * 3600
@@ -96,6 +98,8 @@ extension KeywordStore {
         if coldMail != mail { coldMail = mail }
         let talks = SNSLog.load(CacheFile.url(Self.snsLogFile).flatMap { try? Data(contentsOf: $0) })
         if snsLog != talks { snsLog = talks }
+        let results = MarketingResults.load(CacheFile.url(Self.marketingResultsFile).flatMap { try? Data(contentsOf: $0) })
+        if marketingResults != results { marketingResults = results }
         let outcomes = ReportOutcomes.load(CacheFile.url(Self.reportOutcomesFile).flatMap { try? Data(contentsOf: $0) })
         if reportOutcomes != outcomes { reportOutcomes = outcomes }
         let platforms = AppPlatforms.load(CacheFile.url(Self.appPlatformsFile).flatMap { try? Data(contentsOf: $0) })
@@ -104,6 +108,8 @@ extension KeywordStore {
         if localIcons != icons { localIcons = icons }
         let kit = LeeoKitStatus.load(CacheFile.url(Self.leeoKitStatusFile).flatMap { try? Data(contentsOf: $0) })
         if leeoKitStatus != kit { leeoKitStatus = kit }
+        let prices = PriceTable.load(CacheFile.url(Self.priceTableFile).flatMap { try? Data(contentsOf: $0) })
+        if priceTable != prices { priceTable = prices }
     }
 
     /// 나라마다 한 번씩 묻는다. 어느 기기든 하루 안에 받았으면 묻지 않는다. 못 받은 나라는 지난 값을 둔다.

@@ -230,7 +230,7 @@ struct MakerArticleView: View {
 }
 
 /// 글 본문을 덩어리로 — 제목 · 문단 · 목록 · 인용 · 코드 · 그림.
-private enum MarkdownBlock {
+enum MarkdownBlock {
     case heading(String, Int)
     case paragraph(String)
     case bullet(String)

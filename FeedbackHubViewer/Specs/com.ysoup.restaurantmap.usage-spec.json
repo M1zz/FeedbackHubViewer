@@ -8,6 +8,7 @@
   "appName": "인생맛집",
   "eventLabels": {
     "visit_saved": "방문 남기기",
+    "friend_link_opened": "친구가 보낸 링크로 앱 열기",
     "onboarding_completed": "온보딩 마침",
     "onboarding_skipped": "온보딩 건너뜀"
   },

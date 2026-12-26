@@ -263,6 +263,7 @@ struct DiagnosticsTrendChart: View {
 
     var body: some View {
         let series = series
+        let today = Calendar.current.startOfDay(for: Date())
         VStack(alignment: .leading, spacing: 6) {
             Text("최근 \(days)일, 하루에 난 진단")
                 .font(.headline)
@@ -278,6 +279,8 @@ struct DiagnosticsTrendChart: View {
                 }
                 .chartForegroundStyleScale(domain: DiagnosticKind.allCases,
                                            range: DiagnosticKind.allCases.map(\.color))
+                // 난 날이 하루뿐이어도 30일 폭을 지킨다 — 안 그러면 막대 하나가 그림을 다 채운다.
+                .chartXScale(domain: today.addingTimeInterval(-Double(days - 1) * 86_400)...today.addingTimeInterval(86_400))
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: 7)) {
                         AxisGridLine()

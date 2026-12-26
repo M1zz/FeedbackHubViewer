@@ -193,7 +193,7 @@ def main():
     tot = {k: {f: sum(p.get(k, {}).get(f, 0) for p in posts.values()) for f in ("done", "link", "wait")} for k in ("ig", "th", "x", "com")}
     data = {"apps": apps, "later": later, "tot": tot, "how": len({p.parent.name for p in (SITE / "howto").glob("*/*/index.html")}),
             "day": date.today().isoformat(), "shareDay": shares_from.stem[-10:], "pt": bool(fam.get("providerToken"))}
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "FeedbackHubViewer/Blueprints/acquisition-map.html"   # 허브 유입 탭의 설계도
+    out = Path(sys.argv[1]) if sys.argv[1:] and not sys.argv[1].startswith("-") else REPO / "FeedbackHubViewer/Blueprints/acquisition-map.html"   # 허브 유입 탭의 설계도
     t = (HERE / "acquisition-map-template.html").read_text()
     out.write_text(t.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     print("앱", len(apps), "· 아직 스토어에 없음", later, "· 글", tot)

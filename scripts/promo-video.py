@@ -11,6 +11,7 @@
 spec.json
   source   앱 녹화(.mov · .mp4)
   crop     [x, y, w, h] 녹화에서 폰 화면만 잘라 낼 곳 (없으면 전체)
+  width    자른 화면의 폭 (없으면 690) — 화면 일부만 크게 보일 때
   bg       ["#위", "#아래"] 바탕 색
   accent   말풍선에서 *별표로 감싼 말* 의 색
   cuts     [{"from": 초, "to": 초, "caption": "말 *강조*"}] — 멈춰 있는 구간은 빼고 움직이는 곳만.
@@ -144,8 +145,10 @@ def sale_card(end, base, colors, accent, path):
 
 
 def main():
+    global PHONE_W
     spec_path, out = sys.argv[1], sys.argv[2]
     spec = json.load(open(spec_path, encoding="utf-8"))
+    PHONE_W = spec.get("width", PHONE_W)
     base = os.path.dirname(os.path.abspath(spec_path))
     src = os.path.join(base, spec["source"])
     cuts = spec["cuts"]

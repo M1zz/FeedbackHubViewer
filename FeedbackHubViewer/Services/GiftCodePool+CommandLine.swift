@@ -2,7 +2,8 @@
 //  GiftCodePool+CommandLine.swift
 //  FeedbackHubViewer
 //
-//  화면 없이 구독 선물 묶음을 채운다: `FeedbackHubViewer --fill-gift-codes [1m|1y|all]`.
+//  화면 없이 구독 선물 묶음을 채운다: `FeedbackHubViewer --fill-gift-codes [1m|1y|all|<번들 ID>]`.
+//  번들 ID 를 주면 그 앱의 묶음만 채운다.
 //  카드의 "모두 채우기"와 같은 `fillFromStore` 를 묶음마다 부르고, 한 줄씩 표준 오류로 남긴 뒤 끝낸다.
 //
 
@@ -21,7 +22,13 @@ extension GiftCodePool {
         func keys(_ table: [String: [(productID: String, label: String)]]) -> [String] {
             table.keys.sorted().flatMap { bundle in table[bundle]!.map { "\(bundle)#\($0.productID)" } }
         }
-        let list = (which == "1y" ? [] : keys(Self.monthGiftPools)) + (which == "1m" ? [] : keys(Self.yearGiftPools))
+        let list: [String]
+        switch which {
+        case "1m": list = keys(Self.monthGiftPools)
+        case "1y": list = keys(Self.yearGiftPools)
+        case "all": list = keys(Self.monthGiftPools) + keys(Self.yearGiftPools)
+        default: list = (keys(Self.monthGiftPools) + keys(Self.yearGiftPools)).filter { $0.hasPrefix("\(which)#") }
+        }
         say("🎁 --fill-gift-codes \(which): 묶음 \(list.count)개")
         for key in list {
             await fillFromStore(key, connect: connect)

@@ -4,7 +4,7 @@
 빌드도 실행도 하지 않는다. 읽기만 한다:
   1. 온보딩 여부 — 앱 코드에 첫 실행 안내 화면(이름에 Onboarding · Welcome · Tutorial · Walkthrough 가 든 타입 · 파일)이 있는가.
   2. 디자인 철학("중복 없이, 가장 심플하게") 점검의 진행 — 찾은 곳은 <Auto>/디자인-철학-점검.html 의 DATA,
-     고치지 않고 남긴 곳은 <Auto>/디자인-점검-고치지-않은-것.md. 둘의 차가 고친 곳이다.
+     고치지 않고 남긴 곳은 <Auto>/보고서/디자인-점검-고치지-않은-것.md. 둘의 차가 고친 곳이다.
      점검을 다시 하거나 남긴 것을 더 고쳐 그 두 파일을 고치면 이 스크립트를 다시 돌린다.
   3. 접근성 색 — 에셋 colorset 이 라이트 · 다크 · 고대비 값을 다 가졌는가, 흰 바탕에서 안 읽히는
      시스템 색(.orange · .yellow · .mint · .cyan)을 글자색으로 쓴 곳이 몇인가. 아이콘(Image)에 쓴 색은 세지 않는다.
@@ -22,7 +22,7 @@ from app_folders import app_folders  # noqa: E402
 AUTO = os.path.expanduser("~/Documents/workspace/Auto")
 OUT = os.path.join(AUTO, "docs", "design-audit.json")
 FOUND = os.path.join(AUTO, "디자인-철학-점검.html")
-LEFT = os.path.join(AUTO, "디자인-점검-고치지-않은-것.md")
+LEFT = os.path.join(AUTO, "보고서", "디자인-점검-고치지-않은-것.md")
 REVIEW = os.path.join(AUTO, "docs", "design-review.json")
 SKIP_DIRS = {".git", ".build", "build", "DerivedData", "Pods", "node_modules", "fastlane", "docs"}
 BUNDLE_ID = re.compile(r"PRODUCT_BUNDLE_IDENTIFIER = \"?([A-Za-z0-9.\-]+)\"?;")

@@ -49,7 +49,7 @@ struct FeedbackHubViewerApp: App {
                 .environmentObject(charts)
                 .environmentObject(news)
                 .task {
-                    // 화면 없이 구독 선물 묶음을 채우고 끝낸다: --fill-gift-codes [1m|1y|all] (todo.md)
+                    // 화면 없이 구독 선물 묶음을 채우고 끝낸다: --fill-gift-codes [1m|1y|all|<번들 ID>] (GiftCodePool+CommandLine)
                     if let which = GiftCodePool.fillArgument {
                         await GiftCodePool.shared.fillFromCommandLine(which, connect: purchases)
                         exit(0)
@@ -70,6 +70,12 @@ struct FeedbackHubViewerApp: App {
                         Task { exit(await RetentionCommandLine.upload(path: path, dry: RetentionCommandLine.isDry, client: client)) }
                         return
                     }
+                    // 화면 없이 모든 앱의 스토어 방문 · 다운로드 자료를 받고 끝낸다: --fetch-analytics (AnalyticsFetch)
+                    if AnalyticsFetch.isRequested {
+                        let client = purchases.client
+                        Task { exit(await AnalyticsFetch.run(client: client)) }
+                        return
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()
@@ -83,6 +89,9 @@ struct FeedbackHubViewerApp: App {
                     // each result list are the hub's project keys, and before
                     // the restore there are none.
                     #if DEBUG
+                    #if os(macOS)
+                    if ScreenTour.isRequested { Task { await ScreenTour.run(store: store) } }
+                    #endif
                     // 확인용으로 칸 하나를 바로 연다: -openSection 베타 [-openProject <번들 ID>]
                     if let raw = UserDefaults.standard.string(forKey: "openSection"),
                        let section = FeedbackStore.ProjectSection(rawValue: raw) {
@@ -137,6 +146,8 @@ struct FeedbackHubViewerApp: App {
                         say("🏷 [audit] done")
                     }
                     #endif
+                    // 보관 기간(2년)이 지난 기록을 지우지 않고 세어만 본다: --count-expired (RecordExpiry)
+                    if RecordExpiry.countRequested { await RecordExpiry.reportCount(); exit(0) }
                     await store.awaitRestore()
                     keywords.start(bundleIds: store.allProjectKeys)
                     startChartsIfDue()

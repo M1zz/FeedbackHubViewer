@@ -23,7 +23,7 @@ if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/app-icons.py" >/dev/null 2>&1
   # 사람이 QA 할 차례 — 결제 · 유입 순 메인 · 서브. 바뀌었을 때만 QARotation 레포에 올린다.
   python3 "${0:A:h}/qa-focus.py" >/dev/null 2>&1
-  # 품질 탭 '내가 가꿀 것' — 기본 · 권장 피처(소스를 다시 읽어 1분쯤), 낼 이유, 디자인 · 접근성 색, QA 체크, 커버리지.
+  # 품질 탭 '내가 가꿀 것' — 기본 · 권장 피처(소스 · 스토어 영어 소개 · 소개 페이지를 다시 재어 몇 분), 낼 이유, 디자인 · 접근성 색, QA 체크, 커버리지.
   # 모두 읽기만 한다. 기기 테스트(device-qa.py)는 빌드하고 폰에 깔아 무거워 여기서 돌리지 않는다.
   python3 "${0:A:h}/service-maturity.py" --sync >/dev/null 2>&1
   python3 "${0:A:h}/buyer-odds.py" >/dev/null 2>&1
@@ -37,6 +37,9 @@ if [[ ${1:-} != --dry ]]; then
   # 예약해 둔 홍보 글 — 시각이 지난 것을 장부에 '올림' 으로 바꾸고 그 파일만 올린다.
   ( cd "${0:A:h}/.." && f=FeedbackHubViewer/Marketing/marketing-seed.json && git diff --quiet -- $f && python3 scripts/sns-queue.py \
     && ! git diff --quiet -- $f && git commit -qm "마케팅: 예약한 글 올라감" -- $f && git push -q ) >/dev/null 2>&1
+  python3 "${0:A:h}/sns-log.py" sync >/dev/null 2>&1   # 허브 소통 칸 — 오늘 올라간 것 · 남은 예약
+  # 허브 성과 칸 — 모든 앱의 스토어 방문 · 다운로드를 받아 올린 글과 견준다(1분쯤).
+  python3 "${0:A:h}/marketing-results.py" --fetch >/dev/null 2>&1
   # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
   mkdir -p ~/Library/Logs/competitor-watch
   python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1
@@ -120,6 +123,7 @@ EOF
 
 # 오늘 배포까지 끝난 뒤의 LeeoKit 배포 현황(허브 홈 LeeoKit 탭). 파일만 읽는다.
 python3 "${0:A:h}/leeokit-status.py" >/dev/null 2>&1
+python3 "${0:A:h}/price-table.py" >/dev/null 2>&1
 
 result=$(grep -v '^\s*$' $log | tail -1)
 notify "배포 날 · $today" "${result:0:200}"

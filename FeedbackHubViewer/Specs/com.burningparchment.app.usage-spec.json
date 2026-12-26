@@ -11,7 +11,9 @@
     "reflection_saved": "회고 남김",
     "funnel_first_reflection": "첫 회고 남김",
     "onboarding_completed": "온보딩 마침",
-    "onboarding_skipped": "온보딩 건너뜀"
+    "onboarding_skipped": "온보딩 건너뜀",
+    "onboarding_update_completed": "쓰던 사람이 새 온보딩 마침",
+    "onboarding_update_skipped": "쓰던 사람이 새 온보딩 건너뜀"
   },
   "release": {
     "coreAction": {

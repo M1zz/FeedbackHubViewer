@@ -351,6 +351,7 @@ private struct AppRow: View {
                     Text("\(stats.metric.name) \(AppFormat.count(stats.metric.value))")
                         .font(.hubCallout.monospacedDigit().weight(.semibold))
                         .foregroundStyle(stats.metric.value > 0 ? .primary : .secondary)
+                        .fixedSize()
                     if stats.traffic.totalEvents > 0 {
                         Sparkline(points: stats.trend)
                             .frame(width: 52, height: 16)

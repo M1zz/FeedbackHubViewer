@@ -990,6 +990,7 @@ struct AppGridHome: View {
 
     @ViewBuilder
     private func summaryCards(_ rows: [Row], up: Int, down: Int, critical: [Row], criticalKinds: [String]) -> some View {
+            payersFigure
             detailButton(.apps) {
                 figure("앱", value: "\(rows.count)개",
                        bars: [.init(label: "오름", count: up, tint: .green),
@@ -1030,6 +1031,27 @@ struct AppGridHome: View {
                         .foregroundStyle(critical.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
                 }
             }
+    }
+
+    /// 이 허브가 답해야 하는 두 물음 — 지금 내는 사람이 몇인가, 곧 낼 만한 사람이 몇인가. 그래서 맨 앞에 선다.
+    /// 한도까지의 거리를 보내는 앱은 몇 안 되어, 모든 앱에서 셀 수 있는 "지난 7일 요금제를 보고 아직 안 산 기기" 로 센다.
+    private var payersFigure: some View {
+        let day = purchases.activeSubscriptions
+        let counts = day.map { Array($0.byApp.values) } ?? []
+        let lookers = store.paywallLookers(days: 7)
+        return Button { store.open(project: nil, section: .subscribers) } label: {
+            // 아직 못 받은 것은 0명이 아니다.
+            figure("구독 중", value: day == nil ? "모름" : "\(AppFormat.count(counts.reduce(0) { $0 + $1.total }))명",
+                   bars: [.init(label: "정가", count: counts.reduce(0) { $0 + $1.paid }, tint: .green),
+                          .init(label: "할인", count: counts.reduce(0) { $0 + $1.offer }, tint: .blue),
+                          .init(label: "무료 체험", count: counts.reduce(0) { $0 + $1.trial }, tint: .orange)]) {
+                Text("요금제만 본 사람 \(AppFormat.count(lookers))")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .help("구독 중은 App Store 구독 리포트의 가장 최근 하루입니다. 평생 이용권은 들어 있지 않습니다. 요금제만 본 사람은 지난 7일에 요금제 화면을 열고 산 적이 없는 기기입니다.")
+        .task { await purchases.loadActiveSubscriptions() }
     }
 
     /// 요약 카드 한 장을 단추로 — 누르면 그 숫자를 앱마다 나눈 시트가 뜬다.

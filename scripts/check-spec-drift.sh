@@ -28,6 +28,9 @@ for entry in "${SPECS[@]}"; do
   python3 scripts/lib/check_one_spec.py "$repo" "$rel" "$name" || status=1
 done
 
+# 코드에는 있는데 실제로는 안 오는 것 — 알리기만 한다.
+python3 scripts/lib/spec_silence.py || true
+
 if [[ $status -ne 0 ]]; then
   echo
   echo "스펙이 앱과 어긋났습니다. 원본은 앱 리포의 스펙 파일이고, 고친 뒤"

@@ -95,6 +95,8 @@ final class KeywordStore: ObservableObject {
     @Published var coldMail: ColdMail?
     /// X · 스레드에 올린 글과 댓글 · 답글(`SNSLog`).
     @Published var snsLog: SNSLog?
+    /// 홍보한 앱의 스토어 방문 · 다운로드가 평소와 얼마나 다른가(`MarketingResults`).
+    @Published var marketingResults: MarketingResults?
     @Published var reportOutcomes: ReportOutcomes?
     /// 같은 폴더의 `docs/qa-todo.json` — 번들 id(소문자) → 사람이 기기에서 할 QA(`QATodo.swift`).
     @Published var qaTodos: [String: QATodo] = [:]
@@ -106,6 +108,8 @@ final class KeywordStore: ObservableObject {
     @Published var localIcons: [String: URL] = [:]
     /// 같은 폴더의 `docs/leeokit-status.json` — 앱마다 레포 · 스토어의 LeeoKit 버전(`LeeoKitStatus.swift`).
     @Published var leeoKitStatus: LeeoKitStatus?
+    /// 같은 폴더의 `docs/price-table.json` — 모든 앱의 상품 값과 어긋난 곳(`PriceTable.swift`).
+    @Published var priceTable: PriceTable?
     /// 나라 가게마다 받은 별점 — 품질 탭의 만족도(`KeywordStore+Quality.swift`).
     @Published var storeRatings: StoreRatings?
     var qualityCacheObserver: NSObjectProtocol?

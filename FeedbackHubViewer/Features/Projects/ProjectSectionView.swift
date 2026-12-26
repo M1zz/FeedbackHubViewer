@@ -296,6 +296,8 @@ struct ProjectSectionView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(badge.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+            // 밑으로 지나가는 목록 글자가 비쳐 겹쳐 읽히지 않게.
+            .background(.background, in: RoundedRectangle(cornerRadius: 10))
             .padding(.horizontal, 12)
             .padding(.top, 8)
             .accessibilityElement(children: .combine)
@@ -330,6 +332,7 @@ struct ProjectSectionView: View {
         if openedBadge.key != freshKey {
             openedBadge = (freshKey, metrics.itemBadge(section, project: project))
         }
+        guard !SectionChanges.isPeeking else { return }
         var ids = fresh.key == freshKey ? fresh.ids : []
         switch section {
         case .crashes:
@@ -376,6 +379,8 @@ struct ProjectSectionView: View {
             ColdMailView()
         case .snsLog:
             SNSLogView()
+        case .marketingResults:
+            MarketingResultsView()
         case .crashes:
             CrashListView(project: project)
         case .tended:
