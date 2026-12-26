@@ -3,7 +3,7 @@
 
 빌드도 실행도 하지 않는다. 읽기만 한다:
   1. 온보딩 여부 — 앱 코드에 첫 실행 안내 화면(이름에 Onboarding · Welcome · Tutorial · Walkthrough 가 든 타입 · 파일)이 있는가.
-  2. 디자인 철학("중복 없이, 가장 심플하게") 점검의 진행 — 찾은 곳은 <Auto>/디자인-철학-점검.html 의 DATA,
+  2. 디자인 철학("중복 없이, 가장 심플하게") 점검의 진행 — 찾은 곳은 <Auto>/보고서/디자인-철학-점검.html 의 DATA,
      고치지 않고 남긴 곳은 <Auto>/보고서/디자인-점검-고치지-않은-것.md. 둘의 차가 고친 곳이다.
      점검을 다시 하거나 남긴 것을 더 고쳐 그 두 파일을 고치면 이 스크립트를 다시 돌린다.
   3. 접근성 색 — 에셋 colorset 이 라이트 · 다크 · 고대비 값을 다 가졌는가, 흰 바탕에서 안 읽히는
@@ -21,7 +21,7 @@ from app_folders import app_folders  # noqa: E402
 
 AUTO = os.path.expanduser("~/Documents/workspace/Auto")
 OUT = os.path.join(AUTO, "docs", "design-audit.json")
-FOUND = os.path.join(AUTO, "디자인-철학-점검.html")
+FOUND = os.path.join(AUTO, "보고서", "디자인-철학-점검.html")
 LEFT = os.path.join(AUTO, "보고서", "디자인-점검-고치지-않은-것.md")
 REVIEW = os.path.join(AUTO, "docs", "design-review.json")
 SKIP_DIRS = {".git", ".build", "build", "DerivedData", "Pods", "node_modules", "fastlane", "docs"}
@@ -70,28 +70,38 @@ def bundle_ids(root):
     return sorted(ids)
 
 
-# 색을 붙인 뷰 — 수식어 바로 앞에서 가장 가까운 생성자. 아이콘(Image)에 쓴 색은 글자가 아니라 세지 않는다.
-VIEW_START = re.compile(r"\b(Text|Label|Image|TextField|Button|Link)\(")
+# 색을 붙인 뷰 — 수식어 바로 앞에서 가장 가까운 생성자. 아이콘(Image)과 차트 도형(BarMark …)에 쓴 색은 글자가 아니라 세지 않는다.
+VIEW_START = re.compile(r"\b(Text|Label|Image|TextField|Button|Link|[A-Z]\w*Mark)\(")
+# 늘 어두운 화면 — 흰 바탕 기준이 맞지 않는다. 앱의 첫 화면(@main)이 어둡게 못 박혀 있으면 앱 전체, 아니면 그 파일만.
+# 위젯 · 실시간 현황은 바탕을 짙은 색 하나로 칠한 파일이 그렇다.
+ALWAYS_DARK = re.compile(r"\.preferredColorScheme\(\s*\.dark\s*\)")
+DARK_WIDGET = re.compile(r"containerBackground\((?:for: \.widget\)\s*\{\s*)?Color\(red: 0\.[01]\d*, green: 0\.[01]\d*, blue: 0\.[01]\d*\)"
+                         r"|ActivityConfiguration[\s\S]*\.background\(Color\.black")
 
 
 def on_text(text, at):
-    """`at` 의 색 수식어가 글자에 붙었나 — 앞 300자 안에서 가장 가까운 뷰가 Image 면 아이콘이다."""
+    """`at` 의 색 수식어가 글자에 붙었나 — 앞 300자 안에서 가장 가까운 뷰가 Image 면 아이콘, …Mark 면 차트 도형이다."""
     near = list(VIEW_START.finditer(text, max(0, at - 300), at))
-    return not near or near[-1].group(1) != "Image"
+    return not near or not (near[-1].group(1) == "Image" or near[-1].group(1).endswith("Mark"))
 
 
 def scan_swift(root):
     """(온보딩 화면이 든 파일 이름 또는 None, 안 읽히는 시스템 색을 글자색으로 쓴 곳 수)."""
-    onboarding, risky = None, 0
+    onboarding, risky, dark_app = None, 0, False
     for path in walk(root, ".swift"):
         with open(path, encoding="utf-8", errors="replace") as fh:
             text = fh.read()
         if TEST_IMPORT.search(text):
             continue
-        risky += sum(1 for m in RISKY_TEXT.finditer(text) if on_text(text, m.start()))
+        dark = bool(ALWAYS_DARK.search(text))
+        dark_app = dark_app or (dark and "@main" in text)
+        dark = dark or bool(DARK_WIDGET.search(text))
+        # 워치 화면은 바탕이 늘 검다.
+        if not dark and "watch" not in os.path.relpath(path, root).lower():
+            risky += sum(1 for m in RISKY_TEXT.finditer(text) if on_text(text, m.start()))
         if onboarding is None and (ONBOARDING_NAME.search(os.path.basename(path)) or ONBOARDING_TYPE.search(text)):
             onboarding = os.path.basename(path)
-    return onboarding, risky
+    return onboarding, 0 if dark_app else risky
 
 
 def scan_colorsets(root):
