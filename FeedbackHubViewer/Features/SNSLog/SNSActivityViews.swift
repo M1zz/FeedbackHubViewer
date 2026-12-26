@@ -174,25 +174,23 @@ struct SNSActivityRow: View {
                     .monospacedDigit()
                     .foregroundStyle(late ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
             }
-            // 어떤 글에 단 것인지 먼저 — 원글, 그다음 답한 댓글.
-            ForEach(Array((activity.about ?? []).enumerated()), id: \.offset) { index, message in
-                HStack(alignment: .top, spacing: 8) {
-                    RoundedRectangle(cornerRadius: 2).fill(.quaternary).frame(width: 4)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(message.me ? "내" : "@\(message.who)") \(index == 0 ? "글" : "댓글")").fontWeight(.medium)
-                        Text(message.ko ?? message.text).lineLimit(2)
+            if let about = activity.about, !about.isEmpty {
+                // 어떤 글에 단 것인지 먼저 — 원글, 그다음 답한 댓글, 그리고 내 말.
+                VStack(spacing: 8) {
+                    ForEach(Array(about.enumerated()), id: \.offset) { index, message in
+                        SNSBubble(message: message, kind: index == 0 ? "글" : "댓글", lineLimit: 2)
                     }
+                    SNSBubble(message: activity.said, kind: activity.kind, lineLimit: 4)
                 }
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 4)
+                .padding(.vertical, 6)
+            } else {
+                if let line = activity.originalLine {
+                    Text(line).lineLimit(2)
+                }
+                Text(activity.text)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(activity.kind == "팔로우" ? nil : 2)
             }
-            if let line = activity.originalLine {
-                Text(line).lineLimit(2)
-            }
-            Text(activity.text)
-                .foregroundStyle(.secondary)
-                .lineLimit(activity.kind == "팔로우" ? nil : 2)
         }
         .font(.body)
         .multilineTextAlignment(.leading)

@@ -83,6 +83,10 @@ struct SNSLog: Decodable, Equatable {
             let line = original ?? (kind == "블로그" ? body?.split(separator: "\n").first.map(String.init) : nil)
             return line == text ? nil : line
         }
+        /// 내가 단 댓글 · 답글을 말 한 마디로 — 원문이 먼저, 한국어 뜻이 아래.
+        var said: Message {
+            Message(who: "", me: true, text: original ?? text, ko: original == nil ? nil : text, date: date, url: url)
+        }
         /// 그 플랫폼에는 예약을 걸지 않았다. 허브에서 읽고 복사해 직접 올린다.
         var isHeld: Bool { planned == true && body != nil }
         /// 내 자리에 올린 글인가 — 댓글 · 팔로우 · 메일 · 내려간 글은 아니다.

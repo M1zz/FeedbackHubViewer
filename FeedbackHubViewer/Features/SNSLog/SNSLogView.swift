@@ -120,6 +120,11 @@ private struct SNSTalkCard: View {
                     .foregroundStyle(status.1)
             }
             .font(.body)
+            if !talk.mine, talk.messages.first?.me == true {
+                Text("상대 글은 지워졌거나 볼 수 없어요")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
             ForEach(talk.messages) { message in
                 SNSMessageRow(message: message,
                               isReply: message.id != talk.messages.first?.id,
@@ -149,7 +154,7 @@ private struct SNSTalkCard: View {
     }
 }
 
-/// 말 한 마디. 누르면 원문이 열린다. 내 말은 색 막대로 가른다.
+/// 말 한 마디. 누르면 원문이 열린다.
 private struct SNSMessageRow: View {
     let message: SNSLog.Message
     let isReply: Bool
@@ -161,41 +166,63 @@ private struct SNSMessageRow: View {
         Button {
             if let url = URL(string: message.url) { openURL(url) }
         } label: {
-            HStack(alignment: .top, spacing: 10) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(message.me ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary))
-                    .frame(width: 4)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(message.me ? "나" : "@\(message.who)")
-                            .fontWeight(.semibold)
-                        if isWaiting {
-                            Text("답 안 함")
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.orange)
-                        }
-                        Spacer(minLength: 8)
-                        Text(message.day)
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
-                    Text(message.text.isEmpty ? "그림 · 영상만" : message.text)
-                        .foregroundStyle(message.text.isEmpty ? .secondary : .primary)
-                    if let ko = message.ko, !ko.isEmpty {
-                        Text(ko)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .font(.body)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .contentShape(Rectangle())
+            SNSBubble(message: message, kind: isReply ? "댓글" : "글", when: message.day, isWaiting: isWaiting)
         }
         .buttonStyle(.plain)
-        .padding(.leading, isReply ? 16 : 0)
         .accessibilityHint("원문 열기")
     }
+}
+
+/// 채팅처럼 상대 말은 왼쪽 회색, 내 말은 오른쪽 색 말풍선 — 소통 칸 어디서나 같은 모양이다.
+struct SNSBubble: View {
+    let message: SNSLog.Message
+    /// "글" · "댓글" · "답글".
+    let kind: String
+    var when = ""
+    var isWaiting = false
+    var lineLimit: Int? = nil
+
+    /// 반대쪽에 비우는 폭 — 이만큼 어긋나야 누구 말인지 한눈에 갈린다.
+    #if os(macOS)
+    private static let inset: CGFloat = 120
+    #else
+    private static let inset: CGFloat = 36
+    #endif
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(message.me ? "내 \(kind)" : "상대 \(kind) @\(message.who)")
+                    .fontWeight(.bold)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                if isWaiting {
+                    Text("답 안 함").fontWeight(.semibold)
+                }
+                Text(when)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            .foregroundStyle(isWaiting ? AnyShapeStyle(.orange) : message.me ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            Text(message.text.isEmpty ? "그림 · 영상만" : message.text)
+                .foregroundStyle(message.text.isEmpty ? .secondary : .primary)
+                .lineLimit(lineLimit)
+            if let ko = message.ko, !ko.isEmpty {
+                Text(ko)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(lineLimit)
+            }
+        }
+        .font(.body)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(message.me ? AnyShapeStyle(.tint.opacity(0.16)) : AnyShapeStyle(.quaternary.opacity(0.6)), in: shape)
+        .overlay { if isWaiting { shape.stroke(.orange, lineWidth: 2) } }
+        .contentShape(shape)
+        .padding(message.me ? .leading : .trailing, Self.inset)
+    }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 14, style: .continuous) }
 }

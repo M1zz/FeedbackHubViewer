@@ -3,8 +3,9 @@
 //  FeedbackHubViewer
 //
 //  모든 칸을 차례로 열어 그림으로 남긴다 — 만든 화면을 눈으로 확인할 때:
-//      FeedbackHubViewer -screenTour YES -peek YES [-tourProject <번들 ID>] [-tourSection 성과]
+//      FeedbackHubViewer -NSAppSleepDisabled YES -screenTour YES -peek YES [-tourProject <번들 ID>] [-tourSection 성과]
 //  그림은 앱 컨테이너의 임시 폴더 `screen-tour/` 에 쌓이고, 끝나면 앱이 저절로 끝난다.
+//  `-NSAppSleepDisabled YES` 가 없으면 뒤에서 켠 앱이 잠들어 몇 분이 지나도 안 찍힌다.
 //  `-peek YES` 를 함께 줘야 사용자의 뱃지가 읽음으로 바뀌지 않는다(`SectionChanges.isPeeking`).
 //
 
