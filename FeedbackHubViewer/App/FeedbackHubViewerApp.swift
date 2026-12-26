@@ -49,7 +49,7 @@ struct FeedbackHubViewerApp: App {
                 .environmentObject(charts)
                 .environmentObject(news)
                 .task {
-                    // 화면 없이 구독 선물 묶음을 채우고 끝낸다: --fill-gift-codes [1m|1y|all] (todo.md)
+                    // 화면 없이 구독 선물 묶음을 채우고 끝낸다: --fill-gift-codes [1m|1y|all|<번들 ID>] (GiftCodePool+CommandLine)
                     if let which = GiftCodePool.fillArgument {
                         await GiftCodePool.shared.fillFromCommandLine(which, connect: purchases)
                         exit(0)
