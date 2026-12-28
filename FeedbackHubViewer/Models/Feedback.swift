@@ -147,6 +147,20 @@ struct Feedback: HubRecord, Codable {
         "social": "SNS", "web": "웹 · 블로그", "other": "기타",
     ]
 
+    /// 어떤 일에 쓰나 — 보기에서 고른 것. LeeoKit(4.2.3) 이 번역하지 않은 `고른 것: wishlist` 줄로 보낸다.
+    /// 글로만 답했거나 보기가 없는 앱이면 없다.
+    var surveyUse: String? {
+        guard isSurvey, let line = attachedInfoLines.first(where: { $0.hasPrefix("고른 것:") }) else { return nil }
+        let key = line.dropFirst("고른 것:".count).trimmingCharacters(in: .whitespaces)
+        return key.isEmpty ? nil : Self.surveyUseLabels[key] ?? key
+    }
+
+    /// 앱의 Spec `interview.useChoices` 와 같은 id. 여기 없는 id 는 그대로 보인다.
+    static let surveyUseLabels = [
+        "wishlist": "가 볼 곳 모으기", "diary": "다녀온 곳 기록", "again": "다시 찾기",
+        "share": "친구에게 알리기", "trip": "여행 때 찾기",   // 인생 맛집
+    ]
+
     /// 설문 답에 붙은 그 사람의 사정 — "설치 12일 · 핵심 행동 8번".
     var surveyContext: String {
         attachedInfoLines.compactMap { line -> String? in

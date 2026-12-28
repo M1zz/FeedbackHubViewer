@@ -53,6 +53,9 @@ struct SurveyTags: View {
         if let source = feedback.surveySource {
             Tag(text: source, tint: .interview, font: font)
         }
+        if let use = feedback.surveyUse {
+            Tag(text: use, tint: .interview, font: font)
+        }
     }
 }
 
@@ -86,7 +89,8 @@ struct InterviewCard: View {
                 .font(.body)
                 if showsContacted { ForEach(done) { row($0, isContacted: true) } }
             }
-            sources(surveys)
+            tally(surveys, "알게 된 곳", \.surveySource)
+            tally(surveys, "쓰는 일", \.surveyUse)
         }
     }
 
@@ -131,12 +135,12 @@ struct InterviewCard: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.interview.opacity(isContacted ? 0.03 : 0.08)))
     }
 
-    /// 어떻게 알게 됐나 — 많은 것부터 한 줄로.
+    /// 어떻게 알게 됐나 · 어떤 일에 쓰나 — 많은 것부터 한 줄로.
     @ViewBuilder
-    private func sources(_ surveys: [Feedback]) -> some View {
-        let counts = Dictionary(grouping: surveys.compactMap(\.surveySource), by: { $0 }).mapValues(\.count)
+    private func tally(_ surveys: [Feedback], _ title: String, _ answer: (Feedback) -> String?) -> some View {
+        let counts = Dictionary(grouping: surveys.compactMap(answer), by: { $0 }).mapValues(\.count)
         if !counts.isEmpty {
-            Text("설문 \(surveys.count)건 · 알게 된 곳 " + counts.sorted { $0.value > $1.value }
+            Text("설문 \(surveys.count)건 · \(title) " + counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }
                     .map { "\($0.key) \($0.value)" }.joined(separator: " · "))
                 .font(.body)
                 .foregroundStyle(.secondary)
