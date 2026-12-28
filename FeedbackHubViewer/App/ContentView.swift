@@ -17,9 +17,7 @@ struct ContentView: View {
     #endif
 
     var body: some View {
-        layout
-            // 맨 위 한 줄: 네트워크가 끊겼거나 데이터를 받는 중일 때만 선다(`HubStatusBanner`).
-            .safeAreaInset(edge: .top, spacing: 0) { HubStatusBanner() }
+        bannered
             // 개발 빌드는 강조색부터 다르다(`EnvironmentBadge.swift`).
             .environmentTint()
             // 리뷰 · 피드백을 한국어로 옮기는 세션이 도는 자리(`KoreanTranslator`).
@@ -44,6 +42,20 @@ struct ContentView: View {
                     .environmentObject(connect)
             }
             #endif
+    }
+
+    /// 맨 위 한 줄: 네트워크가 끊겼거나 데이터를 받는 중일 때만 선다(`HubStatusBanner`).
+    private var bannered: some View {
+        #if os(macOS)
+        layout.safeAreaInset(edge: .top, spacing: 0) { HubStatusBanner() }
+        #else
+        // 터치 기기의 위쪽 막대(뒤로 · 종 · 새로고침)는 바깥에서 준 여백을 따르지 않아, `safeAreaInset`
+        // 으로 두면 띠가 그 단추들을 덮는다. 띠가 제 자리를 차지하고 화면은 그 아래에서 시작한다.
+        VStack(spacing: 0) {
+            HubStatusBanner()
+            layout
+        }
+        #endif
     }
 
     @ViewBuilder

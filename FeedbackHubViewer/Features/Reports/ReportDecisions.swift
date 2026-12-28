@@ -48,10 +48,13 @@ final class ReportDecisions: ObservableObject {
         } else {
             choices[item.id] = Choice(report: report, team: team, app: item.app, what: item.what,
                                       option: item.options[index], index: index,
-                                      decidedAt: Date().formatted(.iso8601.year().month().day()))
+                                      decidedAt: Self.today)
         }
         push()
     }
+
+    /// 고른 날로 적는 글자 — "2026-12-18".
+    static var today: String { Date().formatted(.iso8601.year().month().day()) }
 
     private func pull() {
         guard let remote = Self.decode(cloud.data(forKey: key)), remote != choices else { return }

@@ -131,7 +131,7 @@ struct LeeoKitBoard: View {
                     .font(.title2.weight(.semibold))
                 Text("모은 날 \(status.generatedAt.prefix(10))").font(.body).foregroundStyle(.secondary)
             }
-            HStack(spacing: 12) {
+            BoardBar {
                 ForEach(Stage.allCases, id: \.self) { stage in
                     tile(stage, count: grouped[stage]?.count ?? 0, latest: latest)
                 }
@@ -147,6 +147,7 @@ struct LeeoKitBoard: View {
             Text("\(count)").font(.figure(.largeTitle)).foregroundStyle(count == 0 ? .secondary : .primary)
             Text(stage.note(latest: latest)).font(.body).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .macOnlyNote()
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .padding(16)
@@ -194,6 +195,7 @@ struct LeeoKitBoard: View {
                 Text("사용자 손 막대에서 \(unknown)개 앱은 빠졌어요 — 스토어 버전의 배포 기록이 레포에 없어요.")
                     .font(.body)
                     .foregroundStyle(.secondary)
+                    .macOnlyNote()
             }
         }
     }

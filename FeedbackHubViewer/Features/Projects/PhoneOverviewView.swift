@@ -10,8 +10,10 @@
 //   2. 숫자 넷 — 사용 · 릴리즈 · 진단 · 리뷰. 한 줄에 나란히, 값과 이름뿐.
 //   2-1. 추세 — 모든 앱의 사용 건수와 그 창의 선. 위의 7일 · 30일 단추가 숫자 · 선 · 앱 줄을 함께 바꾼다. 숫자 넷은 "지금" 만 말해서
 //        오르는 중인지 내리는 중인지는 선이 있어야 보인다.
+//   ·  결재함 — 아직 고르지 않은 결정 전부(`DecisionInboxCard`). 고르면 사라진다.
 //   3. 지금 볼 것 — 칸마다 그 안의 것 둘까지(앱 이름과 글 한 줄). 칸 머리를 누르면 그 칸이 열린다.
 //   4. 앱 — 손볼 앱부터 한 줄씩. 이름 · 고른 창의 활성(WAU · MAU)과 앞 창 대비 · 그 창의 하루 활성 선 · 손볼 것 수 · 릴리즈 색.
+//   5. 한눈에 보기 — 맥 홈의 판(모든 앱 · 잠재력 · 품질 · 차트 · 배포 · 결제 · LeeoKit)을 하나씩 연다.
 //
 //  숫자는 모두 `SectionMetrics` 에서 읽는다(기능 목록 · 앱 목록과 같은 셈).
 //
@@ -28,6 +30,7 @@ struct PhoneOverviewView: View {
     @EnvironmentObject private var news: NewsStore
     @ObservedObject private var changes = SectionChanges.shared
     @ObservedObject private var marketing = MarketingStore.shared
+    @ObservedObject private var decisions = ReportDecisions.shared
     @ObservedObject private var icons = StoreIcons.shared
 
     /// 앱 카드를 처음엔 이만큼만 — 나머지는 "모두 보기".
@@ -48,6 +51,12 @@ struct PhoneOverviewView: View {
         .release, .crashes, .reviews, .feedback,
     ]
 
+    /// 현황 탭의 뱃지이자 첫 줄의 수 — 고를 결정과 "지금 볼 것" 의 합.
+    static func todoCount(_ metrics: SectionMetrics) -> Int {
+        metrics.keywords.pendingDecisions().count
+            + attentionSections.reduce(0) { $0 + (metrics.badge($1, project: nil)?.count ?? 0) }
+    }
+
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases,
                                      design: design, charts: charts, news: news)
@@ -56,7 +65,8 @@ struct PhoneOverviewView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                headline(attention)
+                headline(Self.todoCount(metrics))
+                DecisionInboxCard()
                 Picker("기간", selection: Binding(get: { span }, set: { value in
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.45)) { span = value }
                 })) {
@@ -68,7 +78,7 @@ struct PhoneOverviewView: View {
                 trendSection
                 if !attention.isEmpty { attentionSection(metrics) }
                 appsSection(appSort.apply(apps, store: store, needs: { key in AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: key)?.count ?? 0) } }), metrics: metrics)
-                timelineLink(apps)
+                boardsSection
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -81,44 +91,40 @@ struct PhoneOverviewView: View {
         .task(id: "versions:\(apps.count)") { await purchases.loadVersions(apps.map(\.key)) }
     }
 
-    // MARK: - 5. 배포 타임라인
+    // MARK: - 5. 판
 
-    /// 앱마다 언제 냈나 — 누르면 타임라인 한 장.
-    private func timelineLink(_ apps: [(key: String, count: Int)]) -> some View {
-        NavigationLink {
-            ScrollView {
-                DeployTimelineBoard(apps: apps.map { .init(project: $0.key, name: store.displayName(for: $0.key)) })
-                    .padding(16)
+    /// 맥 홈의 판들 — 이름만, 누르면 그 판. 판이 늘면 여기에도 저절로 선다.
+    private var boardsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("한눈에 보기")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                ForEach(HomeMode.allCases) { mode in
+                    NavigationLink(value: mode) {
+                        VStack(spacing: 8) {
+                            Image(systemName: mode.systemImage)
+                                .font(.title2)
+                                .foregroundStyle(.tint)
+                                .frame(height: 28)
+                            Text(mode.title)
+                                .font(.body.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("배포 타임라인")
-            .navigationBarTitleDisplayMode(.inline)
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "calendar.day.timeline.left")
-                    .font(.title3)
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 40)
-                Text("배포 타임라인")
-                    .font(.body.weight(.semibold))
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
     }
 
     // MARK: - 1. 한 줄 판정
 
-    private func headline(_ attention: [Attention]) -> some View {
-        let total = attention.reduce(0) { $0 + $1.badge.count }
-        return Label {
+    private func headline(_ total: Int) -> some View {
+        Label {
             Text(total > 0 ? "볼 것 \(total)" : "모두 조용함")
                 .font(.largeTitle.weight(.bold))
         } icon: {
@@ -285,7 +291,7 @@ struct PhoneOverviewView: View {
         if traffic.hasUsageData {
             let month = span == 30
             let change = month ? traffic.monthEventChange : traffic.weekChange
-            let tint = DeltaPolarity.higherIsBetter.tint(for: change.delta)
+            let tint = RankTrend.color(change.delta)
             SectionLink(section: .stats) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -482,7 +488,7 @@ private struct AppRow: View {
             if let traffic, traffic.hasUsageData {
                 // 숫자와 같은 셈의 선 — 날마다 그날로 끝나는 창의 활성. 처음과 끝이 "지난 → 지금".
                 Sparkline(points: trend.isEmpty ? traffic.activeTrend(days: span) : trend,
-                          tint: DeltaPolarity.higherIsBetter.tint(for: change(traffic).delta), fills: false,
+                          tint: RankTrend.color(change(traffic).delta), fills: false,
                           includesToday: !trend.isEmpty)
                     .frame(width: 52, height: 22)
             }
@@ -537,7 +543,7 @@ private struct Delta: View {
                 Text(text)
                     .contentTransition(.numericText())
             }
-            .foregroundStyle(DeltaPolarity.higherIsBetter.tint(for: change.delta))
+            .foregroundStyle(RankTrend.color(change.delta))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(against) 대비 \(change.delta >= 0 ? "오름" : "내림") \(text)")
         }

@@ -153,9 +153,6 @@ final class FeedbackStore: ObservableObject {
         var members: [ProjectSection] {
             let host = host
             return [host] + ProjectSection.allCases.filter { $0 != host && $0.host == host }
-                #if os(iOS)
-                .filter { $0 != .design }
-                #endif
         }
         /// 소식처럼 처음부터 모든 앱을 한 목록에 보여 주는 칸은 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
@@ -191,17 +188,7 @@ final class FeedbackStore: ObservableObject {
             var id: String { rawValue }
             var sections: [ProjectSection] { ProjectSection.allCases.filter { $0.group == self } }
             /// 목록에 서는 칸 — 딸린 칸(`ProjectSection.host`)은 그 칸 안의 탭으로 들어간다.
-            var hosts: [ProjectSection] { phoneSections.filter(\.isHost) }
-            /// 아이폰에서 여는 기능. 설계는 맥의 디스크를 읽는 칸이라(`DesignDocsStore.isSupported`)
-            /// 아이폰에는 없다.
-            var phoneSections: [ProjectSection] {
-                #if os(macOS)
-                sections
-                #else
-                // 결제는 아이폰에 제 탭이 있다(`PhoneTab.purchases`).
-                sections.filter { $0 != .design && !(UIDevice.current.userInterfaceIdiom == .phone && $0 == .payments) }
-                #endif
-            }
+            var hosts: [ProjectSection] { sections.filter(\.isHost) }
             var systemImage: String {
                 switch self {
                 case .planning: "tray.full"
@@ -432,7 +419,11 @@ final class FeedbackStore: ObservableObject {
             }
         }
 
-        var sections: [ProjectSection] { groups.flatMap(\.phoneSections) }
+        var sections: [ProjectSection] { groups.flatMap(\.sections).filter { $0 != .payments } }
+
+        /// 이 탭의 목록에 서는 칸 — 결제는 제 탭(`purchases`)이 있어 뺀다.
+        var hosts: [ProjectSection] { groups.flatMap(hosts(in:)) }
+        func hosts(in group: ProjectSection.Group) -> [ProjectSection] { group.hosts.filter { $0 != .payments } }
 
         var systemImage: String {
             switch self {

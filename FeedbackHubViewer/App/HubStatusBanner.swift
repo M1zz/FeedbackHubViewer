@@ -39,7 +39,11 @@ struct HubStatusBanner: View {
             case .offline:
                 row(tint: .orange) {
                     Image(systemName: "wifi.slash")
+                    #if os(macOS)
                     Text("네트워크 연결이 필요합니다. 지금은 저장해 둔 데이터를 보여 줍니다.")
+                    #else
+                    Text("오프라인 · 저장해 둔 데이터")
+                    #endif
                 }
             case .loading(let text):
                 row(tint: .accentColor) {

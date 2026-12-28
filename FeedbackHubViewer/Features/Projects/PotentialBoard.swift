@@ -261,7 +261,7 @@ struct PotentialBoard: View {
     // MARK: - 거르기
 
     private func filterBar(_ ranked: [AppPotential]) -> some View {
-        HStack(spacing: 12) {
+        BoardBar {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     chip(nil, title: "전체", count: ranked.count)

@@ -109,7 +109,7 @@ struct HomeSummaryDetail: View {
         switch kind {
         case .activity, .downloads, .fans:
             if let total, !total.points.isEmpty {
-                let tint = metricTint
+                let tint = total.tint
                 Chart(total.points, id: \.date) { point in
                     AreaMark(x: .value("날", point.date, unit: .day), y: .value("수", point.count))
                         .foregroundStyle(tint.opacity(0.18))
@@ -124,7 +124,7 @@ struct HomeSummaryDetail: View {
                 .frame(height: 180)
             }
             // 앱마다 몫 — 위 다섯.
-            barChart(metricBars(metricKey, tint: metricTint))
+            barChart(metricBars(metricKey))
         case .apps:
             barChart(moverBars)
         case .good:
@@ -153,7 +153,7 @@ struct HomeSummaryDetail: View {
         }
     }
 
-    /// 활성 · 다운로드 · 팬 중 지금 보는 숫자와 그 색.
+    /// 활성 · 다운로드 · 팬 중 지금 보는 숫자.
     private var metricKey: KeyPath<AppGridHome.Row, AppGridHome.Metric?> {
         switch kind {
         case .fans: \.fans
@@ -162,19 +162,11 @@ struct HomeSummaryDetail: View {
         }
     }
 
-    private var metricTint: Color {
-        switch kind {
-        case .fans: AppGridHome.fansTint
-        case .downloads: AppGridHome.downloadTint
-        default: AppGridHome.activityTint
-        }
-    }
-
     /// 앱마다 몫 — 많은 다섯.
-    private func metricBars(_ key: KeyPath<AppGridHome.Row, AppGridHome.Metric?>, tint: Color) -> [Bar] {
-        rows.compactMap { row in row[keyPath: key].map { (row.name, $0.current) } }
-            .sorted { $0.1 > $1.1 }.prefix(5)
-            .map { Bar(label: $0.0, value: Double($0.1), tint: tint) }
+    private func metricBars(_ key: KeyPath<AppGridHome.Row, AppGridHome.Metric?>) -> [Bar] {
+        rows.compactMap { row in row[keyPath: key].map { (row.name, $0) } }
+            .sorted { $0.1.current > $1.1.current }.prefix(5)
+            .map { Bar(label: $0.0, value: Double($0.1.current), tint: $0.1.tint) }
     }
 
     /// 가장 크게 오른 셋 · 내린 셋(지난주 대비 %).
@@ -185,7 +177,7 @@ struct HomeSummaryDetail: View {
         }
         let up = moves.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(3)
         let down = moves.filter { $0.1 < 0 }.sorted { $0.1 < $1.1 }.prefix(3)
-        return (Array(up) + Array(down)).map { Bar(label: $0.0, value: $0.1.rounded(), tint: $0.1 > 0 ? .green : .red) }
+        return (Array(up) + Array(down)).map { Bar(label: $0.0, value: $0.1.rounded(), tint: $0.1 > 0 ? RankTrend.up : RankTrend.down) }
     }
 
     /// 종류마다 그 일이 있는 앱 수.
@@ -292,13 +284,13 @@ struct HomeSummaryDetail: View {
         case .fans:
             metricSection(rows.compactMap { row in row.fans.map { (row, $0) } }, section: .fans)
         case .good:
-            signalSection(rows.filter { !$0.good.isEmpty }, signals: \.good, tint: .green,
+            signalSection(rows.filter { !$0.good.isEmpty }, signals: \.good,
                           empty: "이번 주는 아직 좋은 소식이 없습니다.")
         case .release:
             releaseSections
         case .critical:
             signalSection(rows.filter(\.isCritical), signals: { $0.signals.filter { $0.kind.tier == .critical } },
-                          tint: .red, empty: "크래시 · 릴리즈 빨강 · 사용 급감이 있는 앱이 없습니다.")
+                          empty: "크래시 · 릴리즈 빨강 · 사용 급감이 있는 앱이 없습니다.")
         }
     }
 
@@ -349,7 +341,7 @@ struct HomeSummaryDetail: View {
 
     @ViewBuilder
     private func signalSection(_ rows: [AppGridHome.Row], signals: @escaping (AppGridHome.Row) -> [AppGridHome.Signal],
-                               tint: Color, empty: String) -> some View {
+                               empty: String) -> some View {
         if rows.isEmpty {
             Text(empty).font(.body).foregroundStyle(.secondary)
         } else {
@@ -362,7 +354,7 @@ struct HomeSummaryDetail: View {
                               AppGridHome.whenText(signal, row: row)].compactMap { $0 }.joined(separator: " · ")
                          }.joined(separator: "\n")) {
                         Image(systemName: items.first?.kind.systemImage ?? "circle")
-                            .foregroundStyle(tint)
+                            .foregroundStyle(items.first?.kind.tint ?? .secondary)
                     }
                 }
             }

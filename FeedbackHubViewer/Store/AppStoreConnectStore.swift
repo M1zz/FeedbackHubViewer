@@ -554,6 +554,27 @@ final class AppStoreConnectStore: ObservableObject {
         return receipts[project, default: []].filter { $0.occurredAt >= since }
     }
 
+    /// 돈을 낸 사람 수가 날마다 얼마였나 — 결제 알림을 켠 날(2026-11-26)부터 쌓인 것, 오래된 날부터. 결제가 없으면 빈 배열.
+    /// 0원 코드 · 무료 체험은 처음부터 `receipts` 에 없다. 구독 갱신은 같은 사람이 또 낸 것이라 세지 않는다 —
+    /// 다만 기록 전에 시작한 구독은 첫 결제가 없으니 처음 보는 갱신을 그 사람으로 센다. 환불은 뺀다.
+    /// Apple 이 누구인지는 알려 주지 않아, 한 사람이 둘을 사면 둘로 센다.
+    func payers(for project: String, days: Int) -> [(date: Date, count: Int)] {
+        let all = receipts[project, default: []].sorted { $0.occurredAt < $1.occurredAt }
+        guard !all.isEmpty else { return [] }
+        var known = Set<String>()
+        var changes: [(at: Date, by: Int)] = []
+        for receipt in all {
+            let place = "\(receipt.productID)|\(receipt.storefront)|\(receipt.currency)"
+            if receipt.isRefund { changes.append((receipt.occurredAt, -1)); continue }
+            let isNew = known.insert(place).inserted
+            if receipt.kind != "DID_RENEW" || isNew { changes.append((receipt.occurredAt, 1)) }
+        }
+        return UsageRollups.recentDayKeys(days).map { day in
+            let end = Calendar.current.date(byAdding: .day, value: 1, to: day.date) ?? day.date
+            return (day.date, max(0, changes.reduce(0) { $0 + ($1.at < end ? $1.by : 0) }))
+        }
+    }
+
     /// 마지막으로 할 일을 연 뒤에 들어온 결제 수. 한 번도 안 열었으면 0(처음부터 쌓인 것을 새것으로 치지 않는다).
     func newReceiptCount(seenAt: Double, skip: (_ bundleID: String) -> Bool = { _ in false }) -> Int {
         guard seenAt > 0 else { return 0 }

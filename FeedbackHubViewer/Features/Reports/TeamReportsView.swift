@@ -12,8 +12,6 @@ import SwiftUI
 struct TeamReportsView: View {
     @EnvironmentObject private var keywords: KeywordStore
     @AppStorage("reports.weekly") private var weekly = false
-    /// 열어 본 마지막 일간 보고서 — 사이드바의 결정할 것 뱃지를 내린다.
-    @AppStorage(SectionMetrics.seenReportKey) private var seenDaily = ""
     /// 고른 보고서. nil 이면 가장 새것.
     @State private var pickedID: String?
     @ObservedObject private var decisions = ReportDecisions.shared
@@ -63,7 +61,7 @@ struct TeamReportsView: View {
                             } else {
                                 VStack(alignment: .leading, spacing: 14) {
                                     ForEach(team.items) { item in
-                                        row(item, team: team.name, report: report.id)
+                                        DecisionRow(item: item, team: team.name, report: report.id)
                                         if item.id != team.items.last?.id { Divider() }
                                     }
                                 }
@@ -82,10 +80,6 @@ struct TeamReportsView: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: weekly) { pickedID = nil }
-        // 열어 봤으면 결정할 것 뱃지를 내린다 — 열어 둔 채 새 보고서가 와도.
-        .task(id: SectionMetrics.latestDaily(keywords)?.id) {
-            if let id = SectionMetrics.latestDaily(keywords)?.id { seenDaily = id }
-        }
     }
 
     /// 아직 고르지 않은 결정이 있는 부서부터, 다 고른 부서, 그다음 "특이 없음" — 그 안에서는 사이드바 차례.
@@ -108,81 +102,5 @@ struct TeamReportsView: View {
 
     private func outcome(of item: TeamReports.Item) -> ReportOutcomes.Outcome? {
         keywords.reportOutcomes?.items[item.id]
-    }
-
-    /// 항목 하나 — 앱, 무슨 일인지, 고르는 버튼. 누르면 그것으로 정해지고, 다시 누르면 무른다.
-    /// 고르기 전에는 권하는 것에 "권함" 이 붙고, 고른 뒤에는 고른 것만 색이 선다.
-    private func row(_ item: TeamReports.Item, team: String, report: String) -> some View {
-        let chosen = decisions.choice(for: item)
-        let finished = outcome(of: item)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(item.app)
-                    .font(.body.weight(.semibold))
-                    .strikethrough(finished != nil)
-                Spacer()
-                if let finished {
-                    Label("처리됨 · \(finished.at)", systemImage: "checkmark.circle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                } else if let chosen {
-                    Label("결정함 · \(chosen.decidedAt)", systemImage: "checkmark.seal.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.green)
-                }
-            }
-            Text(item.what)
-                .font(.body)
-                .strikethrough(finished != nil)
-                .foregroundStyle(finished == nil ? .primary : .secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if let finished {
-                // 처리된 것은 고른 것과 결과만 — 다른 선택지는 접는다.
-                if let chosen {
-                    Label(chosen.option, systemImage: "checkmark.circle.fill")
-                        .font(.body)
-                        .strikethrough()
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(finished.result)
-                    .font(.callout)
-                    .foregroundStyle(.green)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-            ForEach(Array(item.options.enumerated()), id: \.offset) { index, option in
-                let isChosen = chosen?.index == index
-                let recommended = index == item.pick
-                Button {
-                    decisions.choose(index, item: item, team: team, report: report)
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
-                        Text(option)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                        if recommended && chosen == nil {
-                            Text("권함")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tint)
-                        }
-                    }
-                    .font(.body.weight(isChosen ? .semibold : .regular))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .contentShape(Rectangle())
-                    .background(isChosen ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.quaternary.opacity(0.5)),
-                                in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(recommended && chosen == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear)))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(chosen == nil || isChosen ? .primary : .secondary)
-            }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -62,7 +62,7 @@ struct AppBriefing: View {
                 if !row.good.isEmpty {
                     group("좋은 소식") {
                         ForEach(row.good) { signal in
-                            line(systemImage: signal.kind.systemImage, tint: .green,
+                            line(systemImage: signal.kind.systemImage, tint: signal.kind.tint,
                                  title: signal.kind.label,
                                  value: AppGridHome.chipText(signal, named: false),
                                  section: signal.kind.section)
@@ -72,8 +72,8 @@ struct AppBriefing: View {
 
                 if row.activity != nil || row.downloads != nil {
                     group("추이 · \(activitySpan == 30 ? 30 : 7)일") {
-                        if let activity = row.shownActivity { trend(activity, tint: AppGridHome.activityTint, section: .stats) }
-                        if let downloads = row.shownDownloads { trend(downloads, tint: AppGridHome.downloadTint, section: .acquisition) }
+                        if let activity = row.shownActivity { trend(activity, section: .stats) }
+                        if let downloads = row.shownDownloads { trend(downloads, section: .acquisition) }
                     }
                 }
 
@@ -210,7 +210,7 @@ struct AppBriefing: View {
 
     // MARK: - Trend
 
-    private func trend(_ metric: AppGridHome.Metric, tint: Color, section: FeedbackStore.ProjectSection) -> some View {
+    private func trend(_ metric: AppGridHome.Metric, section: FeedbackStore.ProjectSection) -> some View {
         Button {
             store.open(project: project, section: section)
         } label: {
@@ -227,7 +227,7 @@ struct AppBriefing: View {
                     }
                 }
                 .fixedSize()
-                Sparkline(points: metric.week, tint: tint)
+                Sparkline(points: metric.week, tint: metric.tint)
                     .frame(maxWidth: .infinity)
                     .frame(height: 40)
             }

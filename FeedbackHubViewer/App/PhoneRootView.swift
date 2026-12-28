@@ -5,7 +5,7 @@
 //  The iPhone layout: 하단 탭 다섯 — 현황 · 피드백 · 결제 · 앱 상태 · 마케팅(`FeedbackStore.PhoneTab`).
 //  현황은 모든 기능의 지금을 한 장에 둔 첫 화면이다(`PhoneOverviewView`).
 //
-//  탭마다 맨 앞은 "볼 것"(탭 뱃지가 선 앱들 — 누르면 바로 그 화면)과 기능 목록이다. 기능을 누르면 그
+//  탭마다 맨 앞은 "볼 것"(손볼 앱들 — 누르면 바로 그 화면)과 기능 목록이다. 기능을 누르면 그
 //  기능으로 본 앱 목록을 밀고, 앱을 누르면 그 앱의 화면 → 피드백 상세로 민다. 소식은
 //  이미 모든 앱을 한 목록에 둔 화면이라 앱 목록 없이 바로 연다.
 //
@@ -27,6 +27,9 @@ struct PhoneRootView: View {
     @ObservedObject private var betaReports = BetaProgramStore.shared
     /// 마케팅 칸의 "올렸나요?" 뱃지.
     @ObservedObject private var marketing = MarketingStore.shared
+    @ObservedObject private var decisions = ReportDecisions.shared
+    /// 결제를 마지막으로 연 때 — 그 뒤에 들어온 결제가 결제 탭의 뱃지다.
+    @AppStorage(PurchaseHistoryBoard.seenKey) private var purchasesSeenAt: Double = 0
 
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases, design: design, charts: charts, news: news)
@@ -42,6 +45,7 @@ struct PhoneRootView: View {
         .modifier(SectionChangesBaseline(metrics: metrics))
         // Cross-screen links push here rather than re-scoping a column.
         .task { store.usesStackNavigation = true }
+        .task { await purchases.loadReceipts() }
     }
 
     /// 지금 열린 탭을 다시 누르면 그 탭의 맨 앞으로 — 아이폰 앱들이 다 그렇게 한다.
@@ -53,15 +57,13 @@ struct PhoneRootView: View {
                 })
     }
 
-    /// 탭 뱃지 = 그 무리 기능들의 "손볼 것" 합. 숫자가 없으면 뱃지도 없다(0은 안 뜬다).
+    /// 뱃지는 두 곳에만 — 내가 할 것은 현황 한 곳에 다 모이고(결재함 · 지금 볼 것), 돈이 들어온 것은 결제에.
+    /// 나머지 탭의 수는 그 탭을 열면 맨 위 "볼 것" 에 그대로 있다.
     private func badgeCount(_ tab: FeedbackStore.PhoneTab, metrics: SectionMetrics) -> Int {
         switch tab {
-        // 현황은 모든 것을 다시 보여 주는 첫 화면 — 뱃지까지 달면 같은 수가 두 번 선다.
-        case .overview: return 0
-        // 열면 보이는 목록과 같은 수. 리뷰는 현황의 "지금 볼 것" 과 종이 센다.
-        case .feedback: return metrics.badge(.feedback, project: nil)?.count ?? 0
-        // 열면 맨 위 "볼 것" 에 서는 줄들의 합 — 뱃지를 보고 들어왔으면 그 수가 거기 있어야 한다.
-        default: return metrics.stops(in: tab).reduce(0) { $0 + $1.badge.count }
+        case .overview: PhoneOverviewView.todoCount(metrics)
+        case .purchases: purchases.newReceiptCount(seenAt: purchasesSeenAt, skip: store.isExcluded)
+        case .feedback, .status, .marketing: 0
         }
     }
 }
@@ -96,6 +98,12 @@ private struct PhoneTab: View {
                 .navigationDestination(for: FeedbackStore.ProjectRoute.self) { route in
                     ProjectSectionView(project: route.project,
                                        section: route.section ?? tab.sections.first ?? .feedback)
+                        .hubToolbar()
+                }
+                // 맥 홈의 판(모든 앱 · 잠재력 · 품질 · 차트 · 배포 · 결제 · LeeoKit) — 같은 화면을 하나씩.
+                .navigationDestination(for: HomeMode.self) { mode in
+                    AppGridHome(zoomAnchor: .constant(.center), fixedMode: mode)
+                        .navigationBarTitleDisplayMode(.inline)
                         .hubToolbar()
                 }
                 .navigationDestination(for: FeedbackStore.AppRoute.self) { route in
@@ -139,7 +147,7 @@ private struct PhoneTab: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             // 이 탭 부서들의 나머지 칸 — 리뷰 · 소식 · 팬 · 고마운 분들.
-                            ForEach(tab.groups.flatMap(\.hosts).filter { $0 != .feedback }) { section in
+                            ForEach(tab.hosts.filter { $0 != .feedback }) { section in
                                 Button {
                                     if section.usesAppList {
                                         store.phonePaths[tab, default: NavigationPath()].append(FeedbackStore.SectionRoute(section: section))
@@ -203,7 +211,7 @@ private struct PhoneTab: View {
             stopsSection(metrics.stops(in: tab))
             ForEach(tab.groups) { group in
                 Section {
-                    ForEach(group.hosts) { section in
+                    ForEach(tab.hosts(in: group)) { section in
                         link(section) {
                             HStack(spacing: 12) {
                                 Image(systemName: section.systemImage)
@@ -236,11 +244,11 @@ private struct PhoneTab: View {
 }
 
 private extension SectionMetrics {
-    /// 한 탭의 뱃지가 선 자리들 — 탭 뱃지와 "볼 것" 이 이 하나를 같이 쓴다. 큰 것부터.
+    /// 한 탭의 뱃지가 선 자리들 — 탭 맨 위 "볼 것" 이 쓴다. 큰 것부터.
     /// 한 기능에 앱이 셋을 넘으면 그 기능의 전체 화면 하나로 묶는다 — 키워드 다시 짤 앱이 27개면
     /// 같은 줄을 27번 눌러야 하는데, 전체 화면은 그 앱들을 한 번에 보여 준다.
     func stops(in tab: FeedbackStore.PhoneTab) -> [BadgeStop] {
-        let all = tab.groups.flatMap(\.hosts).flatMap { badgeTrail($0, scope: nil) }
+        let all = tab.hosts.flatMap { badgeTrail($0, scope: nil) }
         return Dictionary(grouping: all, by: \.section).flatMap { section, stops -> [BadgeStop] in
             guard stops.count > 3, let first = stops.first else { return stops }
             let badge = Badge(count: stops.reduce(0) { $0 + $1.badge.count }, systemImage: first.badge.systemImage,

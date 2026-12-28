@@ -3,9 +3,10 @@
 //  FeedbackHubViewer
 //
 //  모든 칸을 차례로 열어 그림으로 남긴다 — 만든 화면을 눈으로 확인할 때:
-//      FeedbackHubViewer -NSAppSleepDisabled YES -screenTour YES -peek YES [-tourProject <번들 ID>] [-tourSection 성과]
+//      FeedbackHubViewer -NSAppSleepDisabled YES -screenTour YES -peek YES [-tourProject <번들 ID>] [-tourSection 성과 | 흐름]
 //  그림은 앱 컨테이너의 임시 폴더 `screen-tour/` 에 쌓이고, 끝나면 앱이 저절로 끝난다.
 //  `-NSAppSleepDisabled YES` 가 없으면 뒤에서 켠 앱이 잠들어 몇 분이 지나도 안 찍힌다.
+//  "창 없음" 이 나오면 `-ApplePersistenceIgnoreState YES` 를 더한다 — 지난번에 창 없이 끝난 상태를 되살려서다.
 //  `-peek YES` 를 함께 줘야 사용자의 뱃지가 읽음으로 바뀌지 않는다(`SectionChanges.isPeeking`).
 //
 
@@ -16,7 +17,7 @@ import AppKit
 enum ScreenTour {
     static var isRequested: Bool { UserDefaults.standard.bool(forKey: "screenTour") && SectionChanges.isPeeking }
 
-    static func run(store: FeedbackStore) async {
+    static func run(store: FeedbackStore, keywords: KeywordStore) async {
         func say(_ line: String) { FileHandle.standardError.write(Data("📷 \(line)\n".utf8)) }
         await store.awaitStartup()
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("screen-tour", isDirectory: true)
@@ -62,17 +63,18 @@ enum ScreenTour {
             }
         }
 
-        // `-tourSection` 을 주면 그 칸 하나만 찍는다.
+        // `-tourSection` 을 주면 그 칸(또는 홈 판) 하나만 찍는다.
         let only = UserDefaults.standard.string(forKey: "tourSection")
 
         // 홈 탭은 실행 인자 칸에만 적는다 — 사용자가 마지막에 본 탭을 바꾸지 않는다.
-        for mode in HomeMode.allCases where only == nil {
+        for mode in HomeMode.allCases where only == nil || only == mode.rawValue {
             var arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
             arguments["home-mode"] = mode.rawValue
             UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
             store.showsHome = false
             try? await Task.sleep(for: .seconds(0.3))
             store.showsHome = true
+            if only != nil { try? await Task.sleep(for: .seconds(8)) }
             await shootScrolled("00 홈 \(mode.rawValue)")
         }
         for (index, section) in FeedbackStore.ProjectSection.allCases.enumerated() where only == nil || only == section.rawValue {
@@ -83,6 +85,8 @@ enum ScreenTour {
             if only != nil { try? await Task.sleep(for: .seconds(6)) }   // 켜자마자는 아직 읽는 중이다
             await shootScrolled(String(format: "%02d ", index + 1) + section.rawValue)
         }
+        let reports = keywords.teamReports?.reports.count ?? 0
+        say("보고서 \(reports) · 고른 결정 \(ReportDecisions.shared.choices.count) · 남은 결정 \(keywords.pendingDecisions().count)")
         say("끝")
         exit(0)
     }

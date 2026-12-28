@@ -248,8 +248,8 @@ final class CloudKitService {
     /// Usage statistics record types, written by LeeoKit's `LeeoUsageReporter`
     /// into this same container. Fixed names — unlike feedback, there is no
     /// guessing to do (see `Usage.swift`).
-    static let snapshotRecordType = "UsageSnapshot"
-    static let eventRecordType = "UsageEvent"
+    nonisolated static let snapshotRecordType = "UsageSnapshot"
+    nonisolated static let eventRecordType = "UsageEvent"
     /// MetricKit diagnostics, uploaded by the apps' `DiagnosticsService`.
     nonisolated static let crashRecordType = "CrashReport"
 

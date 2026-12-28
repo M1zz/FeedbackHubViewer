@@ -19,6 +19,13 @@ final class NetworkStatus: ObservableObject {
     private let monitor = NWPathMonitor()
 
     private init() {
+        #if DEBUG
+        // 끊긴 화면 확인용: -simulateOffline YES
+        if UserDefaults.standard.bool(forKey: "simulateOffline") {
+            isOnline = false
+            return
+        }
+        #endif
         monitor.pathUpdateHandler = { [weak self] path in
             let online = path.status == .satisfied
             Task { @MainActor in

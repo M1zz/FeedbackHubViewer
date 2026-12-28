@@ -52,6 +52,14 @@ struct AppHomeView: View {
                     }
                 }
                 .padding(.vertical, 4)
+                // 맥의 오른쪽 칸과 같은 브리핑 — 문제 · 좋은 소식 · 추이 · 상태를 한 장에.
+                NavigationLink {
+                    AppBriefing(project: project)
+                        .navigationTitle(store.displayName(for: project))
+                } label: {
+                    Label("한눈에", systemImage: "gauge.with.dots.needle.50percent")
+                        .font(.body)
+                }
             }
             ForEach(AppScopedSections.groups(), id: \.group) { entry in
                 Section(entry.group.rawValue) {

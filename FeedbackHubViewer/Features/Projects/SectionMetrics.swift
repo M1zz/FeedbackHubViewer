@@ -199,7 +199,7 @@ struct SectionMetrics {
         case .operations, .payments, .subscribers, .coldMail, .snsLog, .marketingResults:
             return nil
         case .reports:
-            // 부서 보고서의 결정할 것 — 앱으로 가르지 않는다. 보고서 칸을 열면 내려간다.
+            // 부서 보고서의 결정할 것 — 앱으로 가르지 않는다. 골라야 내려간다.
             return project == nil ? decisionsBadge() : nil
         case .beta:
             // 테스터가 보낸 새 보고(TestFlight 스크린샷 · 크래시) — 베타 칸을 열면 지워진다.
@@ -392,8 +392,8 @@ struct SectionMetrics {
             guard let project else { return SearchConsoleStore.shared.pages?.reduce(0) { $0 + $1.clicks } ?? 0 }
             return SearchFunnel.current(purchases).rows.filter { $0.project == project }.reduce(0) { $0 + $1.clicks }
         case .acquisitionMap, .makerTopics: return 0
-        // 가장 새 일간 보고서의 결정할 것.
-        case .reports: return keywords.teamReports?.reports.first { !$0.isWeekly }?.count ?? 0
+        // 아직 고르지 않은 결정.
+        case .reports: return keywords.pendingDecisions().count
         // 보낼 차례인 초안.
         case .coldMail: return keywords.coldMail?.contacts.filter { $0.stage == .drafted }.count ?? 0
         case .marketingResults: return keywords.marketingResults?.weeks.first?.linkVisits ?? 0
@@ -531,7 +531,7 @@ struct SectionMetrics {
             return "작성함 \(notes.count(.written)) · 해야 함 \(notes.count(.todo))"
         case .reports:
             guard let latest = keywords.teamReports?.reports.first(where: { !$0.isWeekly }) else { return "아직 없음" }
-            return "\(latest.period) · 결정 \(latest.count)"
+            return "\(latest.period) · 결정 \(keywords.pendingDecisions().count)"
         case .coldMail:
             guard let mail = keywords.coldMail else { return "아직 없음" }
             return "보낼 것 \(count) · 보냄 \(mail.contacts.filter { $0.stage.wasSent }.count)"

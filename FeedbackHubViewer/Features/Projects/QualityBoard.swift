@@ -91,7 +91,7 @@ struct QualityBoard: View {
 
     /// 두 쪽을 나란히 — 쪽마다 나쁨 · 주의를 따로 세고 먼저 볼 앱을 적는다. 누르면 그 쪽을 본다.
     private func conclusion(_ ranked: [AppQuality]) -> some View {
-        HStack(alignment: .top, spacing: HubGrid.spacing) {
+        BoardBar(alignment: .top) {
             ForEach(AppQuality.Side.allCases) { each in
                 sideTile(each, ranked: ranked)
             }
@@ -127,6 +127,7 @@ struct QualityBoard: View {
                 Text(each.note)
                     .font(.hubCaption)
                     .foregroundStyle(.secondary)
+                    .macOnlyNote()
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -183,7 +184,7 @@ struct QualityBoard: View {
     }
 
     private func filterBar(_ ranked: [AppQuality]) -> some View {
-        HStack(spacing: 12) {
+        BoardBar {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     chip(nil, count: ranked.count)

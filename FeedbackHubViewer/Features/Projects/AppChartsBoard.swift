@@ -297,6 +297,7 @@ private struct ChartCard<Content: View>: View {
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .macOnlyNote()
             content
         }
         .padding(14)
@@ -363,6 +364,11 @@ private struct IconScatter: View {
     }
 
     private static let iconSize: CGFloat = 26
+    #if os(macOS)
+    private static let hint = "아이콘에 마우스를 올려 보세요"
+    #else
+    private static let hint = ""
+    #endif
 
     var body: some View {
         ChartCard(title: title, systemImage: systemImage, reading: reading) {
@@ -378,7 +384,7 @@ private struct IconScatter: View {
                     Text(hovered.map { point in
                         let state = quadrant(of: point).map { " · \($0.name)" } ?? ""
                         return "\(point.name)\(state) — \(point.xText) · \(point.yText)"
-                    } ?? "아이콘에 마우스를 올려 보세요")
+                    } ?? Self.hint)
                         .font(.body.weight(hovered == nil ? .regular : .semibold))
                         .foregroundStyle(hovered == nil ? .secondary : .primary)
                         .lineLimit(1)
@@ -472,7 +478,12 @@ private struct IconScatter: View {
                         }
                     }
                     .onTapGesture { location in
-                        if let point = nearest(to: location, proxy: proxy, geo: geo) { open(point.project, section) }
+                        let point = nearest(to: location, proxy: proxy, geo: geo)
+                        #if os(iOS)
+                        // 마우스가 없으니 한 번 누르면 숫자를 보이고, 같은 아이콘을 다시 누르면 연다.
+                        if point?.id != hovered?.id { hovered = point; return }
+                        #endif
+                        if let point { open(point.project, section) }
                     }
             }
         }

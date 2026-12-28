@@ -29,14 +29,13 @@ struct FeatureListView: View {
     @ObservedObject private var betaReports = BetaProgramStore.shared
     /// 마케팅 칸의 "올렸나요?" 뱃지.
     @ObservedObject private var marketing = MarketingStore.shared
-    /// 보고서를 열어 보면 결정할 것 뱃지가 내려가게 — 값이 바뀌면 사이드바를 다시 그린다.
-    @AppStorage(SectionMetrics.seenReportKey) private var seenDaily = ""
+    /// 결정을 고르면 보고서 칸의 뱃지가 바로 내려가게.
+    @ObservedObject private var decisions = ReportDecisions.shared
     /// 집중 중인 앱 — 있으면 사이드바의 할 일 · 뱃지 · 한마디가 그 앱 것만 선다(`FocusMode`).
     @AppStorage(FocusMode.key) private var focus = ""
 
     var body: some View {
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases, design: design, charts: charts, news: news)
-        let _ = seenDaily
         let scope: String? = focus.isEmpty ? nil : focus
 
         List {

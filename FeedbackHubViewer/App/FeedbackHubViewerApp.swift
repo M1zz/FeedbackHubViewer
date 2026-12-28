@@ -76,6 +76,11 @@ struct FeedbackHubViewerApp: App {
                         Task { exit(await AnalyticsFetch.run(client: client)) }
                         return
                     }
+                    // 이 계정이 의견을 읽고 연락처를 저장할 수 있는지 보고 끝낸다: --check-access · --probe-interview (HubAccessCheck)
+                    if HubAccessCheck.isRequested {
+                        Task { exit(await HubAccessCheck.run()) }
+                        return
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()
@@ -90,7 +95,7 @@ struct FeedbackHubViewerApp: App {
                     // the restore there are none.
                     #if DEBUG
                     #if os(macOS)
-                    if ScreenTour.isRequested { Task { await ScreenTour.run(store: store) } }
+                    if ScreenTour.isRequested { Task { await ScreenTour.run(store: store, keywords: keywords) } }
                     #endif
                     // 확인용으로 칸 하나를 바로 연다: -openSection 베타 [-openProject <번들 ID>]
                     if let raw = UserDefaults.standard.string(forKey: "openSection"),
@@ -100,6 +105,19 @@ struct FeedbackHubViewerApp: App {
                         store.projectSection = section
                         store.showsAllAppsDashboard = false
                     }
+                    // 아이폰에서 판 하나 · 앱 하나 · 칸 하나를 바로 연다: -openBoard 품질 · -openApp <번들 ID> · -openRoute 설계
+                    #if os(iOS)
+                    if let mode = UserDefaults.standard.string(forKey: "openBoard").flatMap(HomeMode.init(rawValue:)) {
+                        store.phonePaths[.overview, default: NavigationPath()].append(mode)
+                    }
+                    if let app = UserDefaults.standard.string(forKey: "openApp") {
+                        store.phonePaths[.overview, default: NavigationPath()].append(FeedbackStore.AppRoute(project: app))
+                    }
+                    if let section = UserDefaults.standard.string(forKey: "openRoute").flatMap(FeedbackStore.ProjectSection.init(rawValue:)) {
+                        store.phonePaths[.overview, default: NavigationPath()].append(
+                            FeedbackStore.ProjectRoute(project: UserDefaults.standard.string(forKey: "openProject"), section: section))
+                    }
+                    #endif
                     // 화면 없이 결제 알림 길을 시험한다: -testPurchasePush "<번들 ID>"
                     // Apple 에 운영 시험 알림을 부탁 → Apple 이 서버에 보낸 결과 → 서버가 허브 기록에 남겼나.
                     if let bundleID = UserDefaults.standard.string(forKey: "testPurchasePush"), let client = purchases.client {

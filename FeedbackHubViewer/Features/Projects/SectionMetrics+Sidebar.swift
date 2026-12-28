@@ -43,7 +43,7 @@ extension SectionMetrics {
             let soon = count(.promoCalendar, project: project)
             return soon > 0 ? "곧 \(soon)개" : nil
         case .reports:
-            // 결정할 것은 보고서를 열어 보면 끝이다 — 본 뒤에는 글도 남기지 않는다. 수는 뱃지가 말한다.
+            // 다 골랐으면 글도 남기지 않는다. 수는 뱃지가 말한다.
             return project != nil || decisionsBadge() == nil ? nil : Self.latestDaily(keywords).map(\.period)
         case .coldMail:
             let ready = count(.coldMail, project: project)
@@ -75,18 +75,14 @@ extension SectionMetrics {
 
     // MARK: - 결정할 것
 
-    /// 가장 새 일간 보고서 — 결정할 것은 이것만 센다(주간은 일간을 묶은 것이라 겹친다).
+    /// 가장 새 일간 보고서.
     static func latestDaily(_ keywords: KeywordStore) -> TeamReports.Report? {
         keywords.teamReports?.reports.first { !$0.isWeekly }
     }
 
-    /// 보고서 칸을 열어 본 마지막 일간 보고서. 열면(또는 뱃지 모두 읽기) 결정할 것이 끝나고, 다음 날 보고서가 오면 다시 선다.
-    static let seenReportKey = "reports.seen-daily"
-
-    /// 아직 안 열어 본 일간 보고서의 결정할 것.
+    /// 아직 고르지 않은 결정의 수 — 결재함(`DecisionInboxCard`)에 선 것과 같다. 골라야 내려간다.
     func decisionsBadge() -> Badge? {
-        guard let latest = Self.latestDaily(keywords), latest.count > 0,
-              UserDefaults.standard.string(forKey: Self.seenReportKey) != latest.id else { return nil }
-        return Badge(count: latest.count, systemImage: "checkmark.seal", tint: .orange, name: "결정할 것")
+        let count = keywords.pendingDecisions().count
+        return count > 0 ? Badge(count: count, systemImage: "checkmark.seal", tint: .orange, name: "결정할 것") : nil
     }
 }

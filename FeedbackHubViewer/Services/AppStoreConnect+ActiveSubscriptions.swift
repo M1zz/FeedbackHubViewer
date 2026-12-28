@@ -23,6 +23,8 @@ struct ActiveSubscriptionCount: Hashable, Codable {
     var trial = 0
     var offer = 0
     var total: Int { paid + trial + offer }
+    /// 돈을 내는 구독 — 무료 체험과 코드로 0원에 받은 것은 뺀다. 할인가라도 낸 것이면 센다. 옛 캐시에는 없어 nil.
+    var paying: Int?
 
     /// 통화 → 한 달 몫 수익금(1년 구독은 12로 나눈 값). 무료 체험은 0이다. 옛 캐시에는 없어 nil.
     var monthly: [String: Double]?
@@ -38,7 +40,9 @@ struct ActiveSubscriptionsDay: Codable {
     let byApp: [String: ActiveSubscriptionCount]
 
     /// 수익 칸이 생기기 전에 받아 둔 캐시면 false — 같은 날이라도 다시 받는다.
-    var hasRevenue: Bool { byApp.values.allSatisfy { $0.monthly != nil } }
+    var hasRevenue: Bool { byApp.values.allSatisfy { $0.monthly != nil && $0.paying != nil } }
+    /// 모든 앱의 돈을 내는 구독. 옛 캐시라 모르면 nil.
+    var paying: Int? { hasRevenue ? byApp.values.reduce(0) { $0 + ($1.paying ?? 0) } : nil }
 }
 
 extension AppStoreConnect {
@@ -104,6 +108,8 @@ extension AppStoreConnect {
                 monthly[code, default: 0] += share
                 if months <= 1 { billed[code, default: 0] += share }
             }
+            let isFree = proceeds.map { (Double(row[$0].trimmingCharacters(in: .whitespaces)) ?? 0) <= 0 } ?? false
+            count.paying = (count.paying ?? 0) + (isFree ? 0 : paying)
             count.monthly = monthly
             count.billedMonthly = billed
             byApp[id] = count
