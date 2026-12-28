@@ -11,6 +11,10 @@
 //   3. 돌아온 목소리 — 같은 사람(iCloud 사용자)이 피드백을 두 번 넘게 보냈나, 내 다른 앱에도 보냈나,
 //      팁을 내고 한마디를 남겼나, 인터뷰에 지원했나. 숫자는 작아도 가장 진한 신호다.
 //
+//  팬의 수 — 잘 쓰고 좋아하는 사람을 한 숫자로 부를 때는 **28일 중 8일 넘게 연 설치**(단골 + 습관)를 센다.
+//  유료 팬 · 무료 팬은 그 설치가 돈을 냈는가로 가른다: 산 것을 말해 주는 버전이면 산 상품이 하나라도 있는가,
+//  그걸 모르는 옛 버전이면 유료 기능이 열려 있는가(체험 · 무상이 섞일 수 있다). 둘 다 모르면 모름이다.
+//
 
 import Foundation
 
@@ -26,6 +30,13 @@ struct FanReport: Identifiable {
     var habitual = 0
     /// 8~14일 연 설치 — 단골.
     var regular = 0
+
+    /// 팬 — 8일 넘게 연 설치.
+    var fans: Int { habitual + regular }
+    /// 팬 가운데 돈을 낸 설치 · 안 낸 설치. 나머지(`unknownFans`)는 앱이 말해 주지 않아 모른다.
+    var paidFans = 0
+    var freeFans = 0
+    var unknownFans: Int { fans - paidFans - freeFans }
 
     /// 사람 무리(`PeopleTiers`) — 30일 사용 · 7일 사용 · 말을 건넨 사람. 떠난 설치는 세지 않는다.
     var active30 = 0
@@ -78,6 +89,15 @@ extension FeedbackStore {
         for count in seen.values {
             report.daysHistogram[count, default: 0] += 1
             if count >= FanReport.habitualDays { report.habitual += 1 } else if count >= FanReport.regularDays { report.regular += 1 }
+        }
+        let audience = audienceInstalls(for: project)
+        let bought = audience.purchased.filter { $0.key != 0 }.values.reduce(into: Set<String>()) { $0.formUnion($1) }
+        let boughtNothing = audience.purchased[0] ?? []
+        for (install, count) in seen where count >= FanReport.regularDays {
+            if bought.contains(install) { report.paidFans += 1 }
+            else if boughtNothing.contains(install) { report.freeFans += 1 }
+            else if audience.paidFeatures.contains(install) { report.paidFans += 1 }
+            else if audience.freeFeatures.contains(install) { report.freeFans += 1 }
         }
 
         let usage = self.usage(for: project)

@@ -176,6 +176,8 @@ struct FeedbackHubViewerApp: App {
                                               design: designDocs, charts: charts, news: news)
                         exit(0)
                     }
+                    // 화면 없이 팬의 수(유료 · 무료)를 적고 끝낸다: --dump-fans (FanReport+CommandLine)
+                    if FanReport.dumpRequested { await FanReport.dump(store: store); exit(0) }
                     #if DEBUG
                     // 품질 탭을 화면 없이 센다(조사용): -QualityCensus YES — `QualityCensus` 참고.
                     if QualityCensus.isRequested { await QualityCensus.run(store: store, keywords: keywords) }

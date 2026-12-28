@@ -35,6 +35,7 @@ struct FansView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("사람 무리 · 모든 앱").font(.headline)
                 PeopleTiers(reports)
+                FanCount(reports)
             }
             .padding(Platform.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -180,6 +181,7 @@ private struct FanDetail: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(report.verdict.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
             card("사람 무리") { PeopleTiers(report) }
+            card("팬 · 28일 중 8일 넘게") { FanCount([report]) }
             card("쓰는 날 · 지난 28일") {
                 HStack(spacing: 24) {
                     figure("\(report.habitual)", "15일 넘게", tint: .pink)
@@ -260,4 +262,33 @@ extension PeopleTiers {
     }
 
     init(_ report: FanReport) { self.init([report]) }
+}
+
+/// 팬의 수 — 모두 · 유료 · 무료. 앱이 말해 주지 않은 몫은 모름으로 따로.
+private struct FanCount: View {
+    let fans: Int, paid: Int, free: Int, unknown: Int
+
+    init(_ reports: [FanReport]) {
+        fans = reports.reduce(0) { $0 + $1.fans }
+        paid = reports.reduce(0) { $0 + $1.paidFans }
+        free = reports.reduce(0) { $0 + $1.freeFans }
+        unknown = reports.reduce(0) { $0 + $1.unknownFans }
+    }
+
+    var body: some View {
+        HStack(spacing: 24) {
+            figure(fans, "팬", tint: .pink)
+            figure(paid, "유료 팬", tint: .green)
+            figure(free, "무료 팬", tint: .blue)
+            if unknown > 0 { figure(unknown, "모름", tint: .secondary) }
+        }
+        .help("28일 중 8일 넘게 연 설치. 유료는 산 상품이 있거나(옛 버전은 유료 기능이 열린) 설치")
+    }
+
+    private func figure(_ value: Int, _ label: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(value)").font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(tint)
+            Text(label).font(.hubCaption).foregroundStyle(.secondary)
+        }
+    }
 }
