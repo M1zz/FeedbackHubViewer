@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 매일 홍보 — 아침 9시 반 · 저녁 8시 반. 설치: scripts/daily-marketing.sh -install (앞에 붙임표 둘) -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.leeo.daily-marketing</string>
+<key>ProgramArguments</key><array><string>/bin/zsh</string><string>/Users/leeo/.claude/daily-marketing.sh</string></array>
+<key>StartCalendarInterval</key><array>
+<dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>30</integer></dict>
+<dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>30</integer></dict>
+</array>
+<key>StandardOutPath</key><string>/Users/leeo/Library/Logs/daily-marketing/launchd.log</string>
+<key>StandardErrorPath</key><string>/Users/leeo/Library/Logs/daily-marketing/launchd.log</string>
+</dict></plist>

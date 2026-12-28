@@ -19,6 +19,7 @@ spec.json
   end      {"image": 끝 카드 PNG, "seconds": 3.5} 또는 {"source": 영상, "from": 초, "to": 초}
            또는 할인 카드: {"icon": PNG, "name": "Sekki", "title": "한 줄\\n두 줄", "now": "$0.99", "was": "$4.99",
                           "what": "Plus Lifetime", "until": "Until Jan 3", "note": "작은 덧붙임", "seconds": 3.5}
+           할인이 없으면 now 를 빼고 what 만 적는다 — 가격 대신 그 한 줄이 흰 칸에 들어간다.
 """
 import json
 import os
@@ -128,16 +129,19 @@ def sale_card(end, base, colors, accent, path):
     for line in end["title"].split("\n"):
         center(line, y, 66, white)
         y += 84
-    box = [90, 950, W - 90, 1390]
-    d.rounded_rectangle(box, 60, fill=white)
-    center(end["what"], 990, 56, ink)
-    now, was = font(170), font(76)
-    gap, wn, ww = 40, now.getlength(end["now"]), was.getlength(end["was"])
-    x = (W - wn - gap - ww) / 2
-    d.text((x, 1060), end["now"], font=now, fill=rgb(accent))
-    d.text((x + wn + gap, 1140), end["was"], font=was, fill=(130, 126, 120))
-    d.line([x + wn + gap - 6, 1188, x + wn + gap + ww + 6, 1188], fill=(130, 126, 120), width=7)
-    center(end["until"], 1290, 56, ink)
+    if end.get("now"):
+        d.rounded_rectangle([90, 950, W - 90, 1390], 60, fill=white)
+        center(end["what"], 990, 56, ink)
+        now, was = font(170), font(76)
+        gap, wn, ww = 40, now.getlength(end["now"]), was.getlength(end["was"])
+        x = (W - wn - gap - ww) / 2
+        d.text((x, 1060), end["now"], font=now, fill=rgb(accent))
+        d.text((x + wn + gap, 1140), end["was"], font=was, fill=(130, 126, 120))
+        d.line([x + wn + gap - 6, 1188, x + wn + gap + ww + 6, 1188], fill=(130, 126, 120), width=7)
+        center(end["until"], 1290, 56, ink)
+    else:
+        d.rounded_rectangle([90, 1020, W - 90, 1240], 60, fill=white)
+        center(end["what"], 1090, 64, rgb(accent))
     if end.get("note"):
         center(end["note"], 1420, 42, white)
     center(f'Search \u201c{end["name"]}\u201d on the App Store', 1530, 56, white)
