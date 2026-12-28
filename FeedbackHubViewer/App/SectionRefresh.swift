@@ -87,6 +87,7 @@ struct SectionRefresh {
         case .acquisitionMap: "유입 설계도 다시 읽기"
         case .makerTopics: "만들 글 다시 읽기"
         case .reports: "보고서 다시 읽기"
+        case .plan: "계획 재료 다시 읽기"
         case .coldMail: "콜드메일 다시 읽기"
         case .snsLog: "소통 기록 다시 읽기"
         case .marketingResults: "성과 다시 읽기"
@@ -128,6 +129,7 @@ struct SectionRefresh {
         case .acquisitionMap: "앱에 묶인 그림(scripts/acquisition-map.py 가 다시 그린 것)"
         case .makerTopics: "초안 폴더의 read.py 가 쓴 글 목록(iCloud 로 아이폰에도)"
         case .reports: "부서별 보고서 파일(scripts/team-report.py 가 쌓은 것)"
+        case .plan: "판매 리포트 · 결제 기록 · 부서 보고서 — 계획과 목표가 보는 숫자"
         case .coldMail: "콜드메일 목록 파일(scripts/cold-mail.py 가 쌓은 것)"
         case .snsLog: "X · 스레드 소통 기록 파일(scripts/sns-log.py 가 쌓은 것)"
         case .marketingResults: "홍보 성과 파일(scripts/marketing-results.py 가 매일 밤 센 것)"
@@ -173,7 +175,7 @@ struct SectionRefresh {
             return !GiftCodePool.shared.working.isEmpty
         case .supporters:
             return connect.isLoadingSales
-        case .promoCalendar, .competitors, .payments, .acquisitionMap, .makerTopics, .reports, .coldMail, .snsLog, .marketingResults:
+        case .promoCalendar, .competitors, .payments, .acquisitionMap, .makerTopics, .reports, .coldMail, .snsLog, .marketingResults, .plan:
             return false
         case .operations:
             return OperationsCenter.shared.isLoading
@@ -292,7 +294,7 @@ struct SectionRefresh {
             await PortfolioStore.shared.load(workspace: design.workspace, force: true)
         case .marketing:
             MarketingStore.shared.pullFromCloud()
-        case .promoCalendar, .competitors, .reports, .coldMail, .snsLog, .marketingResults:
+        case .promoCalendar, .competitors, .reports, .coldMail, .snsLog, .marketingResults, .plan:
             keywords.reloadRepoKeywords()
             keywords.restoreQualityCaches()
         case .supporters:

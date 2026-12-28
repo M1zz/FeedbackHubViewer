@@ -132,7 +132,9 @@ extension DepartmentFlow {
         switch group {
         case .planning:
             return .init(group: group,
-                         work: weeks.count("고른 결정", days: ReportDecisions.shared.choices.values.map(\.decidedAt)),
+                         // 정한 것 — 보고서에서 고른 결정과 끝낸 이번 주 계획.
+                         work: weeks.count("정한 것", days: ReportDecisions.shared.choices.values.map(\.decidedAt)
+                                           + PlanStore.shared.state.done.values.map(\.at)),
                          result: keywords.reportOutcomes.map { weeks.count("끝낸 결정", days: $0.items.values.map(\.at)) },
                          backlog: backlog)
 

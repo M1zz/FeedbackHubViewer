@@ -272,7 +272,7 @@ struct SectionMetrics {
             let report = store.fanReport(for: project)
             let rank: Int = switch report.verdict { case .yes: 3; case .budding: 2; case .notYet: 1; case .unknown: 0 }
             return then(rank, report.habitual)
-        case .news, .stats, .operations, .payments, .subscribers, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail, .snsLog, .marketingResults: return nil
+        case .plan, .news, .stats, .operations, .payments, .subscribers, .searchTraffic, .acquisitionMap, .makerTopics, .reports, .coldMail, .snsLog, .marketingResults: return nil
         // 베타를 하는 앱이 먼저, 그 안에서 테스터 많은 앱부터.
         case .beta:
             guard let app = BetaProgramStore.shared.status(for: project) else { return 0 }
@@ -394,6 +394,7 @@ struct SectionMetrics {
         case .acquisitionMap, .makerTopics: return 0
         // 아직 고르지 않은 결정.
         case .reports: return keywords.pendingDecisions().count
+        case .plan: return PlanStore.shared.done(inWeek: WeekPlan.weekKey(of: Date())).count
         // 보낼 차례인 초안.
         case .coldMail: return keywords.coldMail?.contacts.filter { $0.stage == .drafted }.count ?? 0
         case .marketingResults: return keywords.marketingResults?.weeks.first?.linkVisits ?? 0
@@ -529,6 +530,8 @@ struct SectionMetrics {
         case .makerTopics:
             guard let notes = keywords.makerNotes else { return "아직 없음" }
             return "작성함 \(notes.count(.written)) · 해야 함 \(notes.count(.todo))"
+        case .plan:
+            return "이번 주 끝낸 계획 \(PlanStore.shared.done(inWeek: WeekPlan.weekKey(of: Date())).count)"
         case .reports:
             guard let latest = keywords.teamReports?.reports.first(where: { !$0.isWeekly }) else { return "아직 없음" }
             return "\(latest.period) · 결정 \(keywords.pendingDecisions().count)"
@@ -697,6 +700,8 @@ struct SectionMetrics {
             return "이 앱을 여기까지 오게 해 준 분들 · 함께 만든 분과 후원해 준 분 · 지금은 허브에만"
         case .fans:
             return "이 앱 없이는 안 되는 사람이 있나 · 28일 중 쓴 날 · 없으면 안 돼요 · 돌아온 목소리"
+        case .plan:
+            return "이번 주에 할 일 · 목표와 달성률 · 힘을 쏟을 앱 · 다음 버전과 다다음 버전"
         case .reports:
             return "부서마다 결정할 것과 선택지 · 일간은 어제, 주간은 지난 7일"
         case .coldMail:

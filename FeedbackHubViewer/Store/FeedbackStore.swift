@@ -40,6 +40,7 @@ final class FeedbackStore: ObservableObject {
     enum ProjectSection: String, CaseIterable, Identifiable {
         /// 전체 프로젝트의 소식 — 차트 진입 · 링크 · 출시 · 이정표처럼 한 번 일어난 일
         /// (`NewsView`, `AppNews.swift`). 처음부터 모든 앱을 한 목록에 둔다.
+        case plan = "계획"
         case news = "소식"
         case feedback = "피드백"
         /// App Store 리뷰와 개발자 응답. 피드백 바로 옆에 둔다 — 앱 안에서 온 목소리와
@@ -156,11 +157,11 @@ final class FeedbackStore: ObservableObject {
         }
         /// 소식처럼 처음부터 모든 앱을 한 목록에 보여 주는 칸은 앱 목록을 거치지 않는다.
         /// 베타는 앱 목록을 쓴다 — 앱마다 그룹 · 테스터 · 빌드 · 보고를 따로 본다.
-        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .subscribers && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail && self != .snsLog && self != .marketingResults }
+        var usesAppList: Bool { self != .news && self != .operations && self != .payments && self != .subscribers && self != .acquisitionMap && self != .makerTopics && self != .reports && self != .coldMail && self != .snsLog && self != .marketingResults && self != .plan }
         /// 기능 목록에서 이 칸이 놓이는 부서.
         var group: Group {
             switch self {
-            case .news, .reports: .planning
+            case .plan, .news, .reports: .planning
             case .feedback, .reviews, .supporters, .fans: .cx
             case .crashes, .release, .tended, .qa: .qa
             case .stats, .storeAnalytics: .data
@@ -208,6 +209,7 @@ final class FeedbackStore: ObservableObject {
         var showsFeedbackDetail: Bool { self == .feedback }
         var systemImage: String {
             switch self {
+            case .plan: return "list.number"
             case .news: return "newspaper"
             case .reports: return "doc.text.below.ecg"
             case .coldMail: return "envelope.badge"

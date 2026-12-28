@@ -359,6 +359,8 @@ struct ProjectSectionView: View {
     @ViewBuilder
     private var content: some View {
         switch section {
+        case .plan:
+            PlanBoardView()
         case .news:
             NewsView()
         case .feedback:

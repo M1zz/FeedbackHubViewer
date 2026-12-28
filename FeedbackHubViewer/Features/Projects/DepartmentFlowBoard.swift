@@ -209,7 +209,7 @@ struct DepartmentFlowBoard: View {
     /// 부서를 누르면 그 부서가 하는 일이 있는 칸으로.
     private func open(_ group: DepartmentFlow.Group) {
         let section: FeedbackStore.ProjectSection = switch group {
-        case .planning: .reports
+        case .planning: .plan
         case .cx: .feedback
         case .qa: .release
         case .data: .stats
