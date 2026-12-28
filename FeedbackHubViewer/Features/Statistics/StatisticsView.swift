@@ -100,7 +100,7 @@ struct StatisticsDashboard: View {
 
                         // 판정을 만든 카드 · 원본은 접어 둔다. 위의 한 줄이 이 카드들을 합친 결과다.
                         DetailFold(storageKey: "fold.stats.project",
-                                   summary: "판정 전부 · 세 가지 질문 · 설치 · 습관 · 잔존 · 활성 사용자 · 지역 · 앱별 지표 · 한도 · 원본 데이터") {
+                                   summary: "판정 전부 · 세 가지 질문 · 설치 · 습관 · 잔존 · 활성 사용자 · 지역 · 문턱 · 앱별 지표 · 한도 · 원본 데이터") {
                             VStack(alignment: .leading, spacing: sectionSpacing) {
                                 findingsCard
                                 threeQuestionsCard
@@ -123,6 +123,7 @@ struct StatisticsDashboard: View {
                                 if audience == .all { regionCard }
                                 activeDaysCard
                                 if audience == .all { accessCard }
+                                thresholdCard
                                 specCards
                                 capacityCard
 
@@ -1401,6 +1402,52 @@ struct StatisticsDashboard: View {
     private var trendChartSeries: [ChartSeries] {
         usage.hasEventCounts ? Self.allTrendChartSeries
                              : Self.allTrendChartSeries.filter { $0.id != "events" }
+    }
+
+    // MARK: - 문턱
+
+    /// 페이월이 어느 문턱에서 열렸나 (`PaywallThresholds`). 일반 이벤트 목록에 섞여 있던
+    /// `paywall_shown:<문턱>` 줄을 문턱별 막대로 모은다.
+    private var thresholdCard: some View {
+        let rows = PaywallThresholds.rows(from: store.eventTallies(for: scope, audience: audience)
+            .mapValues { .init(count: $0.count, installs: $0.installs) })
+        let top = rows.first.map { max($0.count, $0.people) } ?? 0
+        let knowsBuyers = rows.contains { $0.buyers != nil }
+        return Card(title: "문턱 (페이월이 열린 자리)", systemImage: "door.left.hand.open") {
+            if rows.isEmpty {
+                emptyNote("문턱 기록은 새 버전부터 남습니다.")
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(rows) { row in
+                        // 무리를 골라 본 동안은 건수가 없어 사람 수가 막대다 (`eventCard` 와 같다).
+                        SpecBar(label: row.label,
+                                ratio: top > 0 ? Double(row.count > 0 ? row.count : row.people) / Double(top) : 0,
+                                isMuted: row.key.isEmpty) {
+                            HStack(spacing: 8) {
+                                if row.count > 0 {
+                                    Text("\(row.count)건")
+                                        .font(.hubCallout.monospacedDigit().weight(.semibold))
+                                    Text("\(row.people)명")
+                                        .font(.hubCallout.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                } else {
+                                    Text("\(row.people)명")
+                                        .font(.hubCallout.monospacedDigit().weight(.semibold))
+                                }
+                                if let buyers = row.buyers {
+                                    Text("구매 \(buyers)명")
+                                        .font(.hubCallout.monospacedDigit())
+                                        .foregroundStyle(buyers > 0 ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary))
+                                }
+                            }
+                        }
+                    }
+                }
+                footnote(knowsBuyers
+                         ? "건은 페이월이 열린 횟수, 명은 그 문턱에서 페이월을 본 사람입니다. 구매는 그 사람들 중 구매 기록이 있는 사람이에요. 여러 문턱을 본 사람은 문턱마다 세고, 어느 문턱에서 샀는지는 기록에 없습니다."
+                         : "건은 페이월이 열린 횟수, 명은 그 문턱에서 페이월을 본 사람입니다. 구매 기록이 아직 한 건도 없어 문턱별 구매는 비워 둡니다.")
+            }
+        }
     }
 
     // MARK: - 이벤트 · 지표
