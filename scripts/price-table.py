@@ -7,7 +7,7 @@
   first     첫 기간 값이 정가 이상
   period    긴 기간이 짧은 기간을 이어 사는 것보다 비쌈(3% 넘게) · 긴 기간 값이 짧은 기간 한 번 값 이하
   tier      Plus 가 Pro 이상
-  lifetime  연 구독이 평생 이상 · 구독 졸업 값이 평생 이상 · Plus 평생이 Pro 평생 이상
+  lifetime  연 구독이 평생 이상 · 평생이 연 구독의 5배 이상 · 구독 졸업 값이 평생 이상 · Plus 평생이 Pro 평생 이상
   gift      선물이 직접 사는 값보다 비쌈
   upgrade   Plus + 올리기가 Pro 를 바로 사는 것보다 비쌈
 
@@ -21,18 +21,31 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 sys.path.insert(0, os.path.expanduser("~/Documents/workspace/Auto/서로나침반/scripts"))
+import asc  # noqa: E402
 from asc import call  # noqa: E402
 
 OUT = os.path.expanduser("~/Documents/workspace/Auto/docs/price-table.json")
 TODAY = (datetime.now(timezone.utc) - timedelta(hours=8)).strftime("%Y-%m-%d")   # 스토어 날짜(태평양)
 PER_YEAR = {"ONE_WEEK": 52, "ONE_MONTH": 12, "TWO_MONTHS": 6, "THREE_MONTHS": 4, "SIX_MONTHS": 2, "ONE_YEAR": 1}
 PERIOD_NAME = {"ONE_WEEK": "주", "ONE_MONTH": "월", "TWO_MONTHS": "2개월", "THREE_MONTHS": "3개월", "SIX_MONTHS": "6개월", "ONE_YEAR": "연"}
+FAR = 5        # 평생이 연 구독의 몇 배부터 "살 까닭이 없다" 고 볼지. 우리 앱은 2~4배에 둔다
 SLACK = 1.03   # 나라마다 값 단계가 달라 3% 까지는 어긋남으로 치지 않는다
+
+
+token_at = time.time()
+
+
+def renew_token():
+    """토큰은 18분이면 끝난다. 한도를 기다리다 넘기지 않게 15분마다 새로 만든다."""
+    global token_at
+    if time.time() - token_at > 900:
+        token_at, asc._TOKEN = time.time(), None
 
 
 def get(url):
     """한도(429)에 걸리면 풀릴 때까지 1분씩 기다린다 — 시간당 한도라 길면 한 시간."""
     for attempt in range(70):
+        renew_token()
         try:
             return call("GET", url)
         except SystemExit as e:   # asc.call 은 오류에 exit 한다
@@ -43,6 +56,10 @@ def get(url):
                 time.sleep(3 * (attempt + 1))
             else:
                 raise RuntimeError(text[:200])
+        except OSError:   # 연결이 끊김. 천 번 넘게 읽다 한 번 끊겼다고 처음부터 다시 하지 않는다
+            if attempt >= 5:
+                raise
+            time.sleep(3 * (attempt + 1))
     raise RuntimeError("한도가 한 시간 넘게 풀리지 않았습니다")
 
 
@@ -98,10 +115,10 @@ def read_iap(iap):
     by = defaultdict(list)
     for p in rows:
         by[rel(p, "territory")].append((p["attributes"].get("startDate"), float(inc[rel(p, "inAppPurchasePricePoint")]["attributes"]["customerPrice"])))
-    if "KOR" not in by:
-        rows, inc = full(f"/v1/inAppPurchasePriceSchedules/{iap['id']}/automaticPrices?filter[territory]=KOR&include=inAppPurchasePricePoint,territory&limit=50")
+    for t in {"USA", "KOR"} - set(by):   # 기준 나라가 아닌 쪽은 Apple 이 환산한 값이다. 미국 값이 비면 아래 판정이 통째로 빠진다
+        rows, inc = full(f"/v1/inAppPurchasePriceSchedules/{iap['id']}/automaticPrices?filter[territory]={t}&include=inAppPurchasePricePoint,territory&limit=50")
         for p in rows:
-            by["KOR"].append((p["attributes"].get("startDate"), float(inc[rel(p, "inAppPurchasePricePoint")]["attributes"]["customerPrice"])))
+            by[t].append((p["attributes"].get("startDate"), float(inc[rel(p, "inAppPurchasePricePoint")]["attributes"]["customerPrice"])))
     out["prices"] = {t: settle(v) for t, v in by.items()}
     return out
 
@@ -180,8 +197,11 @@ def judge(products):
                 flag(plus, "price", f"{plus['label']}: {pro['label']}와 같거나 비쌈 — {countries(bad)}")
     for p in subs:   # 구독과 평생
         l = life.get(p["tier"])
-        if l and p["period"] == "ONE_YEAR" and last(p) is not None and last(l) is not None and last(p) >= last(l):
-            flag(p, "price", f"{p['label']} ${last(p):g} 가 {l['label']} ${last(l):g} 이상 — 평생을 사는 편이 싸다")
+        if l and p["period"] == "ONE_YEAR" and last(p) and last(l) is not None:
+            if last(p) >= last(l):
+                flag(p, "price", f"{p['label']} ${last(p):g} 가 {l['label']} ${last(l):g} 이상 — 평생을 사는 편이 싸다")
+            elif last(l) >= last(p) * FAR:
+                flag(l, "price", f"{l['label']} ${last(l):g} 가 {p['label']} ${last(p):g} 의 {last(l) / last(p):.1f}배 — 평생을 살 까닭이 없다")
     if "Plus" in life and "Pro" in life and last(life["Plus"]) is not None and last(life["Pro"]) is not None:
         plus, pro = life["Plus"], life["Pro"]
         if last(plus) >= last(pro):
