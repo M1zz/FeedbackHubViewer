@@ -12,8 +12,11 @@
 //      팁을 내고 한마디를 남겼나, 인터뷰에 지원했나. 숫자는 작아도 가장 진한 신호다.
 //
 //  팬의 수 — 잘 쓰고 좋아하는 사람을 한 숫자로 부를 때는 **28일 중 8일 넘게 연 설치**(단골 + 습관)를 센다.
-//  유료 팬 · 무료 팬은 그 설치가 돈을 냈는가로 가른다: 산 것을 말해 주는 버전이면 산 상품이 하나라도 있는가,
-//  그걸 모르는 옛 버전이면 유료 기능이 열려 있는가(체험 · 무상이 섞일 수 있다). 둘 다 모르면 모름이다.
+//  유료 팬 · 무료 팬은 그 설치가 돈을 냈는가로 가른다. 순서대로:
+//   1. 산 상품을 말해 주는 버전이면 산 상품이 하나라도 있는가.
+//   2. 결제 여부(`flag.isPaid`)를 말해 주면 그 값 — 체험 · 무상 · 선물로 열린 사람은 무료 팬이다 (LeeoKit 4.3 부터 저절로 온다).
+//   3. 둘 다 모르는 옛 버전이면 유료 기능이 열려 있는가(체험 · 무상이 섞일 수 있다).
+//  셋 다 모르면 모름이다.
 //
 
 import Foundation
@@ -93,9 +96,16 @@ extension FeedbackStore {
         let audience = audienceInstalls(for: project)
         let bought = audience.purchased.filter { $0.key != 0 }.values.reduce(into: Set<String>()) { $0.formUnion($1) }
         let boughtNothing = audience.purchased[0] ?? []
+        // 결제 여부를 직접 말해 주는 설치(`flag.isPaid`)는 그 말을 믿는다 — 체험 · 무상 · 선물로 열린 사람은 무료 팬이다.
+        let rules = entitlement(for: project)
+        var saysPaid: [String: Bool] = [:]
+        for snapshot in snapshots(for: project) {
+            if let paid = rules?.hasPaid(snapshot) { saysPaid[snapshot.installID] = paid }
+        }
         for (install, count) in seen where count >= FanReport.regularDays {
             if bought.contains(install) { report.paidFans += 1 }
             else if boughtNothing.contains(install) { report.freeFans += 1 }
+            else if let paid = saysPaid[install] { if paid { report.paidFans += 1 } else { report.freeFans += 1 } }
             else if audience.paidFeatures.contains(install) { report.paidFans += 1 }
             else if audience.freeFeatures.contains(install) { report.freeFans += 1 }
         }

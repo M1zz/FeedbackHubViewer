@@ -617,6 +617,12 @@ extension FeedbackStore {
             return sawAny ? unlocked : nil
         }
 
+        /// 이 설치가 지금 돈을 내고 있는가. `nil`은 **모름** — 결제 키를 이 설치가 안 보냈다.
+        /// 접근(`isUnlocked`)과 다르다: 체험 · 무상 · 선물로 열린 설치는 열려 있어도 돈을 낸 것이 아니다.
+        func hasPaid(_ snapshot: UsageSnapshot) -> Bool? {
+            paid.flatMap { snapshot.metrics[$0.key] }.map { $0 >= 1 }
+        }
+
         /// 지금 파는 것을 사지 않고 열린 이유를 하나라도 보냈는가 — 체험 · 무상 · 옛 유료 다운로드.
         /// 산 것 축에서 "안 삼" 칸의 안쪽을 가른다: 안 샀어도 열려 있으면 전환 대상이 아니다.
         func isUnlockedWithoutBuying(_ snapshot: UsageSnapshot) -> Bool {
