@@ -102,6 +102,8 @@ final class KeywordStore: ObservableObject {
     @Published var qaTodos: [String: QATodo] = [:]
     /// 앱 안 로드맵의 사본, 번들 id(소문자) → 항목 (`Roadmaps`).
     @Published var roadmaps: [String: [Roadmaps.Item]] = [:]
+    /// 경영기획실이 시킨 조사의 결과, 새것부터 (`PlanFindings`).
+    @Published var planFindings: [PlanFindings.Finding] = []
     /// 분리된 QA 세션의 실행 기록 — 번들 id(소문자) → 기록(`QARuns.swift`).
     @Published var qaRuns: [String: QARunApp] = [:]
     /// 같은 폴더의 `docs/app-platforms.json` — 번들 id(소문자) → 레포가 빌드하는 플랫폼(`AppPlatforms.swift`).

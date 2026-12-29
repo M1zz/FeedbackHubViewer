@@ -1,0 +1,63 @@
+#!/bin/zsh
+# 경영기획실 조사 — 매일 아침 7시에 launchd(com.leeo.plan-investigate)가 부른다. (사용자, 2026-12-29)
+# 허브 계획 칸의 고칠 일(빨간 표시)을 사용자가 손으로 Claude 에 옮기지 않게, 그 앱 레포에서 원인을 조사시켜
+# 원인과 선택지를 허브 결재함에 올린다. **조사와 원인 보고까지만** 한다 — 코드는 고치지 않는다(사용자가 정함).
+#
+# 원본은 레포의 scripts/plan-investigate.sh, 도는 것은 ~/.claude/plan-investigate.sh 사본이다 —
+# launchd 의 zsh 는 ~/Documents 를 못 읽는다(claude 는 읽는다). 고치면 다시 설치한다:
+#   scripts/plan-investigate.sh --install      끄기: launchctl bootout gui/$(id -u)/com.leeo.plan-investigate
+# 결과: 알림 한 줄, ~/Library/Logs/plan-investigate/<날짜>.log
+set -u
+[[ ${1:-} == --install ]] || { caffeinate -is -w $$ & caffeinate -u -t 30 & }
+export PATH=/opt/homebrew/bin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+label=com.leeo.plan-investigate
+if [[ ${1:-} == --install ]]; then
+  cp "$0" ~/.claude/plan-investigate.sh && chmod +x ~/.claude/plan-investigate.sh
+  cp "${0:A:h}/$label.plist" ~/Library/LaunchAgents/
+  launchctl bootout gui/$(id -u)/$label 2>/dev/null
+  launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/$label.plist && echo "설치함"; exit
+fi
+
+logs=~/Library/Logs/plan-investigate; mkdir -p $logs
+today=$(date +%F)
+log=$logs/$today.log
+notify() { osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"' -e 'end run' -- "$1" "$2" >/dev/null }
+grep -q '^완료' $log 2>/dev/null && exit 0      # 오늘 이미 했다
+
+R=$HOME/Documents/workspace/개발중/FeedbackHubViewer
+A=$HOME/Documents/workspace/Auto
+mkdir -p /private/tmp/plan-investigate
+# 읽기와 조사 결과 적기만 허락한다 — 앱 레포의 파일을 고칠 길이 없다.
+allow=(Read Grep Glob
+  "Bash($R/scripts/plan-asks.sh)" "Bash(python3 $R/scripts/plan-findings.py:*)"
+  "Bash(git -C $A/:*)" "Bash(ls:*)" "Bash(date:*)"
+  "Write(//private/tmp/plan-investigate/**)" "Edit(//private/tmp/plan-investigate/**)")
+cd ~   # ~/CLAUDE.md 가 읽히게
+prompt=$(cat <<PROMPT
+오늘($today) 경영기획실의 조사다. 사람은 이 Mac 앞에 없다 — 끝까지 혼자 한다.
+허브 계획 칸이 "고칠 일" 로 올린 것의 원인을 그 앱 레포에서 찾아, 원인과 선택지를 허브 결재함에 올린다.
+
+지킬 것
+- **조사와 원인 보고까지만 한다. 어떤 레포의 파일도 고치지 않고, 커밋 · 푸시 · 빌드 · 배포도 하지 않는다.** 고치는 것은 사용자가 결재함에서 고른 뒤의 일이다.
+- 확인한 것만 쓴다. 코드나 git 기록에서 근거를 못 찾았으면 "원인을 못 찾았다" 고 쓰고 무엇을 더 재야 알 수 있는지 적는다. 그럴듯한 추측을 원인처럼 쓰지 않는다.
+- 숫자가 이번 버전에서 나빠진 것인지, 원래 그랬는지, 세는 법이 바뀐 것인지부터 가른다. 세는 법이 바뀐 것이면 그렇다고 쓴다.
+- Bash 는 허락된 명령만, 하나씩, 전체 경로 그대로 부른다(cd · && 로 잇지 않는다). git 은 \`git -C $A/<레포> log|diff|show|tag\` 처럼 읽는 명령만.
+
+1. \`$R/scripts/plan-asks.sh\` 를 돌려 나온 JSON 을 /private/tmp/plan-investigate/asks.json 에 쓰고,
+   \`python3 $R/scripts/plan-findings.py pending\` 에 그 파일을 넣어(표준 입력) 아직 조사하지 않은 일만 추린다. 없으면 5번으로.
+2. 추린 것 가운데 **앞의 둘까지만** 조사한다(하루에 조금씩). 하나씩 차례로.
+3. 일마다: "project"(번들 ID)의 레포를 $A 아래에서 찾는다(\`*.xcodeproj/project.pbxproj\` 의 PRODUCT_BUNDLE_IDENTIFIER).
+   "prompt" 가 무엇을 조사할지다 — 그대로 따르되 "고쳐 주세요" 는 하지 않는다. 최근 버전 태그 사이의 git log · diff, 그 신호를 보내는 코드 경로를 읽는다.
+4. 일마다 결과를 /private/tmp/plan-investigate/<번호>.json 에 쓰고 \`python3 $R/scripts/plan-findings.py add <그 파일>\` 로 적는다:
+   {"key": asks 의 key 그대로, "app": 앱 이름, "what": 무엇이 문제였나 한 줄(숫자 포함),
+    "cause": 찾은 원인 두세 문장 — 어느 파일 · 어느 변경인지, 얼마나 확실한지,
+    "options": [선택지 2~3개 — 예: "원인 A 를 고쳐 다음 배포에 넣는다", "일주일 더 지켜본다", "세는 법을 바로잡는다"], "pick": 권하는 선택지 자리(0부터)}
+   선택지는 사용자가 읽고 바로 고를 수 있는 말로, 기술 용어를 줄여 쓴다.
+5. 맨 마지막 줄은 결과 한 줄만: "완료 · 조사 n건 · <앱: 원인 한마디> / …" 또는 조사할 것이 없으면 "완료 · 조사할 것 없음", 못 했으면 "미완 · <무엇이 왜>".
+PROMPT
+)
+online() { curl -s -o /dev/null -m 8 https://api.anthropic.com/ }
+for i in {1..20}; do online && break; sleep 30; done
+print -r -- "$prompt" | claude -p --allowedTools "${(j:,:)allow}" > $log 2>&1
+last=$(grep -v '^$' $log | tail -1)
+notify "경영기획실 조사 · $today" "${last:-결과 없음 — $log}"

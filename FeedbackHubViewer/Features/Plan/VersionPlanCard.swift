@@ -56,7 +56,7 @@ struct VersionPlanCard: View {
 
     private func roadmap(_ project: String) -> [Roadmaps.Item] { keywords.roadmaps[project.lowercased()] ?? [] }
 
-    /// 아직 자리를 정하지 않은 후보 — 사용자가 한 말(많이 나온 것부터) → 로드맵에 계획만 해 둔 것 → 경쟁 앱이 바꾼 것.
+    /// 아직 자리를 정하지 않은 후보 — 사용자가 한 말(많이 나온 것부터) → 원래 낮았던 숫자 → 로드맵에 계획만 해 둔 것 → 경쟁 앱이 바꾼 것.
     private func candidates(for project: String) -> [Candidate] {
         let digest = VoiceDigest(project: project, feedback: store.feedback(for: project))
         let voices = [VoiceDigest.Question.wish, .unmet].flatMap { question in
@@ -70,7 +70,11 @@ struct VersionPlanCard: View {
         let rivals = (keywords.competitorReport?.app(project)?.moves ?? []).map {
             Candidate(text: "\($0.name): \($0.text)", count: 0, source: "경쟁 앱")
         }
-        return (voices + planned + rivals)
+        // 이번 버전 탓이 아니라 원래 낮았던 숫자 — 급한 일로 부르지 않고 다음 버전에서 고칠 후보로 둔다.
+        let verdict = store.releaseHealth(for: project)?.verdict
+        let chronic = verdict?.level == .yellow
+            ? (verdict?.steps ?? []).filter { $0.kind == .fix }.map { Candidate(text: $0.text, count: 0, source: "릴리즈 진단") } : []
+        return (voices + chronic + planned + rivals)
             .filter { !$0.text.isEmpty && plan.slot(project: project, text: $0.text) == nil }
     }
 

@@ -4,7 +4,7 @@
 //
 //  경영기획실이 먼저 일을 부탁한다. 피드백 · 리뷰 · 홍보는 새것이 오면 알림으로 부르는데, 계획은
 //  칸을 열어야만 보여서 아무도 열지 않으면 일을 못 했다. 여기서 숫자가 바뀔 때마다 이번 주 계획을
-//  다시 세어 맨 앞 세 개를 "부탁한 일" 로 두고(`PlanStore.asks`), 맨 앞 일이 바뀌면 알림을 한 번 보낸다.
+//  다시 세어 맨 앞 하나를 "오늘 부탁한 일" 로 두고(`PlanStore.asks`), 맨 앞 일이 바뀌면 알림을 한 번 보낸다.
 //  사이드바 뱃지(`SectionMetrics.itemBadge`)와 앱 아이콘 뱃지(`FeedbackStore.attentionCount`)가 그 수를 든다.
 //  끝냄을 누르면 내려가고 다음 일이 올라온다.
 //
@@ -21,8 +21,9 @@ struct PlanNudge: ViewModifier {
     @ObservedObject private var plan = PlanStore.shared
     @ObservedObject private var decisions = ReportDecisions.shared
 
-    /// 한 번에 부탁하는 일의 수 — 계획 칸이 맨 위에 보이는 수와 같다.
-    static let count = 3
+    /// 한 번에 부탁하는 일의 수 — 하루에 하나(사용자의 "하루에 조금씩"). 끝내면 다음 것이 올라온다.
+    /// 계획 칸은 이번 주 것을 셋까지 보이지만, 뱃지 · 알림 · 지금 탭은 오늘의 하나만 든다.
+    static let count = 1
     private static let notifiedKey = "plan.notified"
 
     func body(content: Content) -> some View {

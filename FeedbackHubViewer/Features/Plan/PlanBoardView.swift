@@ -104,8 +104,8 @@ struct PlanBoardView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(done.title)
                             .font(.body)
-                        // 그 일 뒤에 숫자가 움직였나 — 그 앱의 최근 7일과 그 앞 7일.
-                        Text(material.change(for: done.project) ?? "견줄 숫자가 없습니다")
+                        // 그 일이 통했나 — 통했습니다 · 안 통했습니다 · 변화 없음 · 아직 모름.
+                        Text(material.outcome(of: done))
                             .font(.body)
                             .foregroundStyle(.secondary)
                     }
@@ -278,13 +278,45 @@ extension PlanBoardView {
             downloads = counted.isEmpty ? nil : counted.reduce(0, +)
         }
 
-        /// 한 앱의 최근 7일과 그 앞 7일 — "쓰는 사람 120 → 135명 · 다운로드 40 → 38건". 숫자가 없으면 nil.
-        func change(for project: String?) -> String? {
-            guard let project, let row = rows.first(where: { $0.project == project }) else { return nil }
-            var parts: [String] = []
-            if let users = row.activity { parts.append("쓰는 사람 \(users.previous) → \(users.current)명") }
-            if let downloads = row.downloads { parts.append("다운로드 \(downloads.previous) → \(downloads.current)건") }
-            return parts.isEmpty ? nil : "지난 7일과 그 앞 7일 · " + parts.joined(separator: " · ")
+        /// 끝낸 일이 통했나 — 그 앱의 최근 7일과 그 앞 7일을 견줘 판정한다.
+        /// 끝낸 지 7일이 안 됐으면 견줄 창이 그 일을 아직 담지 못해 "아직 모름" 이다.
+        func outcome(of done: PlanStore.Done, today: Date = Date()) -> String {
+            guard let project = done.project, let row = rows.first(where: { $0.project == project }),
+                  let users = row.activity else { return "견줄 숫자가 없습니다" }
+            let numbers = "쓰는 사람 \(users.previous) → \(users.current)명"
+                + (row.downloads.map { " · 다운로드 \($0.previous) → \($0.current)건" } ?? "")
+            let finished = Date.ISO8601FormatStyle().year().month().day()
+            if let at = try? finished.parse(done.at), today.timeIntervalSince(at) < 7 * 86_400 {
+                return "아직 모름 — 끝낸 지 7일이 지나야 견줄 수 있습니다 · 지금 \(numbers)"
+            }
+            // 열 명 미만이거나 5% 안쪽은 흔들림으로 본다.
+            let change = Double(users.current - users.previous)
+            let moved = users.previous >= 10 && abs(change) / Double(users.previous) >= 0.05
+            let verdict = !moved ? "변화 없음" : (change > 0 ? "통했습니다" : "안 통했습니다 — 다음 계획에서 다르게 다룹니다")
+            return "\(verdict) · \(numbers)"
+        }
+
+        /// 일의 종류마다 그 일이 움직이는 목표 — 모자란 만큼을 적는다. 닿았거나 안 적은 목표는 말하지 않는다.
+        func goalNotes(revenueTargetMan: Int) -> [WeekPlan.Task.Kind: String] {
+            var notes: [WeekPlan.Task.Kind: String] = [:]
+            let plan = PlanStore.shared
+            var grow: [String] = []
+            if let revenue = revenueThisMonth, revenueTargetMan > 0, revenue / 10_000 < Double(revenueTargetMan) {
+                grow.append("이번 달 매출 \(Int((revenue / 10_000).rounded())) / \(revenueTargetMan)만 원")
+            }
+            if let subscribers, (plan.goal(.subscribers) ?? 0) > subscribers {
+                grow.append("유료 구독자 \(subscribers) / \(plan.goal(.subscribers) ?? 0)명")
+            }
+            if let downloads, (plan.goal(.downloads) ?? 0) > downloads {
+                grow.append("한 달 다운로드 \(downloads) / \(plan.goal(.downloads) ?? 0)건")
+            }
+            if !grow.isEmpty { notes[.grow] = "목표: " + grow.joined(separator: " · ") + " — 모자란 것을 채우는 일입니다" }
+            var keep: [String] = []
+            if (plan.goal(.fans) ?? 0) > fans.all { keep.append("팬 \(fans.all) / \(plan.goal(.fans) ?? 0)명") }
+            if (plan.goal(.paidFans) ?? 0) > fans.paid { keep.append("유료 팬 \(fans.paid) / \(plan.goal(.paidFans) ?? 0)명") }
+            notes[.fix] = keep.isEmpty ? "목표: 지금 쓰는 사람을 잃지 않기 — 새 목표를 채우는 일은 아닙니다"
+                                       : "목표: " + keep.joined(separator: " · ") + " — 쓰던 사람을 잃지 않는 일입니다"
+            return notes
         }
 
         /// 빨간 표시마다 무엇이 얼마나 문제인지(숫자와 이름으로)와 내가 할 일, Claude 에게 넘길 글.
@@ -307,9 +339,12 @@ extension PlanBoardView {
                     steps += latest.newSignatures.prefix(2).map { "이 버전에서 처음 난 것: \($0.title) (\($0.reports)건)" }
                     prompt.append(ReleaseHealthCard.claudePrompt(report, appName: row.name, project: row.project))
                 case .usageDrop:
+                    // 흔들림은 부탁하지 않는다 — 스무 명 미만이거나, 열에 하나도 안 줄었거나, 다섯 명도 안 줄었으면 급감이 아니다.
+                    let before = row.settled?.previous ?? row.activity?.previous ?? 0
+                    let after = row.settled?.current ?? row.activity?.current ?? 0
+                    guard before >= 20, before - after >= 5, Double(before - after) / Double(before) >= 0.1 else { continue }
                     let change = row.settled.map { "늘 쓰던 사람이 \($0.periodText) \($0.previous) → \($0.current)명" }
-                        ?? row.activity.map { "쓰는 사람이 지난 7일 \($0.previous) → \($0.current)명" }
-                    guard let change else { continue }
+                        ?? "쓰는 사람이 지난 7일 \(before) → \(after)명"
                     steps.append("문제: \(change)으로 줄었습니다.")
                     prompt.append("\(row.name) (\(row.project)) 의 사용이 줄었습니다: \(change). "
                                   + "최근 나간 버전에서 바뀐 것(커밋 · 릴리즈 노트)을 보고, 쓰던 사람이 떠날 만한 변화 · 버그가 있는지 찾아 주세요. "
@@ -322,12 +357,12 @@ extension PlanBoardView {
                 }
             }
             guard !steps.isEmpty else { return ([], nil) }
-            steps.append("하실 일: 아래 단추로 글을 복사해 \(row.name) 레포에서 연 Claude 에 붙여넣으세요. 원인을 찾아 고칩니다. 고친 버전이 나가 숫자가 돌아오면 이 일은 저절로 내려갑니다.")
             return (steps, prompt.joined(separator: "\n\n---\n\n"))
         }
 
         func tasks(week: String) -> [WeekPlan.Task] {
-            let troubles = rows.filter(\.isCritical).map { row in
+            // 따져 보니 흔들림뿐이던 앱(할 말이 없는 앱)은 부탁하지 않는다.
+            let troubles = rows.filter { $0.isCritical && !(troubleBriefs[$0.project]?.steps.isEmpty ?? true) }.map { row in
                 WeekPlan.Trouble(project: row.project, name: row.name,
                                  signs: row.signals.filter { $0.kind.tier == .critical }.map(\.kind.label).joined(separator: " · "),
                                  reach: row.reach, steps: troubleBriefs[row.project]?.steps ?? [],
@@ -336,8 +371,10 @@ extension PlanBoardView {
             let growth = ranked.filter { $0.tier != .c }.compactMap { app in
                 app.action.map { WeekPlan.Growth(project: app.input.project, name: app.input.name, action: $0, headline: app.headline) }
             }
+            let target = UserDefaults.standard.object(forKey: "potential-target-man") as? Int ?? 100
             return WeekPlan.tasks(week: week, pendingDecisions: pendingDecisions, troubles: troubles,
-                                  shipping: shipping, growth: Array(growth.prefix(3)))
+                                  shipping: shipping, growth: Array(growth.prefix(3)),
+                                  goals: goalNotes(revenueTargetMan: target))
         }
     }
 }

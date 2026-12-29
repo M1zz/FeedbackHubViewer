@@ -159,6 +159,17 @@ enum ReleaseHealth {
     static let adoptionDays = 7
     /// 이보다 작은 차이(%p)는 흔들림으로 보고 퇴행이라 부르지 않는다.
     static let crashFreeWobble = 0.005
+
+    /// 두 버전의 크래시 없는 설치 비율이 우연만으로 벌어질 수 있는 폭(%p, 한쪽 90%).
+    /// 설치가 백몇십 대면 한두 대가 0.5%p 를 넘긴다 — 13대와 12대의 차이를 "나빠졌다" 고 부르지 않으려고 둔다.
+    /// 설치가 많아지면 `crashFreeWobble` 로 줄어든다.
+    static func crashFreeNoise(latest: VersionMetrics, previous: VersionMetrics) -> Double {
+        guard let a = latest.unstableInstalls, let b = previous.unstableInstalls,
+              latest.activeInstalls > 0, previous.activeInstalls > 0 else { return crashFreeWobble }
+        let pooled = Double(a + b) / Double(latest.activeInstalls + previous.activeInstalls)
+        let spread = (pooled * (1 - pooled) * (1 / Double(latest.activeInstalls) + 1 / Double(previous.activeInstalls))).squareRoot()
+        return max(crashFreeWobble, 1.28 * spread)
+    }
     /// 카드에 나란히 보일 최근 버전 수(최신 포함).
     static let recentVersions = 4
 
@@ -613,16 +624,17 @@ enum ReleaseHealth {
             wait("최신 버전 활성 설치가 \(thresholds.minInstallsForVerdict - latest.activeInstalls)대 더 생기면 판정한다 (지금 \(latest.activeInstalls)/\(thresholds.minInstallsForVerdict)대). 사용자가 원래 적은 앱이면 앱 리포 docs/usage-spec.json 의 release.thresholds.minInstallsForVerdict 를 낮춘다")
         } else {
             // 안정성
+            let crashFreeWobble = previous.map { crashFreeNoise(latest: latest, previous: $0) } ?? Self.crashFreeWobble
             if let rate = latest.crashFreeRate {
                 if rate < thresholds.crashFreeInstallsMin, let before = previous?.crashFreeRate, previousEnough,
                    rate >= before - crashFreeWobble {
                     // 문턱 아래지만 앞 버전도 그만큼이었다 — 이번 버전이 나빠진 것이 아니라 원래 그렇다.
                     // 릴리즈 판정은 "이번 버전이 나빠졌나"라 빨강이 아니다. 고칠 것으로는 남긴다.
                     yellow.append("크래시 없는 설치 \(percent(rate)), 문턱 \(percent(thresholds.crashFreeInstallsMin)) 아래지만 앞 버전(\(percent(before)))부터 그랬다")
-                    fix("불안정 갈래 중 많은 것부터 본다. 이번 버전 탓은 아니라, 다음 버전에서 줄이면 풀린다")
+                    fix("불안정 설치를 많은 갈래부터 줄인다. 이번 버전 탓은 아니라, 다음 버전에서 줄이면 풀린다")
                 } else if rate < thresholds.crashFreeInstallsMin {
                     red.append("크래시 없는 설치 \(percent(rate)), 문턱 \(percent(thresholds.crashFreeInstallsMin)) 아래")
-                    fix("불안정 설치를 줄여 크래시 없는 설치를 \(percent(thresholds.crashFreeInstallsMin)) 위로 올린다. 아래 표의 불안정 갈래 중 많은 것부터 본다")
+                    fix("불안정 설치를 줄여 크래시 없는 설치를 \(percent(thresholds.crashFreeInstallsMin)) 위로 올린다. 불안정 설치가 많은 갈래부터 본다")
                 } else if let before = previous?.crashFreeRate, previousEnough, rate < before - crashFreeWobble {
                     yellow.append("크래시 없는 설치 \(percent(before)) → \(percent(rate))로 내려감")
                     fix("이번 버전에서 늘어난 불안정 갈래를 찾아 고친다. 앞 버전 \(percent(before)) 수준으로 돌아오면 풀린다")

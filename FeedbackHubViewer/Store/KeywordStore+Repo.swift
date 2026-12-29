@@ -140,6 +140,7 @@ extension KeywordStore {
                                  (QAChecklistReport.relativePath, KeywordStore.qaChecklistFile),
                                  (QATodoReport.relativePath, KeywordStore.qaTodoFile),
                                  (Roadmaps.relativePath, KeywordStore.roadmapsFile),
+                                 (PlanFindings.relativePath, KeywordStore.planFindingsFile),
                                  (QARunReport.relativePath, KeywordStore.qaRunsFile),
                                  (DesignAuditReport.relativePath, KeywordStore.designAuditFile),
                                  (ServiceMaturity.relativePath, KeywordStore.serviceMaturityFile),

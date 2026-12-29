@@ -21,11 +21,15 @@ enum WeekPlan {
         var steps: [String] = []
         /// Claude 에게 그대로 넘길 글 — 내가 할 일이 "맡기기" 일 때. 없으면 nil.
         var prompt: String? = nil
+        /// 이 일이 어느 목표를 움직이나 한 줄. 목표를 안 적었거나 닿았으면 nil.
+        var goal: String? = nil
         /// 클수록 먼저.
         let weight: Double
         /// 주가 바뀌면 같은 일도 새 계획이다.
         let week: String
-        var id: String { "\(week)|\(kind.rawValue)|\(project ?? "")" }
+        var id: String { "\(week)|\(askKey)" }
+        /// 주가 바뀌어도 같은 일을 가리키는 열쇠 — 조사 결과(`PlanFindings`)가 이것으로 붙는다.
+        var askKey: String { "\(kind.rawValue)|\(project ?? "")" }
     }
 
     /// 빨간 표시가 선 앱.
@@ -69,8 +73,9 @@ enum WeekPlan {
     }
 
     /// 할 일 전부, 먼저 할 것부터. 화면은 끝내지 않은 앞의 몇 개만 보인다.
+    /// - Parameter goals: 일의 종류마다 그 일이 움직이는 목표 한 줄(목표에서 거꾸로 — "매출 목표까지 69만 원").
     static func tasks(week: String, pendingDecisions: Int, troubles: [Trouble], shipping: [Shipping],
-                      growth: [Growth]) -> [Task] {
+                      growth: [Growth], goals: [Task.Kind: String] = [:]) -> [Task] {
         var all: [Task] = []
         if pendingDecisions > 0 {
             all.append(Task(kind: .decide, project: nil, title: "밀린 결정 \(pendingDecisions)건 고르기",
@@ -96,6 +101,7 @@ enum WeekPlan {
         }
         // 한 앱에 일이 둘이면 무거운 것 하나만 — 계획이 한 앱으로 채워지지 않게.
         var seen = Set<String>()
+        for index in all.indices { all[index].goal = goals[all[index].kind] }
         return all.sorted { $0.weight > $1.weight }.filter { task in
             guard let project = task.project else { return true }
             return seen.insert(project).inserted

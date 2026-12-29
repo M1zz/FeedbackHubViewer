@@ -1,0 +1,47 @@
+//
+//  PlanFindings.swift
+//  FeedbackHubViewer
+//
+//  경영기획실이 직접 시킨 조사의 결과 — `scripts/plan-investigate.sh` 가 매일 아침 그 앱 레포에서
+//  Claude 에게 원인을 찾게 하고 여기에 적는다(`scripts/plan-findings.py`). 조사와 원인 보고까지만 한다 —
+//  코드를 고치는 것은 결재함에서 고른 뒤의 일이다(사용자, 2026-12-29).
+//  결과는 결재함에 "경영기획실" 의 결정으로 서고, 부탁하는 일 줄에도 원인이 붙는다.
+//
+
+import Foundation
+
+struct PlanFindings: Decodable, Equatable {
+    struct Finding: Decodable, Equatable, Identifiable {
+        /// 부탁의 열쇠(`WeekPlan.Task.askKey`) — "fix|<번들 ID>".
+        var key: String
+        /// 앱 이름.
+        var app: String
+        /// 무엇을 조사했나 한 줄 — "릴리즈 빨강: 크래시 없는 설치 92%".
+        var what: String
+        /// 찾은 원인. 못 찾았으면 무엇을 더 봐야 하는지.
+        var cause: String
+        /// 고를 수 있는 것들.
+        var options: [String]
+        /// 권하는 선택지의 자리(0부터).
+        var pick: Int?
+        /// "2026-12-30".
+        var at: String
+        var id: String { key + "|" + at }
+
+        /// 결재함에 세울 모양.
+        var item: TeamReports.Item {
+            TeamReports.Item(app: app, what: "\(what) — 원인: \(cause)", options: options, pick: pick)
+        }
+    }
+
+    var findings: [Finding]
+
+    static let relativePath = "docs/plan-findings.json"
+    /// 결재함 · 보고서에서 이 결정들이 속한 부서 이름.
+    static let team = "경영기획실"
+
+    static func load(_ data: Data?) -> [Finding] {
+        guard let data, let all = try? JSONDecoder().decode(PlanFindings.self, from: data) else { return [] }
+        return all.findings
+    }
+}

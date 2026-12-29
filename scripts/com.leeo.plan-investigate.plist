@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 경영기획실 조사 — 매일 아침 7시. 설치: scripts/plan-investigate.sh --install -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.leeo.plan-investigate</string>
+<key>ProgramArguments</key><array><string>/bin/zsh</string><string>/Users/leeo/.claude/plan-investigate.sh</string></array>
+<key>StartCalendarInterval</key><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+<key>StandardOutPath</key><string>/Users/leeo/Library/Logs/plan-investigate/launchd.log</string>
+<key>StandardErrorPath</key><string>/Users/leeo/Library/Logs/plan-investigate/launchd.log</string>
+</dict></plist>

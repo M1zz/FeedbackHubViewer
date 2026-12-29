@@ -13,6 +13,7 @@ import SwiftUI
 /// 부탁하는 일 하나 — 끝냄 동그라미, 제목과 까닭, 할 일(또는 고를 결정), 자세히 볼 곳.
 struct PlanAskRow: View {
     @EnvironmentObject private var store: FeedbackStore
+    @EnvironmentObject private var keywords: KeywordStore
     @ObservedObject private var plan = PlanStore.shared
     let index: Int
     let task: WeekPlan.Task
@@ -42,6 +43,11 @@ struct PlanAskRow: View {
                 Text(task.why)
                     .font(.body)
                     .foregroundStyle(.secondary)
+                if let goal = task.goal {
+                    Label(goal, systemImage: "target")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
                 if task.kind == .decide {
                     ForEach(decisions.prefix(Self.shownDecisions)) { decision in
                         Divider()
@@ -62,9 +68,19 @@ struct PlanAskRow: View {
                             .font(.body)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if let prompt = task.prompt {
+                    if let finding = keywords.planFindings.first(where: { $0.key == task.askKey }) {
+                        // 조사가 끝났다 — 원인을 읽고 여기서 고른다(결재함에도 같은 것이 선다).
+                        Divider()
+                        Label("조사 결과 · \(finding.at)", systemImage: "magnifyingglass")
+                            .font(.body.weight(.semibold))
+                        DecisionRow(item: finding.item, team: PlanFindings.team, report: "plan-findings")
+                    } else if let prompt = task.prompt {
+                        Text("하실 일은 없습니다. 내일 아침 7시에 이 앱 레포에서 원인을 조사해, 원인과 선택지를 결재함에 올립니다. 기다리지 않고 지금 맡기려면:")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                         CopyButton(text: prompt, title: "Claude에게 맡길 글 복사")
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.bordered)
                     }
                 }
             }
@@ -110,11 +126,16 @@ struct PlanAsksCard: View {
         let left = material.tasks(week: WeekPlan.weekKey(of: Date()))
             .filter { !plan.isDone($0.id) && !(skipsDecisions && $0.kind == .decide) }
         if !left.isEmpty {
-            Card(title: "경영기획실이 부탁하는 일 \(min(left.count, PlanNudge.count))", systemImage: "list.number") {
+            Card(title: "경영기획실이 오늘 부탁하는 일", systemImage: "list.number") {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(left.prefix(PlanNudge.count).enumerated()), id: \.element.id) { index, task in
                         PlanAskRow(index: index, task: task, decisions: material.decisions)
                         if index < min(left.count, PlanNudge.count) - 1 { Divider() }
+                    }
+                    if left.count > PlanNudge.count {
+                        Text("끝내면 다음 일이 올라옵니다. 이번 주에 \(left.count - PlanNudge.count)개가 더 있습니다.")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
                     }
                     Button("계획 전체 보기 — 목표 · 힘을 쏟을 앱 · 다음 버전") {
                         store.open(project: nil, section: .plan)
