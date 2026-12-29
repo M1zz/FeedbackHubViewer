@@ -179,6 +179,11 @@ struct FeedbackHubViewerApp: App {
                     // 화면 없이 팬의 수(유료 · 무료)를 적고 끝낸다: --dump-fans (FanReport+CommandLine)
                     if FanReport.dumpRequested { await FanReport.dump(store: store); exit(0) }
                     // 화면 없이 경영기획실이 조사시킬 일을 적고 끝낸다: --dump-plan-asks (PlanAsks+CommandLine)
+                    // 화면 없이 통계 판의 숫자를 적고 끝낸다: --dump-analytics (AnalyticsBoard+CommandLine)
+                    if AnalyticsBoard.dumpRequested {
+                        await AnalyticsBoard.dump(store: store, keywords: keywords, purchases: purchases)
+                        exit(0)
+                    }
                     if PlanAsksDump.isRequested {
                         await PlanAsksDump.run(store: store, keywords: keywords, purchases: purchases,
                                                design: designDocs, charts: charts, news: news)

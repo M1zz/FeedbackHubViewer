@@ -198,6 +198,11 @@ struct SectionMetrics {
             return nil
         case .operations, .payments, .subscribers, .coldMail, .snsLog, .marketingResults:
             return nil
+        case .stats:
+            // 데이터 분석팀 — 흔들림을 넘은 숫자만(`AnalyticsWatch`). 전체는 모두, 한 앱은 그 앱 것만.
+            let signals = AnalyticsSignals.shared.signals.filter { project == nil || $0.project == project }
+            return signals.isEmpty ? nil
+                : Badge(count: signals.count, systemImage: "exclamationmark.magnifyingglass", tint: .red, name: "눈에 띄는 숫자")
         case .plan:
             // 경영기획실이 부탁한 일 — 앱으로 가르지 않는다. 끝냄을 눌러야 내려간다.
             let asks = PlanStore.shared.openAsks.count

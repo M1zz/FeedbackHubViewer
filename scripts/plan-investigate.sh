@@ -30,7 +30,7 @@ mkdir -p /private/tmp/plan-investigate
 # 읽기와 조사 결과 적기만 허락한다 — 앱 레포의 파일을 고칠 길이 없다.
 allow=(Read Grep Glob
   "Bash($R/scripts/plan-asks.sh)" "Bash(python3 $R/scripts/plan-findings.py:*)"
-  "Bash(git -C $A/:*)" "Bash(ls:*)" "Bash(date:*)"
+  "Bash($R/scripts/git-read.sh:*)" "Bash(ls:*)" "Bash(date:*)"
   "Write(//private/tmp/plan-investigate/**)" "Edit(//private/tmp/plan-investigate/**)")
 cd ~   # ~/CLAUDE.md 가 읽히게
 prompt=$(cat <<PROMPT
@@ -41,7 +41,7 @@ prompt=$(cat <<PROMPT
 - **조사와 원인 보고까지만 한다. 어떤 레포의 파일도 고치지 않고, 커밋 · 푸시 · 빌드 · 배포도 하지 않는다.** 고치는 것은 사용자가 결재함에서 고른 뒤의 일이다.
 - 확인한 것만 쓴다. 코드나 git 기록에서 근거를 못 찾았으면 "원인을 못 찾았다" 고 쓰고 무엇을 더 재야 알 수 있는지 적는다. 그럴듯한 추측을 원인처럼 쓰지 않는다.
 - 숫자가 이번 버전에서 나빠진 것인지, 원래 그랬는지, 세는 법이 바뀐 것인지부터 가른다. 세는 법이 바뀐 것이면 그렇다고 쓴다.
-- Bash 는 허락된 명령만, 하나씩, 전체 경로 그대로 부른다(cd · && 로 잇지 않는다). git 은 \`git -C $A/<레포> log|diff|show|tag\` 처럼 읽는 명령만.
+- Bash 는 허락된 명령만, 하나씩, 전체 경로 그대로 부른다(cd · && 로 잇지 않는다). git 기록은 \`$R/scripts/git-read.sh $A/<레포> log|diff|show|tag …\` 로 읽는다(읽는 명령만 된다).
 
 1. \`$R/scripts/plan-asks.sh\` 를 돌려 나온 JSON 을 /private/tmp/plan-investigate/asks.json 에 쓰고,
    \`python3 $R/scripts/plan-findings.py pending\` 에 그 파일을 넣어(표준 입력) 아직 조사하지 않은 일만 추린다. 없으면 5번으로.

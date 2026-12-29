@@ -137,6 +137,13 @@ enum NotificationService {
              body: why + (more > 0 ? " · 그 뒤에 \(more)개가 더 있습니다" : ""))
     }
 
+    /// 데이터 분석팀 — 흔들림을 넘은 숫자가 새로 나왔을 때만(`AnalyticsWatch`).
+    static let analyticsID = "analytics-signal"
+    static func notifyAnalytics(title: String, more: Int) {
+        post(id: analyticsID, title: "데이터 분석팀: 눈에 띄는 숫자",
+             body: title + (more > 0 ? " · 그 밖에 \(more)개" : ""))
+    }
+
     private static func post(id: String, title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title

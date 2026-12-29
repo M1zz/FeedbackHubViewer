@@ -38,6 +38,7 @@ struct ProjectComparisonView: View {
         let rows = self.rows
         ScrollView {
             VStack(alignment: .leading, spacing: sectionSpacing) {
+                AnalyticsBoardView()
                 if rows.isEmpty {
                     Card(title: "앱별 비교", systemImage: "chart.bar.xaxis") {
                         Text("아직 사용 통계를 보낸 앱이 없습니다. 앱이 UsageSnapshot / UsageEvent를 보내기 시작하면 앱마다 줄 세워 여기 나옵니다.")

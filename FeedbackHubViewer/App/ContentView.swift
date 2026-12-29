@@ -23,6 +23,7 @@ struct ContentView: View {
             // 리뷰 · 피드백을 한국어로 옮기는 세션이 도는 자리(`KoreanTranslator`).
             .koreanTranslationHost()
             .planNudge()
+            .analyticsWatch()
             // A refresh writes what it has read every few seconds; this is what
             // keeps the last few from being lost when the app is quit or —
             // on a phone, which is most of the time — switched away from

@@ -1,0 +1,51 @@
+//
+//  AnalyticsWatch.swift
+//  FeedbackHubViewer
+//
+//  데이터 분석팀은 눈에 띄는 숫자가 나왔을 때만 부른다(사용자, 2026-12-29). 숫자를 새로 받을 때마다
+//  7일 판을 다시 짜 흔들림을 넘은 것(`AnalyticsBoard.signals`)을 세고, 처음 보는 것이 있으면 알림을 한 번 보낸다.
+//  사이드바 통계 칸의 뱃지가 그 수를 든다. 같은 숫자로 다시 울리지 않는다.
+//
+
+import SwiftUI
+
+@MainActor
+final class AnalyticsSignals: ObservableObject {
+    static let shared = AnalyticsSignals()
+    @Published private(set) var signals: [AnalyticsBoard.Signal] = []
+    private static let reportedKey = "analytics.reported"
+
+    /// 새 눈에 띄는 숫자를 받아, 아직 알리지 않은 것만 돌려준다.
+    func update(_ found: [AnalyticsBoard.Signal]) -> [AnalyticsBoard.Signal] {
+        if signals != found { signals = found }
+        let reported = UserDefaults.standard.stringArray(forKey: Self.reportedKey) ?? []
+        let fresh = found.filter { !reported.contains($0.id) }
+        if !fresh.isEmpty {
+            UserDefaults.standard.set(Array((reported + fresh.map(\.id)).suffix(300)), forKey: Self.reportedKey)
+        }
+        return fresh
+    }
+}
+
+struct AnalyticsWatch: ViewModifier {
+    @EnvironmentObject private var store: FeedbackStore
+    @EnvironmentObject private var keywords: KeywordStore
+    @EnvironmentObject private var purchases: AppStoreConnectStore
+
+    func body(content: Content) -> some View {
+        content.task(id: store.lastUpdated) {
+            // 실행 직후에는 캐시가 덜 읽혀 반쪽 숫자를 "급감" 으로 볼 수 있다.
+            try? await Task.sleep(for: .seconds(20))
+            guard !Task.isCancelled, !store.projectUsages.isEmpty else { return }
+            let board = AnalyticsBoard.build(span: 7, store: store, keywords: keywords, purchases: purchases)
+            let fresh = AnalyticsSignals.shared.update(board.signals)
+            guard let first = fresh.first, store.notificationsEnabled else { return }
+            NotificationService.notifyAnalytics(title: first.text, more: fresh.count - 1)
+        }
+    }
+}
+
+extension View {
+    /// 뿌리 화면에 한 번 — 눈에 띄는 숫자가 새로 나오면 알린다.
+    func analyticsWatch() -> some View { modifier(AnalyticsWatch()) }
+}
