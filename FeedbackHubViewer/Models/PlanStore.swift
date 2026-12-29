@@ -15,10 +15,11 @@ final class PlanStore: ObservableObject {
 
     /// 직접 정하는 목표. 월 매출 목표는 가능성 판의 것(`potential-target-man`)을 함께 쓴다 — 목표가 둘이 되지 않게.
     enum Goal: String, Codable, CaseIterable, Identifiable {
-        case paidFans, fans, downloads
+        case subscribers, paidFans, fans, downloads
         var id: String { rawValue }
         var title: String {
             switch self {
+            case .subscribers: "유료 구독자"
             case .paidFans: "유료 팬"
             case .fans: "팬"
             case .downloads: "한 달 다운로드"

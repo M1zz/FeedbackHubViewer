@@ -4,6 +4,7 @@
 //
 //  버전 기획 — 앱마다 다음 버전과 다다음 버전에 넣을 것을 정해 둔다.
 //  후보는 사용자가 한 말에서 온다: 바라는 것 · 아쉬웠던 것(`VoiceDigest`)을 비슷한 말끼리 묶어, 많이 나온 것부터.
+//  다른 나라 말로 온 의견은 한국어로 옮겨 보인다(`KoreanText`).
 //  후보마다 다음 버전 · 다다음 버전 · 안 함 중 하나로 보내고, 의견에 없는 것은 직접 적어 넣는다.
 //  이미 레포에 들어가 다음 배포에 나갈 변경 수(`QATodo.changes`)는 다음 버전 머리에 함께 적는다.
 //
@@ -83,7 +84,7 @@ struct VersionPlanCard: View {
                         HStack(alignment: .top, spacing: 8) {
                             Tag(text: candidate.count > 1 ? "\(candidate.question.title) \(candidate.count)명" : candidate.question.title,
                                 font: .body)
-                            Text(candidate.text)
+                            KoreanText(candidate.text)
                                 .font(.body)
                                 .lineLimit(3)
                             Spacer(minLength: 0)
@@ -141,7 +142,7 @@ struct VersionPlanCard: View {
                     Image(systemName: slot == .next ? "1.circle.fill" : "2.circle.fill")
                         .font(.body)
                         .foregroundStyle(slot == .next ? Color.accentColor : .secondary)
-                    Text(pick.text)
+                    KoreanText(pick.text)
                         .font(.body)
                         .lineLimit(3)
                     Spacer(minLength: 0)

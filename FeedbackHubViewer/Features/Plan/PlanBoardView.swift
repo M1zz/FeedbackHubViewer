@@ -30,20 +30,32 @@ struct PlanBoardView: View {
     var body: some View {
         let material = Material(store: store, keywords: keywords, purchases: purchases,
                                 design: design, charts: charts, news: news)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                weekCard(material)
-                goalCard(material)
-                focusCard(material)
-                VersionPlanCard(apps: material.apps)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    weekCard(material)
+                    goalCard(material)
+                    focusCard(material)
+                    VersionPlanCard(apps: material.apps)
+                        .id("version")
+                }
+                .padding(Platform.cardPadding)
+                .frame(maxWidth: 820, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding(Platform.cardPadding)
-            .frame(maxWidth: 820, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            #if DEBUG
+            // 화면 확인용: `-planScroll version` 으로 띄우면 버전 기획 카드에서 연다.
+            .task {
+                guard let anchor = UserDefaults.standard.string(forKey: "planScroll") else { return }
+                try? await Task.sleep(for: .seconds(2))
+                proxy.scrollTo(anchor, anchor: .top)
+            }
+            #endif
         }
         .task {
             await purchases.loadSales()
             await purchases.loadReceipts()
+            await purchases.loadActiveSubscriptions()
         }
     }
 
@@ -133,6 +145,7 @@ struct PlanBoardView: View {
                     note: material.revenueThisMonth == nil ? "결제 기록이나 환율을 아직 읽지 못했습니다" : "고객이 낸 값 기준, \(day)일째")
             ForEach(PlanStore.Goal.allCases) { goal in
                 let current: Double? = switch goal {
+                case .subscribers: material.subscribers.map(Double.init)
                 case .paidFans: Double(material.fans.paid)
                 case .fans: Double(material.fans.all)
                 case .downloads: material.downloads.map(Double.init)
@@ -147,6 +160,8 @@ struct PlanBoardView: View {
 
     private func note(for goal: PlanStore.Goal, _ material: Material) -> String {
         switch goal {
+        case .subscribers:
+            return material.subscribers == nil ? "구독 리포트를 아직 읽지 못했습니다" : "지금 돈을 내고 있는 구독 — 무료 체험은 빼고 셉니다"
         case .paidFans:
             return material.fans.unknown > 0
                 ? "유료인지 모르는 팬 \(material.fans.unknown)명은 빼고 셉니다 — 앱이 새 버전으로 바뀌면 채워집니다" : "28일 중 8일 넘게 연 유료 설치"
@@ -210,6 +225,8 @@ extension PlanBoardView {
         /// 이번 달 고객이 낸 값(원). 결제 기록이나 환율이 없으면 nil.
         let revenueThisMonth: Double?
         let fans: (all: Int, paid: Int, unknown: Int)
+        /// 지금 돈을 내는 구독(모든 앱). 구독 리포트를 못 읽었으면 nil.
+        let subscribers: Int?
         /// 최근 30일 첫 다운로드. 스토어 숫자를 읽은 앱이 하나도 없으면 nil.
         let downloads: Int?
 
@@ -256,6 +273,7 @@ extension PlanBoardView {
                 all += report.fans; paid += report.paidFans; unknown += report.unknownFans
             }
             fans = (all, paid, unknown)
+            subscribers = purchases.activeSubscriptions?.paying
 
             let counted = rows.compactMap { $0.monthDownloads?.current }
             downloads = counted.isEmpty ? nil : counted.reduce(0, +)
