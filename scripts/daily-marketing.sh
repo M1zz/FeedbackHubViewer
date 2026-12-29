@@ -7,6 +7,9 @@
 #   scripts/daily-marketing.sh --install      끄기: launchctl bootout gui/$(id -u)/com.leeo.daily-marketing
 # 결과: 알림 한 줄, ~/Library/Logs/daily-marketing/<날짜>-<아침|저녁>.log
 set -u
+# 맥이 자다가 잠깐(2초) 깬 틈에 시작되면 곧 다시 잠들어 몇 시간 멈춘다(12-29 아침: 9:31 시작 → 12:53 에야 이어짐).
+# 그래서 맨 먼저 맥을 제대로 깨우고, 도는 동안 잠들지 않게 붙든다. 끝나면 저절로 풀린다.
+[[ ${1:-} == --install ]] || { caffeinate -is -w $$ & caffeinate -u -t 30 & }
 export PATH=/opt/homebrew/bin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 label=com.leeo.daily-marketing
 if [[ ${1:-} == --install ]]; then
@@ -61,7 +64,8 @@ prompt=$(cat <<EOF
    팔로우 — 스레드 · X · 인스타 각각 15명까지. 순서는 ① 우리와 대화했거나 우리를 팔로우한 만드는 사람(대화한 사람은 sns-log.json, 스레드와 인스타는 아이디가 같다) ② 요즘 자기 앱 이야기를 올리는 작은 인디 개발자(팔로워 3천 아래) ③ 이번 주 홍보 앱을 쓸 만한 사람.
    스팸 · 업체 · 정치 계정은 맞팔하지 않고, 사람마다 프로필을 열어 하나씩 누른다. 언팔은 하지 않는다. 제한 안내가 뜨면 그곳은 그날 멈춘다.
    누구를 팔로우했는지 일지에 적고 sns-log.py act 로 남긴 뒤, 세 곳의 팔로워 수를 sns-log.py platform 으로 적는다." || print -r -- "저녁 몫: 받은 말에만 답한다. 새 댓글 · 팔로우 · note 글은 하지 않는다.")
-3. 오늘 예약 글이 실제로 나갔는지 스레드 · X · 인스타 · 유튜브(Leeo 채널) 프로필에서 본다. 안 나갔으면 결과 줄에 적는다.
+3. 예약 글 가운데 시각이 이미 지난 것(아침에는 어제 저녁 것까지)이 실제로 나갔는지 스레드 · X · 인스타 · 유튜브(Leeo 채널) 프로필에서 본다. 안 나갔으면 결과 줄에 적는다.
+   아직 시각이 안 된 글은 다음 몫이 본다 — 그것 때문에 "미완" 이라고 하지 않는다.
    앞으로 7일 안에 스레드 · X · 인스타 · 유튜브 중 예약이 없는 날이 있으면 결과 줄에 "비는 날" 로 적는다.
 4. 일지 $J/marketing/engagement/$today.md 에 더해 적고(커밋은 안 한다), sns-log.py sync 를 돌린다.
    $R 에서는 네가 고친 파일만 add · commit · push origin dev. 커밋 끝줄: Co-Authored-By: Claude <noreply@anthropic.com>

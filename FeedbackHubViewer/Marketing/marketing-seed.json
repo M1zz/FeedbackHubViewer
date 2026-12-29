@@ -8034,9 +8034,9 @@
   "kind": "post",
   "channel": "유튜브 쇼츠",
   "title": "A cooldown timer for impulse buys",
-  "angle": "[예약됨 2026-12-29 22:15] https://youtube.com/shorts/2XVeloJh4b4",
+  "angle": "[예약대로 올라감 2026-12-29 22:15] https://youtube.com/shorts/2XVeloJh4b4",
   "plannedAt": "2026-12-29T00:00:00Z",
-  "stage": "ready",
+  "stage": "posted",
   "body": "",
   "bodyEn": "Put a cooldown on the things you overspend on. New Year sale, until Jan 3: Plus Lifetime $0.99 (was $4.99).\nhttps://m1zz.github.io/CoolTime/en/?ct=youtube-cooltime-1229"
  },
