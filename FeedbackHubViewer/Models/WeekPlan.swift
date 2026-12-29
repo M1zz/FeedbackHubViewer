@@ -17,6 +17,10 @@ enum WeekPlan {
         let project: String?
         let title: String
         let why: String
+        /// 무엇을 하면 되는지 — 열어 보지 않아도 할 일이 보이게. 없으면 빈 배열.
+        var steps: [String] = []
+        /// Claude 에게 그대로 넘길 글 — 내가 할 일이 "맡기기" 일 때. 없으면 nil.
+        var prompt: String? = nil
         /// 클수록 먼저.
         let weight: Double
         /// 주가 바뀌면 같은 일도 새 계획이다.
@@ -31,6 +35,9 @@ enum WeekPlan {
         /// "크래시 · 사용 급감".
         var signs: String
         var reach: Int
+        /// 무엇이 빨간지와 풀려면 할 일.
+        var steps: [String] = []
+        var prompt: String? = nil
     }
 
     /// 이번 주에 배포 날이 온 앱.
@@ -40,6 +47,8 @@ enum WeekPlan {
         var date: Date
         /// 지난 배포 뒤 쌓인 변경 수. 모르면 nil.
         var changes: Int?
+        /// 나갈 변경과 다시 볼 것.
+        var steps: [String] = []
     }
 
     /// 고치면 오를 앱 — 가능성 판정(`AppPotential`)에서 할 일이 있는 것.
@@ -72,18 +81,18 @@ enum WeekPlan {
             all.append(Task(kind: .fix, project: trouble.project, title: "\(trouble.name) 고치기 — \(trouble.signs)",
                             why: trouble.reach > 0 ? "쓰는 사람 \(trouble.reach)명이 지금 겪고 있습니다."
                                                    : "빨간 표시가 서 있습니다.",
-                            weight: 500 + Double(min(trouble.reach, 400)), week: week))
+                            steps: trouble.steps, prompt: trouble.prompt, weight: 500 + Double(min(trouble.reach, 400)), week: week))
         }
         for ship in shipping {
             let day = ship.date.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "ko_KR")))
             let why = ship.changes.map { $0 > 0 ? "지난 배포 뒤 바뀐 것 \($0)개가 나갑니다." : "지난 배포 뒤 바뀐 것이 없습니다 — 낼 것부터 정하세요." }
                 ?? "배포 캘린더에 이번 주로 잡혀 있습니다."
             all.append(Task(kind: .ship, project: ship.project, title: "\(ship.name) 배포 준비 — \(day)",
-                            why: why, weight: 300, week: week))
+                            why: why, steps: ship.steps, weight: 300, week: week))
         }
         for (index, app) in growth.enumerated() {
             all.append(Task(kind: .grow, project: app.project, title: "\(app.name): \(app.action)",
-                            why: app.headline, weight: 200 - Double(index), week: week))
+                            why: app.headline, steps: [app.action], weight: 200 - Double(index), week: week))
         }
         // 한 앱에 일이 둘이면 무거운 것 하나만 — 계획이 한 앱으로 채워지지 않게.
         var seen = Set<String>()

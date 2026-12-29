@@ -148,6 +148,8 @@ final class ForegroundPurchaseAlerts: NSObject, UNUserNotificationCenterDelegate
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        // 경영기획실의 부탁은 허브를 보고 있을 때 생긴다(숫자를 받은 직후) — 앞에 있어도 띄운다.
+        if notification.request.identifier.hasPrefix(NotificationService.planAskID) { return [.banner, .sound, .list] }
         let info = notification.request.content.userInfo
         let push = CKNotification(fromRemoteNotificationDictionary: info)
         return push?.subscriptionID == PushSubscriptions.purchaseSubscriptionID ? [.banner, .sound, .list] : []

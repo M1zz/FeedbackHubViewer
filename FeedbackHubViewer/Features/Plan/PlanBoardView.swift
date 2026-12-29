@@ -67,32 +67,14 @@ struct PlanBoardView: View {
         let left = tasks.filter { !plan.isDone($0.id) }
         let finished = plan.done(inWeek: week)
         let lastWeek = plan.done(inWeek: WeekPlan.weekKey(of: Date().addingTimeInterval(-7 * 86_400)))
-        return Card(title: "이번 주 계획", systemImage: "list.number") {
+        return Card(title: "경영기획실이 부탁하는 일 — 이번 주 계획", systemImage: "list.number") {
             if left.isEmpty {
                 Text(tasks.isEmpty ? "지금 숫자로는 이번 주에 꼭 해야 할 일이 없습니다." : "이번 주 계획을 모두 끝냈습니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }
             ForEach(Array(left.prefix(Self.shown).enumerated()), id: \.element.id) { index, task in
-                HStack(alignment: .top, spacing: 12) {
-                    Button {
-                        plan.toggleDone(task.id, title: task.title)
-                    } label: {
-                        Image(systemName: "circle")
-                            .font(.title2)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("끝냄으로 표시")
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(index + 1). \(task.title)")
-                            .font(.body.weight(.semibold))
-                        Text(task.why)
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    Button("열기") { open(task) }
-                }
+                PlanAskRow(index: index, task: task, decisions: material.decisions)
             }
             if left.count > Self.shown {
                 Text("그 뒤에 \(left.count - Self.shown)개가 더 있습니다. 하나를 끝내면 다음 것이 올라옵니다.")
@@ -103,31 +85,32 @@ struct PlanBoardView: View {
                 Divider()
                 Text("이번 주에 끝낸 것 \(finished.count)개")
                     .font(.body.weight(.semibold))
-                ForEach(finished, id: \.title) { done in
-                    Label(done.title, systemImage: "checkmark.circle.fill")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
+                ForEach(finished, id: \.id) { entry in
+                    HStack(spacing: 8) {
+                        Label(entry.done.title, systemImage: "checkmark.circle.fill")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                        // 잘못 눌렀을 때 — 무르면 계획으로 돌아간다.
+                        Button("무르기") { plan.toggleDone(entry.id, title: entry.done.title) }
+                    }
                 }
             }
             if !lastWeek.isEmpty {
                 Divider()
                 Text("지난주에 끝낸 것 \(lastWeek.count)개")
                     .font(.body.weight(.semibold))
-                ForEach(lastWeek, id: \.title) { done in
-                    Text(done.title)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
+                ForEach(lastWeek.map(\.done), id: \.title) { done in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(done.title)
+                            .font(.body)
+                        // 그 일 뒤에 숫자가 움직였나 — 그 앱의 최근 7일과 그 앞 7일.
+                        Text(material.change(for: done.project) ?? "견줄 숫자가 없습니다")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
-        }
-    }
-
-    private func open(_ task: WeekPlan.Task) {
-        switch task.kind {
-        case .decide: store.open(project: nil, section: .reports)
-        case .fix: store.open(project: task.project, section: .release)
-        case .ship: store.open(project: task.project, section: .qa)
-        case .grow: store.open(project: task.project, section: .acquisition)
         }
     }
 
@@ -221,6 +204,10 @@ extension PlanBoardView {
         let ranked: [AppPotential]
         let rows: [AppGridHome.Row]
         let pendingDecisions: Int
+        /// 아직 고르지 않은 결정 — 계획 칸에서 바로 고른다.
+        let decisions: [PendingDecision]
+        /// 앱 → 빨간 표시가 무엇이고 내가 할 일, Claude 에게 넘길 글.
+        private let troubleBriefs: [String: (steps: [String], prompt: String?)]
         let shipping: [WeekPlan.Shipping]
         /// 이번 달 고객이 낸 값(원). 결제 기록이나 환율이 없으면 nil.
         let revenueThisMonth: Double?
@@ -239,7 +226,18 @@ extension PlanBoardView {
             ranked = AppPotential.rank(apps.map {
                 PotentialBoard.input($0, store: store, connect: purchases, keywords: keywords)
             })
-            pendingDecisions = keywords.pendingDecisions().count
+            decisions = keywords.pendingDecisions()
+            pendingDecisions = decisions.count
+            troubleBriefs = Dictionary(uniqueKeysWithValues: rows.filter(\.isCritical).map { row in
+                (row.project, Self.brief(for: row, store: store))
+            })
+            let shipSteps = Dictionary(uniqueKeysWithValues: apps.compactMap { app in
+                keywords.qaTodos[app.lowercased()].map { todo in
+                    (app, todo.changes.prefix(3).map { "나갈 것: \($0)" }
+                        + todo.failing.prefix(2).map { "아직 실패: \($0.title)" }
+                        + todo.verify.prefix(1).map { "고쳐졌는지 볼 것: \($0.title)" })
+                }
+            })
 
             // 이번 주(오늘부터 일요일까지)에 배포 날이 온 앱.
             let saved = DeployCalendar.decode(UserDefaults.standard.string(forKey: "deploy-calendar-daily") ?? "")
@@ -254,7 +252,8 @@ extension PlanBoardView {
                 let date = DeployCalendar.date(slot: slot, cycleStart: cycle)
                 guard let week, date >= start, date < week.end, seen.insert(project).inserted else { return nil }
                 return .init(project: project, name: store.displayName(for: project), date: date,
-                             changes: keywords.qaTodos[project.lowercased()]?.changes.count)
+                             changes: keywords.qaTodos[project.lowercased()]?.changes.count,
+                             steps: shipSteps[project] ?? [])
             }
             .sorted { $0.date < $1.date }
 
@@ -279,11 +278,60 @@ extension PlanBoardView {
             downloads = counted.isEmpty ? nil : counted.reduce(0, +)
         }
 
+        /// 한 앱의 최근 7일과 그 앞 7일 — "쓰는 사람 120 → 135명 · 다운로드 40 → 38건". 숫자가 없으면 nil.
+        func change(for project: String?) -> String? {
+            guard let project, let row = rows.first(where: { $0.project == project }) else { return nil }
+            var parts: [String] = []
+            if let users = row.activity { parts.append("쓰는 사람 \(users.previous) → \(users.current)명") }
+            if let downloads = row.downloads { parts.append("다운로드 \(downloads.previous) → \(downloads.current)건") }
+            return parts.isEmpty ? nil : "지난 7일과 그 앞 7일 · " + parts.joined(separator: " · ")
+        }
+
+        /// 빨간 표시마다 무엇이 얼마나 문제인지(숫자와 이름으로)와 내가 할 일, Claude 에게 넘길 글.
+        /// 이 화면만 보고 움직일 수 있어야 한다 — 다른 화면의 표를 가리키는 말은 쓰지 않는다.
+        private static func brief(for row: AppGridHome.Row, store: FeedbackStore) -> (steps: [String], prompt: String?) {
+            var steps: [String] = []
+            var prompt: [String] = []
+            for signal in row.signals where signal.kind.tier == .critical {
+                switch signal.kind {
+                case .release:
+                    guard let report = store.releaseHealth(for: row.project) else { continue }
+                    let latest = report.latest
+                    steps += report.verdict.reasons.prefix(2).map { "문제: \($0)" }
+                    if let unstable = latest.unstableInstalls, unstable > 0 {
+                        let worst = latest.unstableBySlice.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(3)
+                            .map { "\(ReleaseHealthCard.sliceLabel($0.key)) \($0.value)대" }.joined(separator: " · ")
+                        steps.append("v\(latest.version) 을 쓰는 \(latest.activeInstalls)대 중 \(unstable)대가 불안정합니다"
+                                     + (worst.isEmpty ? "." : " — 많은 것부터: \(worst)"))
+                    }
+                    steps += latest.newSignatures.prefix(2).map { "이 버전에서 처음 난 것: \($0.title) (\($0.reports)건)" }
+                    prompt.append(ReleaseHealthCard.claudePrompt(report, appName: row.name, project: row.project))
+                case .usageDrop:
+                    let change = row.settled.map { "늘 쓰던 사람이 \($0.periodText) \($0.previous) → \($0.current)명" }
+                        ?? row.activity.map { "쓰는 사람이 지난 7일 \($0.previous) → \($0.current)명" }
+                    guard let change else { continue }
+                    steps.append("문제: \(change)으로 줄었습니다.")
+                    prompt.append("\(row.name) (\(row.project)) 의 사용이 줄었습니다: \(change). "
+                                  + "최근 나간 버전에서 바뀐 것(커밋 · 릴리즈 노트)을 보고, 쓰던 사람이 떠날 만한 변화 · 버그가 있는지 찾아 주세요. "
+                                  + "원인이 코드에 있으면 고치고, 없으면 무엇을 더 재야 알 수 있는지 알려 주세요.")
+                case .crash:
+                    steps.append("문제: 새 크래시 \(signal.count)건.")
+                    prompt.append("\(row.name) (\(row.project)) 에 새 크래시 \(signal.count)건이 들어왔습니다. 허브 진단 칸의 가장 많이 난 것부터 원인을 찾아 고쳐 주세요.")
+                default:
+                    break
+                }
+            }
+            guard !steps.isEmpty else { return ([], nil) }
+            steps.append("하실 일: 아래 단추로 글을 복사해 \(row.name) 레포에서 연 Claude 에 붙여넣으세요. 원인을 찾아 고칩니다. 고친 버전이 나가 숫자가 돌아오면 이 일은 저절로 내려갑니다.")
+            return (steps, prompt.joined(separator: "\n\n---\n\n"))
+        }
+
         func tasks(week: String) -> [WeekPlan.Task] {
             let troubles = rows.filter(\.isCritical).map { row in
                 WeekPlan.Trouble(project: row.project, name: row.name,
                                  signs: row.signals.filter { $0.kind.tier == .critical }.map(\.kind.label).joined(separator: " · "),
-                                 reach: row.reach)
+                                 reach: row.reach, steps: troubleBriefs[row.project]?.steps ?? [],
+                                 prompt: troubleBriefs[row.project]?.prompt)
             }
             let growth = ranked.filter { $0.tier != .c }.compactMap { app in
                 app.action.map { WeekPlan.Growth(project: app.input.project, name: app.input.name, action: $0, headline: app.headline) }

@@ -44,6 +44,8 @@ final class PlanStore: ObservableObject {
         var title: String
         /// "2026-12-28".
         var at: String
+        /// 그 일이 걸린 앱. 모든 앱에 걸친 일이면 nil.
+        var project: String?
     }
 
     struct Pick: Codable, Equatable, Identifiable {
@@ -90,14 +92,16 @@ final class PlanStore: ObservableObject {
     func isDone(_ id: String) -> Bool { state.done[id] != nil }
 
     /// 끝냈다고 적는다. 이미 끝낸 것을 다시 누르면 무른다.
-    func toggleDone(_ id: String, title: String) {
-        state.done[id] = state.done[id] == nil ? Done(title: title, at: ReportDecisions.today) : nil
+    func toggleDone(_ id: String, title: String, project: String? = nil) {
+        state.done[id] = state.done[id] == nil ? Done(title: title, at: ReportDecisions.today, project: project) : nil
         push()
     }
 
     /// 그 주(`WeekPlan.weekKey`)에 끝낸 계획, 끝낸 차례로.
-    func done(inWeek week: String) -> [Done] {
-        state.done.filter { $0.key.hasPrefix(week + "|") }.values.sorted { $0.at < $1.at }
+    func done(inWeek week: String) -> [(id: String, done: Done)] {
+        state.done.filter { $0.key.hasPrefix(week + "|") }
+            .map { (id: $0.key, done: $0.value) }
+            .sorted { ($0.done.at, $0.done.title) < ($1.done.at, $1.done.title) }
     }
 
     // MARK: 버전 기획
@@ -119,6 +123,32 @@ final class PlanStore: ObservableObject {
 
     /// 다음 · 다다음 버전에 무엇이든 정해 둔 앱.
     var plannedProjects: Set<String> { Set(state.picks.values.filter { $0.slot != .skip }.map(\.project)) }
+
+    // MARK: 부탁한 일
+
+    /// 경영기획실이 지금 부탁하는 일 — 이번 주 계획의 맨 앞, 아직 끝내지 않은 것(`PlanNudge` 가 채운다).
+    /// 사이드바 · 앱 아이콘 뱃지와 알림이 이것을 본다. 기기마다 제 숫자로 다시 세므로 나누지 않는다.
+    struct Ask: Codable, Equatable, Identifiable {
+        var id: String
+        var title: String
+        var why: String
+    }
+
+    @Published private(set) var asks: [Ask] = PlanStore.decodeAsks()
+
+    /// 아직 끝내지 않은 부탁.
+    var openAsks: [Ask] { asks.filter { !isDone($0.id) } }
+
+    func setAsks(_ new: [Ask]) {
+        guard new != asks else { return }
+        asks = new
+        UserDefaults.standard.set(try? JSONEncoder().encode(new), forKey: Self.asksKey)
+    }
+
+    private static let asksKey = "plan.asks"
+    private static func decodeAsks() -> [Ask] {
+        UserDefaults.standard.data(forKey: asksKey).flatMap { try? JSONDecoder().decode([Ask].self, from: $0) } ?? []
+    }
 
     // MARK: 저장
 

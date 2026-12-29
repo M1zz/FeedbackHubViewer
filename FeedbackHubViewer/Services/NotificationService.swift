@@ -129,6 +129,14 @@ enum NotificationService {
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
+    /// 경영기획실이 부탁하는 일 — 맨 앞 일이 바뀔 때 한 번(`PlanNudge`).
+    static let planAskID = "plan-ask"
+    static func notifyPlanAsk(title: String, why: String, more: Int) {
+        post(id: planAskID,
+             title: "경영기획실: \(title)",
+             body: why + (more > 0 ? " · 그 뒤에 \(more)개가 더 있습니다" : ""))
+    }
+
     private static func post(id: String, title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title

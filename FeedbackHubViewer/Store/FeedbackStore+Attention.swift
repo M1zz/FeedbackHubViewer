@@ -71,6 +71,8 @@ extension FeedbackStore {
         (showsBadge(.review) ? newStoreReviewCount : 0)
             + (showsBadge(.feedback) ? countOpen(in: feedback(for: nil)) : 0)
             + (showsBadge(.crash) ? newCrashCount(for: nil) : 0)
+            // 경영기획실이 부탁한 일 — 끝냄을 누르면 내려간다.
+            + PlanStore.shared.openAsks.count
     }
 
     /// 이 기기에서 처음 진단을 받았을 때, 이미 있던 것은 새것으로 치지 않는다.

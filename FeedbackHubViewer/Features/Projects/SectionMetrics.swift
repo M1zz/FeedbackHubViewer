@@ -198,6 +198,11 @@ struct SectionMetrics {
             return nil
         case .operations, .payments, .subscribers, .coldMail, .snsLog, .marketingResults:
             return nil
+        case .plan:
+            // 경영기획실이 부탁한 일 — 앱으로 가르지 않는다. 끝냄을 눌러야 내려간다.
+            let asks = PlanStore.shared.openAsks.count
+            return project == nil && asks > 0
+                ? Badge(count: asks, systemImage: "list.number", tint: .red, name: "경영기획실이 부탁한 일") : nil
         case .reports:
             // 부서 보고서의 결정할 것 — 앱으로 가르지 않는다. 골라야 내려간다.
             return project == nil ? decisionsBadge() : nil
@@ -394,7 +399,7 @@ struct SectionMetrics {
         case .acquisitionMap, .makerTopics: return 0
         // 아직 고르지 않은 결정.
         case .reports: return keywords.pendingDecisions().count
-        case .plan: return PlanStore.shared.done(inWeek: WeekPlan.weekKey(of: Date())).count
+        case .plan: return PlanStore.shared.openAsks.count
         // 보낼 차례인 초안.
         case .coldMail: return keywords.coldMail?.contacts.filter { $0.stage == .drafted }.count ?? 0
         case .marketingResults: return keywords.marketingResults?.weeks.first?.linkVisits ?? 0
@@ -531,7 +536,7 @@ struct SectionMetrics {
             guard let notes = keywords.makerNotes else { return "아직 없음" }
             return "작성함 \(notes.count(.written)) · 해야 함 \(notes.count(.todo))"
         case .plan:
-            return "이번 주 끝낸 계획 \(PlanStore.shared.done(inWeek: WeekPlan.weekKey(of: Date())).count)"
+            return "부탁한 일 \(count) · 이번 주 끝냄 \(PlanStore.shared.done(inWeek: WeekPlan.weekKey(of: Date())).count)"
         case .reports:
             guard let latest = keywords.teamReports?.reports.first(where: { !$0.isWeekly }) else { return "아직 없음" }
             return "\(latest.period) · 결정 \(keywords.pendingDecisions().count)"

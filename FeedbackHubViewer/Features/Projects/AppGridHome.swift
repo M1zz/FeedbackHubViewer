@@ -391,7 +391,12 @@ struct AppGridHome: View {
                     LeeoKitBoard(rows: all)
                 } else {
                 // 아이폰은 현황 탭 맨 앞에 선다.
-                if fixedMode == nil { DecisionInboxCard() }
+                if fixedMode == nil {
+                    DecisionInboxCard()
+                    // 다른 팀처럼 경영기획실 · 마케팅 팀도 부탁할 일을 여기 세운다. 결정은 위 결재함이 이미 묻는다.
+                    PlanAsksCard(skipsDecisions: true)
+                    MarketingAsksCard()
+                }
                 summary(self.unread(all, freshOnly: true, keepsRead: true), width: viewport.size.width)
                 urgent(all)
                 growing(all)

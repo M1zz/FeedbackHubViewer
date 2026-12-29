@@ -1,0 +1,66 @@
+//
+//  PlanNudge.swift
+//  FeedbackHubViewer
+//
+//  경영기획실이 먼저 일을 부탁한다. 피드백 · 리뷰 · 홍보는 새것이 오면 알림으로 부르는데, 계획은
+//  칸을 열어야만 보여서 아무도 열지 않으면 일을 못 했다. 여기서 숫자가 바뀔 때마다 이번 주 계획을
+//  다시 세어 맨 앞 세 개를 "부탁한 일" 로 두고(`PlanStore.asks`), 맨 앞 일이 바뀌면 알림을 한 번 보낸다.
+//  사이드바 뱃지(`SectionMetrics.itemBadge`)와 앱 아이콘 뱃지(`FeedbackStore.attentionCount`)가 그 수를 든다.
+//  끝냄을 누르면 내려가고 다음 일이 올라온다.
+//
+
+import SwiftUI
+
+struct PlanNudge: ViewModifier {
+    @EnvironmentObject private var store: FeedbackStore
+    @EnvironmentObject private var keywords: KeywordStore
+    @EnvironmentObject private var purchases: AppStoreConnectStore
+    @EnvironmentObject private var design: DesignDocsStore
+    @EnvironmentObject private var charts: ChartStore
+    @EnvironmentObject private var news: NewsStore
+    @ObservedObject private var plan = PlanStore.shared
+    @ObservedObject private var decisions = ReportDecisions.shared
+
+    /// 한 번에 부탁하는 일의 수 — 계획 칸이 맨 위에 보이는 수와 같다.
+    static let count = 3
+    private static let notifiedKey = "plan.notified"
+
+    func body(content: Content) -> some View {
+        content
+            // 새 숫자를 받았을 때 · 하나를 끝냈을 때 · 결정을 골랐을 때 다시 센다.
+            .task(id: Trigger(updated: store.lastUpdated, done: plan.openAsks.map(\.id), decided: keywords.pendingDecisions().count)) {
+                // 실행 직후에는 캐시가 아직 덜 읽혀 "할 일 없음" 으로 잘못 셀 수 있다.
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled else { return }
+                refresh()
+            }
+    }
+
+    private struct Trigger: Equatable {
+        let updated: Date?
+        let done: [String]
+        let decided: Int
+    }
+
+    private func refresh() {
+        let material = PlanBoardView.Material(store: store, keywords: keywords, purchases: purchases,
+                                              design: design, charts: charts, news: news)
+        // 앱 목록을 아직 못 읽었으면 그대로 둔다 — 빈 목록으로 뱃지를 지우지 않는다.
+        guard !material.apps.isEmpty else { return }
+        let left = material.tasks(week: WeekPlan.weekKey(of: Date())).filter { !plan.isDone($0.id) }
+        let asks = left.prefix(Self.count).map { PlanStore.Ask(id: $0.id, title: $0.title, why: $0.why) }
+        plan.setAsks(asks)
+        store.refreshBadge()
+
+        // 맨 앞 일이 바뀌었을 때만 부른다 — 같은 일로 다시 울리지 않는다.
+        guard let first = asks.first, UserDefaults.standard.string(forKey: Self.notifiedKey) != first.id else { return }
+        UserDefaults.standard.set(first.id, forKey: Self.notifiedKey)
+        guard store.notificationsEnabled else { return }
+        NotificationService.notifyPlanAsk(title: first.title, why: first.why, more: asks.count - 1)
+    }
+}
+
+extension View {
+    /// 뿌리 화면에 한 번 — 경영기획실이 할 일을 세어 뱃지와 알림으로 부탁한다.
+    func planNudge() -> some View { modifier(PlanNudge()) }
+}

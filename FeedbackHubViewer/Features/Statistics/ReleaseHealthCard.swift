@@ -318,7 +318,7 @@ struct ReleaseHealthCard: View {
             .joined(separator: " · ")
     }
 
-    private static func sliceLabel(_ name: String) -> String {
+    static func sliceLabel(_ name: String) -> String {
         let parts = name.split(separator: ":", maxSplits: 1)
         return parts.count == 2 ? String(parts[1]) : "(갈래 없음)"
     }
