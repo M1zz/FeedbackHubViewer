@@ -4,7 +4,7 @@
 //
 //  홈의 세 번째 얼굴 — 품질을 두 쪽으로 나눠 본다(`AppQuality.Side`).
 //    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩 — 쓰는 사람의 기기에서 온 숫자
-//    내가 가꿀 것      답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지 — 내가 일하면 바뀌는 숫자
+//    내가 가꿀 것      답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 설정 틀 · 커버리지 — 내가 일하면 바뀌는 숫자
 //  두 쪽의 적신호는 성격이 달라 섞어 세지 않는다. 맨 위 두 칸이 쪽마다 나쁨 · 주의를 따로 세고, 고른 쪽의
 //  항목과 등급만 카드에 보인다. 그 쪽에서 가장 나쁜 항목이 카드의 등급이다(`decidesGrade` 가 아닌 칸은 참고).
 //
@@ -82,7 +82,7 @@ struct QualityBoard: View {
         case .rating?: return .reviews
         case .support?: return .feedback
         case .onboarding?: return .stats
-        case .deviceTest?, .checklist?, .basics?, .recommended?, .buyers?, .philosophy?, .palette?, .coverage?: return .tended
+        case .deviceTest?, .checklist?, .basics?, .recommended?, .buyers?, .philosophy?, .palette?, .settings?, .coverage?: return .tended
         case .launch?, .hang?, .core?, nil: return side == .tended ? .tended : .release
         }
     }
@@ -326,7 +326,7 @@ struct QualityBoard: View {
 
     private var standards: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 두 쪽으로 나눠 봅니다 — 사용자가 겪는 것은 쓰는 사람의 기기에서 온 숫자, 내가 가꿀 것은 내가 일하면 바로 바뀌는 숫자입니다. 카드의 등급은 고른 쪽에서 가장 나쁜 항목을 따릅니다. 권장 피처 · 낼 이유 · 커버리지 · 디자인 철학 · 접근성 색은 참고라 등급에 넣지 않습니다.")
+            Text("틀은 ISO/IEC 25010 의 신뢰성 · 성능 효율성 · 사용 품질 · 기능 적합성 · 유지보수성입니다. 두 쪽으로 나눠 봅니다 — 사용자가 겪는 것은 쓰는 사람의 기기에서 온 숫자, 내가 가꿀 것은 내가 일하면 바로 바뀌는 숫자입니다. 카드의 등급은 고른 쪽에서 가장 나쁜 항목을 따릅니다. 권장 피처 · 낼 이유 · 커버리지 · 디자인 철학 · 접근성 색 · 설정 틀은 참고라 등급에 넣지 않습니다.")
             ForEach(AppQuality.Side.allCases) { each in
                 Text(each.rawValue).fontWeight(.semibold).padding(.top, 4)
                 ForEach(AppQuality.Dimension.allCases.filter { $0.side == each }) { dimension in

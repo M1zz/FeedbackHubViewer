@@ -3,7 +3,7 @@
 //  FeedbackHubViewer
 //
 //  앱마다 온보딩이 있는지와 디자인 철학에 어긋난 곳이 얼마나 남았는지 — 품질 탭의
-//  "온보딩" · "디자인 철학" · "접근성 색" 줄의 재료.
+//  "온보딩" · "디자인 철학" · "접근성 색" · "설정 틀" 줄의 재료.
 //
 //  `workspace/Auto/docs/design-audit.json` 을 읽는다. 이 파일은 `scripts/design-audit.py` 가 빌드 없이 쓴다:
 //  온보딩 화면이 코드에 있는가, 디자인 철학 점검("중복 없이, 가장 심플하게")이 찾은 곳과 고치지 않고 남긴 곳,
@@ -58,6 +58,19 @@ struct DesignAudit: Decodable, Equatable {
     /// 색 · 화면 시안이 어디까지 갔나 — `docs/design-review.json` 에 적은 것. 시안이 없으면 nil.
     var stage: Stage?
     var stageNote: String?
+
+    /// 설정 화면이 LeeoKit 공통 틀을 어디까지 쓰나. 이 칸이 생기기 전의 결과 파일이면 nil.
+    var settings: SettingsUse?
+
+    enum SettingsUse: String, Decodable {
+        /// `LeeoSettingsList` — 화면 전체.
+        case full
+        /// `LeeoSupportSections` · `LeeoSupportSection` — 지원 · 정보 칸만.
+        case support
+        /// LeeoKit 은 쓰지만 설정은 직접 만들었다.
+        case own
+        case noKit
+    }
 
     /// 정도별 수 — 눈에 띔 · 보통 · 사소함.
     struct Tally: Decodable, Equatable {

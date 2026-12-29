@@ -43,6 +43,8 @@
 //             좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 · 주의 보통이 남음. 사소함은 세기만 한다  허브 기준
 //    접근성 색 (WCAG 2.2 1.4.3 · 1.4.6)  색이 라이트 · 다크 · 고대비 값을 다 가졌고, 안 읽히는 시스템 색을 글자색으로 안 쓰는가
 //             좋음 어긋난 곳 0 · 나쁨 흰 바탕 대비 4.5:1 이 안 되는 시스템 색(주황 · 노랑 · 민트 · 청록) 글자가 있음 · 주의 다크 · 고대비 값이 빠짐
+//    설정 틀  (25010 유지보수성)    설정 화면이 LeeoKit 의 공통 틀(`LeeoSettingsList`)로 서 있는가(`scripts/design-audit.py`)
+//             좋음 화면 전체가 틀 · 주의 지원 칸만 · 나쁨 직접 만듦. LeeoKit 을 안 쓰는 앱은 판정하지 않는다  허브 기준
 //    커버리지 (25010 유지보수성)     앱 · 확장 코드의 줄 커버리지(가장 새 xcresult)
 //             좋음 ≥ 75% · 나쁨 < 60%  Google Testing Blog "Code Coverage Best Practices"(2020):
 //                                      60% 받아들일 만 · 75% 칭찬할 만 · 90% 모범
@@ -54,7 +56,7 @@
 //  **품질은 두 쪽으로 나눠 본다**(`Side`, 2026-12-08) — 적신호의 성격이 달라 섞어 세지 않는다.
 //    사용자가 겪는 것  안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩. 쓰는 사람의 기기와 손에서 온 숫자다.
 //                      이미 사람에게 일어난 일이라, 고쳐서 다음 버전이 나가야 바뀐다.
-//    내가 가꿀 것      답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지.
+//    내가 가꿀 것      답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 설정 틀 · 커버리지.
 //                      내 책상에서 재는 숫자다.
 //                      피드백에 답하고 테스트 · QA 를 통과시키면 오늘 바뀐다.
 //  카드의 등급은 쪽마다 따로다. 별점과 온보딩 통과율은 쓰는 사람이 정하는 결과라 겪는 쪽의 등급에만 들어간다.
@@ -239,7 +241,7 @@ struct AppQuality: Identifiable {
         var note: String {
             switch self {
             case .felt: return "쓰는 사람의 기기에서 온 숫자 — 안정성 · 실행 속도 · 멈춤 · 만족도 · 핵심 기능 · 온보딩"
-            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 커버리지"
+            case .tended: return "내가 일하면 바로 바뀌는 숫자 — 답장률 · 기기 테스트 · QA 체크 · 기본 피처 · 권장 피처 · 낼 이유 · 디자인 철학 · 접근성 색 · 설정 틀 · 커버리지"
             }
         }
     }
@@ -259,6 +261,7 @@ struct AppQuality: Identifiable {
         case buyers = "낼 이유"
         case philosophy = "디자인 철학"
         case palette = "접근성 색"
+        case settings = "설정 틀"
         case coverage = "커버리지"
         var id: String { rawValue }
 
@@ -267,7 +270,7 @@ struct AppQuality: Identifiable {
         var side: Side {
             switch self {
             case .stability, .launch, .hang, .rating, .core, .onboarding: return .felt
-            case .support, .deviceTest, .checklist, .basics, .recommended, .buyers, .philosophy, .palette, .coverage: return .tended
+            case .support, .deviceTest, .checklist, .basics, .recommended, .buyers, .philosophy, .palette, .settings, .coverage: return .tended
             }
         }
 
@@ -276,11 +279,11 @@ struct AppQuality: Identifiable {
         /// 가꿀 쪽에서 커버리지는 참고로만 본다 — 잰 앱이 모두 기준(60%) 아래라
         /// 카드마다 "나쁨" 이 서서, 정말 손볼 칸(테스트 실패 · 밀린 답장)이 그 뒤에 묻혔다(2026-12-04).
         /// 줄과 색은 그대로 보인다.
-        /// 디자인 철학 · 접근성 색도 같다 — 거의 모든 앱에 남은 곳이 있어, 등급에 넣으면 모든 카드가 주의가 된다.
+        /// 디자인 철학 · 접근성 색 · 설정 틀도 같다 — 거의 모든 앱에 남은 곳이 있어, 등급에 넣으면 모든 카드가 주의가 된다.
         var decidesGrade: Bool {
             switch self {
             case .stability, .launch, .hang, .rating, .core, .onboarding, .support, .deviceTest, .checklist, .basics: return true
-            case .recommended, .buyers, .philosophy, .palette, .coverage: return false
+            case .recommended, .buyers, .philosophy, .palette, .settings, .coverage: return false
             }
         }
 
@@ -301,6 +304,7 @@ struct AppQuality: Identifiable {
             case .buyers: return "쓰게 된 사람이 결제까지 갈까 — 높음 좋음 · 중간 주의 · 낮음 나쁨 (app-portfolio \"누가 왜 돈을 낼까\" 의 예상, 측정이 아니라 등급에는 안 넣음)"
             case .philosophy: return "\"중복 없이, 가장 심플하게\" 점검 — 좋음 눈에 띔 · 보통이 0곳 · 나쁨 눈에 띔이 남음 (허브 기준, 등급에는 안 넣음)"
             case .palette: return "색마다 라이트 · 다크 · 고대비 값 — 나쁨 흰 바탕 4.5:1 이 안 되는 시스템 색 글자 (WCAG 1.4.3, 등급에는 안 넣음)"
+            case .settings: return "설정 화면이 LeeoKit 공통 틀로 서 있는가 — 좋음 화면 전체 · 주의 지원 칸만 · 나쁨 직접 만듦 (허브 기준, 등급에는 안 넣음)"
             case .coverage: return "좋음 75% 이상 · 나쁨 60% 아래 (Google Testing Blog 2020)"
             }
         }
@@ -321,6 +325,7 @@ struct AppQuality: Identifiable {
             case .buyers: return "wonsign.circle"
             case .philosophy: return "scissors"
             case .palette: return "circle.lefthalf.filled"
+            case .settings: return "gearshape"
             case .coverage: return "checklist"
             }
         }
@@ -500,6 +505,8 @@ struct AppQuality: Identifiable {
             return philosophyScore(input.design)
         case .palette:
             return paletteScore(input.design)
+        case .settings:
+            return settingsScore(input.design)
         case .coverage:
             guard let coverage = input.coverage else {
                 return pending(dimension, value: "안 잼", hint: "scripts/test-coverage.py 를 돌리면 잽니다")
@@ -762,6 +769,19 @@ struct AppQuality: Identifiable {
         return Score(dimension: .palette, grade: grade,
                      value: design.paletteIssues == 0 ? (design.colorsets == 0 ? "색 묶음 없음" : "어긋난 곳 없음") : "어긋난 곳 \(design.paletteIssues)",
                      basis: basis.isEmpty ? nil : basis)
+    }
+
+    /// 설정 화면이 공통 틀을 쓰는가. 옛 결과 파일에는 이 값이 없어 "안 잼" 이다.
+    private static func settingsScore(_ design: DesignAudit?) -> Score {
+        guard let use = design?.settings else {
+            return pending(.settings, value: "안 잼", hint: "scripts/design-audit.py 를 돌리면 잽니다")
+        }
+        switch use {
+        case .full: return Score(dimension: .settings, grade: .good, value: "공통 틀", basis: nil)
+        case .support: return Score(dimension: .settings, grade: .warning, value: "지원 칸만", basis: "화면 전체를 LeeoSettingsList 로 바꾸면 좋음")
+        case .own: return Score(dimension: .settings, grade: .bad, value: "직접 만듦", basis: "LeeoKit 은 쓰지만 설정에 공통 칸이 없음")
+        case .noKit: return pending(.settings, value: "LeeoKit 안 씀", hint: "LeeoKit 을 쓰는 앱만 잽니다")
+        }
     }
 
     private static func percent(_ value: Double) -> String {

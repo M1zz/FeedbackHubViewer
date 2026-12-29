@@ -10,8 +10,9 @@
      시스템 색(.orange · .yellow · .mint · .cyan)을 글자색으로 쓴 곳이 몇인가. 아이콘(Image)에 쓴 색은 세지 않는다.
   4. 색 · 화면 시안이 어디까지 갔나 — <Auto>/docs/design-review.json 에 사람(또는 Claude)이 적는다.
      {"앱 폴더": {"stage": "applied" | "working" | "proposed", "note": "한 줄"}}
+  5. 설정 틀 — 설정 화면이 LeeoKit 공통 틀을 쓰는가. full(LeeoSettingsList) · support(지원 칸만) · own(직접) · noKit(LeeoKit 안 씀).
 
-결과: <Auto>/docs/design-audit.json — 허브 품질 탭의 "온보딩" · "디자인 철학" · "접근성 색" 줄(`DesignAudit.swift`).
+결과: <Auto>/docs/design-audit.json — 허브 품질 탭의 "온보딩" · "디자인 철학" · "접근성 색" · "설정 틀" 줄(`DesignAudit.swift`).
 
     scripts/design-audit.py
 """
@@ -34,6 +35,10 @@ RISKY_TEXT = re.compile(r"\.foreground(?:Style|Color)\(\s*(?:Color)?\.(?:orange|
 LEFT_LINE = re.compile(r"^- \[([^\]]+)\] \S+?( \(눈에 띔\))?:", re.M)
 # 점검 문서가 앱을 스토어 이름으로 부른 곳 — 폴더 이름으로.
 FOLDER_OF = {"보태줘": "보내죠"}
+# 설정 틀 — 위에서부터 먼저 맞는 것. 주석에 적은 이름은 세지 않는다.
+SETTINGS_USE = (("full", re.compile(r"\bLeeoSettingsList\s*[(<]")), ("support", re.compile(r"\bLeeoSupportSections?\s*[(<]")),
+                ("own", re.compile(r"^\s*import LeeoKit\b", re.M)))
+LINE_COMMENT = re.compile(r"^\s*//.*$", re.M)
 SEVERITIES = ("high", "mid", "low")
 
 
@@ -86,13 +91,15 @@ def on_text(text, at):
 
 
 def scan_swift(root):
-    """(온보딩 화면이 든 파일 이름 또는 None, 안 읽히는 시스템 색을 글자색으로 쓴 곳 수)."""
-    onboarding, risky, dark_app = None, 0, False
+    """(온보딩 화면이 든 파일 이름 또는 None, 안 읽히는 시스템 색을 글자색으로 쓴 곳 수, 설정 틀)."""
+    onboarding, risky, dark_app, uses = None, 0, False, set()
     for path in walk(root, ".swift"):
         with open(path, encoding="utf-8", errors="replace") as fh:
             text = fh.read()
         if TEST_IMPORT.search(text):
             continue
+        code = LINE_COMMENT.sub("", text)
+        uses.update(use for use, pattern in SETTINGS_USE if pattern.search(code))
         dark = bool(ALWAYS_DARK.search(text))
         dark_app = dark_app or (dark and "@main" in text)
         dark = dark or bool(DARK_WIDGET.search(text))
@@ -101,7 +108,8 @@ def scan_swift(root):
             risky += sum(1 for m in RISKY_TEXT.finditer(text) if on_text(text, m.start()))
         if onboarding is None and (ONBOARDING_NAME.search(os.path.basename(path)) or ONBOARDING_TYPE.search(text)):
             onboarding = os.path.basename(path)
-    return onboarding, 0 if dark_app else risky
+    settings = next((use for use, _ in SETTINGS_USE if use in uses), "noKit")
+    return onboarding, 0 if dark_app else risky, settings
 
 
 def scan_colorsets(root):
@@ -162,11 +170,11 @@ def main():
         if not ids:
             continue
         seen.add(name)
-        onboarding, risky = scan_swift(root)
+        onboarding, risky, settings = scan_swift(root)
         colorsets, no_dark, no_contrast = scan_colorsets(root)
         app = {"folder": name, "bundleIDs": ids, "onboarding": onboarding is not None,
                "colorsets": colorsets, "colorsetsNoDark": no_dark, "colorsetsNoHighContrast": no_contrast,
-               "riskyTextColors": risky}
+               "riskyTextColors": risky, "settings": settings}
         if onboarding:
             app["onboardingFile"] = onboarding
         if name in checked:
@@ -178,7 +186,7 @@ def main():
         left = app.get("left")
         print(f"{name}: 온보딩 {'있음' if onboarding else '없음'} · "
               + (f"철학 남음 {left['high']}/{left['mid']}/{left['low']}" if left else "철학 점검 없음")
-              + f" · 색 {colorsets}개(다크 없음 {no_dark}, 고대비 없음 {no_contrast}, 글자색 {risky})", flush=True)
+              + f" · 색 {colorsets}개(다크 없음 {no_dark}, 고대비 없음 {no_contrast}, 글자색 {risky}) · 설정 {settings}", flush=True)
     for missing in sorted(set(checked) - seen):
         print(f"⚠ 점검 문서에는 있는데 폴더가 없음: {missing}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

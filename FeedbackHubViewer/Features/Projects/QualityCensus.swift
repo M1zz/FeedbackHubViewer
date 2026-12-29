@@ -91,7 +91,7 @@ enum QualityCensus {
             "buyerOdds": keywords.buyerOdds[key]?.odds.rawValue ?? NSNull(),
             "designAudit": keywords.designAudits[key].map {
                 ["onboarding": $0.onboarding, "left": $0.left.map { $0.high + $0.mid } ?? NSNull(),
-                 "paletteIssues": $0.paletteIssues, "stage": $0.stage?.rawValue ?? NSNull()] as [String: Any]
+                 "paletteIssues": $0.paletteIssues, "settings": $0.settings?.rawValue ?? NSNull(), "stage": $0.stage?.rawValue ?? NSNull()] as [String: Any]
             } ?? NSNull(),
             "liveVersion": keywords.storeApp(for: project)?.version ?? NSNull(),
         ]
