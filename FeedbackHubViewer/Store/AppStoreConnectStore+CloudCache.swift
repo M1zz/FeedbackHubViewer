@@ -51,13 +51,30 @@ extension AppStoreConnectStore {
             MainActor.assumeIsolated { self?.cacheCloud.schedulePush() }
         }
         guard isConfigured else { return }
-        initialCloudPull = Task { await cacheCloud.pull() }
+        initialCloudPull = Task {
+            await cacheCloud.pull()
+            cloudPullSettled = true
+        }
     }
 
     /// 앞으로 올 때마다 — 그 사이 다른 기기가 받은 것.
     func pullCachesFromCloud() {
         guard isConfigured else { return }
         Task { await cacheCloud.pull(minimumInterval: 60) }
+    }
+
+    /// iCloud 묶음을 기다리는 가장 긴 시간. 인터넷이 없거나 느리면 묶음이 끝없이 안 올 수 있다 —
+    /// 그때까지 화면과 읽기를 붙잡지 않는다. 늦게 온 묶음은 `adoptSyncedCaches` 가 그대로 들인다.
+    static let cloudPullPatience: TimeInterval = 4
+
+    /// 켤 때의 iCloud 받기가 끝나기를 — 길어야 `cloudPullPatience`.
+    /// 기다리는 까닭은 다른 기기가 방금 받은 것을 또 받지 않으려는 것뿐이라, 못 기다려도 틀린 값은 없다(한 번 더 받을 뿐).
+    func waitForCloudPull() async {
+        guard initialCloudPull != nil else { return }
+        let deadline = Date().addingTimeInterval(Self.cloudPullPatience)
+        while !cloudPullSettled, Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
     }
 
     /// 네트워크로 새로 받을까. 손으로 누른 새로고침이면 받는다. 아니면 iCloud 것을 먼저 들이고,
@@ -69,7 +86,7 @@ extension AppStoreConnectStore {
         }
         guard !refreshed.contains(key) else { return false }
         refreshed.insert(key)
-        await initialCloudPull?.value
+        await waitForCloudPull()
         if has(), let at = fetchedAt[key], Date().timeIntervalSince(at) < Self.connectFreshness { return false }
         return true
     }

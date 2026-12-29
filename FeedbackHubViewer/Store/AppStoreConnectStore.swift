@@ -79,8 +79,10 @@ final class AppStoreConnectStore: ObservableObject {
         current: { CacheFileBundle.read(Self.syncedCacheFiles) },
         adopt: { [weak self] merged in self?.adoptSyncedCaches(merged) },
         merge: { local, remote in CacheFileBundle.merge(local, remote) })
-    /// 켤 때 iCloud 에서 받아 오는 일. 끝날 때까지 네트워크로 새로 받지 않는다(`shouldFetch`).
+    /// 켤 때 iCloud 에서 받아 오는 일. 끝날 때까지(길어야 `cloudPullPatience`) 네트워크로 새로 받지 않는다(`shouldFetch`).
     var initialCloudPull: Task<Void, Never>?
+    /// 그 일이 끝났나 — 됐든 못 됐든.
+    var cloudPullSettled = false
     var cacheWriteObserver: NSObjectProtocol?
     /// 번들 ID → 알림을 이미 보낸(또는 처음 받을 때 있던) 리뷰 id. 확인과 따로 센다 -
     /// 리뷰 탭을 안 열었다고 같은 리뷰로 30분마다 다시 알리면 안 된다.
@@ -193,6 +195,8 @@ final class AppStoreConnectStore: ObservableObject {
         for (bundleID, stored) in CacheFile.read([String: StoreMetadata].self, at: Self.metadataFile) ?? [:] {
             metadata[bundleID] = .loaded(stored)
         }
+        // 디스크에 둔 판매는 켜자마자 그린다 — iCloud 나 네트워크를 기다리지 않는다. 인터넷이 없어도 값이 보여야 한다.
+        if sales == nil { sales = salesFromCache() }
     }
 
     private static var metadataFile: URL? { CacheFile.url("store-metadata") }
@@ -346,12 +350,13 @@ final class AppStoreConnectStore: ObservableObject {
         let key = "\(kind):\(bundleID)"
         if !force, refreshed.contains(key) { return }
         refreshed.insert(key)
-        if !force { await initialCloudPull?.value }
 
+        // 디스크에 둔 것부터 그린다. iCloud 것은 그 뒤에 — 오면 `adoptSyncedCaches` 가 다시 그린다.
         if self[keyPath: state][bundleID]?.value == nil, let app = apps[bundleID],
            let cached = try? await read(client, nil, app.id), self[keyPath: state][bundleID]?.value == nil {
             self[keyPath: state][bundleID] = .loaded(cached)
         }
+        if !force { await waitForCloudPull() }
         // 몇 시간 안에 받은 것이면 네트워크로 다시 묻지 않는다 — 리포트는 하루 한 번 나온다.
         if !force, self[keyPath: state][bundleID]?.value != nil, let at = fetchedAt[key],
            Date().timeIntervalSince(at) < Self.analyticsFreshness { return }
@@ -458,8 +463,8 @@ final class AppStoreConnectStore: ObservableObject {
     /// "30일 중 30일 못 받음" 이 저장돼 다시 받지도 않았다. 여기서는 부른 쪽이 취소돼도
     /// 받기는 끝까지 간다.
     func loadSales(force: Bool = false) async {
-        // 다른 기기가 받아 둔 날들부터 들인다 — 빠진 날만 받게.
-        if !force { await initialCloudPull?.value }
+        // 다른 기기가 받아 둔 날들부터 들인다 — 빠진 날만 받게. 디스크 것은 이미 그려져 있다(`restoreStoreCaches`).
+        if !force { await waitForCloudPull() }
         Task { await loadRates() }
         if let running = salesTask {
             await running.value

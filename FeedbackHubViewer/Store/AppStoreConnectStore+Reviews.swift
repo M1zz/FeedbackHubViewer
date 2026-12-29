@@ -165,7 +165,7 @@ extension AppStoreConnectStore {
     func loadReviews(bundleID: String, force: Bool = false) async {
         guard let client else { return }
         // 다른 기기가 30분 안에 받은 리뷰면 그것으로 — iCloud 것을 먼저 들인다.
-        if !force { await initialCloudPull?.value }
+        if !force { await waitForCloudPull() }
         let feed = reviewFeeds[bundleID] ?? ReviewFeed()
         guard !feed.isLoading else { return }
         if !force, let fetched = feed.fetchedAt, Date().timeIntervalSince(fetched) < Self.reviewFreshness { return }
@@ -209,7 +209,7 @@ extension AppStoreConnectStore {
         guard let client else { return }
         let key = "version:\(bundleID)"
         if !force {
-            await initialCloudPull?.value
+            await waitForCloudPull()
             if versions[bundleID] != nil, platformReleases[bundleID] != nil,
                let at = fetchedAt[key], Date().timeIntervalSince(at) < Self.versionFreshness { return }
         }
