@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""앱스토어 검색 전략을 재는 표. 기준선: 2026-11-30~12-27 첫 다운로드 1,117건.
+
+  python3 scripts/search-check.py          앱마다 검색 노출 → 첫 다운로드 (최근 4주와 그 앞 4주)
+  python3 scripts/search-check.py --shots  스토어의 첫 세 장이 레포의 새 그림과 같은지 (미국 스토어)
+"""
+import collections, datetime as dt, glob, importlib.util, json, os, re, subprocess, sys, tempfile, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+AUTO = os.path.expanduser('~/Documents/workspace/Auto')
+FAR = 10  # 24x48 로 줄인 그림의 픽셀 차이 평균. 같은 그림은 5 아래, 화면만 다시 찍은 그림은 6~12, 다른 그림은 15 위
+
+
+def funnel():
+    spec = importlib.util.spec_from_file_location('m', f'{HERE}/marketing-results.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    idx = json.loads((m.CACHE / 'analytics-index.json').read_text())
+    data = {a: (m.table(a, m.ENGAGE + 'Standard', idx), m.table(a, m.LOADS + 'Standard', idx)) for a in idx}
+    last = min(max(d for t in data.values() for d in t[k]) for k in (0, 1))
+    end = dt.date.fromisoformat(last)
+    day = lambda n: (end - dt.timedelta(days=n)).isoformat()
+    spans = [(day(27), last), (day(55), day(28))]
+    rows, total = [], [0, 0]
+    for eng, load in data.values():
+        name, seen, got = '', [0, 0], [0, 0]
+        for table, out, keep in ((eng, seen, lambda x: x['Event'] == 'Impression'), (load, got, m.is_first)):
+            for d, rs in table.items():
+                for i, (a, b) in enumerate(spans):
+                    if a <= d <= b:
+                        for x in rs:
+                            name = x.get('App Name', name)
+                            if x['Source Type'] == 'App Store search' and keep(x): out[i] += int(x['Counts'])
+        rows.append((seen[0], got[0], got[1], name)); total[0] += got[0]; total[1] += got[1]
+    print(f'검색 첫 다운로드 {spans[0][0]}~{spans[0][1]}: {total[0]}건 (그 앞 4주 {total[1]}건)\n노출 | 다운 | 앞 4주 | 비율 | 앱')
+    for s, g, p, n in sorted(rows, reverse=True):
+        if s or g: print(f"{s} | {g} | {p} | {100 * g / s if s else 0:.2f}% | {n[:40]}")
+
+
+def thumb(path):
+    b = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'scale=24:48', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
+                       capture_output=True).stdout
+    return b if len(b) == 24 * 48 * 3 else None
+
+
+def shots(repo):
+    root = f'{AUTO}/{repo}'
+    folder = next((p for l in ('en-US', 'en') if os.path.isdir(p := f'{root}/docs/screenshots/marketing/{l}')), None)
+    ids = {i for f in glob.glob(f'{root}/*.xcodeproj/project.pbxproj')
+           for i in re.findall(r'PRODUCT_BUNDLE_IDENTIFIER = "?([\w.\-]+)"?;', open(f, errors='ignore').read())}
+    if not folder or not ids: return None
+    live = None
+    try:
+        for b in sorted(ids, key=len)[:4]:
+            r = json.load(urllib.request.urlopen(f'https://itunes.apple.com/lookup?bundleId={b}&country=us', timeout=15))['results']
+            if r: live = r[0]; break
+        if not live or not live.get('screenshotUrls'): return None
+        mine = [t for f in glob.glob(folder + '/**/*', recursive=True) if f.lower().endswith(('.png', '.jpg', '.jpeg')) and (t := thumb(f))]
+        far = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, u in enumerate(live['screenshotUrls'][:3]):
+                p = f'{tmp}/{i}'
+                with open(p, 'wb') as f: f.write(urllib.request.urlopen(u, timeout=20).read())
+                t = thumb(p)
+                if t and mine: far.append(round(min(sum(abs(a - b) for a, b in zip(t, q)) / len(t) for q in mine), 1))
+        return repo, live['version'], far
+    except Exception as e:
+        return repo, f'못 봄 ({type(e).__name__})', []
+
+
+if '--shots' in sys.argv:
+    repos = [r for r in sorted(os.listdir(AUTO)) if os.path.isdir(f'{AUTO}/{r}/docs/screenshots')]
+    with ThreadPoolExecutor(8) as ex: found = [x for x in ex.map(shots, repos) if x]
+    old = sorted((x for x in found if max(x[2], default=0) >= FAR), key=lambda x: -max(x[2]))
+    print(f'본 앱 {len(found)}개 · 스토어 그림이 레포와 다른 앱 {len(old)}개')
+    for r, v, far in old: print(f'  {r} (스토어 {v}) 첫 세 장 차이 {far}')
+    for r, v, far in found:
+        if not far: print(f'  {r}: {v} — 견주지 못함')
+else:
+    funnel()
