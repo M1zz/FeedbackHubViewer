@@ -61,6 +61,9 @@ struct AttentionButton: View {
                     if total > 0 {
                         Text(total > 99 ? "99+" : "\(total)")
                             .font(.system(size: 9, weight: .bold).monospacedDigit())
+                            // 덧그림은 종의 너비만큼만 자리를 받는다 — 두 자리 수가 "…" 으로 줄지 않게 제 크기로.
+                            .lineLimit(1)
+                            .fixedSize()
                             .foregroundStyle(.white)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
