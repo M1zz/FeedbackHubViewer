@@ -12,8 +12,7 @@
 //  알 수 없어 그것대로 못 믿을 숫자가 된다.
 //
 //  퍼센트에 부호를 적지 않는 것은 화살표와 색이 이미 방향을 말하기 때문이다.
-//  좋고 나쁨은 `DeltaPolarity`가 정한다 — 오르는 사용 건수와 오르는 크래시는
-//  반대말이다.
+//  색은 방향만 말한다 — 오르면 빨강, 내리면 파랑(`RankTrend`).
 //
 
 import SwiftUI
@@ -29,7 +28,6 @@ struct TrendFigure: View {
     var unit: String = ""
     /// 앞 창의 이름. "지난주", "그제".
     var previousLabel: String = "지난주"
-    var polarity: DeltaPolarity = .higherIsBetter
     var textStyle: Font.TextStyle = .title3
 
     private var delta: Int { current - previous }
@@ -46,7 +44,7 @@ struct TrendFigure: View {
 
     private var tint: Color {
         guard previous > 0 || current > 0 else { return .secondary }
-        return polarity.tint(for: delta)
+        return RankTrend.color(delta)
     }
 
     /// 큰 활자에 놓이는 말. 몇 배로 뛴 값을 "1,900%"로 적으면 자릿수를 세게 되므로

@@ -43,11 +43,12 @@ struct InstallMapCard: View {
         let total = places.reduce(0) { $0 + $1.count } + counts.unknown
 
         Card(title: source == .active ? "사용자 지도" : "설치 지도", systemImage: "globe.asia.australia") {
-            Picker("자료", selection: $source) {
-                ForEach(Source.allCases.filter { $0 != .store || connect.sales != nil }) { Text($0.rawValue).tag($0) }
+            // 맥의 세그먼트는 줄어들지 않는다 — 이름 셋이 긴 이 고르개 하나가 통계 칸 전체에 443pt 를
+            // 고집해, 좁은 창에서 칸들이 창보다 넓어지고 양옆이 잘렸다. 자리가 모자라면 메뉴로 선다.
+            ViewThatFits(in: .horizontal) {
+                sourcePicker.pickerStyle(.segmented)
+                sourcePicker.pickerStyle(.menu).fixedSize()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             if places.isEmpty {
                 Text(emptyText)
                     .font(.body)
@@ -69,6 +70,13 @@ struct InstallMapCard: View {
         .task(id: project) {
             if let project, connect.isConfigured { await connect.loadCatalog(bundleID: project) }
         }
+    }
+
+    private var sourcePicker: some View {
+        Picker("자료", selection: $source) {
+            ForEach(Source.allCases.filter { $0 != .store || connect.sales != nil }) { Text($0.rawValue).tag($0) }
+        }
+        .labelsHidden()
     }
 
     // MARK: - 셈

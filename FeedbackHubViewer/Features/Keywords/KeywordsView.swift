@@ -769,7 +769,8 @@ private struct RankSparkline: View {
                     previous = point.day
                 }
             }
-            .stroke(Color.accentColor,
+            // 순위가 오른 선은 빨강, 내린 선은 파랑(`RankTrend`) — 숫자가 작아진 것이 오른 것이다.
+            .stroke(RankTrend.color((points.first?.rank ?? 0) - (points.last?.rank ?? 0)),
                     style: .init(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
     }

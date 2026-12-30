@@ -183,7 +183,7 @@ struct CrashIssueRow: View {
                     if issue.previous7Days > 0 {
                         Text(AppFormat.signed(issue.delta))
                             .font(.hubCaption2.monospacedDigit())
-                            .foregroundStyle(DeltaPolarity.lowerIsBetter.tint(for: issue.delta))
+                            .foregroundStyle(RankTrend.color(issue.delta))
                     }
                 } else {
                     Text("최근 7일 없음")

@@ -120,6 +120,8 @@ extension DepartmentFlow {
         func isNow(_ date: Date) -> Bool { date >= start }
         func isBefore(_ date: Date) -> Bool { date >= previousStart && date < start }
         func isNow(day: String) -> Bool { now.contains(String(day.prefix(10))) }
+        /// 지난 14일 안인가 — 2주에 한 번 도는 일은 한 주기 안에 했으면 한 것이다.
+        func isThisCycle(day: String) -> Bool { isNow(day: day) || before.contains(String(day.prefix(10))) }
     }
 
     @MainActor
@@ -192,8 +194,9 @@ extension DepartmentFlow {
 
         case .research:
             guard let report = keywords.competitorReport else { return .init(group: group, work: nil, result: nil, backlog: backlog) }
-            // 보고서를 7일 안에 새로 만들지 않았으면 이번 주에 한 조사는 없다.
-            let isFresh = weeks.isNow(day: report.until)
+            // 경쟁 앱 조사는 2주에 한 번 돈다(`competitor-watch.py`). 7일로 재면 주기의 둘째 주마다
+            // 멈춘 것으로 보인다 — 한 주기(14일) 안에 보고서가 없을 때만 멈춘 것이다.
+            let isFresh = weeks.isThisCycle(day: report.until)
             return .init(group: group,
                          work: Amount(label: "살핀 앱", value: isFresh ? report.apps.count : 0),
                          result: Amount(label: "찾은 변화", value: report.apps.reduce(0) { $0 + $1.moves.count }),

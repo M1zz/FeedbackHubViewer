@@ -288,7 +288,7 @@ private struct LinkTrendCard: View {
                 Text(abs(Double(delta) / Double(before)).formatted(.percent.precision(.fractionLength(0))))
             }
             .font(.title3.weight(.semibold))
-            .foregroundStyle(DeltaPolarity.higherIsBetter.tint(for: delta))
+            .foregroundStyle(RankTrend.color(delta))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(delta > 0 ? "\(delta) 늘었습니다" : delta < 0 ? "\(-delta) 줄었습니다" : "그대로")
         }

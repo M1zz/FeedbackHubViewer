@@ -18,8 +18,10 @@ import SwiftUI
 
 struct Sparkline: View {
     let points: [FeedbackStore.DayCount]
-    /// 한 카드에 선이 둘 설 때 무엇의 선인지 색으로 가른다.
-    var tint: Color = .accentColor
+    /// 옆에 증감 숫자가 있으면 그 색을 준다(`RankTrend.color`). 안 주면 선이 스스로 정한다 —
+    /// 뒤 절반이 앞 절반보다 많으면 오르는 선(빨강), 적으면 내리는 선(파랑), 같으면 회색.
+    /// 강조색(파랑)으로 그리지 않는다: 파랑은 "내림" 이라, 오르는 선이 파랗게 서면 거꾸로 읽힌다.
+    var tint: Color? = nil
     /// 선 아래를 옅게 채운다. 목록 줄의 작은 선은 선만.
     var fills = true
     /// 오늘 점도 그린다 — 이동 창 선(`rollingActive`)은 오늘로 끝나는 창이 곧 옆 숫자라 빼면 안 된다.
@@ -29,6 +31,7 @@ struct Sparkline: View {
 
     var body: some View {
         let samples = Self.samples(points, includesToday: includesToday)
+        let tint = tint ?? Self.direction(points, includesToday: includesToday)
         ZStack {
             if fills { TrendShape(samples: samples, closes: true).fill(tint.opacity(0.18)) }
             TrendShape(samples: samples, closes: false)
@@ -36,6 +39,14 @@ struct Sparkline: View {
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.5), value: samples)
         .accessibilityHidden(true)
+    }
+
+    /// 끝난 날들을 반으로 갈라 뒤 절반과 앞 절반을 견준 색. 날 수가 홀수면 가운데 날은 뺀다.
+    private static func direction(_ points: [FeedbackStore.DayCount], includesToday: Bool) -> Color {
+        let today = Calendar.current.startOfDay(for: Date())
+        let counts = points.filter { includesToday || $0.date < today }.map(\.count)
+        let half = counts.count / 2
+        return RankTrend.color(counts.suffix(half).reduce(0, +) - counts.prefix(half).reduce(0, +))
     }
 
     /// 선 하나를 이루는 표본 수 — 30일을 그려도 날마다 한 점 넘게 선다.

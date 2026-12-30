@@ -731,7 +731,7 @@ struct StatisticsDashboard: View {
         ForEach(active.windows) { window in
             Figure(window.span.label, "\(window.current)명",
                    note: "\(window.span.previousLabel) \(window.previous)명") {
-                DeltaLabel(value: window.delta, polarity: .higherIsBetter)
+                DeltaLabel(value: window.delta)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1269,7 +1269,7 @@ struct StatisticsDashboard: View {
     private func comparison(_ title: String, _ recent: String,
                             _ previous: String, _ delta: Int) -> some View {
         Figure(title, recent, note: previous) {
-            DeltaLabel(value: delta, polarity: .higherIsBetter)
+            DeltaLabel(value: delta)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -208,7 +208,7 @@ struct CrashReportListView: View {
                 // No arrow before anything has been reported: "±0" against a
                 // week that also had nothing is noise, not news.
                 if summary.previous7Days > 0 || summary.last7Days > 0 {
-                    DeltaLabel(value: summary.delta, polarity: .lowerIsBetter)
+                    DeltaLabel(value: summary.delta)
                 }
             }
 

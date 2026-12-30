@@ -309,7 +309,7 @@ struct PhoneOverviewView: View {
                         Delta(change: change, against: month ? "앞 30일" : "지난주")
                             .font(.body.weight(.semibold))
                     }
-                    Sparkline(points: traffic.eventTrend(days: month ? 30 : 7), tint: tint == .secondary ? .accentColor : tint)
+                    Sparkline(points: traffic.eventTrend(days: month ? 30 : 7), tint: tint)
                         .frame(height: 64)
                 }
                 .padding(14)

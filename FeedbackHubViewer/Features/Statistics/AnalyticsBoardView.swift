@@ -260,7 +260,7 @@ struct AnalyticsBoardView: View {
                 delta(cell.dayChange, missing: "7일 전 0", prefix: "7일 전보다 ")
             }
             if let track {
-                Sparkline(points: points(track, count: max(span, 14)), tint: .accentColor)
+                Sparkline(points: points(track, count: max(span, 14)))
                     .frame(height: 34)
             }
         }
