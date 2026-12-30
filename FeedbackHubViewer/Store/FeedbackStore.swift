@@ -1877,8 +1877,10 @@ final class FeedbackStore: ObservableObject {
     /// (로그인 없음, iCloud 꺼짐) 조용히 아무 일도 하지 않고, 이 앱은 지금까지처럼
     /// 기기 안에서만 기억한다. 규칙은 `ReviewStateSync.swift` 머리말에.
     private func startReviewSync() {
-        ReviewStateSync.shared.start { [weak self] state in
-            self?.adopt(state)
+        // 받은 값으로 덮어쓰지 않고 이 기기 것과 합친다 — 합친 것이 저장소보다 많으면 `save` 가 다시 올려
+        // 다른 기기도 되찾는다. 읽음 · 처리는 줄어드는 일이 없다(되돌리기도 시각을 가진 항목이다).
+        ReviewStateSync.shared.start { [weak self] _ in
+            self?.pushReviewState()
         }
         // 켜자마자 한 번 — 다른 기기가 이미 내려 둔 판단을 지금 화면에 반영하고,
         // 이 기기가 오프라인에서 쌓아 둔 것을 같은 걸음에 올린다.

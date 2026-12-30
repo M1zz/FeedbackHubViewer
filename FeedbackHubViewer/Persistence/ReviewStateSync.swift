@@ -50,7 +50,7 @@ struct ReviewDoneEntry: Codable, Hashable {
 }
 
 /// 기기 사이에서 공유하는 검토 상태.
-struct ReviewState: Codable {
+struct ReviewState: Codable, Equatable {
     /// 이미 열어 본 레코드 이름.
     var readIDs: Set<String> = []
     /// 레코드 이름 → 무엇을 결정했는지.
@@ -130,7 +130,9 @@ final class ReviewStateSync {
     private init() {}
 
     /// 저장소를 켜고, 다른 기기가 바꾼 것을 받기 시작한다.
-    /// `onChange`는 이미 합쳐진 상태로 불린다.
+    /// `onRemoteChange` 가 받는 것은 저장소의 값 그대로다 — 이 기기 것과 합치는 일은 받는 쪽이 한다.
+    /// 그대로 화면에 대입하면 안 된다: 새로 깐 기기가 저장소를 받기 전에 빈 상태를 올리면
+    /// 그 빈 값이 여기로 내려와 이 기기의 읽음 · 처리를 통째로 지운다(2026-12-31, 처리 220여 건).
     func start(onRemoteChange: @escaping (ReviewState) -> Void) {
         isAvailable = store.synchronize()
         guard isAvailable else { return }
@@ -171,8 +173,10 @@ final class ReviewStateSync {
     @discardableResult
     func save(_ state: ReviewState) -> ReviewState {
         guard isAvailable else { return state }
-        let merged = state.merged(with: load() ?? ReviewState())
-        guard let data = try? JSONEncoder().encode(merged) else { return merged }
+        let stored = load()
+        let merged = state.merged(with: stored ?? ReviewState())
+        // 저장소가 이미 같은 값이면 쓰지 않는다 — 받은 것을 합쳐 되쓰는 기기끼리 끝없이 주고받지 않게.
+        guard merged != stored, let data = try? JSONEncoder().encode(merged) else { return merged }
         store.set(data, forKey: key)
         // `synchronize()`는 디스크에 적어 두는 것까지다. 실제 업로드는 시스템이
         // 알아서 하고, 언제 할지는 우리가 정하지 않는다.
