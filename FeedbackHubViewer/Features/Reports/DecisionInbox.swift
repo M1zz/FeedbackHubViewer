@@ -68,7 +68,7 @@ struct DecisionRow: View {
     let item: TeamReports.Item
     let team: String
     let report: String
-    /// 여러 부서 것이 한데 선 자리(결재함)에서는 어느 부서 것인지 붙인다.
+    /// 여러 부서 것이 한데 선 자리(결재함)에서는 누가 묻는지 담당자 얼굴을 세운다.
     var showsTeam = false
     @State private var showsEvidence = false
 
@@ -76,11 +76,11 @@ struct DecisionRow: View {
         let chosen = decisions.choice(for: item)
         let finished = keywords.reportOutcomes?.items[item.id]
         return VStack(alignment: .leading, spacing: 8) {
+            if showsTeam { TeamLeadBadge(team: team, says: finished == nil && chosen == nil ? "결정을 기다려요" : nil) }
             HStack(alignment: .firstTextBaseline) {
                 Text(item.app)
                     .font(.title3.weight(.bold))
                     .strikethrough(finished != nil)
-                if showsTeam { Tag(text: team, font: .body) }
                 Spacer()
                 if let finished {
                     Label("처리됨 · \(finished.at)", systemImage: "checkmark.circle.fill")

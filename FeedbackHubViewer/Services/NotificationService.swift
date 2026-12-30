@@ -133,14 +133,14 @@ enum NotificationService {
     static let planAskID = "plan-ask"
     static func notifyPlanAsk(title: String, why: String, more: Int) {
         post(id: planAskID,
-             title: "경영기획실: \(title)",
+             title: "\(TeamLead.of(team: "경영기획실").signature): \(title)",
              body: why + (more > 0 ? " · 그 뒤에 \(more)개가 더 있습니다" : ""))
     }
 
     /// 데이터 분석팀 — 흔들림을 넘은 숫자가 새로 나왔을 때만(`AnalyticsWatch`).
     static let analyticsID = "analytics-signal"
     static func notifyAnalytics(title: String, more: Int) {
-        post(id: analyticsID, title: "데이터 분석팀: 눈에 띄는 숫자",
+        post(id: analyticsID, title: "\(TeamLead.of(team: "데이터분석팀").signature): 눈에 띄는 숫자",
              body: title + (more > 0 ? " · 그 밖에 \(more)개" : ""))
     }
 

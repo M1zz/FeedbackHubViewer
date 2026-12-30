@@ -56,11 +56,10 @@ struct TeamReportsView: View {
                     ForEach(teams(of: report)) { team in
                         Card(title: team.name, systemImage: image(for: team.name)) {
                             if team.items.isEmpty {
-                                Text("특이 없음")
-                                    .font(.body)
-                                    .foregroundStyle(.secondary)
+                                TeamLeadBadge(team: team.name, says: "특이 없음")
                             } else {
                                 VStack(alignment: .leading, spacing: 14) {
+                                    TeamLeadBadge(team: team.name, says: "결정할 것 \(team.items.count)")
                                     ForEach(team.items) { item in
                                         DecisionRow(item: item, team: team.name, report: report.id)
                                         if item.id != team.items.last?.id { Divider() }
