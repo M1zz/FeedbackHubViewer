@@ -3,8 +3,8 @@
 //  FeedbackHubViewer
 //
 //  결재함 — 부서 보고서에서 아직 고르지 않은 결정을 첫 화면에 한데 모은다. 수를 줄이지 않고 다 세운다.
-//  고르면 사라진다. 오늘 고른 것은 남겨 두어 잘못 눌렀을 때 그 자리에서 무를 수 있다.
-//  고른 것은 보고서 칸과 같은 자리(`ReportDecisions`)에 적힌다.
+//  고르면 바로 사라진다 — 정한 것은 더 볼 것이 아니다(사용자, 2026-12-31. 전에는 오늘 고른 것을 남겨 두었다).
+//  고른 것은 보고서 칸과 같은 자리(`ReportDecisions`)에 적힌다. 잘못 눌렀으면 경영기획실 ▸ 보고서에서 다시 눌러 무른다.
 //
 
 import SwiftUI
@@ -18,11 +18,9 @@ struct PendingDecision: Identifiable {
 
 extension KeywordStore {
     /// 아직 고르지도 처리되지도 않은 결정 — 일간 · 주간 모두, 새 보고서부터. 두 보고서에 같은 것이 있으면 한 번만.
-    /// - Parameter keepingToday: 오늘 고른 것도 함께(무를 수 있게).
     @MainActor
-    func pendingDecisions(keepingToday: Bool = false) -> [PendingDecision] {
+    func pendingDecisions() -> [PendingDecision] {
         let choices = ReportDecisions.shared.choices
-        let today = ReportDecisions.today
         var seen = Set<String>()
         // 경영기획실이 시킨 조사의 결과가 먼저 — 원인을 찾아 왔으니 고르기만 하면 된다.
         let investigated = planFindings.filter { !$0.isAsk }.map { PendingDecision(item: $0.item, team: PlanFindings.team, report: "plan-findings") }
@@ -32,9 +30,7 @@ extension KeywordStore {
             }
         })
         .filter { decision in
-            guard reportOutcomes?.items[decision.id] == nil, seen.insert(decision.id).inserted else { return false }
-            guard let choice = choices[decision.id] else { return true }
-            return keepingToday && choice.decidedAt == today
+            reportOutcomes?.items[decision.id] == nil && seen.insert(decision.id).inserted && choices[decision.id] == nil
         }
     }
 }
@@ -45,10 +41,9 @@ struct DecisionInboxCard: View {
     @ObservedObject private var decisions = ReportDecisions.shared
 
     var body: some View {
-        let shown = keywords.pendingDecisions(keepingToday: true)
+        let shown = keywords.pendingDecisions()
         if !shown.isEmpty {
-            let left = shown.filter { decisions.choice(for: $0.item) == nil }.count
-            Card(title: left > 0 ? "결재함 \(left)" : "결재함", systemImage: "checkmark.seal") {
+            Card(title: "결재함 \(shown.count)", systemImage: "checkmark.seal") {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(shown) { decision in
                         DecisionRow(item: decision.item, team: decision.team, report: decision.report, showsTeam: true)
