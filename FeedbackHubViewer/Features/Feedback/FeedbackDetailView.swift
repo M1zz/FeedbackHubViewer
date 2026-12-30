@@ -214,7 +214,7 @@ struct FeedbackDetailView: View {
                 .lineLimit(1...4)
 
             Text(status.isHandled
-                 ? "처리한 피드백은 목록에서 숨겨집니다. 목록 아래 '처리한 피드백 보기'로 다시 볼 수 있어요. 이 \(Platform.deviceNoun)에만 저장되고 CloudKit 레코드는 그대로입니다."
+                 ? "처리한 피드백은 목록에서 숨겨집니다. 목록 아래 '처리한 피드백 보기'로 다시 볼 수 있습니다. 이 \(Platform.deviceNoun)에만 저장되고 CloudKit 레코드는 그대로입니다."
                  : feedback.kind == .feedback
                     ? "반영했거나 반영하지 않기로 했다면 위에서 표시해 두세요. 표시하면 목록에서 자동으로 빠집니다."
                     : "읽었으면 확인함으로 표시해 두세요. 표시하면 목록에서 자동으로 빠집니다.")
@@ -354,7 +354,7 @@ struct FeedbackDetailView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label(walletText, systemImage: "checkmark.seal.fill")
                 if let tier = store.gifted[feedback.id] {
-                    Label("\(Self.readable(tier)) 구독권을 같이 보냈어요 · 사용자 앱의 보낸 의견에서 받아요", systemImage: "gift.fill")
+                    Label("\(Self.readable(tier)) 구독권을 같이 보냈습니다 · 사용자 앱의 보낸 의견에서 받습니다", systemImage: "gift.fill")
                 }
             }
             .font(.body)
@@ -374,7 +374,7 @@ struct FeedbackDetailView: View {
                     .disabled(replyDraft.trimmed.isEmpty || replyState == .sending)
                 }
                 if !plan.emptyTiers.isEmpty {
-                    Text("\(plan.emptyTiers.map(Self.readable).joined(separator: " · ")) 보상 코드 묶음이 비어 있어요 · 사용자가 바꾸려 해도 못 받으니 선물 코드 칸에서 채워 두세요")
+                    Text("\(plan.emptyTiers.map(Self.readable).joined(separator: " · ")) 보상 코드 묶음이 비어 있습니다 · 사용자가 바꾸려 해도 못 받으니 선물 코드 칸에서 채워 두세요")
                         .font(.body)
                         .foregroundStyle(.orange)
                 }
@@ -401,7 +401,7 @@ struct FeedbackDetailView: View {
 
     private func planText(_ plan: FeedbackStore.AdoptionPlan) -> String {
         let prices = plan.adoption.shop.map { "\(Self.readable($0.tier)) \($0.cost)개" }.joined(separator: " · ")
-        let tail = prices.isEmpty ? "이 앱엔 월 구독이 없어 바꿀 보상이 없어요" : "사용자가 모아서 바꿔요(\(prices))"
+        let tail = prices.isEmpty ? "이 앱엔 월 구독이 없어 바꿀 보상이 없습니다" : "사용자가 모아서 바꿉니다(\(prices))"
         let ordinal = store.senderOrdinal(of: feedback).map { "이 사람의 \($0)번째 피드백 · " } ?? ""
         return "\(ordinal)채택하면 내 \(store.adoptedFeedback.count + 1)번째 채택 · 이 사람의 이 앱 \(plan.count)개째 · \(tail)"
     }
@@ -412,10 +412,10 @@ struct FeedbackDetailView: View {
     private var replyStatusText: String {
         switch replyState {
         case .idle:
-            if let replyReadAt { return "사용자가 읽었어요 · \(AppFormat.dateTime(replyReadAt))" }
-            return sentReply == nil ? "사용자 앱의 설정 > 보낸 의견에 보여요" : "보냈어요 · 아직 안 읽었어요"
+            if let replyReadAt { return "사용자가 읽었습니다 · \(AppFormat.dateTime(replyReadAt))" }
+            return sentReply == nil ? "사용자 앱의 설정 > 보낸 의견에 보입니다" : "보냈습니다 · 아직 안 읽었습니다"
         case .sending: return "보내는 중…"
-        case .sent: return "보냈어요 · 사용자가 열어 보면 읽음이 떠요"
+        case .sent: return "보냈습니다 · 사용자가 열어 보면 읽음이 뜹니다"
         case .failed(let message): return message
         }
     }
@@ -435,7 +435,7 @@ struct FeedbackDetailView: View {
                 sentReply = message
                 replyState = .sent
             } catch {
-                replyState = .failed("보내지 못했어요. FeedbackReply 타입이 이 환경에 배포됐는지 확인하세요.")
+                replyState = .failed("보내지 못했습니다.FeedbackReply 타입이 이 환경에 배포됐는지 확인하세요.")
             }
         }
     }

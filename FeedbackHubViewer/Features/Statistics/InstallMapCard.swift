@@ -59,7 +59,7 @@ struct InstallMapCard: View {
                 if counts.unknown > 0 {
                     Text(source == .store
                          ? "나라 코드가 없는 다운로드 \(AppFormat.count(counts.unknown))회"
-                         : "나라를 모르는 \(source == .active ? "사용자" : "설치") \(AppFormat.count(counts.unknown))\(unit) — 기기 지역 없이 언어만 보낸 설치(\"en\" 같은)예요.")
+                         : "나라를 모르는 \(source == .active ? "사용자" : "설치") \(AppFormat.count(counts.unknown))\(unit) — 기기 지역 없이 언어만 보낸 설치(\"en\" 같은)입니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -118,9 +118,9 @@ struct InstallMapCard: View {
 
     private var emptyText: String {
         switch source {
-        case .hub: "나라를 알 수 있는 설치가 아직 없어요."
-        case .active: "최근 30일 안에 앱을 연 사용자가 없어요."
-        case .store: "최근 30일 첫 다운로드가 없어요."
+        case .hub: "나라를 알 수 있는 설치가 아직 없습니다."
+        case .active: "최근 30일 안에 앱을 연 사용자가 없습니다."
+        case .store: "최근 30일 첫 다운로드가 없습니다."
         }
     }
 

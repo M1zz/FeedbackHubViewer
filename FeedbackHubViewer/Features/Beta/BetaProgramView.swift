@@ -247,7 +247,7 @@ struct BetaProgramView: View {
                     rule("핵심 테스터", "\(BetaProgram.coreCycles)주기 연속 보고 → 이메일로 다시 초대, 더 이른 빌드 · 로드맵 투표")
                     rule("졸업", "\(BetaProgram.graduationCycles)주기 → App Store 버전 1개월 이용권(월 구독 1개월 무료 코드), 크레딧(동의한 사람만)")
                     rule("앰배서더", "졸업자 중 원하는 사람. 할당량 · 의무 없음")
-                    rule("금지", "App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다")
+                    rule("금지", "App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않습니다")
                     Link("공개 규칙 페이지 열기", destination: BetaProgram.rulesURL)
                 }
                 .padding(.top, 6)

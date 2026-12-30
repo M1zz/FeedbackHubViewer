@@ -32,7 +32,7 @@ struct AnalyticsExplorerCard: View {
                     }
                 }
             } else {
-                AnalyticsNote("Apple 은 앱마다 150여 종의 리포트를 만듭니다. 대부분은 그 앱이 쓰지 않는 기능의 것이라 비어 있어요. 훑으면 데이터가 있는 것만 골라 보여 줍니다. 종류마다 한 번씩 물어서 수십 초 걸립니다.")
+                AnalyticsNote("Apple 은 앱마다 150여 종의 리포트를 만듭니다. 대부분은 그 앱이 쓰지 않는 기능의 것이라 비어 있습니다. 훑으면 데이터가 있는 것만 골라 보여 줍니다. 종류마다 한 번씩 물어서 수십 초 걸립니다.")
             }
             if case .failed(let message)? = connect.analyticsScans[project] {
                 Text(message).font(.body).foregroundStyle(.orange)

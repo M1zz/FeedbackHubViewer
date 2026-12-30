@@ -26,7 +26,7 @@ struct ASOPrescriptionCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if aso.swaps.isEmpty && aso.dropsOnly.isEmpty {
-                    Text("지금 필드에서 바꿀 단어를 찾지 못했습니다. 잰 순위와 경쟁 앱 이름으로는 이게 최선이에요.")
+                    Text("지금 필드에서 바꿀 단어를 찾지 못했습니다. 잰 순위와 경쟁 앱 이름으로는 이게 최선입니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

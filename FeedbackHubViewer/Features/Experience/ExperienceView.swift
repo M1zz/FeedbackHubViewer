@@ -61,7 +61,7 @@ struct ExperienceView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("아직 그려 두지 않았어요.")
+                Text("아직 그려 두지 않았습니다.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
             }
@@ -79,7 +79,7 @@ struct ExperienceView: View {
             let goals = vision?.userExperienceGoals ?? []
             let promises = experience?.promises ?? []
             if goals.isEmpty && promises.isEmpty {
-                Text("정의된 경험이 없어요.").font(.body).foregroundStyle(.secondary)
+                Text("정의된 경험이 없습니다.").font(.body).foregroundStyle(.secondary)
             }
             ForEach(promises, id: \.self) { promise in
                 Label(promise, systemImage: "checkmark.circle")
@@ -120,7 +120,7 @@ struct ExperienceView: View {
 
         Card(title: "누구의 어떤 순간", systemImage: "person.crop.circle") {
             if showcase == nil && vision?.targetUsers == nil {
-                Text("app-portfolio 에 이 앱의 소개(showcase)가 없어요.")
+                Text("app-portfolio 에 이 앱의 소개(showcase)가 없습니다.")
                     .font(.body).foregroundStyle(.secondary)
             }
             if let persona = showcase?.persona { row("페르소나", persona) }
@@ -138,7 +138,7 @@ struct ExperienceView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if experience != nil {
-            Text("꿈꾸는 모습 · 줘야 하는 경험 · 주면 안 되는 경험은 app-portfolio 의 소개와 vision, 앱 리포의 스토어 문구를 근거로 쓴 초안이에요.")
+            Text("꿈꾸는 모습 · 줘야 하는 경험 · 주면 안 되는 경험은 app-portfolio 의 소개와 vision, 앱 리포의 스토어 문구를 근거로 쓴 초안입니다.")
                 .font(.body)
                 .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                 .fixedSize(horizontal: false, vertical: true)

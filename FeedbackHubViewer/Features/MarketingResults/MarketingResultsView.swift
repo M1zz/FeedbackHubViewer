@@ -21,7 +21,7 @@ struct MarketingResultsView: View {
                 if let results = keywords.marketingResults {
                     content(results)
                 } else {
-                    ContentUnavailableView("아직 센 성과가 없어요", systemImage: "arrow.up.right.circle")
+                    ContentUnavailableView("아직 센 성과가 없습니다", systemImage: "arrow.up.right.circle")
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)
                 }
@@ -41,7 +41,7 @@ struct MarketingResultsView: View {
     @ViewBuilder
     private func content(_ results: MarketingResults) -> some View {
         if results.isStale {
-            Label("앱 \(results.appsStale)개는 자료가 덜 왔어요. 합계가 실제보다 작아요.", systemImage: "exclamationmark.triangle")
+            Label("앱 \(results.appsStale)개는 자료가 덜 왔습니다. 합계가 실제보다 작습니다.", systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.orange)
         }
         if let now = results.weeks.first {
@@ -87,7 +87,7 @@ struct MarketingResultsView: View {
                 }
                 if !results.noisyDays.isEmpty {
                     Divider()
-                    Text("\(results.noisyDays.map(SNSClock.shortDay).joined(separator: ", "))은 글이 없던 앱도 같이 늘어서 뺐어요")
+                    Text("\(results.noisyDays.map(SNSClock.shortDay).joined(separator: ", "))은 글이 없던 앱도 같이 늘어서 뺐습니다")
                         .foregroundStyle(.secondary)
                 }
                 if waiting > 0 {
@@ -98,7 +98,7 @@ struct MarketingResultsView: View {
         }
         if !unknown.isEmpty {
             DetailFold(storageKey: "marketing-results-unknown", title: "아직 모르는 앱 \(unknown.count)개",
-                       summary: "온 사람이 적어 판정하지 않았어요") {
+                       summary: "온 사람이 적어 판정하지 않았습니다") {
                 CardFrame(minHeight: 0) {
                     ForEach(unknown) { app in
                         if app.id != unknown.first?.id { Divider() }
@@ -290,7 +290,7 @@ private struct LinkTrendCard: View {
             .font(.title3.weight(.semibold))
             .foregroundStyle(DeltaPolarity.higherIsBetter.tint(for: delta))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(delta > 0 ? "\(delta) 늘었어요" : delta < 0 ? "\(-delta) 줄었어요" : "그대로")
+            .accessibilityLabel(delta > 0 ? "\(delta) 늘었습니다" : delta < 0 ? "\(-delta) 줄었습니다" : "그대로")
         }
     }
 

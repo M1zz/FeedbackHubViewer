@@ -221,16 +221,16 @@ enum Stabilization {
 
     static func crashSignal(_ rows: [Row], stabilityKnown: Bool) -> Signal {
         guard let latest = rows.first else {
-            return Signal(kind: .crash, level: nil, headline: "버전 기록이 없다")
+            return Signal(kind: .crash, level: nil, headline: "버전 기록이 없습니다")
         }
         guard stabilityKnown else {
             return Signal(kind: .crash, level: nil,
-                          headline: "크래시 없는 설치 비율을 못 잰다. 앱이 launch_incomplete 를 안 보낸다 (\(latest.version) 크래시 보고 \(latest.crashReports)건)")
+                          headline: "크래시 없는 설치 비율을 못 잽니다. 앱이 launch_incomplete 를 안 보냅니다 (\(latest.version) 크래시 보고 \(latest.crashReports)건)")
         }
         guard let measured = rows.first(where: { ($0.tally?.installs ?? 0) >= minSample }),
               let rate = measured.crashFreeRate else {
             return Signal(kind: .crash, level: nil,
-                          headline: "버전별 설치가 아직 \(minSample)대 안 쌓였다 (\(latest.version) 크래시 보고 \(latest.crashReports)건)")
+                          headline: "버전별 설치가 아직 \(minSample)대 안 쌓였습니다 (\(latest.version) 크래시 보고 \(latest.crashReports)건)")
         }
         let target = ReleaseHealth.percent(crashFreeTarget)
         if rate < crashFreeTarget {
@@ -261,7 +261,7 @@ enum Stabilization {
         }()
         guard let series else {
             return Signal(kind: .retention, level: nil,
-                          headline: "견줄 버전이 모자란다 (신규 설치 \(minSample)대 넘는 버전이 3개 필요)")
+                          headline: "견줄 버전이 모자랍니다 (신규 설치 \(minSample)대 넘는 버전이 3개 필요)")
         }
         let ratios = series.rates.compactMap(\.ratio)
         let lowest = ReleaseHealth.percent(ratios.min() ?? 0)
@@ -273,10 +273,10 @@ enum Stabilization {
                           headline: "버전마다 \(series.label) \(lowest)~\(highest), 우연을 넘는 움직임 없음")
         case 1:
             return Signal(kind: .retention, level: .yellow,
-                          headline: "\(series.label) 이 한 번 크게 움직였다 (\(lowest)~\(highest))")
+                          headline: "\(series.label) 이 한 번 크게 움직였습니다 (\(lowest)~\(highest))")
         default:
             return Signal(kind: .retention, level: .red,
-                          headline: "\(series.label) 이 버전마다 널뛴다 (\(lowest)~\(highest), 큰 움직임 \(swings)번)")
+                          headline: "\(series.label) 이 버전마다 널뜁니다 (\(lowest)~\(highest), 큰 움직임 \(swings)번)")
         }
     }
 
@@ -293,7 +293,7 @@ enum Stabilization {
 
     static func reviewSignal(_ rows: [Row]) -> Signal {
         guard let latest = rows.first else {
-            return Signal(kind: .reviews, level: nil, headline: "버전 기록이 없다")
+            return Signal(kind: .reviews, level: nil, headline: "버전 기록이 없습니다")
         }
         let earlier = rows.dropFirst()
         let usualBugs = median(earlier.map(\.bugFeedback))
@@ -301,9 +301,9 @@ enum Stabilization {
         guard let low = latest.lowReviews, let complaints = latest.updateComplaints else {
             if bugsSpiked {
                 return Signal(kind: .reviews, level: .yellow,
-                              headline: "\(latest.version) 버그 피드백 \(latest.bugFeedback)건. 리뷰는 아직 안 받았다")
+                              headline: "\(latest.version) 버그 피드백 \(latest.bugFeedback)건. 리뷰는 아직 안 받았습니다")
             }
-            return Signal(kind: .reviews, level: nil, headline: "리뷰를 아직 안 받았다 (App Store Connect 키 필요)")
+            return Signal(kind: .reviews, level: nil, headline: "리뷰를 아직 안 받았습니다 (App Store Connect 키 필요)")
         }
         let usualLow = median(earlier.compactMap(\.lowReviews))
         let days = "\(reviewDays)일"
@@ -329,18 +329,18 @@ enum Stabilization {
             newer.submittedAt.timeIntervalSince(older.submittedAt)
         }
         guard gaps.count >= 3 else {
-            return Signal(kind: .hotfix, level: nil, headline: "릴리즈가 \(considered.count)번뿐이라 아직 못 잰다")
+            return Signal(kind: .hotfix, level: nil, headline: "릴리즈가 \(considered.count)번뿐이라 아직 못 잽니다")
         }
         let hotfixes = gaps.filter { $0 <= hotfixHours * 3600 }.count
         let rate = Double(hotfixes) / Double(gaps.count)
         let cadence = median(gaps.map { $0 / 86_400 })
         let summary = "최근 \(gaps.count)번 중 \(hotfixes)번 핫픽스(\(ReleaseHealth.percent(rate))), 주기 중앙값 \(formatted(cadence))일"
         if rate >= hotfixRateLimit {
-            return Signal(kind: .hotfix, level: .red, headline: summary + ". 사용자가 베타 테스트를 하고 있다")
+            return Signal(kind: .hotfix, level: .red, headline: summary + ". 사용자가 베타 테스트를 하고 있습니다")
         }
         if cadence < Double(cadenceDays.lowerBound) {
             return Signal(kind: .hotfix, level: .yellow,
-                          headline: summary + ". 본판 고정 \(cadenceDays.lowerBound)~\(cadenceDays.upperBound)일보다 잦다")
+                          headline: summary + ". 본판 고정 \(cadenceDays.lowerBound)~\(cadenceDays.upperBound)일보다 잦습니다")
         }
         return Signal(kind: .hotfix, level: .green, headline: summary)
     }
@@ -360,7 +360,7 @@ enum Stabilization {
             }
         }
         guard measured else {
-            return Signal(kind: .performance, level: nil, headline: "애플이 버전별 성능을 아직 안 준다 (사용자가 적으면 안 준다)")
+            return Signal(kind: .performance, level: nil, headline: "애플이 버전별 성능을 아직 안 줍니다 (사용자가 적으면 안 줍니다)")
         }
         if regressions.isEmpty {
             return Signal(kind: .performance, level: .green, headline: "멈춤 · 실행 · 디스크 쓰기 나빠지지 않음")
@@ -370,7 +370,7 @@ enum Stabilization {
 
     static func hypothesisSignal(_ rows: [Row]) -> Signal {
         guard !rows.isEmpty else {
-            return Signal(kind: .hypothesis, level: nil, headline: "버전 기록이 없다")
+            return Signal(kind: .hypothesis, level: nil, headline: "버전 기록이 없습니다")
         }
         let written = rows.filter { $0.hypothesis?.hasHypothesis == true }
         let exits = written.filter { $0.hypothesis?.hasExitCondition == true }.count

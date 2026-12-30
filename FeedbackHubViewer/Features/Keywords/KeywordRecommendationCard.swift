@@ -28,7 +28,7 @@ struct KeywordRecommendationCard: View {
             if let report = keywords.recommendations[project], report.country == country {
                 content(report)
             } else if keywords.recommendations[project] != nil {
-                Text("\(Storefront.label(for: country)) 추천은 아직 없어요. 아래 단추로 이 나라 것을 만듭니다.")
+                Text("\(Storefront.label(for: country)) 추천은 아직 없습니다. 아래 단추로 이 나라 것을 만듭니다.")
                     .font(.hubCallout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -76,7 +76,7 @@ struct KeywordRecommendationCard: View {
         case .failed(let message)?: return message
         case .loaded(let metadata)?:
             guard metadata.draft?.isVersionEditable == true else {
-                return "키워드 칸은 제출 전 버전에서만 고쳐집니다. App Store Connect에서 새 버전을 만들면 넣을 수 있어요."
+                return "키워드 칸은 제출 전 버전에서만 고쳐집니다. App Store Connect에서 새 버전을 만들면 넣을 수 있습니다."
             }
             return nil
         }

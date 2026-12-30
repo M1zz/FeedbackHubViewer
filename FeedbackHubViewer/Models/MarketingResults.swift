@@ -61,9 +61,9 @@ struct MarketingResults: Decodable, Equatable {
 
         var label: String {
             switch self {
-            case .up: "늘었어요"
+            case .up: "늘었습니다"
             case .same: "그대로"
-            case .down: "줄었어요"
+            case .down: "줄었습니다"
             case .unknown: "아직 모름"
             }
         }

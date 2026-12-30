@@ -64,7 +64,7 @@ struct StoreAnalyticsView: View {
             }
         case .loaded(.noRequest)?:
             Card(title: "분석 리포트 요청이 없습니다", systemImage: "tray") {
-                AnalyticsNote("이 앱은 아직 App Store 분석 리포트를 요청하지 않았습니다. 요청하면 지난 기록과 함께 1~2일 뒤부터 채워지고, 그다음부터 하루치씩 쌓여요. 요청은 한 번이면 되고, 스토어에 보이는 것은 아무것도 바뀌지 않습니다.")
+                AnalyticsNote("이 앱은 아직 App Store 분석 리포트를 요청하지 않았습니다. 요청하면 지난 기록과 함께 1~2일 뒤부터 채워지고, 그다음부터 하루치씩 쌓입니다. 요청은 한 번이면 되고, 스토어에 보이는 것은 아무것도 바뀌지 않습니다.")
                 Button(isRequesting ? "요청 중…" : "리포트 요청 만들기") {
                     isRequesting = true
                     Task {
@@ -78,7 +78,7 @@ struct StoreAnalyticsView: View {
         case .loaded(.ready(let analytics))?:
             if analytics.isEmpty {
                 Card(title: "아직 쌓인 리포트가 없습니다", systemImage: "hourglass") {
-                    AnalyticsNote("App Store Connect 웹의 분석 탭에는 Apple 이 모아 둔 지난 기록이 다 있지만, 분석 API 는 리포트 요청을 만든 날부터만 쌓습니다. 이 앱은 요청은 있는데 최근 \(analytics.days)일에 만들어진 파일이 없어요.")
+                    AnalyticsNote("App Store Connect 웹의 분석 탭에는 Apple 이 모아 둔 지난 기록이 다 있지만, 분석 API 는 리포트 요청을 만든 날부터만 쌓습니다. 이 앱은 요청은 있는데 최근 \(analytics.days)일에 만들어진 파일이 없습니다.")
                     SnapshotRequestView(project: project)
                 }
             } else {
@@ -269,7 +269,7 @@ struct SessionsCard: View {
                 ShareList(title: "어디서 받은 사람", shares: sessions.bySource, tint: .orange)
                 ShareList(title: "기기", shares: sessions.byDevice, tint: .gray)
             }
-            AnalyticsNote("\"받은 지\" 는 그 기기가 앱을 받은 날부터 세션 날까지입니다. \"오래전 · 모름\" 은 리포트 창보다 먼저 받은 사람 — 남아서 쓰는 사람이에요.")
+            AnalyticsNote("\"받은 지\" 는 그 기기가 앱을 받은 날부터 세션 날까지입니다. \"오래전 · 모름\" 은 리포트 창보다 먼저 받은 사람 — 남아서 쓰는 사람입니다.")
         }
     }
 }
@@ -323,7 +323,7 @@ struct DownloadsCard: View {
                 ShareList(title: "첫 다운로드 — 기기", shares: downloads.firstByDevice, tint: .gray)
                 ShareList(title: "OS 버전", shares: downloads.byPlatform, tint: .gray)
             }
-            AnalyticsNote("\"페이지 없이\" 는 검색 결과 · 목록에서 제품 페이지를 열지 않고 바로 받은 것입니다. 업데이트 버전 몫이 새 버전이 얼마나 퍼졌는지예요.")
+            AnalyticsNote("\"페이지 없이\" 는 검색 결과 · 목록에서 제품 페이지를 열지 않고 바로 받은 것입니다. 업데이트 버전 몫이 새 버전이 얼마나 퍼졌는지입니다.")
         }
     }
 }
@@ -347,7 +347,7 @@ struct EngagementCard: View {
                 ShareList(title: "노출 — 나라", shares: engagement.impressionsByTerritory, tint: .teal)
                 ShareList(title: "노출 — 기기", shares: engagement.impressionsByDevice, tint: .gray)
             }
-            AnalyticsNote("탭의 \"업데이트 · 열기\" 는 이미 가진 사람, \"받기 · 다시 받기\" 는 새로 받으려는 사람입니다. \"공유\" 는 스토어 페이지를 남에게 보낸 것이에요.")
+            AnalyticsNote("탭의 \"업데이트 · 열기\" 는 이미 가진 사람, \"받기 · 다시 받기\" 는 새로 받으려는 사람입니다. \"공유\" 는 스토어 페이지를 남에게 보낸 것입니다.")
         }
     }
 }
@@ -401,7 +401,7 @@ struct WebPreviewCard: View {
                 ShareList(title: "나라", shares: web.byTerritory, tint: .teal)
                 ShareList(title: "기기", shares: web.byDevice, tint: .gray)
             }
-            AnalyticsNote("앱 링크를 브라우저(주로 컴퓨터)에서 연 사람입니다. 여기서 바로 받을 수는 없어서, 많으면 링크를 건 곳에 QR · 휴대폰용 안내를 붙이는 게 좋아요.")
+            AnalyticsNote("앱 링크를 브라우저(주로 컴퓨터)에서 연 사람입니다. 여기서 바로 받을 수는 없어서, 많으면 링크를 건 곳에 QR · 휴대폰용 안내를 붙이는 게 좋습니다.")
         }
     }
 }

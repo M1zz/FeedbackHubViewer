@@ -471,10 +471,10 @@ private struct HypothesisEditor: View {
         NavigationStack {
             Form {
                 Section("이 릴리즈가 검증하려는 것") {
-                    TextField("예: 첫 화면을 줄이면 D1 이 오른다", text: $hypothesis, axis: .vertical)
+                    TextField("예: 첫 화면을 줄이면 D1 이 오릅니다", text: $hypothesis, axis: .vertical)
                 }
                 Section("종료 조건") {
-                    TextField("예: D7 이 20% 아래면 되돌린다", text: $exitCondition, axis: .vertical)
+                    TextField("예: D7 이 20% 아래면 되돌립니다", text: $exitCondition, axis: .vertical)
                 }
             }
             .formStyle(.grouped)

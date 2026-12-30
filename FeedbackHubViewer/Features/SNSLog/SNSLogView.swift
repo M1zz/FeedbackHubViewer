@@ -47,7 +47,7 @@ struct SNSLogView: View {
                 if let log = keywords.snsLog {
                     content(log)
                 } else {
-                    ContentUnavailableView("소통 기록이 아직 없어요", systemImage: "bubble.left.and.text.bubble.right")
+                    ContentUnavailableView("소통 기록이 아직 없습니다", systemImage: "bubble.left.and.text.bubble.right")
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)
                 }
@@ -88,7 +88,7 @@ struct SNSLogView: View {
         } else {
             let shown = talks.filter(shelf.holds).sorted { $0.sortDate > $1.sortDate }
             if shown.isEmpty {
-                Label(shelf == .waiting ? "모두 답했어요" : "없어요", systemImage: "checkmark.circle")
+                Label(shelf == .waiting ? "모두 답했습니다" : "없습니다", systemImage: "checkmark.circle")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 20)
@@ -122,7 +122,7 @@ private struct SNSTalkCard: View {
             }
             .font(.body)
             if !talk.mine, talk.messages.first?.me == true {
-                Text("상대 글은 지워졌거나 볼 수 없어요")
+                Text("상대 글은 지워졌거나 볼 수 없습니다")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }

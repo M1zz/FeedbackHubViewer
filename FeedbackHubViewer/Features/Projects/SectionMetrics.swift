@@ -680,10 +680,10 @@ struct SectionMetrics {
             return text
         case .giftCodes:
             guard let project else {
-                return "Pro 선물용 App Store 오퍼 코드 · 앱마다 \(GiftCodePool.targetSize)장까지 iCloud 에 두고 채운다"
+                return "Pro 선물용 App Store 오퍼 코드 · 앱마다 \(GiftCodePool.targetSize)장까지 iCloud 에 두고 채웁니다"
             }
             guard let status = GiftCodePool.shared.statuses[project], !status.isEmptyEverywhere else {
-                return "비어 있음 · App Store Connect 로 채우기를 누르면 100장이 생긴다"
+                return "비어 있음 · App Store Connect 로 채우기를 누르면 100장이 생깁니다"
             }
             return "남음 \(status.left) / \(GiftCodePool.targetSize) · 나감 \(status.issued) · 예비 \(status.reserve)장"
         case .design:

@@ -224,7 +224,7 @@ struct ReviewStatsView: View {
                     }
                 }
             }
-            Text("응답 시간은 응답을 마지막으로 고친 때로 잽니다. 나중에 고친 응답은 실제보다 늦게 잡혀요.")
+            Text("응답 시간은 응답을 마지막으로 고친 때로 잽니다. 나중에 고친 응답은 실제보다 늦게 잡힙니다.")
                 .font(.hubCaption)
                 .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                 .fixedSize(horizontal: false, vertical: true)

@@ -25,7 +25,7 @@ struct MarketingDetailView: View {
         if let item = marketing.item(id) {
             content(item)
         } else {
-            Text("지워진 자료예요.")
+            Text("지워진 자료입니다.")
                 .font(.body)
                 .foregroundStyle(.secondary)
         }
@@ -125,7 +125,7 @@ struct MarketingDetailView: View {
                     next.postedAt = posted ? nil : Date()
                     marketing.save(next)
                 } label: {
-                    Label(item.stage == .posted ? "올림" : "올렸어요",
+                    Label(item.stage == .posted ? "올림" : "올렸습니다",
                           systemImage: item.stage == .posted ? "checkmark.circle.fill" : "circle")
                 }
                 .foregroundStyle(item.stage == .posted ? .green : .accentColor)

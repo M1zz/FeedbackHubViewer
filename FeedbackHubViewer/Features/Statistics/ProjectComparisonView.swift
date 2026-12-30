@@ -62,7 +62,7 @@ struct ProjectComparisonView: View {
                                hint: "최근 30일 활성 \($0.active30)명")
                     }
                     ranking(rows, title: "잠재 고객이 많은 앱", systemImage: "person.badge.clock",
-                            note: "잠재 고객은 유료 기능이 안 열린 설치 전부입니다. 앱이 보낸 권한 플래그로 가르고, 권한을 안 보내는 설치는 0이 아니라 모름이라 세지 않아요. 권한을 전혀 안 보내는 앱은 줄에서 빠집니다.") {
+                            note: "잠재 고객은 유료 기능이 안 열린 설치 전부입니다. 앱이 보낸 권한 플래그로 가르고, 권한을 안 보내는 설치는 0이 아니라 모름이라 세지 않습니다. 권한을 전혀 안 보내는 앱은 줄에서 빠집니다.") {
                         guard let prospects = $0.prospects else { return nil }
                         let known = $0.installs - $0.prospectsUnknown
                         var hint = "권한을 아는 \(known)대 중 " + Self.percent(prospects, of: known)
@@ -70,7 +70,7 @@ struct ProjectComparisonView: View {
                         return Metric(value: Double(prospects), text: "\(prospects)명", hint: hint)
                     }
                     ranking(rows, title: "가장 활발한 앱 (MAU)", systemImage: "person.3",
-                            note: "최근 30일 안에 이벤트를 보낸 서로 다른 설치 수입니다. 이벤트를 안 보내는 앱은 여기서 0이에요.") {
+                            note: "최근 30일 안에 이벤트를 보낸 서로 다른 설치 수입니다. 이벤트를 안 보내는 앱은 여기서 0입니다.") {
                         Metric(value: Double($0.mau), text: "\($0.mau)명",
                                hint: "주간 \($0.wau)명 · DAU(어제) \($0.dau)명")
                     }
@@ -81,13 +81,13 @@ struct ProjectComparisonView: View {
                     }
                     ranking(rows.filter { $0.mau >= Self.stickinessFloor },
                             title: "가장 자주 여는 앱 (고착도)", systemImage: "arrow.clockwise",
-                            note: "평균 DAU ÷ MAU — 한 달에 쓴 사람이 30일 중 며칠 오는가입니다. 월간 활성이 \(Self.stickinessFloor)명 미만인 앱은 한두 사람이 순위를 뒤집어서 빼었어요. 낮다고 나쁜 게 아니라 앱의 성격입니다.") {
+                            note: "평균 DAU ÷ MAU — 한 달에 쓴 사람이 30일 중 며칠 오는가입니다. 월간 활성이 \(Self.stickinessFloor)명 미만인 앱은 한두 사람이 순위를 뒤집어서 뺐습니다. 낮다고 나쁜 게 아니라 앱의 성격입니다.") {
                         guard let ratio = $0.stickiness else { return nil }
                         return Metric(value: ratio, text: String(format: "%.0f%%", (ratio * 100).rounded()),
                                       hint: String(format: "한 달에 평균 %.1f일", ratio * 30))
                     }
                     ranking(rows, title: "지난주보다 많이 쓰는 앱 (WAU 증감)", systemImage: "arrow.up.arrow.down",
-                            note: "최근 7일 활성 사용자에서 그 앞 7일을 뺀 값입니다. 줄어든 앱은 막대를 주황으로 그렸어요.") {
+                            note: "최근 7일 활성 사용자에서 그 앞 7일을 뺀 값입니다. 줄어든 앱은 막대를 주황으로 그렸습니다.") {
                         guard $0.wau > 0 || $0.previousWau > 0 else { return nil }
                         let delta = $0.wau - $0.previousWau
                         return Metric(value: Double(delta), text: (delta > 0 ? "+" : "") + "\(delta)명",

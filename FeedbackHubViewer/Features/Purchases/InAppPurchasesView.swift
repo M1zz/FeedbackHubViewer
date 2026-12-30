@@ -78,7 +78,7 @@ struct InAppPurchasesView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Text("App Store Connect에서 읽은 값입니다. 판매는 최근 \(AppStoreConnectStore.salesDays)일(어제까지, 태평양 시간 기준)이에요.")
+            Text("App Store Connect에서 읽은 값입니다. 판매는 최근 \(AppStoreConnectStore.salesDays)일(어제까지, 태평양 시간 기준)입니다.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -178,7 +178,7 @@ private struct ProjectPurchases: View {
                     }
                 }
                 .reorderMotion(products.map(\.id))
-                Text("결제는 고객이 돈을 낸 것만 셉니다. 오퍼 · 프로모션 코드로 0원에 받은 것은 \"코드\"로 따로 적어요. 수익금은 Apple 수수료와 세금을 뺀 개발자 몫을 오늘 환율로 원화 · 달러로 바꿔 더한 어림값입니다. 환불은 음수로 들어와 건수에서 빠져요.")
+                Text("결제는 고객이 돈을 낸 것만 셉니다. 오퍼 · 프로모션 코드로 0원에 받은 것은 \"코드\"로 따로 적습니다. 수익금은 Apple 수수료와 세금을 뺀 개발자 몫을 오늘 환율로 원화 · 달러로 바꿔 더한 어림값입니다. 환불은 음수로 들어와 건수에서 빠집니다.")
                     .font(.body)
                     .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                     .fixedSize(horizontal: false, vertical: true)
@@ -310,7 +310,7 @@ private struct PurchaseComparison: View {
                     Text(skipped.map { store.displayName(for: $0) }.joined(separator: ", "))
                         .font(.body)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("번들 ID로 찾았는데 없거나, 읽다가 실패한 프로젝트입니다. 스토어에 아직 안 낸 앱이면 정상이에요. 프로젝트 하나를 열면 이유가 나옵니다.")
+                    Text("번들 ID로 찾았는데 없거나, 읽다가 실패한 프로젝트입니다. 스토어에 아직 안 낸 앱이면 정상입니다. 프로젝트 하나를 열면 이유가 나옵니다.")
                         .font(.body)
                         .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                         .fixedSize(horizontal: false, vertical: true)
@@ -384,7 +384,7 @@ private struct SalesStatus: View {
     var body: some View {
         if purchases.credentials?.hasVendorNumber != true {
             Card(title: "판매 리포트", systemImage: "chart.bar.doc.horizontal") {
-                Text("판매자 번호를 넣으면 최근 30일 결제 건수와 수익금이 나옵니다. App Store Connect의 \"판매 및 추세\" 화면 왼쪽 위에 있는 숫자예요. 설정에서 넣을 수 있습니다.")
+                Text("판매자 번호를 넣으면 최근 30일 결제 건수와 수익금이 나옵니다. App Store Connect의 \"판매 및 추세\" 화면 왼쪽 위에 있는 숫자입니다. 설정에서 넣을 수 있습니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

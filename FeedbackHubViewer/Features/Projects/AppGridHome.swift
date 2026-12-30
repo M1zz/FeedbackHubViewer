@@ -1150,7 +1150,7 @@ struct AppGridHome: View {
                 figure("2주 배포", value: "\(onTrack)/\(known.count)개") {
                     let parts = [overdue > 0 ? "넘김 \(overdue)" : nil, blocked > 0 ? "거절 \(blocked)" : nil,
                                  inFlight > 0 ? "심사 · 출시 대기 \(inFlight)" : nil].compactMap { $0 }
-                    Text(parts.isEmpty ? "모두 2주 안에 냈어요" : parts.joined(separator: " · "))
+                    Text(parts.isEmpty ? "모두 2주 안에 냈습니다" : parts.joined(separator: " · "))
                         .foregroundStyle(overdue + blocked > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                 }
             }
@@ -1627,7 +1627,7 @@ struct AppGridHome: View {
                         .foregroundStyle(.blue)
                     Spacer()
                     // 애니메이션 없이 지운다 — 그리드가 크기를 바꾸는 중의 애니메이션은 AttributeGraph 를 죽일 수 있다.
-                    Button("모두 봤어요") { markSeen(items.map(\.id)) }
+                    Button("모두 봤습니다") { markSeen(items.map(\.id)) }
                         .buttonStyle(.borderless)
                         .font(.body)
                     if items.count > limit {

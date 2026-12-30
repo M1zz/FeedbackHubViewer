@@ -33,7 +33,7 @@ struct ExposureCard: View {
 
             section("둘러보기가 튄 날") {
                 if spikes.isEmpty {
-                    Text("평소와 크게 다른 날이 없어요.")
+                    Text("평소와 크게 다른 날이 없습니다.")
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(spikes) { spike in
@@ -47,7 +47,7 @@ struct ExposureCard: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    Text("한 나라만 튄 날은 그 나라 차트 · 추천 · 에디터 모음 어딘가에 걸렸을 가능성이 커요. 여러 나라가 함께 튄 날은 업데이트가 나간 날일 수 있어요.")
+                    Text("한 나라만 튄 날은 그 나라 차트 · 추천 · 에디터 모음 어딘가에 걸렸을 가능성이 큽니다. 여러 나라가 함께 튄 날은 업데이트가 나간 날일 수 있습니다.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -59,10 +59,10 @@ struct ExposureCard: View {
                 case .loading:
                     ProgressView().controlSize(.small)
                 case .blocked:
-                    Text("순위 피드가 잠시 막혀 있어요. 조금 뒤에 다시 열어 보세요.")
+                    Text("순위 피드가 잠시 막혀 있습니다. 조금 뒤에 다시 열어 보세요.")
                         .foregroundStyle(.secondary)
                 case .ready(let ranks, let countries) where ranks.isEmpty:
-                    Text("노출이 많은 \(countries)개 나라의 카테고리 차트 200위 안에는 없어요.")
+                    Text("노출이 많은 \(countries)개 나라의 카테고리 차트 200위 안에는 없습니다.")
                         .foregroundStyle(.secondary)
                 case .ready(let ranks, _):
                     ForEach(ranks) { rank in
@@ -76,7 +76,7 @@ struct ExposureCard: View {
                 }
             }
 
-            Text("투데이 탭 스토리나 비슷한 앱 추천에 걸린 자리는 Apple 이 알려 주지 않아요.")
+            Text("투데이 탭 스토리나 비슷한 앱 추천에 걸린 자리는 Apple 이 알려 주지 않습니다.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

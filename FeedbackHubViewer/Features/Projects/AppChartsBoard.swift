@@ -92,9 +92,9 @@ struct AppChartsBoard: View {
                            logX: true, xRule: Criterion.downloads, yRule: Criterion.paidRate,
                            quadrants: [
                             .init(corner: .bottomRight, name: "받는데 안 삼", advice: "페이월이 새는 곳 — 쓰는 흐름 안에서 보이게, 유료 기능을 분명히", tint: .orange),
-                            .init(corner: .topRight, name: "잘 버는 중", advice: "광고 · 홍보로 유입을 늘리면 그대로 돈이 된다", tint: .green),
-                            .init(corner: .topLeft, name: "작지만 잘 팜", advice: "파는 힘은 있다 — 노출 · 키워드로 받는 사람을 늘리기", tint: .blue),
-                            .init(corner: .bottomLeft, name: "작고 안 팜", advice: "둘 다 작다 — 지금대로 두고 다른 앱에 시간을 쓰기", tint: .gray),
+                            .init(corner: .topRight, name: "잘 버는 중", advice: "광고 · 홍보로 유입을 늘리면 그대로 돈이 됩니다", tint: .green),
+                            .init(corner: .topLeft, name: "작지만 잘 팜", advice: "파는 힘은 있습니다 — 노출 · 키워드로 받는 사람을 늘리기", tint: .blue),
+                            .init(corner: .bottomLeft, name: "작고 안 팜", advice: "둘 다 작습니다 — 지금대로 두고 다른 앱에 시간을 쓰기", tint: .gray),
                            ],
                            section: .purchases, iconURL: iconURL, open: open)
     }
@@ -142,10 +142,10 @@ struct AppChartsBoard: View {
                            points: points, missing: rows.count - points.count,
                            logX: true, xRule: Criterion.impressions, yRule: Criterion.exposureConversion,
                            quadrants: [
-                            .init(corner: .bottomRight, name: "보이는데 안 받음", advice: "아이콘 · 스크린샷 첫 세 장 · 부제를 손보면 바로 는다", tint: .orange),
-                            .init(corner: .topRight, name: "잘 팔리는 진열", advice: "진열은 됐다 — 광고 · 홍보로 노출을 늘리기", tint: .green),
-                            .init(corner: .topLeft, name: "받는데 안 보임", advice: "보면 받는다 — 키워드 · 홍보로 노출 늘리기", tint: .blue),
-                            .init(corner: .bottomLeft, name: "안 보이고 안 받음", advice: "표본이 작다 — 키워드부터", tint: .gray),
+                            .init(corner: .bottomRight, name: "보이는데 안 받음", advice: "아이콘 · 스크린샷 첫 세 장 · 부제를 손보면 바로 늡니다", tint: .orange),
+                            .init(corner: .topRight, name: "잘 팔리는 진열", advice: "진열은 됐습니다 — 광고 · 홍보로 노출을 늘리기", tint: .green),
+                            .init(corner: .topLeft, name: "받는데 안 보임", advice: "보면 받습니다 — 키워드 · 홍보로 노출 늘리기", tint: .blue),
+                            .init(corner: .bottomLeft, name: "안 보이고 안 받음", advice: "표본이 작습니다 — 키워드부터", tint: .gray),
                            ],
                            section: .acquisition, iconURL: iconURL, open: open)
     }
@@ -170,7 +170,7 @@ struct AppChartsBoard: View {
                            logX: true, xRule: Criterion.users, yRule: Criterion.crashesPer100,
                            quadrants: [
                             .init(corner: .topRight, name: "많이 쓰는데 불안정", advice: "가장 먼저 — 진단 칸에서 가장 많이 난 크래시부터", tint: .red),
-                            .init(corner: .topLeft, name: "작지만 불안정", advice: "쓰는 사람이 적어 피해는 작다 — 다음 업데이트 때", tint: .orange),
+                            .init(corner: .topLeft, name: "작지만 불안정", advice: "쓰는 사람이 적어 피해는 작습니다 — 다음 업데이트 때", tint: .orange),
                             .init(corner: .bottomRight, name: "많이 쓰고 안정", advice: "지키기 — 새 버전 낼 때 릴리즈 건강만 확인", tint: .green),
                             .init(corner: .bottomLeft, name: "작고 안정", advice: "할 일 없음", tint: .gray),
                            ],
@@ -195,9 +195,9 @@ struct AppChartsBoard: View {
                            logX: true, xRule: Criterion.reviews, yRule: Criterion.stars, yDomain: 1...5,
                            quadrants: [
                             .init(corner: .bottomRight, name: "리뷰 많은데 불만", advice: "낮은 별 리뷰를 읽고 답장 · 고친 버전에서 리뷰 요청", tint: .red),
-                            .init(corner: .topLeft, name: "좋은데 리뷰 적음", advice: "만족한 순간에 리뷰 요청을 띄우면 스토어 전환이 오른다", tint: .blue),
+                            .init(corner: .topLeft, name: "좋은데 리뷰 적음", advice: "만족한 순간에 리뷰 요청을 띄우면 스토어 전환이 오릅니다", tint: .blue),
                             .init(corner: .topRight, name: "사랑받음", advice: "별점을 스토어 문구 · 홍보에 쓰기", tint: .green),
-                            .init(corner: .bottomLeft, name: "적고 낮음", advice: "표본이 작다 — 낮은 별 리뷰 한두 개부터 답하기", tint: .gray),
+                            .init(corner: .bottomLeft, name: "적고 낮음", advice: "표본이 작습니다 — 낮은 별 리뷰 한두 개부터 답하기", tint: .gray),
                            ],
                            section: .reviews, iconURL: iconURL, open: open)
     }

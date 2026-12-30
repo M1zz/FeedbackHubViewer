@@ -336,13 +336,13 @@ private struct DeployCalendarHelp: View {
                         row(state.systemImage, state.tint, state.label, meaning(state))
                     }
                     row("clock", .secondary, "지난 주기", "지난 2주의 자리 — 그때 냈는지는 기록이 없어 흐리게만")
-                    row("visionpro", .secondary, "플랫폼", "아이폰 · 맥 · 비전은 심사 속도가 달라 칩과 배포 날이 따로다. 맥이 늦어도 아이폰은 제 날에 끝난다")
+                    row("visionpro", .secondary, "플랫폼", "아이폰 · 맥 · 비전은 심사 속도가 달라 칩과 배포 날이 따로입니다. 맥이 늦어도 아이폰은 제 날에 끝납니다")
                 }
                 section("QA 칸 그림") {
                     row("iphone", .purple, "기기", "그 기기(폰 · 아이패드 · 맥 · 워치)로 시험할 앱. 누르면 할 QA 목록")
                     row("checkmark.circle.fill", .green, "끝", "다음 날 배포가 이미 나가 QA 할 필요 없음")
                 }
-                section("이렇게 돈다") {
+                section("이렇게 돌아갑니다") {
                     Text("""
                     모든 앱이 2주 안에 플랫폼마다 하루씩 자리를 갖습니다. 하루에 대여섯 개.
                     배포 전날 QA, 그날 밤 10시 자동 배포가 하나씩 차례로 냅니다.

@@ -220,7 +220,7 @@ extension ProjectStatsSpec {
         }
         var frame = spec.frame(default: "chart.bar")
         if spec.onlyWith != nil {
-            let scope = "새 지표를 보낸 \(installs.count)대만 셉니다. 옛 버전 \(context.installs.count - installs.count)대는 뺐어요."
+            let scope = "새 지표를 보낸 \(installs.count)대만 셉니다. 옛 버전 \(context.installs.count - installs.count)대는 뺐습니다."
             frame.note = [frame.note, scope].compactMap { $0 }.joined(separator: " ")
         }
         return .bars(frame, rows: rows)
@@ -368,8 +368,8 @@ extension ProjectStatsSpec {
             let left = context.installs.count - first
             // 뺀 설치를 말하지 않으면 모수가 작은 이유가 안 보인다.
             let scope = first == 0
-                ? "이 카드의 지표를 보낸 설치가 아직 없어요. 새 버전이 퍼지면 채워집니다."
-                : "새 지표를 보낸 \(first)대만 셉니다. 옛 버전 \(left)대는 뺐어요."
+                ? "이 카드의 지표를 보낸 설치가 아직 없습니다. 새 버전이 퍼지면 채워집니다."
+                : "새 지표를 보낸 \(first)대만 셉니다. 옛 버전 \(left)대는 뺐습니다."
             frame.note = [frame.note, scope].compactMap { $0 }.joined(separator: " ")
         }
         return .funnel(frame, steps: steps, goal: goal)
@@ -381,7 +381,7 @@ extension ProjectStatsSpec {
         let reached = measured ?? last.ratio
         if let floor = spec.floor, reached < floor {
             var text = "'\(last.label)'에 닿은 설치가 \(Self.percent(reached))입니다. 이 앱이 정해 둔 하한 "
-                     + "\(Self.percent(floor)) 아래예요."
+                     + "\(Self.percent(floor)) 아래입니다."
             let worst = steps.filter { !$0.isMissing && $0.fromPrevious != nil }
                 .min { ($0.fromPrevious ?? 1) < ($1.fromPrevious ?? 1) }
             if let worst, let drop = worst.fromPrevious {
@@ -467,9 +467,9 @@ extension ProjectStatsSpec {
         }
         if noMetric > prospects / 2, noMetric > 0 {
             verdict += " 다만 잠재 고객 \(noMetric)명은 \(spec.metric)을 안 보내 한도까지의 거리를 "
-                     + "모릅니다. 가까운 사람 수는 하한이에요."
+                     + "모릅니다. 가까운 사람 수는 하한입니다."
         } else if open > prospects, open > 0 {
-            verdict += " 유료 기능이 이미 열린 설치가 \(open)대로 잠재 고객보다 많아요 — "
+            verdict += " 유료 기능이 이미 열린 설치가 \(open)대로 잠재 고객보다 많습니다 — "
                      + "가격표보다 먼저, 그 권한이 어떻게 열렸는지를 보셔야 합니다."
         }
         frame.verdict = verdict
@@ -500,7 +500,7 @@ extension ProjectStatsSpec {
         let rows = zip(spec.moments, shown).map { moment, set -> Insight.Bar in
             var hint: [String] = []
             if set.isEmpty {
-                hint = ["이 벽은 아직 한 번도 안 섰습니다 — \(moment.event)가 한 건도 안 왔어요. "
+                hint = ["이 벽은 아직 한 번도 안 섰습니다 — \(moment.event)가 한 건도 안 왔습니다. "
                         + "아무도 안 온 게 아니라 코드에 그 자리가 없거나, 조건에 닿는 사람이 없는 겁니다."]
             } else {
                 // 누름·결제는 그 벽을 만난 설치와의 **교집합**이라, 다른 벽에서 온
@@ -522,7 +522,7 @@ extension ProjectStatsSpec {
         var frame = spec.frame(default: "rectangle.on.rectangle.angled")
         if shown.allSatisfy(\.isEmpty) {
             frame.verdict = "설계한 벽 \(spec.moments.count)개가 하나도 안 섰습니다. "
-                          + "값을 고치기 전에 이 화면들이 실제로 뜨는지부터 보셔야 해요."
+                          + "값을 고치기 전에 이 화면들이 실제로 뜨는지부터 보셔야 합니다."
         } else if spec.tappedEvent == nil && spec.purchasedEvent == nil {
             frame.verdict = "누름·결제를 셀 이벤트 기본형이 스펙에 없어서 뜬 횟수까지만 셉니다. "
                           + "tappedEvent·purchasedEvent를 적으면 벽마다 성과가 갈립니다."

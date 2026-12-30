@@ -311,7 +311,7 @@ extension CrashReport {
             if let uuid = uuids[binary] {
                 lines.append("src=$(mdfind \"com_apple_xcode_dsym_uuids == \(uuid)\" | head -1)")
             } else {
-                lines.append("# UUID 가 안 실렸다. \(appVersion)\(buildNumber.map { " (\($0))" } ?? "") 아카이브를 직접 골라 src 에 넣는다.")
+                lines.append("# UUID 가 안 실렸습니다. \(appVersion)\(buildNumber.map { " (\($0))" } ?? "") 아카이브를 직접 골라 src 에 넣습니다.")
                 lines.append("src=\"<그 빌드의 .xcarchive 또는 .dSYM 경로>\"")
             }
             lines.append("dwarf=$(find \"$src\" -path '*.dSYM/Contents/Resources/DWARF/\(binary)' | head -1)")

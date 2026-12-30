@@ -51,7 +51,7 @@ struct HabitCardBody: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             Text(definition.cycle.map { "\($0.example). 주 지표는 \($0.metricName)입니다." }
-                 ?? "정하면 그 주기에 맞는 지표로 판정합니다. 주간 회고 앱을 DAU로 재면 잘 되는데도 실패처럼 보여요.")
+                 ?? "정하면 그 주기에 맞는 지표로 판정합니다. 주간 회고 앱을 DAU로 재면 잘 되는데도 실패처럼 보입니다.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -103,12 +103,12 @@ struct HabitCardBody: View {
 
     private var definitionText: String {
         if definition.valueEvents.isEmpty {
-            return "지금 \"활동\"은 이벤트를 하나라도 보낸 날이에요(앱 실행 포함). 알림만 열심히 보내도 숫자가 부풀 수 있어서, 할 일 완료 · 기록 작성 같은 핵심 가치 행동을 고르는 게 좋아요. 정의를 바꾸면 그 전과의 추세 비교가 깨지니 한 번 정하고 고정하세요."
+            return "지금 \"활동\"은 이벤트를 하나라도 보낸 날입니다(앱 실행 포함). 알림만 열심히 보내도 숫자가 부풀 수 있어서, 할 일 완료 · 기록 작성 같은 핵심 가치 행동을 고르는 게 좋습니다. 정의를 바꾸면 그 전과의 추세 비교가 깨지니 한 번 정하고 고정하세요."
         }
         var text = "\"활동\" = \(definition.valueEvents.joined(separator: " · ")) 중 하나를 한 날."
         if habit.fellBackToAnyEvent {
             let since = habit.valueSince.map { AppFormat.chartDay($0) } ?? "지금"
-            text += " 이 기록은 \(since)부터라 지금 창(58일)을 다 덮지 못해, 덮을 때까지는 아무 이벤트 기준으로 보여요."
+            text += " 이 기록은 \(since)부터라 지금 창(58일)을 다 덮지 못해, 덮을 때까지는 아무 이벤트 기준으로 보입니다."
         }
         return text
     }
@@ -195,11 +195,11 @@ struct HabitCardBody: View {
     }
 
     private var curveNote: String {
-        var text = "DAU/MAU 같은 평균은 \"모두가 한 달에 6일\"과 \"10%는 매일, 나머지는 한 번\"을 못 가릅니다. 오른쪽 끝(거의 매일 쓰는 사람)에 사람이 쌓이는지가 진짜 신호예요."
+        var text = "DAU/MAU 같은 평균은 \"모두가 한 달에 6일\"과 \"10%는 매일, 나머지는 한 번\"을 못 가릅니다. 오른쪽 끝(거의 매일 쓰는 사람)에 사람이 쌓이는지가 진짜 신호입니다."
         if let threshold = habit.tailThreshold {
-            text += " 색칠한 칸이 \(threshold)일 이상이에요."
+            text += " 색칠한 칸이 \(threshold)일 이상입니다."
         } else {
-            text += " 가끔 쓰는 앱은 오른쪽 끝이 비어도 정상이에요."
+            text += " 가끔 쓰는 앱은 오른쪽 끝이 비어도 정상입니다."
         }
         return text
     }
@@ -219,7 +219,7 @@ struct ThreeQuestionsCard: View {
     var body: some View {
         Card(title: "세 가지 질문", systemImage: "questionmark.bubble") {
             if isSmall {
-                Label("MAU \(AppFormat.count(mau))명 규모에서는 DAU가 출시 · 피처링 같은 바깥 일에 크게 흔들려요. 코호트 잔존을 주로, 습관 비율은 보조로 보세요.",
+                Label("MAU \(AppFormat.count(mau))명 규모에서는 DAU가 출시 · 피처링 같은 바깥 일에 크게 흔들립니다. 코호트 잔존을 주로, 습관 비율은 보조로 보세요.",
                       systemImage: "info.circle")
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -247,7 +247,7 @@ struct ThreeQuestionsCard: View {
         let stay = ("남는 사람이 있나? · 코호트 잔존", retention.answer, retention.state)
         let sticky = ("습관이 되었나? · 고착도", habit.answer, habit.state)
         let value = ("남은 사람이 가치를 느끼나? · 유료",
-                     paid?.answer ?? "유료 여부를 보내지 않아 모릅니다. 스냅샷에 flag.hasAccess · flag.isPaid 를 보내면 여기 나와요.",
+                     paid?.answer ?? "유료 여부를 보내지 않아 모릅니다. 스냅샷에 flag.hasAccess · flag.isPaid 를 보내면 여기 나옵니다.",
                      paid?.state ?? .unknown)
         return isSmall ? [stay, sticky, value] : [sticky, stay, value]
     }

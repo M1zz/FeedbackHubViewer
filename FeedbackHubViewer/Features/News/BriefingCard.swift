@@ -15,12 +15,12 @@ struct BriefingCard: View {
     /// 오늘의 브리핑. 거르기와 상관없이 늘 같은 것 — 무엇을 고르든 "오늘 볼 것" 은 하나다.
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(briefing.isEmpty ? "오늘은 볼 만한 게 없어요"
+            Label(briefing.isEmpty ? "오늘은 볼 만한 게 없습니다"
                                    : "오늘 볼 만한 것 \(briefing.lines.count + briefing.more)개",
                   systemImage: "newspaper")
                 .font(.title3.weight(.semibold))
             if briefing.isEmpty {
-                Text("지난 하루 동안 차트 · 링크 · 출시 · 기록 가운데 일부러 볼 만한 일은 없었어요. 일어난 일은 소식 칸에 그대로 쌓입니다.")
+                Text("지난 하루 동안 차트 · 링크 · 출시 · 기록 가운데 일부러 볼 만한 일은 없었습니다. 일어난 일은 소식 칸에 그대로 쌓입니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -45,11 +45,11 @@ struct BriefingCard: View {
                 .buttonStyle(.plain)
             }
             if briefing.more > 0 {
-                Text("외 \(briefing.more)개는 소식 칸에 있어요.")
+                Text("외 \(briefing.more)개는 소식 칸에 있습니다.")
                     .font(.hubCallout)
                     .foregroundStyle(.secondary)
             } else if !briefing.isEmpty {
-                Text("그 밖에는 조용했어요.")
+                Text("그 밖에는 조용했습니다.")
                     .font(.hubCallout)
                     .foregroundStyle(.secondary)
             }

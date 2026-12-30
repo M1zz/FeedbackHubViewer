@@ -72,8 +72,8 @@ struct PortfolioApp: Decodable {
         }
 
         var headline: String {
-            if set == false { return "스토어에 소개 페이지(마케팅 URL)가 없어요" }
-            if reachable == false { return "소개 페이지가 열리지 않아요" }
+            if set == false { return "스토어에 소개 페이지(마케팅 URL)가 없습니다" }
+            if reachable == false { return "소개 페이지가 열리지 않습니다" }
             let measured = checks.filter { $0.value != nil }
             let present = measured.filter { $0.value == true }.count
             return measured.isEmpty ? "소개 페이지: 판정 전" : "소개 페이지 \(present)/\(measured.count) 갖춤"
@@ -165,7 +165,7 @@ struct MarketingReadiness {
         .init(key: "marketingScreens", name: "문구 입힌 스크린샷", group: .pipeline,
               todo: "스크린샷 위에 한 줄 문구를 입힌 스토어용 그림 만들기", priority: 8),
         .init(key: "shareImage", name: "공유 이미지", group: .inApp,
-              todo: "앱이 만든 결과를 그림으로 공유하게 — 쓰는 사람이 대신 알려 준다", priority: 9),
+              todo: "앱이 만든 결과를 그림으로 공유하게 — 쓰는 사람이 대신 알려 줍니다", priority: 9),
         .init(key: "deepLink", name: "딥링크", group: .inApp,
               todo: "링크로 특정 화면을 열게(onOpenURL) — 글 · 캠페인에서 바로 그 기능으로", priority: 10),
         .init(key: "localizedScreens", name: "언어별 스크린샷", group: .pipeline,
@@ -208,9 +208,9 @@ struct MarketingReadiness {
         if isUnknown { return "소스를 못 찾아 확인 불가" }
         let ratio = Double(present) / Double(max(measured, 1))
         switch ratio {
-        case 0.75...: return "홍보 채비가 잘 됐어요"
-        case 0.4..<0.75: return "기본은 있어요 — 빠진 것 \(measured - present)개"
-        default: return "홍보할 채비가 거의 없어요"
+        case 0.75...: return "홍보 채비가 잘 됐습니다"
+        case 0.4..<0.75: return "기본은 있습니다 — 빠진 것 \(measured - present)개"
+        default: return "홍보할 채비가 거의 없습니다"
         }
     }
 

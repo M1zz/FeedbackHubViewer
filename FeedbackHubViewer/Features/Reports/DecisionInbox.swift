@@ -76,7 +76,7 @@ struct DecisionRow: View {
         let chosen = decisions.choice(for: item)
         let finished = keywords.reportOutcomes?.items[item.id]
         return VStack(alignment: .leading, spacing: 8) {
-            if showsTeam { TeamLeadBadge(team: team, says: finished == nil && chosen == nil ? "결정을 기다려요" : nil) }
+            if showsTeam { TeamLeadBadge(team: team, says: finished == nil && chosen == nil ? "결정을 기다립니다" : nil) }
             HStack(alignment: .firstTextBaseline) {
                 Text(item.app)
                     .font(.title3.weight(.bold))

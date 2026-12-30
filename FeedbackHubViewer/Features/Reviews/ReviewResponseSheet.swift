@@ -127,7 +127,7 @@ struct ReviewResponseSheet: View {
                                       lineWidth: isEditorFocused ? 2 : 1)
                 )
             HStack {
-                Text("리뷰를 쓴 사람의 언어로 답하는 것이 좋아요. 보내면 Apple 확인을 거쳐 App Store 에 올라갑니다.")
+                Text("리뷰를 쓴 사람의 언어로 답하는 것이 좋습니다. 보내면 Apple 확인을 거쳐 App Store 에 올라갑니다.")
                     .font(.hubCaption)
                     .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                     .fixedSize(horizontal: false, vertical: true)

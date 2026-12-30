@@ -204,7 +204,7 @@ extension StoreInsights {
         var title = "\(surge.range)에 다운로드가 몰렸습니다"
         if freePurchases >= surge.firstDownloads * 0.5 {
             title = "\(surge.range) 무료 행사로 들어온 사람이 대부분입니다"
-            detail += " 그 기간 0원 구매가 \(AnalyticsFormat.count(freePurchases))건 — 받은 날 바로 무료로 풀린 상품을 가져갔어요."
+            detail += " 그 기간 0원 구매가 \(AnalyticsFormat.count(freePurchases))건 — 받은 날 바로 무료로 풀린 상품을 가져갔습니다."
         }
         return Finding(id: "surge", level: .info, title: title, detail: detail,
                        action: "아래 판정은 이 기간을 뺀 평상시 숫자로 합니다.")

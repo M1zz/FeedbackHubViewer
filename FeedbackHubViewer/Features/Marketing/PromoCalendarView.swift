@@ -23,7 +23,7 @@ struct PromoCalendarView: View {
                 if let calendar = keywords.promoCalendar?.only(project) {
                     content(calendar)
                 } else {
-                    Text("홍보 일정 파일이 아직 없어요. 맥에서 scripts/promo-calendar.py 를 돌리면 생깁니다.")
+                    Text("홍보 일정 파일이 아직 없습니다. 맥에서 scripts/promo-calendar.py 를 돌리면 생깁니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 }

@@ -86,7 +86,7 @@ struct MarketingView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 if items.isEmpty {
-                    Text(everything.isEmpty ? "아직 자료가 없어요." : "여기에는 없어요.")
+                    Text(everything.isEmpty ? "아직 자료가 없습니다." : "여기에는 없습니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 } else if project == nil {

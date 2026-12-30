@@ -239,7 +239,7 @@ final class OperationsCenter: ObservableObject {
         }
         switch ck.code {
         case .notAuthenticated: return "이 기기가 iCloud 에 로그인되어 있지 않습니다."
-        case .permissionFailure: return "이 레코드를 고칠 권한이 없습니다 — 처음 만든 iCloud 계정으로만 고칠 수 있어요. (\(raw))"
+        case .permissionFailure: return "이 레코드를 고칠 권한이 없습니다 — 처음 만든 iCloud 계정으로만 고칠 수 있습니다. (\(raw))"
         case .networkUnavailable, .networkFailure: return "인터넷에 연결되어 있지 않습니다."
         default: return raw
         }

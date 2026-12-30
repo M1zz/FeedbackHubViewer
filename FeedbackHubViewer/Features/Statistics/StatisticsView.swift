@@ -343,13 +343,13 @@ struct StatisticsDashboard: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                footnote("이 앱의 카드가 통째로 안 뜨는 이유입니다. 스펙이 없는 것과는 다른 일이에요 — 원본은 그 앱 리포의 docs/usage-spec.json이고, 고친 뒤 scripts/sync-stats-specs.sh를 돌리면 됩니다.")
+                footnote("이 앱의 카드가 통째로 안 뜨는 이유입니다. 스펙이 없는 것과는 다른 일입니다 — 원본은 그 앱 리포의 docs/usage-spec.json이고, 고친 뒤 scripts/sync-stats-specs.sh를 돌리면 됩니다.")
             }
         }
         if spec == nil {
             Card(title: "앱별 핵심 지표", systemImage: "star.circle") {
                 emptyNote(scope == nil
-                          ? "프로젝트를 하나 고르면 그 앱의 지표가 여기 나옵니다. 앱마다 지표의 뜻이 달라 전체 프로젝트에서는 합칠 수 없어요."
+                          ? "프로젝트를 하나 고르면 그 앱의 지표가 여기 나옵니다. 앱마다 지표의 뜻이 달라 전체 프로젝트에서는 합칠 수 없습니다."
                           : "이 앱의 통계 스펙이 아직 없습니다. 앱 리포의 docs/usage-spec.json에 라벨과 경계값을 적고 scripts/sync-stats-specs.sh를 돌리면, 앱 자신의 통계 화면과 같은 카드가 여기 그려집니다.")
             }
         }
@@ -425,10 +425,10 @@ struct StatisticsDashboard: View {
             }
             if case .funnel(_, let steps, _) = insight {
                 if steps.contains(where: \.exceedsPrevious) {
-                    footnote("주황 칸은 앞 단계보다 수가 많아요. 퍼널이 성립하려면 각 칸이 앞 칸에 포함돼야 하는데, 이벤트 이름만으로는 '앞을 거쳐서 왔다'를 강제할 수 없어요 — 그 자리는 다른 경로로도 닿습니다. 경로를 구분하려면 앱이 이벤트에 슬라이스를 붙여 보내야 해요.")
+                    footnote("주황 칸은 앞 단계보다 수가 많습니다. 퍼널이 성립하려면 각 칸이 앞 칸에 포함돼야 하는데, 이벤트 이름만으로는 '앞을 거쳐서 왔다'를 강제할 수 없습니다 — 그 자리는 다른 경로로도 닿습니다. 경로를 구분하려면 앱이 이벤트에 슬라이스를 붙여 보내야 합니다.")
                 }
                 if steps.contains(where: \.isMissing) {
-                    footnote("회색 칸은 그 이벤트·지표가 이 앱에서 한 번도 도착한 적이 없다는 뜻이에요. 아무도 거기까지 못 간 게 아니라 앱이 아직 안 보내는 거라, 스펙이 아니라 앱을 고쳐야 답이 나옵니다.")
+                    footnote("회색 칸은 그 이벤트·지표가 이 앱에서 한 번도 도착한 적이 없다는 뜻입니다. 아무도 거기까지 못 간 게 아니라 앱이 아직 안 보내는 거라, 스펙이 아니라 앱을 고쳐야 답이 나옵니다.")
                 }
             }
     }
@@ -477,7 +477,7 @@ struct StatisticsDashboard: View {
                             .font(.hubCallout.monospaced())
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    footnote("이 앱이 보내기 시작했는데 스펙에는 아직 이름이 없는 값이에요. 값은 위 카드에 키 원문 그대로 나옵니다. \(spec.appName ?? spec.appId) 리포의 docs/usage-spec.json에 라벨을 적고 scripts/sync-stats-specs.sh를 돌리면 사라져요.")
+                    footnote("이 앱이 보내기 시작했는데 스펙에는 아직 이름이 없는 값입니다. 값은 위 카드에 키 원문 그대로 나옵니다. \(spec.appName ?? spec.appId) 리포의 docs/usage-spec.json에 라벨을 적고 scripts/sync-stats-specs.sh를 돌리면 사라집니다.")
                 }
             }
         }
@@ -633,14 +633,14 @@ struct StatisticsDashboard: View {
     private var audienceNote: String {
         let installs = store.audienceInstalls(for: scope)
         let total = store.usage(for: scope).installs
-        let caveat = "사람·설치 수는 정확히 갈리지만, 사용 건수는 설치별로 나뉘어 있지 않아 이 동안 감춥니다 — 무리별 건수를 지어내는 대신 아예 안 보여줍니다. 앱이 스스로 센 '누적 주요 행동'은 스냅샷에 설치별로 실려 오므로 여기서도 참이에요. 피드백과 진단도 설치와 이어져 있지 않아 전체 기준입니다."
+        let caveat = "사람·설치 수는 정확히 갈리지만, 사용 건수는 설치별로 나뉘어 있지 않아 이 동안 감춥니다 — 무리별 건수를 지어내는 대신 아예 안 보여줍니다. 앱이 스스로 센 '누적 주요 행동'은 스냅샷에 설치별로 실려 오므로 여기서도 참입니다. 피드백과 진단도 설치와 이어져 있지 않아 전체 기준입니다."
         switch audience {
         case .all:
             var text = "앱이 보낸 권한 플래그로 갈라 볼 수 있습니다 — 유료 기능을 쓸 수 있는 설치와 무료 기능만 쓰는 설치"
             if installs.known < total {
                 // 안 보내는 것은 앱 단위가 아니라 설치 단위다 — 규약을 아는 앱도
                 // 구버전 설치는 안 보낸다. 그런 설치는 무료기능이 아니라 모름이다.
-                text += " — 권한을 보내는 설치 \(installs.known)대 기준이라, 안 보내는 설치 \(total - installs.known)대는 어느 쪽에도 들어가지 않아요(무료기능이 아니라 모름)"
+                text += " — 권한을 보내는 설치 \(installs.known)대 기준이라, 안 보내는 설치 \(total - installs.known)대는 어느 쪽에도 들어가지 않습니다(무료기능이 아니라 모름)"
             }
             if !installs.cells.isEmpty {
                 text += ". 둘째 줄은 지금 파는 것 가운데 무엇을 샀는가이고, 새 규약(flag.schema)을 보내는 설치 \(installs.purchaseKnown)대만 갈립니다"
@@ -657,18 +657,18 @@ struct StatisticsDashboard: View {
             var text = "\(audience.label) — \(audience.blurb) \(ids.count)대만 놓고 본 화면입니다. 한 설치는 산 것의 조합 하나에만 듭니다."
             let free = ids.intersection(installs.unlockedWithoutBuying).count
             if free > 0 {
-                text += " 그중 \(free)대는 체험·무상·옛 유료 다운로드로 돈 없이 열려 있어요."
+                text += " 그중 \(free)대는 체험·무상·옛 유료 다운로드로 돈 없이 열려 있습니다."
             }
             if ids.count < FeedbackStore.thinPurchaseCell {
                 text += " 표본이 \(FeedbackStore.thinPurchaseCell)대에 못 미쳐서, 한두 대가 옮겨도 숫자가 뒤집힙니다."
             }
             if !installs.purchaseUnknown.isEmpty {
-                text += " 새 규약 이전 버전 \(installs.purchaseUnknown.count)대는 어느 칸에도 없어요(안 삼이 아니라 모름)."
+                text += " 새 규약 이전 버전 \(installs.purchaseUnknown.count)대는 어느 칸에도 없습니다(안 삼이 아니라 모름)."
             }
             return text + " " + caveat
         case .region:
             let count = installs.count(for: audience)
-            var text = "\(audience.label) — \(audience.blurb) \(count)대만 놓고 본 화면입니다. 기기의 지역 설정이라 App Store 국가와 드물게 어긋날 수 있어요."
+            var text = "\(audience.label) — \(audience.blurb) \(count)대만 놓고 본 화면입니다. 기기의 지역 설정이라 App Store 국가와 드물게 어긋날 수 있습니다."
             if count < FeedbackStore.regionMinimumInstalls {
                 text += " 표본이 \(FeedbackStore.regionMinimumInstalls)대에 못 미쳐서, 한두 대가 옮겨도 숫자가 뒤집힙니다."
             }
@@ -721,7 +721,7 @@ struct StatisticsDashboard: View {
                     VStack(alignment: .leading, spacing: 12) { activeUsersFigures(active) }
                 }
                 stickinessRow(active)
-                footnote("선 위를 가리키면(맥은 마우스를 올리고, 아이폰은 손가락을 대고 밀면) 그 날의 정확한 값이 나옵니다. 범례를 누르면 그 계열이 켜지고 꺼지며, 축은 켜진 것에만 맞춰 다시 잡혀요. 각 창 안에서 이벤트를 보낸 서로 다른 설치를 셉니다. 창이 서로 겹치므로 세 숫자를 더하면 안 돼요 — 오늘 쓴 사람은 주간·월간에도 들어 있습니다. DAU 숫자는 오늘이 아니라 어제(끝난 하루)라 사이드바 · 프로젝트 목록의 DAU와 같습니다. 그래프 맨 오른쪽 오늘 점은 아직 지나지 않은 하루라 계속 올라가요. 위 '최근 7일 활성' 타일은 스냅샷이 적어 보낸 마지막 활동 시각 기준이라 여기 WAU와 숫자가 다를 수 있어요.")
+                footnote("선 위를 가리키면(맥은 마우스를 올리고, 아이폰은 손가락을 대고 밀면) 그 날의 정확한 값이 나옵니다. 범례를 누르면 그 계열이 켜지고 꺼지며, 축은 켜진 것에만 맞춰 다시 잡힙니다. 각 창 안에서 이벤트를 보낸 서로 다른 설치를 셉니다. 창이 서로 겹치므로 세 숫자를 더하면 안 됩니다 — 오늘 쓴 사람은 주간·월간에도 들어 있습니다. DAU 숫자는 오늘이 아니라 어제(끝난 하루)라 사이드바 · 프로젝트 목록의 DAU와 같습니다. 그래프 맨 오른쪽 오늘 점은 아직 지나지 않은 하루라 계속 올라가요. 위 '최근 7일 활성' 타일은 스냅샷이 적어 보낸 마지막 활동 시각 기준이라 여기 WAU와 숫자가 다를 수 있습니다.")
             }
         }
     }
@@ -751,7 +751,7 @@ struct StatisticsDashboard: View {
                         .font(.hubCallout.monospacedDigit().weight(.semibold))
                 }
                 MeterBar(ratio: ratio, height: 5)
-                footnote("최근 30일에 한 번이라도 쓴 사람이 30일 중 평균 \(String(format: "%.1f", ratio * 30))일 씁니다. 매일 여는 도구는 높고, 필요할 때만 여는 도구는 낮아요 — 낮다고 나쁜 게 아니라 앱의 성격입니다. 분자는 오늘이 아니라 지나간 날들의 하루 평균이라, 아직 끝나지 않은 오늘 때문에 아침마다 0으로 떨어지지 않아요.")
+                footnote("최근 30일에 한 번이라도 쓴 사람이 30일 중 평균 \(String(format: "%.1f", ratio * 30))일 씁니다. 매일 여는 도구는 높고, 필요할 때만 여는 도구는 낮습니다 — 낮다고 나쁜 게 아니라 앱의 성격입니다. 분자는 오늘이 아니라 지나간 날들의 하루 평균이라, 아직 끝나지 않은 오늘 때문에 아침마다 0으로 떨어지지 않습니다.")
             }
         }
     }
@@ -897,7 +897,7 @@ struct StatisticsDashboard: View {
                 LifecycleChart(lifecycle: lifecycle)
             }
         } detail: {
-            footnote("Amplitude 의 Lifecycle 과 같은 그림이에요. 7일마다 그 주에 온 사람을 가릅니다. 신규는 처음 온 사람(이 허브가 기억하는 180일 안에서), 유지는 지난주에도 온 사람, 복귀는 지난주엔 없었다가 돌아온 사람, 이탈은 지난주엔 왔는데 이번 주엔 안 온 사람이라 아래로 그립니다. 위 막대 합이 그 주의 WAU예요. Quick Ratio 는 (신규 + 복귀) ÷ 이탈로, 1보다 크면 늘고 작으면 줄어요. 앱이 이벤트를 보내기 시작한 지 얼마 안 됐으면 처음 몇 주는 모두 신규로 잡힙니다.")
+            footnote("Amplitude 의 Lifecycle 과 같은 그림입니다. 7일마다 그 주에 온 사람을 가릅니다. 신규는 처음 온 사람(이 허브가 기억하는 180일 안에서), 유지는 지난주에도 온 사람, 복귀는 지난주엔 없었다가 돌아온 사람, 이탈은 지난주엔 왔는데 이번 주엔 안 온 사람이라 아래로 그립니다. 위 막대 합이 그 주의 WAU입니다. Quick Ratio 는 (신규 + 복귀) ÷ 이탈로, 1보다 크면 늘고 작으면 줄어듭니다. 앱이 이벤트를 보내기 시작한 지 얼마 안 됐으면 처음 몇 주는 모두 신규로 잡힙니다.")
         }
     }
 
@@ -910,7 +910,7 @@ struct StatisticsDashboard: View {
         return AnalyzedCard(title: "코호트 잔존 (1일 · 7일 · 30일)", systemImage: "person.2.wave.2",
                             finding: StatsAnalysis.retention(retention, sendsDailyOpen: sendsDailyOpen)) {
             if retention.isEmpty {
-                emptyNote("잔존은 설치일(스냅샷)과 그 뒤에 온 날(이벤트)을 이어서 잽니다. 이 앱은 아직 둘 중 하나가 없거나, 이벤트를 보내기 시작한 뒤에 깐 설치가 없어요.")
+                emptyNote("잔존은 설치일(스냅샷)과 그 뒤에 온 날(이벤트)을 이어서 잽니다. 이 앱은 아직 둘 중 하나가 없거나, 이벤트를 보내기 시작한 뒤에 깐 설치가 없습니다.")
             } else {
                 RetentionCurveChart(retention: retention)
                 // 코호트 삼각형 표(Firebase · Amplitude 방식): 줄이 깐 주, 칸이 그 뒤
@@ -980,16 +980,16 @@ struct StatisticsDashboard: View {
                 .fill(Color.accentColor.opacity(0.08 + 0.5 * (rate.ratio ?? 0))))
             .help(rate.eligible > 0
                   ? "\(AppFormat.count(rate.eligible))명 중 \(AppFormat.count(rate.returned))명"
-                  : "재는 날이 아직 안 지났어요")
+                  : "재는 날이 아직 안 지났습니다")
     }
 
     private func retentionNote(_ retention: FeedbackStore.Retention) -> String {
-        var text = "같은 주에 깐 설치가 그 뒤 재는 날 안에 이벤트를 하나라도 보냈는지 셉니다. 1일은 다음 날 하루, 7일과 30일은 주말 하나에 흔들리지 않게 일주일 폭(7~13일째, 30~36일째)으로 잽니다. 재는 날이 아직 안 끝난 설치는 분모에서 빼서, 최근 주는 —이거나 일부만 잰 값이에요. 칸이 진할수록 많이 남은 거예요."
+        var text = "같은 주에 깐 설치가 그 뒤 재는 날 안에 이벤트를 하나라도 보냈는지 셉니다. 1일은 다음 날 하루, 7일과 30일은 주말 하나에 흔들리지 않게 일주일 폭(7~13일째, 30~36일째)으로 잽니다. 재는 날이 아직 안 끝난 설치는 분모에서 빼서, 최근 주는 —이거나 일부만 잰 값입니다. 칸이 진할수록 많이 남은 것입니다."
         if !sendsDailyOpen {
-            text += " ⚠️ 이 앱은 앱을 연 날마다 남는 app_open 이벤트를 안 보내요. 할 일 추가 같은 행동을 한 날만 잡혀서, 열어 보기만 한 날은 안 온 날이 됩니다. 잔존이 실제보다 낮게 나와요."
+            text += " ⚠️ 이 앱은 앱을 연 날마다 남는 app_open 이벤트를 안 보냅니다. 할 일 추가 같은 행동을 한 날만 잡혀서, 열어 보기만 한 날은 안 온 날이 됩니다. 잔존이 실제보다 낮게 나옵니다."
         }
         if retention.excludedBeforeSince > 0, let since = retention.since {
-            text += " 이 앱이 이벤트를 보내기 시작한 \(since.formatted(.dateTime.month(.defaultDigits).day())) 전에 깐 설치 \(AppFormat.count(retention.excludedBeforeSince))대는 설치 직후를 못 봐서 뺐어요."
+            text += " 이 앱이 이벤트를 보내기 시작한 \(since.formatted(.dateTime.month(.defaultDigits).day())) 전에 깐 설치 \(AppFormat.count(retention.excludedBeforeSince))대는 설치 직후를 못 봐서 뺐습니다."
         }
         return text
     }
@@ -1011,7 +1011,7 @@ struct StatisticsDashboard: View {
                          finding: regionFinding) {
                 regionTable(rows)
             } detail: {
-                footnote("나라는 스냅샷의 기기 지역 설정(locale)입니다. App Store 국가와 대부분 같지만, 한국어 기기를 미국 계정으로 쓰는 사람처럼 어긋날 수 있어요. 설치 \(FeedbackStore.regionMinimumInstalls)대 이상인 나라만, 많은 나라부터 \(FeedbackStore.regionComparisonLimit)곳까지 세웁니다. 칸은 위 잔존 카드와 같은 계산이라, 무리 고르개에서 그 나라를 고르면 잔존 카드가 같은 숫자를 보여 줍니다. 판정은 나라마다 10명 이상 잰 값만 씁니다.")
+                footnote("나라는 스냅샷의 기기 지역 설정(locale)입니다. App Store 국가와 대부분 같지만, 한국어 기기를 미국 계정으로 쓰는 사람처럼 어긋날 수 있습니다. 설치 \(FeedbackStore.regionMinimumInstalls)대 이상인 나라만, 많은 나라부터 \(FeedbackStore.regionComparisonLimit)곳까지 세웁니다. 칸은 위 잔존 카드와 같은 계산이라, 무리 고르개에서 그 나라를 고르면 잔존 카드가 같은 숫자를 보여 줍니다. 판정은 나라마다 10명 이상 잰 값만 씁니다.")
             }
         }
     }
@@ -1052,7 +1052,7 @@ struct StatisticsDashboard: View {
         return AnalyzedCard(title: "최근 30일에 며칠 왔나", systemImage: "calendar.badge.clock",
                             finding: habitFinding) {
             if active.isEmpty {
-                emptyNote("최근 30일 안에 도착한 이벤트가 없습니다. 며칠 왔는지는 이벤트로만 셀 수 있어요.")
+                emptyNote("최근 30일 안에 도착한 이벤트가 없습니다. 며칠 왔는지는 이벤트로만 셀 수 있습니다.")
             } else {
                 // 이야기인 칸만 강조한다: 한 번 오고 끝난 사람이 문제면 1일 칸,
                 // 아니면 여러 날 오는 칸.
@@ -1065,16 +1065,16 @@ struct StatisticsDashboard: View {
     }
 
     private func activeDaysNote(_ active: FeedbackStore.ActiveDays) -> String {
-        var text = "최근 30일(오늘 포함)에 이벤트를 보낸 \(AppFormat.count(active.total))명이 그중 며칠 왔는지입니다. 창이 월간 활성(MAU)과 같아서 합이 MAU와 같아요."
+        var text = "최근 30일(오늘 포함)에 이벤트를 보낸 \(AppFormat.count(active.total))명이 그중 며칠 왔는지입니다. 창이 월간 활성(MAU)과 같아서 합이 MAU와 같습니다."
         if let average = active.averageDays {
             text += " 평균 \(String(format: "%.1f", average))일."
         }
         if !sendsDailyOpen {
-            text += " ⚠️ 이 앱은 app_open 이벤트를 안 보내서, 열어 보기만 한 날은 안 센 날이 돼요. 분포가 실제보다 앞 칸으로 쏠립니다."
+            text += " ⚠️ 이 앱은 app_open 이벤트를 안 보내서, 열어 보기만 한 날은 안 센 날이 됩니다. 분포가 실제보다 앞 칸으로 쏠립니다."
         }
-        text += " 1일 칸이 두꺼우면 한 번 써 보고 끝난 사람이 많은 거라 첫 주를 봐야 하고, 가운데가 두꺼우면 필요할 때만 여는 도구라 다시 부를 계기를 봐야 해요."
+        text += " 1일 칸이 두꺼우면 한 번 써 보고 끝난 사람이 많은 거라 첫 주를 봐야 하고, 가운데가 두꺼우면 필요할 때만 여는 도구라 다시 부를 계기를 봐야 합니다."
         if active.installedWithin > 0 {
-            text += " 이 중 \(AppFormat.count(active.installedWithin))명은 이 30일 안에 깔아서 올 수 있었던 날이 더 짧아요. 그만큼 앞 칸에 몰립니다."
+            text += " 이 중 \(AppFormat.count(active.installedWithin))명은 이 30일 안에 깔아서 올 수 있었던 날이 더 짧습니다. 그만큼 앞 칸에 몰립니다."
         }
         return text
     }
@@ -1131,7 +1131,7 @@ struct StatisticsDashboard: View {
                     accessRow("최근 7일 활성", nil)
                     accessRow("최근 30일 활성", nil)
                 }
-                footnote("이 앱이 권한을 보내지 않습니다. 스냅샷 metrics에 flag.hasAccess(지금 유료 기능을 쓸 수 있는가)를 0/1로 실어 보내면 여기서 갈립니다. 이름이 다르면 앱 리포의 docs/usage-spec.json에 accessFlag로 적어 두면 돼요. 없는 동안은 0%가 아니라 '모름'으로 둡니다.")
+                footnote("이 앱이 권한을 보내지 않습니다. 스냅샷 metrics에 flag.hasAccess(지금 유료 기능을 쓸 수 있는가)를 0/1로 실어 보내면 여기서 갈립니다. 이름이 다르면 앱 리포의 docs/usage-spec.json에 accessFlag로 적어 두면 됩니다. 없는 동안은 0%가 아니라 '모름'으로 둡니다.")
             }
         }
     }
@@ -1190,9 +1190,9 @@ struct StatisticsDashboard: View {
 
     /// 산 것 조합 카드의 각주 — 분모가 무엇이고, 무엇이 빠졌는가.
     private func purchaseNote(_ installs: FeedbackStore.AudienceInstalls) -> String {
-        var note = "앱이 산 것마다 보낸 값(own.*)으로 갈랐습니다. 파는 것이 n개면 칸은 2ⁿ개이고, 한 설치는 한 칸에만 듭니다. 비율의 분모는 새 규약(flag.schema)을 보낸 설치 \(installs.purchaseKnown)대예요. 체험·무상·옛 유료 다운로드는 산 것이 아니라서 칸이 아니라 '돈 없이 열림'으로만 적습니다. 표본이 \(FeedbackStore.thinPurchaseCell)대에 못 미치는 칸은 흐리게 그렸어요. 영수증이 아니라 앱이 보낸 값이라 매출과는 대조해 봐야 해요."
+        var note = "앱이 산 것마다 보낸 값(own.*)으로 갈랐습니다. 파는 것이 n개면 칸은 2ⁿ개이고, 한 설치는 한 칸에만 듭니다. 비율의 분모는 새 규약(flag.schema)을 보낸 설치 \(installs.purchaseKnown)대입니다. 체험·무상·옛 유료 다운로드는 산 것이 아니라서 칸이 아니라 '돈 없이 열림'으로만 적습니다. 표본이 \(FeedbackStore.thinPurchaseCell)대에 못 미치는 칸은 흐리게 그렸습니다. 영수증이 아니라 앱이 보낸 값이라 매출과는 대조해 봐야 합니다."
         if !installs.purchaseUnknown.isEmpty {
-            note += " 새 규약 이전 버전 \(installs.purchaseUnknown.count)대는 옛 값이 결제와 접근을 섞어 보내서 믿지 않고 뺐습니다 — 안 삼이 아니라 모름이에요. 업데이트하는 대로 칸에 들어옵니다."
+            note += " 새 규약 이전 버전 \(installs.purchaseUnknown.count)대는 옛 값이 결제와 접근을 섞어 보내서 믿지 않고 뺐습니다 — 안 삼이 아니라 모름입니다. 업데이트하는 대로 칸에 들어옵니다."
         }
         return note
     }
@@ -1229,12 +1229,12 @@ struct StatisticsDashboard: View {
                                     : "\(name)(\(source.key))"
             }
             .joined(separator: ", ")
-        var text = "앱이 스냅샷에 실어 보낸 플래그로 갈랐습니다 — \(keys). 막대가 재는 것은 유료 기능을 쓸 수 있는 설치의 비중이지 매출이 아니에요. 결제 영수증은 허브에 오지 않습니다. 활성은 위 타일과 같은 기준(스냅샷의 마지막 활동 시각)이라, 유료기능·무료기능·모름을 더하면 그 타일 숫자와 정확히 같습니다."
+        var text = "앱이 스냅샷에 실어 보낸 플래그로 갈랐습니다 — \(keys). 막대가 재는 것은 유료 기능을 쓸 수 있는 설치의 비중이지 매출이 아닙니다. 결제 영수증은 허브에 오지 않습니다. 활성은 위 타일과 같은 기준(스냅샷의 마지막 활동 시각)이라, 유료기능·무료기능·모름을 더하면 그 타일 숫자와 정확히 같습니다."
         if split.all.unknown > 0 {
-            text += " 권한을 안 실어 보낸 설치 \(split.all.unknown)대는 무료기능이 아니라 모름이라 막대의 분모에 안 들어갑니다 — 그 앱이 권한을 아예 안 보내거나, 아직 구버전인 설치예요."
+            text += " 권한을 안 실어 보낸 설치 \(split.all.unknown)대는 무료기능이 아니라 모름이라 막대의 분모에 안 들어갑니다 — 그 앱이 권한을 아예 안 보내거나, 아직 구버전인 설치입니다."
         }
         if split.hasGuessedKey {
-            text += " 이름만 보고 고른 키가 섞여 있습니다(flag.isPro 같은 옛 이름은 대개 \"쓸 수 있는가\"를 뜻해서 여기 씁니다). 그 앱 리포의 docs/usage-spec.json에 accessFlag를 적어 두면 추측하지 않아요."
+            text += " 이름만 보고 고른 키가 섞여 있습니다(flag.isPro 같은 옛 이름은 대개 \"쓸 수 있는가\"를 뜻해서 여기 씁니다). 그 앱 리포의 docs/usage-spec.json에 accessFlag를 적어 두면 추측하지 않습니다."
         }
         return text
     }
@@ -1247,7 +1247,7 @@ struct StatisticsDashboard: View {
                 VStack(alignment: .leading, spacing: 12) { weekOverWeekItems }
             }
             if !usage.hasEventCounts {
-                footnote("사용 건수는 \(audience.label) 사용자만 골라 셀 수 없어 빠졌습니다. 신규 설치는 스냅샷 하나가 설치 하나라 정확해요.")
+                footnote("사용 건수는 \(audience.label) 사용자만 골라 셀 수 없어 빠졌습니다. 신규 설치는 스냅샷 하나가 설치 하나라 정확합니다.")
             }
         }
     }
@@ -1447,7 +1447,7 @@ struct StatisticsDashboard: View {
                 }
                 Text(usage.hasEventCounts
                      ? "왼쪽 큰 수는 몇 번 일어났는지(건), 그 옆은 몇 사람이 했는지(명)입니다. 이름은 앱이 보낸 그대로이고, 콜론 뒤는 슬라이스(예: paywall_view:memo)."
-                     : "\(audience.label) 사용자 중 몇 사람이 했는지(명)입니다. 건수는 무리별로 가를 수 없어 빠졌고, 그래서 목록도 사람 수 순입니다. 이름은 앱이 보낸 그대로예요.")
+                     : "\(audience.label) 사용자 중 몇 사람이 했는지(명)입니다. 건수는 무리별로 가를 수 없어 빠졌고, 그래서 목록도 사람 수 순입니다. 이름은 앱이 보낸 그대로입니다.")
                     .font(.hubCaption2)
                     .foregroundStyle(HierarchicalShapeStyle.hubFaint)
             }
@@ -1497,7 +1497,7 @@ struct StatisticsDashboard: View {
                 }
 
                 Text("발생 시각(occurredAt) 기준 최신순입니다. 설치 ID는 앱이 보낸 익명 식별자의 앞부분이라, 같은 값이면 같은 기기입니다."
-                     + (usage.hasEventCounts ? "" : " 여기는 한 줄이 곧 한 설치의 행동이라 \(audience.label) 사용자만 정확히 골라 낼 수 있어요 — 접힌 건수와 달리 원본에는 설치 ID가 붙어 있습니다."))
+                     + (usage.hasEventCounts ? "" : " 여기는 한 줄이 곧 한 설치의 행동이라 \(audience.label) 사용자만 정확히 골라 낼 수 있습니다 — 접힌 건수와 달리 원본에는 설치 ID가 붙어 있습니다."))
                     .font(.hubCaption2)
                     .foregroundStyle(HierarchicalShapeStyle.hubFaint)
             }
@@ -1701,7 +1701,7 @@ struct StatisticsDashboard: View {
             }
 
             if audience != .all {
-                footnote("피드백에는 설치 ID가 없어 유료·무료로 가를 수 없습니다. 이 카드만 전체 기준이에요.")
+                footnote("피드백에는 설치 ID가 없어 유료·무료로 가를 수 없습니다. 이 카드만 전체 기준입니다.")
             }
         }
     }

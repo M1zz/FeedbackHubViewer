@@ -110,8 +110,8 @@ struct BusinessSignal {
 
     static func make(app: PortfolioApp?, paywall: PaywallInfo?, sales: Sales?) -> BusinessSignal {
         guard let app, let price = app.price else {
-            return .init(level: .unknown, model: "모름", headline: "app-portfolio 에 가격 정보가 없어요",
-                         reasons: [], next: "app-portfolio 의 sync-pricing.py 로 가격을 모으면 판정해요")
+            return .init(level: .unknown, model: "모름", headline: "app-portfolio 에 가격 정보가 없습니다",
+                         reasons: [], next: "app-portfolio 의 sync-pricing.py 로 가격을 모으면 판정합니다")
         }
         let model = price.pricingModel ?? (price.isFree == false ? "paid" : "free")
         let name = modelName(model)
@@ -152,31 +152,31 @@ struct BusinessSignal {
             let stage = app.lifecycle?.stage
             if let stage { reasons.append("제품 여정: \(stage)단계") }
             if (stage ?? 0) <= 2 {
-                return .init(level: .yellow, model: name, headline: "아직 돈을 받지 않는 단계예요", reasons: reasons,
+                return .init(level: .yellow, model: name, headline: "아직 돈을 받지 않는 단계입니다", reasons: reasons,
                              next: "3단계로 넘어가기 전에 언제 무엇에 돈을 받을지 정해 두기")
             }
-            return .init(level: .red, model: name, headline: "넓혀 가는 앱인데 돈을 받는 길이 없어요", reasons: reasons,
-                         next: "후원이나 한 번 잠금 해제부터 — 쓰는 사람이 늘수록 늦어진다")
+            return .init(level: .red, model: name, headline: "넓혀 가는 앱인데 돈을 받는 길이 없습니다", reasons: reasons,
+                         next: "후원이나 한 번 잠금 해제부터 — 쓰는 사람이 늘수록 늦어집니다")
         }
         if hasIAP && !isPaidApp && !paywallLive && !tipJar {
-            return .init(level: .red, model: name, headline: "상품은 있는데 앱 안에서 팔지 않아요", reasons: reasons,
+            return .init(level: .red, model: name, headline: "상품은 있는데 앱 안에서 팔지 않습니다", reasons: reasons,
                          next: paywall?.hidden == true ? "출시 빌드에서 결제 화면을 켜기" : "결제 화면(페이월)을 붙이기")
         }
         if hasIAP && restore == false {
-            return .init(level: .yellow, model: name, headline: "구매 복원이 없어요", reasons: reasons,
-                         next: "설정에 구매 복원 버튼 — 인앱 구입이 있으면 Apple 이 요구해요")
+            return .init(level: .yellow, model: name, headline: "구매 복원이 없습니다", reasons: reasons,
+                         next: "설정에 구매 복원 버튼 — 인앱 구입이 있으면 Apple 이 요구합니다")
         }
         switch earning {
         case true?:
-            return .init(level: .green, model: name, headline: "돈이 들어오고 있어요", reasons: reasons, next: nil)
+            return .init(level: .green, model: name, headline: "돈이 들어오고 있습니다", reasons: reasons, next: nil)
         case false?:
             return .init(level: .yellow, model: name,
-                         headline: byGate ? "받을 길은 있는데 매출 관문을 아직 못 넘었어요" : "받을 길은 있는데 최근 30일 결제가 없어요",
+                         headline: byGate ? "받을 길은 있는데 매출 관문을 아직 못 넘었습니다" : "받을 길은 있는데 최근 30일 결제가 없습니다",
                          reasons: reasons,
                          next: paywallLive ? "결제 화면이 뜨는 때(무료 문턱)를 앞당기거나 할인 제안" : "결제 화면을 보이게")
         case nil:
-            return .init(level: .yellow, model: name, headline: "받을 길은 있는데 매출을 몰라요", reasons: reasons,
-                         next: "App Store Connect 키 · 판매 리포트(공급자 번호)를 넣으면 판정해요")
+            return .init(level: .yellow, model: name, headline: "받을 길은 있는데 매출을 모릅니다", reasons: reasons,
+                         next: "App Store Connect 키 · 판매 리포트(공급자 번호)를 넣으면 판정합니다")
         }
     }
 }

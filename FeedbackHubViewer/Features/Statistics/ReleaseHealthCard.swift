@@ -573,7 +573,7 @@ private struct PeopleByVersion: View {
                 }
                 PeoplePie(version: current.version, people: people)
                 if current.activeInstalls < enough {
-                    Text("\(current.version)은 아직 \(current.activeInstalls)대만 써서 비율이 크게 흔들립니다. 판정에는 \(enough)대가 필요해요.")
+                    Text("\(current.version)은 아직 \(current.activeInstalls)대만 써서 비율이 크게 흔들립니다. 판정에는 \(enough)대가 필요합니다.")
                         .font(.hubCaption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -645,10 +645,10 @@ private struct PeoplePie: View {
     private var troubledTotal: Int? { people.troubled }
 
     private var headline: String {
-        guard let troubledTotal else { return "\(version) 사용자 \(people.total)명 — 크래시 · 실행 실패는 아직 셀 수 없어요" }
+        guard let troubledTotal else { return "\(version) 사용자 \(people.total)명 — 크래시 · 실행 실패는 아직 셀 수 없습니다" }
         return troubledTotal == 0
-            ? "\(version) 사용자 \(people.total)명 중 곤란을 겪는 사람이 없어요"
-            : "\(version) 사용자 \(people.total)명 중 \(troubledTotal)명이 곤란을 겪고 있어요"
+            ? "\(version) 사용자 \(people.total)명 중 곤란을 겪는 사람이 없습니다"
+            : "\(version) 사용자 \(people.total)명 중 \(troubledTotal)명이 곤란을 겪고 있습니다"
     }
 
     private func percent(_ count: Int) -> String {

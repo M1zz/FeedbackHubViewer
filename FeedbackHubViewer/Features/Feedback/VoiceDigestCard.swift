@@ -54,7 +54,7 @@ struct VoiceDigestCard: View {
             Text(share == nil
                  ? "쓸모 질문에서 '없으면 안 돼요' 를 고른 몫. \(VoiceDigest.minAnswers)명이 답하면 보입니다(LeeoKit 3.51.0 부터)"
                  : (share! >= VoiceDigest.mustHaveBar
-                    ? "40% 를 넘었어요 — 꼭 필요로 하는 사람이 있는 앱입니다"
+                    ? "40% 를 넘었습니다 — 꼭 필요로 하는 사람이 있는 앱입니다"
                     : "40% 아래 — 아직 '있으면 좋은' 앱입니다"))
                 .font(.body)
                 .foregroundStyle(.secondary)

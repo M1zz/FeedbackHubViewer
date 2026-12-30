@@ -49,9 +49,9 @@ struct LeeoKitBoard: View {
         /// 칸 아래 한 줄 — 무엇을 하면 되는지.
         func note(latest: String) -> String {
             switch self {
-            case .deployOnly: "코드는 \(latest), 아직 스토어에 안 나갔어요"
+            case .deployOnly: "코드는 \(latest), 아직 스토어에 안 나갔습니다"
             case .bumpRepo: "코드의 LeeoKit 을 \(latest) 로 올리고 빌드한 뒤 배포"
-            case .unknown: "스토어에 나간 빌드의 LeeoKit 을 레포에서 못 찾았어요"
+            case .unknown: "스토어에 나간 빌드의 LeeoKit 을 레포에서 못 찾았습니다"
             case .done: "사용자 손까지 \(latest)"
             }
         }
@@ -126,8 +126,8 @@ struct LeeoKitBoard: View {
         let waiting = lines.count - (grouped[.done]?.count ?? 0)
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(waiting == 0 ? "모든 앱의 사용자가 최신 LeeoKit \(latest) 을 쓰고 있어요"
-                                  : "\(lines.count)개 중 \(waiting)개 앱은 배포해야 사용자가 최신 LeeoKit \(latest) 을 받아요")
+                Text(waiting == 0 ? "모든 앱의 사용자가 최신 LeeoKit \(latest) 을 쓰고 있습니다"
+                                  : "\(lines.count)개 중 \(waiting)개 앱은 배포해야 사용자가 최신 LeeoKit \(latest) 을 받습니다")
                     .font(.title2.weight(.semibold))
                 Text("모은 날 \(status.generatedAt.prefix(10))").font(.body).foregroundStyle(.secondary)
             }
@@ -192,7 +192,7 @@ struct LeeoKitBoard: View {
             }
             .frame(height: 180)
             if unknown > 0 {
-                Text("사용자 손 막대에서 \(unknown)개 앱은 빠졌어요 — 스토어 버전의 배포 기록이 레포에 없어요.")
+                Text("사용자 손 막대에서 \(unknown)개 앱은 빠졌습니다 — 스토어 버전의 배포 기록이 레포에 없습니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .macOnlyNote()

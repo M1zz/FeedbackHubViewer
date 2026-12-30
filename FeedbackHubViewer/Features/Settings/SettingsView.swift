@@ -122,7 +122,7 @@ private struct AttentionSettings: View {
                     }
                     .disabled(!store.notificationsEnabled)
                     if store.notificationsEnabled && news.alertsEnabled {
-                        Text("아침 9시에 하루 한 번, 일어난 일 가운데 볼 만한 것만 골라 다섯 줄까지 브리핑합니다. 볼 만한 게 없는 날은 울리지 않아요.")
+                        Text("아침 9시에 하루 한 번, 일어난 일 가운데 볼 만한 것만 골라 다섯 줄까지 브리핑합니다. 볼 만한 게 없는 날은 울리지 않습니다.")
                             .font(.body)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -383,13 +383,13 @@ struct ConnectKeyForm: View {
                     .font(.body.monospaced())
                     .frame(minHeight: 110)
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.3)))
-                Text("키는 만들 때 한 번만 내려받을 수 있습니다. 잃어버렸으면 새로 만들어야 해요.")
+                Text("키는 만들 때 한 번만 내려받을 수 있습니다. 잃어버렸으면 새로 만들어야 합니다.")
                     .font(.body)
                     .foregroundStyle(HierarchicalShapeStyle.hubFaint)
             }
 
             field("판매자 번호 (선택)", text: $vendorNumber, prompt: "8xxxxxxx")
-            Text("판매 리포트용입니다. \"판매 및 추세\" 화면 왼쪽 위에 있어요. 판매 리포트까지 읽으려면 키 역할이 Admin 또는 Finance여야 합니다.")
+            Text("판매 리포트용입니다. \"판매 및 추세\" 화면 왼쪽 위에 있습니다. 판매 리포트까지 읽으려면 키 역할이 Admin 또는 Finance여야 합니다.")
                 .font(.body)
                 .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                 .fixedSize(horizontal: false, vertical: true)

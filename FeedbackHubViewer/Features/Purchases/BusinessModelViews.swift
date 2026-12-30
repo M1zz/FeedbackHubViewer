@@ -130,11 +130,11 @@ struct PaywallCard: View {
             if let paywall = portfolio.paywall(for: project), paywall.hasPaywall {
                 content(paywall)
             } else if portfolio.paywall(for: project) != nil {
-                Text("이 앱에는 앱 안 결제 화면이 없어요(paywalls.json: 없음).")
+                Text("이 앱에는 앱 안 결제 화면이 없습니다(paywalls.json: 없음).")
                     .font(.body).foregroundStyle(.secondary)
             } else {
                 Text(portfolio.isLoading ? "app-portfolio 읽는 중…"
-                     : "app-portfolio 의 paywalls.json 에 이 앱이 없어요. 페이월을 아직 정리하지 않은 앱이에요.")
+                     : "app-portfolio 의 paywalls.json 에 이 앱이 없습니다. 페이월을 아직 정리하지 않은 앱입니다.")
                     .font(.body).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -143,7 +143,7 @@ struct PaywallCard: View {
     @ViewBuilder
     private func content(_ paywall: PaywallInfo) -> some View {
         if paywall.hidden == true {
-            Label("출시 빌드에서는 꺼 둔 페이월이에요", systemImage: "eye.slash")
+            Label("출시 빌드에서는 꺼 둔 페이월입니다", systemImage: "eye.slash")
                 .font(.body)
                 .foregroundStyle(.orange)
         }
@@ -323,7 +323,7 @@ struct BusinessOverviewCard: View {
                 .font(.hubSubheadline)
             }
             Text("빨강 \(count(.red)) · 노랑 \(count(.yellow)) · 초록 \(count(.green))" + (count(.unknown) > 0 ? " · 모름 \(count(.unknown))" : "")
-                 + (rows.isEmpty ? " — 이 조건에 맞는 앱이 없어요" : ""))
+                 + (rows.isEmpty ? " — 이 조건에 맞는 앱이 없습니다" : ""))
                 .font(.body.monospacedDigit())
                 .foregroundStyle(.secondary)
             ForEach(rows, id: \.key) { row in

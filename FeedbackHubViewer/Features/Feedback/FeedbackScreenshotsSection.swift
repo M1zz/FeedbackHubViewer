@@ -91,7 +91,7 @@ struct FeedbackScreenshotStrip: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("사진을 받지 못했어요. 잠시 뒤 다시 열어 보세요.")
+                    Text("사진을 받지 못했습니다. 잠시 뒤 다시 열어 보세요.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 }
@@ -125,7 +125,7 @@ struct FeedbackScreenshotStrip: View {
                     }
                 }
                 if showsStatus, !loading, files.count < expected {
-                    Text("\(expected - files.count)장은 받지 못했어요.")
+                    Text("\(expected - files.count)장은 받지 못했습니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 }

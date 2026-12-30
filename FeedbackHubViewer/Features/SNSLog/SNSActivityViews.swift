@@ -125,7 +125,7 @@ struct SNSActivityList: View {
             }
         }
         if activities.isEmpty {
-            Text("아직 한 것이 없어요").font(.body).foregroundStyle(.secondary).padding(.vertical, 20)
+            Text("아직 한 것이 없습니다").font(.body).foregroundStyle(.secondary).padding(.vertical, 20)
         }
     }
 

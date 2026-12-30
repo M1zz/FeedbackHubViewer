@@ -352,7 +352,7 @@ struct AcquisitionDiagnosis {
         if leak == .storefront || leak == .promotion || (leak == nil && inflow?.isFalling == true),
            let aso, let title = aso.headline {
             action = .init(zone: .promotion, title: title,
-                           detail: "지금 필드에서 안 잡히는 단어를 이미 순위가 있거나 경쟁 앱들이 쓰는 말로 바꿉니다. 아래 '검색 처방'에서 바로 고칠 수 있어요.")
+                           detail: "지금 필드에서 안 잡히는 단어를 이미 순위가 있거나 경쟁 앱들이 쓰는 말로 바꿉니다. 아래 '검색 처방'에서 바로 고칠 수 있습니다.")
         }
         if action == nil, known == 0, let first = missing.first {
             action = .init(zone: .measurement, title: first.title, detail: first.why)
@@ -377,13 +377,13 @@ struct AcquisitionDiagnosis {
             } ?? ""
             if let floor, ladder.reached < floor {
                 return Reading(zone: .app, state: .leaking, figure: percent(ladder.reached),
-                               meaning: "받은 설치 중 \(percent(ladder.reached))만 \"\(ladder.label)\" 끝까지 갑니다. 이 앱이 정한 하한 \(percent(floor)) 아래예요." + where_)
+                               meaning: "받은 설치 중 \(percent(ladder.reached))만 \"\(ladder.label)\" 끝까지 갑니다. 이 앱이 정한 하한 \(percent(floor)) 아래입니다." + where_)
             }
             if let paywall, paywall.total > 0 {
                 let seen = Double(paywall.installs) / Double(paywall.total)
                 if seen < paywallFloor {
                     return Reading(zone: .app, state: .leaking, figure: percent(seen),
-                                   meaning: "쓰는 사람은 있지만 결제 문 앞에 선 설치가 \(percent(seen))(\(paywall.installs)대)뿐입니다. 결제 설계 문제예요.")
+                                   meaning: "쓰는 사람은 있지만 결제 문 앞에 선 설치가 \(percent(seen))(\(paywall.installs)대)뿐입니다. 결제 설계 문제입니다.")
                 }
             }
             return Reading(zone: .app, state: floor == nil ? .watch : .healthy, figure: percent(ladder.reached),
@@ -457,7 +457,7 @@ struct AcquisitionDiagnosis {
                            meaning: text + " 앞 구역이 괜찮으니 이제 노출이 병목입니다.")
         }
         return Reading(zone: .promotion, state: .watch, figure: figure,
-                       meaning: text + " 앞 구역이 새는 동안 노출을 늘려도 새는 양동이에 붓는 셈이에요.")
+                       meaning: text + " 앞 구역이 새는 동안 노출을 늘려도 새는 양동이에 붓는 셈입니다.")
     }
 
     private static func inflow(of store: Store) -> Inflow? {
@@ -503,7 +503,7 @@ struct AcquisitionDiagnosis {
         let blind = active.filter { $0.measure == .none }.map(\.name)
         var text = "쓰는 길 \(active.count)개 중 따로 세는 길은 \(separate)개입니다."
         if !blind.isEmpty { text += " \(blind.joined(separator: " · "))은 아예 못 셉니다." }
-        text += " 어느 글이 효과가 있었는지는 날짜로 짐작하는 수밖에 없어요."
+        text += " 어느 글이 효과가 있었는지는 날짜로 짐작하는 수밖에 없습니다."
         let share = Double(separate) / Double(active.count)
         return Reading(zone: .measurement, state: share < 0.5 ? .leaking : .healthy,
                        figure: "\(separate)/\(active.count)", meaning: separate == active.count
@@ -517,7 +517,7 @@ struct AcquisitionDiagnosis {
         let share = Double(top.value) / Double(total)
         let meaning: String
         switch top.key {
-        case "App Store search": meaning = "이름이나 키워드로 찾아온 사람입니다. 말로 들은 사람도 여기 섞여요"
+        case "App Store search": meaning = "이름이나 키워드로 찾아온 사람입니다. 말로 들은 사람도 여기 섞입니다"
         case "App Store browse": meaning = "스토어가 보여 줘서 온 사람입니다"
         case "Web referrer": meaning = "글이나 웹 페이지를 보고 온 사람입니다"
         case "App referrer": meaning = "다른 앱(메신저 · SNS)에서 링크를 누른 사람입니다"

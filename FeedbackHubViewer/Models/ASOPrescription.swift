@@ -100,10 +100,10 @@ struct ASOPrescription {
         // 빼기 ----------------------------------------------------------------
         var removals: [Removal] = []
         for term in audit.duplicates {
-            removals.append(.init(term: term, reason: "두 번 적었어요"))
+            removals.append(.init(term: term, reason: "두 번 적었습니다"))
         }
         for term in audit.alreadyIndexed {
-            removals.append(.init(term: term, reason: "이름이나 부제에 이미 있어 빼도 똑같이 잡혀요"))
+            removals.append(.init(term: term, reason: "이름이나 부제에 이미 있어 빼도 똑같이 잡힙니다"))
         }
         var untracked: [String] = []
         var keptTerms: [String] = []
@@ -116,12 +116,12 @@ struct ASOPrescription {
             }
             if let rank = ranking.rank {
                 if rank > weakRank {
-                    removals.append(.init(term: term, reason: "\(rank)위라 오르기 어려워요"))
+                    removals.append(.init(term: term, reason: "\(rank)위라 오르기 어렵습니다"))
                 } else {
                     keptTerms.append(term)
                 }
             } else {
-                removals.append(.init(term: term, reason: "검색해도 상위 30 안에 안 나와요"))
+                removals.append(.init(term: term, reason: "검색해도 상위 30 안에 안 나옵니다"))
             }
         }
 
@@ -137,7 +137,7 @@ struct ASOPrescription {
             for word in coverage.missingWords where !MetadataAudit.contains(indexed, word) {
                 let key = MetadataAudit.normalize(word)
                 guard !key.isEmpty, seen.insert(key).inserted else { continue }
-                additions.append(.init(term: word, reason: "'\(ranking.term)' 에서 이미 \(rank)위인데 메타데이터에 없어요"))
+                additions.append(.init(term: word, reason: "'\(ranking.term)' 에서 이미 \(rank)위인데 메타데이터에 없습니다"))
             }
         }
 
@@ -153,7 +153,7 @@ struct ASOPrescription {
         where count >= 2 {
             let key = MetadataAudit.normalize(word)
             guard !MetadataAudit.contains(indexed, word), seen.insert(key).inserted else { continue }
-            additions.append(.init(term: word, reason: "위에 선 경쟁 앱 \(count)곳의 이름에 들어 있어요"))
+            additions.append(.init(term: word, reason: "위에 선 경쟁 앱 \(count)곳의 이름에 들어 있습니다"))
         }
 
         // 필드 다시 짜기 --------------------------------------------------------
@@ -180,7 +180,7 @@ struct ASOPrescription {
         var subtitleHint: String?
         if let best = ranked.first(where: { !MetadataAudit.contains(text.name + " " + text.subtitle, $0.term) }),
            let rank = best.rank {
-            subtitleHint = "가장 잘 잡히는 검색어 '\(best.term)'(\(rank)위)가 이름 · 부제에 없어요. 부제에 넣으면 키워드 필드보다 무겁게 셉니다."
+            subtitleHint = "가장 잘 잡히는 검색어 '\(best.term)'(\(rank)위)가 이름 · 부제에 없습니다. 부제에 넣으면 키워드 필드보다 무겁게 셉니다."
         }
 
         return ASOPrescription(

@@ -163,7 +163,7 @@ struct ProjectSectionView: View {
             parts.append("판매 기록")
         }
         guard !parts.isEmpty else { return nil }
-        return "\(parts.joined(separator: " · ")) 불러오는 중 — 다 받으면 숫자와 뱃지가 바뀔 수 있어요"
+        return "\(parts.joined(separator: " · ")) 불러오는 중 — 다 받으면 숫자와 뱃지가 바뀔 수 있습니다"
     }
 
     /// 탭 하나 — 이름과, 셀 것이 있으면 빨간 뱃지.

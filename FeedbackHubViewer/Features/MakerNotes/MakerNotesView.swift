@@ -33,7 +33,7 @@ struct MakerNotesView: View {
                             }
                         }
                     } else {
-                        ContentUnavailableView("글 목록이 아직 없어요", systemImage: "doc.text",
+                        ContentUnavailableView("글 목록이 아직 없습니다", systemImage: "doc.text",
                                                description: Text("맥의 maker-notes 폴더에서 read.py 를 돌리면 들어옵니다"))
                             .frame(maxWidth: .infinity)
                             .padding(.top, 60)

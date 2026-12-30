@@ -120,7 +120,7 @@ struct OperationsView: View {
         }
         let all = center.allNotices
         if all.isEmpty {
-            empty(center.loadedAt == nil ? "공지를 읽는 중…" : "아직 쓴 공지가 없어요.")
+            empty(center.loadedAt == nil ? "공지를 읽는 중…" : "아직 쓴 공지가 없습니다.")
         }
         ForEach(all, id: \.notice.id) { item in
             noticeRow(board: item.board, notice: item.notice)
@@ -215,7 +215,7 @@ struct OperationsView: View {
             .foregroundStyle(.secondary)
         let found = center.flags.keys.sorted { store.displayName(for: $0) < store.displayName(for: $1) }
         if found.isEmpty {
-            empty(center.loadedAt == nil ? "읽는 중…" : "킬스위치 레코드가 있는 앱이 없어요. 앱의 Flags 파일 주석대로 CloudKit 에 만들면 여기 나옵니다.")
+            empty(center.loadedAt == nil ? "읽는 중…" : "킬스위치 레코드가 있는 앱이 없습니다. 앱의 Flags 파일 주석대로 CloudKit 에 만들면 여기 나옵니다.")
         }
         ForEach(found, id: \.self) { app in
             VStack(alignment: .leading, spacing: 8) {
@@ -248,7 +248,7 @@ struct OperationsView: View {
         let today = Self.dayString(Date())
         let campaigns = (center.sale ?? []).sorted { $0.start > $1.start }
         if campaigns.isEmpty {
-            empty(center.sale == nil ? "sale.json 을 읽지 못했어요." : "잡힌 할인이 없어요.")
+            empty(center.sale == nil ? "sale.json 을 읽지 못했습니다." : "잡힌 할인이 없습니다.")
         }
         ForEach(campaigns) { campaign in
             let status = campaign.status(today: today)

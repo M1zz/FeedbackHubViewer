@@ -208,9 +208,9 @@ struct SearchTrafficView: View {
                 .font(.hubCallout)
             VStack(alignment: .leading, spacing: 4) {
                 Text("1. console.cloud.google.com 에서 프로젝트를 하나 만들고 'Google Search Console API' 를 사용 설정")
-                Text("2. IAM ▸ 서비스 계정 ▸ 만들기 → 키 ▸ 키 추가 ▸ JSON 으로 파일을 받는다")
+                Text("2. IAM ▸ 서비스 계정 ▸ 만들기 → 키 ▸ 키 추가 ▸ JSON 으로 파일을 받습니다")
                 Text("3. 서치 콘솔 ▸ 설정 ▸ 사용자 및 권한 ▸ 사용자 추가 → 키의 이메일(…iam.gserviceaccount.com), 권한 '제한됨'")
-                Text("4. 아래 단추로 받은 JSON 파일을 고른다 — 키는 iCloud 키체인에만 들어간다")
+                Text("4. 아래 단추로 받은 JSON 파일을 고릅니다 — 키는 iCloud 키체인에만 들어갑니다")
             }
             .font(.hubCallout)
             .foregroundStyle(.secondary)

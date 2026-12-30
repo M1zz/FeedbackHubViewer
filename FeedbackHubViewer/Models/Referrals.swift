@@ -397,8 +397,8 @@ struct ReferralDetection {
             if places.isEmpty { return "이름이 드러난 링크 출처가 아직 없습니다." }
             let active = places.filter { $0.status == .steady }.count
             return active > 0
-                ? "최근 \(Self.recentDays)일에 새로 링크한 곳은 없습니다. \(active)곳이 꾸준히 보내고 있어요."
-                : "최근 \(Self.recentDays)일엔 링크로 온 사람이 없습니다. 그 전에 \(places.count)곳이 보냈어요."
+                ? "최근 \(Self.recentDays)일에 새로 링크한 곳은 없습니다. \(active)곳이 꾸준히 보내고 있습니다."
+                : "최근 \(Self.recentDays)일엔 링크로 온 사람이 없습니다. 그 전에 \(places.count)곳이 보냈습니다."
         }
         var parts: [String] = []
         if !new.isEmpty { parts.append("새로 링크한 곳 \(new.count)곳(\(new.prefix(3).map(\.profile.name).joined(separator: " · ")))") }

@@ -57,7 +57,7 @@ enum StatsAnalysis {
         let week = active.week
         guard week.previous > 0 else {
             return .init(topic: .growth, question: question,
-                         answer: "이번 주 \(week.current)명이 썼습니다. 견줄 지난주가 없어요.", state: .unknown)
+                         answer: "이번 주 \(week.current)명이 썼습니다. 견줄 지난주가 없습니다.", state: .unknown)
         }
         let change = Double(week.current - week.previous) / Double(week.previous)
         var answer = "이번 주 \(week.current)명, 지난주보다 \(signed(change))."
@@ -65,9 +65,9 @@ enum StatsAnalysis {
             let newChange = Double(new7 - previousNew7) / Double(previousNew7)
             answer += " 새로 깐 설치는 \(new7)대로 \(signed(newChange))."
             if change < 0 && newChange >= 0 {
-                answer += " 새로 오는 사람은 그대로인데 줄었으니 기존 사용자가 빠지고 있어요."
+                answer += " 새로 오는 사람은 그대로인데 줄었으니 기존 사용자가 빠지고 있습니다."
             } else if change < 0 && newChange < 0 {
-                answer += " 새로 오는 사람부터 줄었어요."
+                answer += " 새로 오는 사람부터 줄었습니다."
             }
         }
         let state: StatsFinding.State = change <= -0.15 ? .bad : change < -0.05 ? .watch : .good
@@ -99,13 +99,13 @@ enum StatsAnalysis {
             answer += " 최근 4주 Quick Ratio \(String(format: "%.2f", ratio))(들어옴 ÷ 빠짐)."
             if ratio < 0.8 {
                 state = .bad
-                answer += " 빠지는 쪽이 커서 줄고 있어요."
+                answer += " 빠지는 쪽이 커서 줄고 있습니다."
             } else if ratio < 1 {
                 state = .watch
-                answer += " 겨우 메우는 중이에요."
+                answer += " 겨우 메우는 중입니다."
             } else {
                 state = .good
-                answer += ratio >= 1.5 ? " 들어오는 쪽이 넉넉히 커요." : " 조금씩 늘고 있어요."
+                answer += ratio >= 1.5 ? " 들어오는 쪽이 넉넉히 큽니다." : " 조금씩 늘고 있습니다."
             }
             let retainedShare = last.active > 0 ? Double(last.retained) / Double(last.active) : 0
             if state != .good {
@@ -147,7 +147,7 @@ enum StatsAnalysis {
         var action: String?
         if let (checkpoint, ratio) = worst {
             let typical = typicalRetention[checkpoint] ?? 0
-            answer += " \(checkpoint.label)가 흔한 앱(약 \(percent(typical)))의 \(String(format: "%.1f", ratio))배라 여기서 가장 많이 잃어요."
+            answer += " \(checkpoint.label)가 흔한 앱(약 \(percent(typical)))의 \(String(format: "%.1f", ratio))배라 여기서 가장 많이 잃습니다."
             state = ratio < 0.6 ? .bad : .watch
             switch checkpoint {
             case .day1: action = "첫날 경험 고치기: 처음 연 날 가치를 못 받고 떠납니다"
@@ -155,7 +155,7 @@ enum StatsAnalysis {
             case .day30: action = "한 달을 넘길 이유 만들기: 쓰는 습관이 굳지 않습니다"
             }
         } else {
-            answer += " 모든 자리에서 흔한 앱보다 높아요."
+            answer += " 모든 자리에서 흔한 앱보다 높습니다."
         }
 
         // 곡선이 평평해지나 — 둘째 주 평균과 넷째 주 평균을 견준다.
@@ -170,15 +170,15 @@ enum StatsAnalysis {
         }
         if let mid = average(retention.curve, 8...14), let late = average(retention.curve, 22...30), mid > 0 {
             if late / mid >= 0.7 {
-                answer += " 곡선이 \(percent(late)) 근처에서 평평해집니다. 계속 쓰는 사람이 남아요."
+                answer += " 곡선이 \(percent(late)) 근처에서 평평해집니다. 계속 쓰는 사람이 남습니다."
             } else {
-                answer += " 곡선이 한 달 내내 계속 떨어집니다. 굳은 사용자층이 아직 없어요."
+                answer += " 곡선이 한 달 내내 계속 떨어집니다. 굳은 사용자층이 아직 없습니다."
                 if state == .good { state = .watch }
             }
         }
         if let recent = average(retention.recentCurve, 1...7), let older = average(retention.olderCurve, 1...7), older > 0 {
-            if recent > older * 1.2 { answer += " 최근 4주에 깐 사람이 첫 주에 더 자주 와요(나아지는 중)." }
-            if recent < older * 0.8 { answer += " 최근 4주에 깐 사람이 첫 주에 덜 와요(나빠지는 중)." }
+            if recent > older * 1.2 { answer += " 최근 4주에 깐 사람이 첫 주에 더 자주 옵니다(나아지는 중)." }
+            if recent < older * 0.8 { answer += " 최근 4주에 깐 사람이 첫 주에 덜 옵니다(나빠지는 중)." }
         }
 
         // 최근 주가 나아지고 있나 — 다 잰 7일 잔존으로 첫 코호트와 마지막 코호트를 견준다.
@@ -190,11 +190,11 @@ enum StatsAnalysis {
             let half = measured.count / 2
             let older = measured.prefix(half).reduce(0, +) / Double(half)
             let newer = measured.suffix(half).reduce(0, +) / Double(measured.count - half)
-            if newer > older * 1.2 { answer += " 최근 설치일수록 7일 잔존이 나아지고 있어요." }
-            if newer < older * 0.8 { answer += " 최근 설치일수록 7일 잔존이 나빠지고 있어요." }
+            if newer > older * 1.2 { answer += " 최근 설치일수록 7일 잔존이 나아지고 있습니다." }
+            if newer < older * 0.8 { answer += " 최근 설치일수록 7일 잔존이 나빠지고 있습니다." }
         }
         if !sendsDailyOpen {
-            answer += " 이 앱은 app_open 을 안 보내 실제보다 낮게 잡혀요."
+            answer += " 이 앱은 app_open 을 안 보내 실제보다 낮게 잡힙니다."
             if state == .bad { state = .watch }
         }
         return .init(topic: .retention, question: question, answer: answer, state: state, action: action)
@@ -234,7 +234,7 @@ enum StatsAnalysis {
         let listed = values.map { "\($0.row.name) \(percent($0.ratio))" }.joined(separator: ", ")
         var answer = "\(checkpoint.label) 기준 \(listed)가 돌아옵니다(앱 전체 \(percent(base)))."
         if checkpoint == .day1 {
-            answer += " 7일 잔존은 아직 잴 나라가 모자라 다음 날로 견줬어요."
+            answer += " 7일 잔존은 아직 잴 나라가 모자라 다음 날로 견줬습니다."
         }
 
         // 전체의 60%도 못 미치는 나라는 새는 곳이다. 설치가 많은 나라부터 본다.
@@ -243,14 +243,14 @@ enum StatsAnalysis {
         var state: StatsFinding.State = .good
         var action: String?
         if let worst = leaking.first {
-            answer += " \(leaking.map(\.row.name).joined(separator: " · "))은(는) 앱 전체보다 크게 덜 남아요."
+            answer += " \(leaking.map(\.row.name).joined(separator: " · "))은(는) 앱 전체보다 크게 덜 남습니다."
             state = .watch
             action = "\(worst.row.name) 사용자의 첫 경험 점검하기: 그 나라 언어 · 첫 화면 · 스토어 설명이 기대와 맞는지"
         } else {
-            answer += " 크게 새는 나라는 없어요."
+            answer += " 크게 새는 나라는 없습니다."
         }
         if !strong.isEmpty {
-            answer += " \(strong.map(\.row.name).joined(separator: " · "))은(는) 전체보다 잘 남아서, 그 나라에 더 알릴 만해요."
+            answer += " \(strong.map(\.row.name).joined(separator: " · "))은(는) 전체보다 잘 남아서, 그 나라에 더 알릴 만합니다."
         }
         return .init(topic: .region, question: question, answer: answer, state: state, action: action)
     }
@@ -265,7 +265,7 @@ enum StatsAnalysis {
         let oneDay = Double(first.count) / Double(days.total)
         let heavy = days.buckets.last.map { Double($0.count) / Double(days.total) } ?? 0
         var answer = "이번 달 온 \(days.total)명 중 \(percent(oneDay))는 하루만 왔고"
-        answer += heavy > 0 ? ", \(percent(heavy))는 \(days.buckets.last?.label ?? "") 왔어요." : "."
+        answer += heavy > 0 ? ", \(percent(heavy))는 \(days.buckets.last?.label ?? "") 왔습니다." : "."
         if let stickiness {
             answer += " 한 사람이 한 달에 평균 \(String(format: "%.1f", stickiness * 30))일 씁니다."
         }
@@ -275,14 +275,14 @@ enum StatsAnalysis {
         var action: String?
         if adjusted >= 0.6 {
             state = .bad
-            answer += " 한 번 써 보고 끝나는 사람이 대부분이에요."
+            answer += " 한 번 써 보고 끝나는 사람이 대부분입니다."
             action = "첫 주 경험 보기: 두 번째로 여는 이유가 없습니다"
         } else if adjusted >= 0.4 {
             state = .watch
-            answer += " 필요할 때만 여는 도구에 가까워요."
+            answer += " 필요할 때만 여는 도구에 가깝습니다."
         } else {
             state = .good
-            answer += " 여러 날 오는 사람이 중심이에요."
+            answer += " 여러 날 오는 사람이 중심입니다."
         }
         return .init(topic: .habit, question: question, answer: answer, state: state, action: action)
     }
@@ -321,11 +321,11 @@ enum StatsAnalysis {
             answer += "."
             if cycle == .daily {
                 if now >= 0.5 {
-                    answer += " 메신저급이에요."
+                    answer += " 메신저급입니다."
                 } else if now >= 0.2 {
-                    answer += " 흔히 괜찮다고 보는 20%를 넘었어요."
+                    answer += " 흔히 괜찮다고 보는 20%를 넘었습니다."
                 } else {
-                    answer += " 흔히 괜찮다고 보는 20%(업계 통념)보다 낮아요."
+                    answer += " 흔히 괜찮다고 보는 20%(업계 통념)보다 낮습니다."
                     state = now < 0.1 ? .bad : .watch
                     action = "매일 다시 열 이유 만들기: 알림 · 위젯 · 하루 단위 가치"
                 }
@@ -334,14 +334,14 @@ enum StatsAnalysis {
             if let before = ratio.before, before > 0 {
                 let ratioChange = (now - before) / before
                 if let mauChange, mauChange > 0.05, ratioChange < -0.1 {
-                    answer += " MAU는 \(signed(mauChange)) 늘었는데 비율은 내려서, 유입만 늘고 정착은 안 되는 중이에요."
+                    answer += " MAU는 \(signed(mauChange)) 늘었는데 비율은 내려서, 유입만 늘고 정착은 안 되는 중입니다."
                     state = min(state, .watch)
                     action = action ?? "새로 온 사람의 첫 주 보기(잔존 카드)"
                 } else if ratioChange < -0.15 {
-                    answer += " 4주 전보다 덜 자주 와요."
+                    answer += " 4주 전보다 덜 자주 옵니다."
                     state = min(state, .watch)
                 } else if ratioChange > 0.15 {
-                    answer += " 4주 전보다 더 자주 와요."
+                    answer += " 4주 전보다 더 자주 옵니다."
                 }
             }
         } else {
@@ -356,20 +356,20 @@ enum StatsAnalysis {
             answer += " 지난 28일 중 \(threshold)일 이상 온 사람이 \(percent(tail))"
             if let before = habit.tailShare(habit.previousCurve), before > 0 {
                 answer += "(그 앞 28일 \(percent(before)))"
-                if tail > before * 1.15 { answer += "로 늘고 있어요 — 진짜 신호예요." }
-                else if tail < before * 0.85 { answer += "로 줄고 있어요."; state = min(state, .watch) }
-                else { answer += "예요." }
+                if tail > before * 1.15 { answer += "로 늘고 있습니다 — 진짜 신호입니다." }
+                else if tail < before * 0.85 { answer += "로 줄고 있습니다."; state = min(state, .watch) }
+                else { answer += "입니다." }
             } else {
-                answer += "예요."
+                answer += "입니다."
             }
         }
 
         if habit.isSmall {
-            answer += " MAU \(habit.mau)명 규모에서는 이 비율이 출시 · 피처링 하나에 크게 흔들려요. 코호트 잔존을 주로 보세요."
+            answer += " MAU \(habit.mau)명 규모에서는 이 비율이 출시 · 피처링 하나에 크게 흔들립니다. 코호트 잔존을 주로 보세요."
             if state == .bad { state = .watch }
         }
         if habit.fellBackToAnyEvent {
-            answer += " 고른 가치 행동은 기록이 아직 짧아 지금은 아무 이벤트 기준이에요."
+            answer += " 고른 가치 행동은 기록이 아직 짧아 지금은 아무 이벤트 기준입니다."
         }
         return .init(topic: .stickiness, question: question, answer: answer, state: state, action: action)
     }
@@ -392,7 +392,7 @@ enum StatsAnalysis {
             action = "이탈률 낮추기가 유입보다 먼저"
         } else {
             state = .good
-            answer += " 아직 자랄 자리가 있어요."
+            answer += " 아직 자랄 자리가 있습니다."
         }
         return .init(topic: .capacity, question: question, answer: answer, state: state, action: action)
     }
@@ -404,19 +404,19 @@ enum StatsAnalysis {
               let all = split.all.ratio, let active = split.active7.ratio,
               !split.all.isTooThin else { return nil }
         let question = "유료 기능을 쓰는 사람이 남나?"
-        var answer = "전체 설치의 \(percent(all))가 유료 기능을 쓰고, 이번 주에 온 사람 중에서는 \(percent(active))예요."
+        var answer = "전체 설치의 \(percent(all))가 유료 기능을 쓰고, 이번 주에 온 사람 중에서는 \(percent(active))입니다."
         let state: StatsFinding.State
         var action: String?
         if active < all * 0.8 {
             state = .bad
-            answer += " 유료 사용자가 먼저 빠지고 있어요."
+            answer += " 유료 사용자가 먼저 빠지고 있습니다."
             action = "유료 사용자가 왜 안 오는지 보기(피드백 · 새 버전 크래시)"
         } else if active > all * 1.2 {
             state = .good
-            answer += " 남는 사람일수록 유료예요. 돈이 되는 사람이 떠받치고 있어요."
+            answer += " 남는 사람일수록 유료입니다. 돈이 되는 사람이 떠받치고 있습니다."
         } else {
             state = .good
-            answer += " 비슷하게 남아요."
+            answer += " 비슷하게 남습니다."
         }
         return .init(topic: .paid, question: question, answer: answer, state: state, action: action)
     }
@@ -450,17 +450,17 @@ enum StatsAnalysis {
             var worstLabel: String?
             if let worst, let pass = worst.fromPrevious,
                let index = steps.firstIndex(where: { $0.id == worst.id }), index > 0 {
-                answer += " 가장 크게 새는 곳은 '\(steps[index - 1].label) → \(worst.label)'이고 \(percent(pass))만 넘어가요."
+                answer += " 가장 크게 새는 곳은 '\(steps[index - 1].label) → \(worst.label)'이고 \(percent(pass))만 넘어갑니다."
                 worstLabel = worst.label
             }
             // 순서를 건너뛴 사람 — 깔때기에서 뺐으니 몇 명인지 밝힌다.
             if let skip = steps.first(where: { $0.skipped > 0 }),
                let index = steps.firstIndex(where: { $0.id == skip.id }), index > 0 {
-                answer += " 앞 칸을 거치지 않고 '\(skip.label)'에 닿은 \(AppFormat.count(skip.skipped))명은 순서가 안 맞아 뺐어요."
+                answer += " 앞 칸을 거치지 않고 '\(skip.label)'에 닿은 \(AppFormat.count(skip.skipped))명은 순서가 안 맞아 뺐습니다."
             }
             let missing = steps.filter(\.isMissing).map(\.label)
             if !missing.isEmpty {
-                answer += " '\(missing.joined(separator: "', '"))' 칸은 앱이 아직 안 보내요."
+                answer += " '\(missing.joined(separator: "', '"))' 칸은 앱이 아직 안 보냅니다."
             }
             // 선이 없으면 한 칸에서 70% 넘게 빠지는 것만 짚는다.
             let worstPass = worst?.fromPrevious ?? 1
@@ -471,7 +471,7 @@ enum StatsAnalysis {
                 state = measured < floor ? .bad : (goal?.target.map { measured < $0 } ?? false) ? .watch : .good
                 if let reached = goal?.reached, let label = goal?.label {
                     answer += " 순서와 상관없이 '\(label)'에 닿은 설치는 \(percent(reached))로, 이 앱이 정한 하한 \(percent(floor))"
-                    answer += reached < floor ? " 아래예요." : " 위예요."
+                    answer += reached < floor ? " 아래입니다." : " 위입니다."
                 } else {
                     answer += " 이 앱이 정한 하한은 \(percent(floor))."
                 }
@@ -501,7 +501,7 @@ enum StatsAnalysis {
     static func feedback(pending: Int) -> StatsFinding? {
         guard pending > 0 else { return nil }
         return .init(topic: .feedback, question: "밀린 피드백이 있나?",
-                     answer: "확인 안 한 피드백이 \(pending)건 있어요.",
+                     answer: "확인 안 한 피드백이 \(pending)건 있습니다.",
                      state: pending >= 5 ? .bad : .watch, action: "피드백 탭에서 확인 필요 \(pending)건 처리")
     }
 

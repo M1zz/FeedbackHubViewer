@@ -69,7 +69,7 @@ struct TeamReportsView: View {
                         }
                     }
                 } else {
-                    ContentUnavailableView(weekly ? "주간 보고서가 아직 없어요" : "일간 보고서가 아직 없어요",
+                    ContentUnavailableView(weekly ? "주간 보고서가 아직 없습니다" : "일간 보고서가 아직 없습니다",
                                            systemImage: "doc.text.below.ecg")
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)

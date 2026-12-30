@@ -94,7 +94,7 @@ struct AppBetaDetail: View {
         let list = app.testerList.sorted { ($0.state == "INSTALLED" ? 0 : 1, $0.name ?? "~") < ($1.state == "INSTALLED" ? 0 : 1, $1.name ?? "~") }
         return Card(title: "테스터 \(list.count)명", systemImage: "person.crop.circle") {
             if list.isEmpty {
-                Text("아직 아무도 안 들어왔어요.").foregroundStyle(.secondary)
+                Text("아직 아무도 안 들어왔습니다.").foregroundStyle(.secondary)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(list) { tester in
@@ -157,11 +157,11 @@ struct AppBetaDetail: View {
     /// 공개 링크 테스터는 Apple 이 연락처를 주지 않는다 — 닿는 길을 적어 둔다.
     private var anonymousNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("공개 링크로 온 사람은 Apple 이 이름 · 이메일을 알려 주지 않아요. 직접 연락할 길은 셋이에요.", systemImage: "info.circle")
+            Label("공개 링크로 온 사람은 Apple 이 이름 · 이메일을 알려 주지 않습니다. 직접 연락할 길은 셋입니다.", systemImage: "info.circle")
                 .fixedSize(horizontal: false, vertical: true)
-            Text("1. TestFlight \"테스트할 내용\" 과 베타 앱 설명에 디스코드 링크를 적어 두면 그쪽으로 와요.")
-            Text("2. 테스터가 스크린샷 보고를 보낼 때 이메일을 남기면 보고 목록에 주소가 보여요.")
-            Text("3. 꾸준히 보고하는 사람은 이메일 초대(핵심 테스터 그룹)로 다시 모시면 이름과 주소가 생겨요.")
+            Text("1. TestFlight \"테스트할 내용\" 과 베타 앱 설명에 디스코드 링크를 적어 두면 그쪽으로 옵니다.")
+            Text("2. 테스터가 스크린샷 보고를 보낼 때 이메일을 남기면 보고 목록에 주소가 보입니다.")
+            Text("3. 꾸준히 보고하는 사람은 이메일 초대(핵심 테스터 그룹)로 다시 모시면 이름과 주소가 생깁니다.")
             HStack {
                 Button { Platform.copyToPasteboard(BetaProgram.communityURL.absoluteString) } label: {
                     Label("디스코드 링크 복사", systemImage: "doc.on.doc")
@@ -177,7 +177,7 @@ struct AppBetaDetail: View {
         var components = URLComponents()
         components.scheme = "mailto"
         components.path = address
-        components.queryItems = [URLQueryItem(name: "subject", value: "\(app) 베타 테스트, 함께해 주셔서 고마워요")]
+        components.queryItems = [URLQueryItem(name: "subject", value: "\(app) 베타 테스트, 함께해 주셔서 고맙습니다")]
         return components.url
     }
 
@@ -187,7 +187,7 @@ struct AppBetaDetail: View {
         let items = app.feedback.sorted { $0.date > $1.date }
         return Card(title: "테스터 보고 · 최근 4주 \(items.count)건", systemImage: "camera.viewfinder") {
             if items.isEmpty {
-                Text("아직 보고가 없어요. TestFlight \"테스트할 내용\" 맨 위에 과제를 하나만, \"문제 없었어요\" 한 줄도 된다고 적어 보세요.")
+                Text("아직 보고가 없습니다. TestFlight \"테스트할 내용\" 맨 위에 과제를 하나만, \"문제 없었어요\" 한 줄도 된다고 적어 보세요.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -259,7 +259,7 @@ struct AppBetaDetail: View {
                          : build.expires.map { "\($0.formatted(date: .abbreviated, time: .omitted)) 만료" } ?? "")
                         .foregroundStyle(build.expired ? .red : .secondary)
                     if !app.hasBuildThisCycle(now: Date()) {
-                        Label("이번 주기 빌드가 없어요 — 외부 그룹에 넣고 \"테스트할 내용\" 에 과제를", systemImage: "arrow.right")
+                        Label("이번 주기 빌드가 없습니다 — 외부 그룹에 넣고 \"테스트할 내용\" 에 과제를", systemImage: "arrow.right")
                             .foregroundStyle(.orange)
                     }
                 }
@@ -274,7 +274,7 @@ struct AppBetaDetail: View {
     private var notStarted: some View {
         Card(title: "\(store.displayName(for: project)) · 베타 안 함", systemImage: "testtube.2") {
             VStack(alignment: .leading, spacing: 10) {
-                Text("이 앱에는 베타 테스터 그룹(\"\(BetaProgram.testersGroupName)\")이 없어요. 다른 외부 그룹(초대손님 등)에 있는 사람은 여기서 세지 않아요. 시작하려면:")
+                Text("이 앱에는 베타 테스터 그룹(\"\(BetaProgram.testersGroupName)\")이 없습니다. 다른 외부 그룹(초대손님 등)에 있는 사람은 여기서 세지 않습니다. 시작하려면:")
                 Label("App Store Connect → TestFlight → 외부 그룹 \"테스터\" 를 만들고 공개 링크를 켜기 (상한 \(BetaProgram.startingSeats)명)", systemImage: "1.circle")
                 Label("앱 계약의 beta 에 공개 링크와 늘 써 볼 것 · 이번 업데이트에서 특히 볼 것 적기 (LeeoKit 3.84)", systemImage: "2.circle")
                 Label("빌드를 외부 그룹에 넣고 \"테스트할 내용\" 에 같은 목록 적기 (첫 빌드는 베타 심사)", systemImage: "3.circle")

@@ -31,13 +31,13 @@ struct KeywordRefreshCard: View {
             } else {
                 let settled = states.allSatisfy(\.isSettled)
                 let waiting = states.contains(where: \.awaitingRelease) && !states.contains(where: \.isDue)
-                Text(waiting ? "키워드는 다 새로 짰어요 — 다음 배포 때 스토어에 올라가요"
+                Text(waiting ? "키워드는 다 새로 짰습니다 — 다음 배포 때 스토어에 올라갑니다"
                              : headline(states, settled: settled))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(settled ? Color.primary : Color.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if waiting {
-                    Text("레포의 APPSTORE.md 에는 새 키워드가 들어 있고, 스토어에는 아직 옛 키워드가 걸려 있어요. 배포가 심사를 통과하면 바뀌고, 그날부터 다시 두 주를 잽니다. 지금은 할 일이 없어요.")
+                    Text("레포의 APPSTORE.md 에는 새 키워드가 들어 있고, 스토어에는 아직 옛 키워드가 걸려 있습니다. 배포가 심사를 통과하면 바뀌고, 그날부터 다시 두 주를 잽니다. 지금은 할 일이 없습니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -62,8 +62,8 @@ struct KeywordRefreshCard: View {
 
     private func headline(_ states: [KeywordRefreshState], settled: Bool) -> String {
         let days = states.map(\.days).min() ?? 0
-        if settled { return "다시 짤 때예요 — 칸을 바꾼 지 \(days)일 지났어요" }
-        return "아직 순위가 자리 잡는 중이에요 (\(days)일째 · \(KeywordField.settleDays)일부터 권해요)"
+        if settled { return "다시 짤 때입니다 — 칸을 바꾼 지 \(days)일 지났습니다" }
+        return "아직 순위가 자리 잡는 중입니다 (\(days)일째 · \(KeywordField.settleDays)일부터 권합니다)"
     }
 
     private func stateRow(_ state: KeywordRefreshState) -> some View {
@@ -135,8 +135,8 @@ struct KeywordRefreshOverviewCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else if due.isEmpty {
                 Text(waiting.isEmpty
-                     ? "다시 짤 앱이 없어요 — 칸을 지켜보는 앱 \(watched.count)개 모두 바꾼 지 \(KeywordField.settleDays)일이 안 됐어요."
-                     : "다시 짤 앱이 없어요 — 키워드를 다 새로 짜고 다음 배포를 기다리는 앱 \(waiting.count)개: " + waiting.map(store.displayName(for:)).joined(separator: ", "))
+                     ? "다시 짤 앱이 없습니다 — 칸을 지켜보는 앱 \(watched.count)개 모두 바꾼 지 \(KeywordField.settleDays)일이 안 됐습니다."
+                     : "다시 짤 앱이 없습니다 — 키워드를 다 새로 짜고 다음 배포를 기다리는 앱 \(waiting.count)개: " + waiting.map(store.displayName(for:)).joined(separator: ", "))
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -145,7 +145,7 @@ struct KeywordRefreshOverviewCard: View {
                 Text("다시 짤 때가 된 앱 \(due.count)개")
                     .font(.title3.weight(.semibold))
                 if !waiting.isEmpty {
-                    Text("키워드를 이미 새로 짠 앱 \(waiting.count)개는 뺐어요(다음 배포 때 스토어에 반영): " + waiting.map(store.displayName(for:)).joined(separator: ", "))
+                    Text("키워드를 이미 새로 짠 앱 \(waiting.count)개는 뺐습니다(다음 배포 때 스토어에 반영): " + waiting.map(store.displayName(for:)).joined(separator: ", "))
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -204,7 +204,7 @@ struct RepoFolderNote: View {
             HStack(spacing: 8) {
                 Button("레포 폴더 연결") { keywords.chooseRepoFolder() }
                     .buttonStyle(.bordered)
-                Text("workspace/Auto 를 한 번 고르면, 레포에서 이미 다시 짠 앱은 \"새로 짬 · 배포 때 반영\" 으로 따로 보여요.")
+                Text("workspace/Auto 를 한 번 고르면, 레포에서 이미 다시 짠 앱은 \"새로 짬 · 배포 때 반영\" 으로 따로 보입니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

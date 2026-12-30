@@ -29,13 +29,13 @@ struct CompetitorsView: View {
                         if let app = report.app(project) {
                             detail(app, baseline: report.since == nil)
                         } else {
-                            empty("이 앱은 아직 경쟁 앱을 정하지 않았어요. scripts/competitors.json 에 더하면 다음 보고서부터 잽니다.")
+                            empty("이 앱은 아직 경쟁 앱을 정하지 않았습니다. scripts/competitors.json 에 더하면 다음 보고서부터 잽니다.")
                         }
                     } else {
                         overview(report)
                     }
                 } else {
-                    empty("경쟁사 보고서가 아직 없어요. 맥에서 scripts/competitor-watch.py 를 돌리면 생깁니다(2주마다 저절로).")
+                    empty("경쟁사 보고서가 아직 없습니다. 맥에서 scripts/competitor-watch.py 를 돌리면 생깁니다(2주마다 저절로).")
                 }
             }
             .padding(Platform.cardPadding)
@@ -196,7 +196,7 @@ struct CompetitorsView: View {
         if !baseline {
             section("변화", systemImage: "arrow.triangle.2.circlepath", tint: .orange) {
                 if app.changes.isEmpty {
-                    empty("2주 동안 경쟁 앱에 바뀐 것이 없어요.")
+                    empty("2주 동안 경쟁 앱에 바뀐 것이 없습니다.")
                 }
                 ForEach(app.changes) { change in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -237,7 +237,7 @@ struct CompetitorsView: View {
         }
         section("경쟁 앱", systemImage: "person.2", tint: .accentColor) {
             if !app.rivals.contains(where: \.isOurs) {
-                empty("우리 앱은 이 가게에서 조회되지 않아요.").font(.callout)
+                empty("우리 앱은 이 가게에서 조회되지 않습니다.").font(.callout)
             }
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
                 GridRow {

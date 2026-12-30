@@ -46,7 +46,7 @@ struct RankTrendCard: View {
                 } else {
                     chart(lines)
                     ChartLegend(series: lines.map(\.series), selection: $selection)
-                    note("지금 순위가 높은 키워드 \(lines.count)개입니다. 위가 1위예요. 끊긴 곳은 확인을 안 했거나 순위에 없던 날입니다.")
+                    note("지금 순위가 높은 키워드 \(lines.count)개입니다. 위가 1위입니다. 끊긴 곳은 확인을 안 했거나 순위에 없던 날입니다.")
                 }
 
                 Divider()
@@ -245,7 +245,7 @@ struct StoreMetadataCard: View {
         if let draft = metadata.draft {
             text += " 고칠 수 있는 버전 \(draft.versionString ?? "—")이 있어서 키워드 · 이름 · 부제를 고치면 그 버전에 들어가고, 심사를 거쳐 나갑니다."
         } else {
-            text += " 고칠 수 있는 버전이 없어서 지금은 프로모션 텍스트만 바로 고칠 수 있어요. 키워드 · 이름 · 부제는 App Store Connect에서 새 버전을 만들면 고쳐집니다."
+            text += " 고칠 수 있는 버전이 없어서 지금은 프로모션 텍스트만 바로 고칠 수 있습니다. 키워드 · 이름 · 부제는 App Store Connect에서 새 버전을 만들면 고쳐집니다."
         }
         return text
     }
@@ -276,15 +276,15 @@ struct StoreMetadataCard: View {
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 if audit.wastedSpaces > 0 {
-                    issue("쉼표 옆 공백으로 \(audit.wastedSpaces)자를 버리고 있어요. 공백 없이 쉼표로만 이어도 똑같이 잡힙니다.")
+                    issue("쉼표 옆 공백으로 \(audit.wastedSpaces)자를 버리고 있습니다. 공백 없이 쉼표로만 이어도 똑같이 잡힙니다.")
                 }
                 if !audit.alreadyIndexed.isEmpty {
-                    issue("이름 · 부제에 이미 있는 단어: " + audit.alreadyIndexed.joined(separator: ", ") + " — 스토어가 세 필드를 한데 모아 읽어서 여기 또 적을 필요가 없어요.")
+                    issue("이름 · 부제에 이미 있는 단어: " + audit.alreadyIndexed.joined(separator: ", ") + " — 스토어가 세 필드를 한데 모아 읽어서 여기 또 적을 필요가 없습니다.")
                 }
                 if !audit.duplicates.isEmpty {
                     issue("두 번 적은 단어: " + audit.duplicates.joined(separator: ", "))
                 }
-                Text("정리하면 \(audit.reclaimable)자가 생깁니다(남은 칸 포함 \(audit.reclaimable + audit.unused)자). 그 자리에 아래 \"없음\" 키워드를 넣을 수 있어요.")
+                Text("정리하면 \(audit.reclaimable)자가 생깁니다(남은 칸 포함 \(audit.reclaimable + audit.unused)자). 그 자리에 아래 \"없음\" 키워드를 넣을 수 있습니다.")
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(audit.cleaned)
@@ -335,7 +335,7 @@ struct StoreMetadataCard: View {
             }
             let missing = rows.filter { !$0.1.isCovered }
             if !missing.isEmpty {
-                note("메타데이터에 없는 키워드 \(missing.count)개는 그 단어로 검색해도 앱이 잡힐 근거가 약합니다. 순위가 있어도 리뷰나 다른 신호로 잡힌 것이라 오래 버티기 어려워요.")
+                note("메타데이터에 없는 키워드 \(missing.count)개는 그 단어로 검색해도 앱이 잡힐 근거가 약합니다. 순위가 있어도 리뷰나 다른 신호로 잡힌 것이라 오래 버티기 어렵습니다.")
             }
         }
     }
@@ -441,7 +441,7 @@ struct MetadataEditor: View {
     @ViewBuilder
     private var form: some View {
         field("이름", text: $name, limit: StoreMetadata.Limit.name, enabled: canEditInfo,
-              reason: "이름은 고칠 수 있는 앱 정보가 있을 때만 고쳐집니다(새 버전을 만들면 생겨요).")
+              reason: "이름은 고칠 수 있는 앱 정보가 있을 때만 고쳐집니다(새 버전을 만들면 생깁니다).")
         field("부제", text: $subtitle, limit: StoreMetadata.Limit.subtitle, enabled: canEditInfo,
               reason: "부제는 고칠 수 있는 앱 정보가 있을 때만 고쳐집니다.")
         field("키워드", text: $keywordsText, limit: StoreMetadata.Limit.keywords, enabled: canEditKeywords,
@@ -460,7 +460,7 @@ struct MetadataEditor: View {
         }
         field("프로모션 텍스트", text: $promo, limit: StoreMetadata.Limit.promotionalText, enabled: canEditPromo,
               reason: "이 로케일에 버전 정보가 없습니다.", multiline: true)
-        Text("프로모션 텍스트는 검색에 안 잡히지만 심사 없이 바로 바뀝니다. 나머지는 다음 버전 심사를 거쳐 나가요.")
+        Text("프로모션 텍스트는 검색에 안 잡히지만 심사 없이 바로 바뀝니다. 나머지는 다음 버전 심사를 거쳐 나갑니다.")
             .font(.body).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -585,7 +585,7 @@ struct StoreFunnelCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Button("다시 받기") { Task { await connect.loadFunnel(bundleID: project, force: true) } }
                 case .loaded(.noRequest)?:
-                    note("이 앱은 아직 App Store 분석 리포트를 요청하지 않았습니다. 요청하면 1~2일 뒤부터 하루치씩 쌓여요. 요청은 한 번이면 되고, 스토어에 보이는 것은 아무것도 바뀌지 않습니다.")
+                    note("이 앱은 아직 App Store 분석 리포트를 요청하지 않았습니다. 요청하면 1~2일 뒤부터 하루치씩 쌓입니다. 요청은 한 번이면 되고, 스토어에 보이는 것은 아무것도 바뀌지 않습니다.")
                     Button(isRequesting ? "요청 중…" : "리포트 요청 만들기") {
                         isRequesting = true
                         Task { await connect.requestAnalytics(bundleID: project); isRequesting = false }
@@ -602,7 +602,7 @@ struct StoreFunnelCard: View {
     @ViewBuilder
     private func content(_ funnel: StoreFunnel) -> some View {
         if funnel.instances == 0 {
-            note("리포트 요청은 있지만 아직 만들어진 파일이 없습니다. 요청하고 1~2일 뒤부터 나와요.")
+            note("리포트 요청은 있지만 아직 만들어진 파일이 없습니다. 요청하고 1~2일 뒤부터 나옵니다.")
         } else {
             let total = funnel.total
             HStack(spacing: 16) {
@@ -627,7 +627,7 @@ struct StoreFunnelCard: View {
             chart(funnel)
             ChartLegend(series: Self.series, selection: $selection)
 
-            note("노출과 페이지 조회는 고유 기기 수, 첫 다운로드는 건수입니다. 다른 앱 · 웹에서 온 사람은 노출 없이 바로 페이지로 들어와서 노출이 0이에요. 검색 전환율이 키워드 작업의 성적표입니다 — 검색에서 보인 사람 중 몇이 받았나. 리포트는 하루 이틀 늦게 나오고, 같은 날짜가 두 파일에 겹쳐 오는 것은 한 번만 셉니다.")
+            note("노출과 페이지 조회는 고유 기기 수, 첫 다운로드는 건수입니다. 다른 앱 · 웹에서 온 사람은 노출 없이 바로 페이지로 들어와서 노출이 0입니다. 검색 전환율이 키워드 작업의 성적표입니다 — 검색에서 보인 사람 중 몇이 받았나. 리포트는 하루 이틀 늦게 나오고, 같은 날짜가 두 파일에 겹쳐 오는 것은 한 번만 셉니다.")
         }
     }
 

@@ -204,9 +204,9 @@ extension NewsKind {
         case .newCrash: "진단에서 어디서 죽는지 보세요"
         case .versionRejected: "해결 센터에서 까닭을 보고 고쳐 다시 내세요"
         case .reviewLowCluster: "무엇이 깨졌는지 리뷰를 읽어 보세요"
-        case .versionLive: "새 버전 소식을 알려도 좋을 때예요"
-        case .versionInReview: "결과를 기다리면 돼요"
-        case .chartEntered: "지금 그 나라 말로 홍보를 얹을 때예요"
+        case .versionLive: "새 버전 소식을 알려도 좋을 때입니다"
+        case .versionInReview: "결과를 기다리면 됩니다"
+        case .chartEntered: "지금 그 나라 말로 홍보를 얹을 때입니다"
         case .chartBest: "무엇이 먹혔는지 유입에서 확인해 보세요"
         case .chartDropped: "차트에서 순위를 확인해 보세요"
         case .storeSurge: "어디서 몰려왔는지 스토어 분석에서 보세요"
@@ -216,7 +216,7 @@ extension NewsKind {
         case .referralSurge: "그곳에 무슨 글이 올라왔는지 보세요"
         case .reviewGlowing: "답장으로 고마움을 전해 보세요"
         case .reviewNewTerritory: "그 나라 말로 답장해 보세요"
-        case .installMilestone: "기념으로 알려도 좋아요"
+        case .installMilestone: "기념으로 알려도 좋습니다"
         case .dailyInstallRecord, .dauRecord: "그날 무슨 일이 있었는지 보세요"
         case .newCountry: "통계에서 나라별로 보세요"
         case .insight: "본문의 할 일부터 하나 골라 보세요"
@@ -261,7 +261,7 @@ struct Briefing {
             if Self.pooled.contains(first.kind), sorted.count > 1 {
                 let names = sorted.map { name($0.project) }
                 return Line(id: first.id, project: first.project, kind: first.kind,
-                            title: "새 버전 \(sorted.count)개가 스토어에 나왔어요 — \(names.joined(separator: " · "))",
+                            title: "새 버전 \(sorted.count)개가 스토어에 나왔습니다 — \(names.joined(separator: " · "))",
                             detail: sorted.map(\.title).joined(separator: "\n"), url: nil)
             }
             if sorted.count == 1 {
@@ -284,17 +284,17 @@ struct Briefing {
     /// 같은 앱 · 같은 종류 여러 건을 한 줄로. 소식 칸의 기록도 이것으로 합친다.
     static func mergedTitle(_ kind: NewsKind, app: String, count: Int) -> String {
         switch kind {
-        case .chartEntered: "\(app.이가) 차트 \(count)곳에 새로 들었어요"
-        case .chartBest: "\(app.이가) 차트 \(count)곳에서 최고 순위예요"
-        case .referralNew: "\(count)곳에서 \(app) 링크를 새로 걸었어요"
-        case .referralSurge: "\(count)곳에서 \(app.으로) 오는 사람이 늘었어요"
-        case .reviewGlowing: "\(app)에 정성 들인 5점 리뷰가 \(count)건 왔어요"
-        case .reviewNewTerritory: "\(app)에 처음 보는 나라의 리뷰가 \(count)곳에서 왔어요"
-        case .keywordTop10: "\(app.이가) 검색어 \(count)개에서 10위 안에 들었어요"
-        case .newCrash: "\(app)에서 처음 보는 크래시가 \(count)가지 나왔어요"
-        case .chartDropped: "\(app.이가) 차트 \(count)곳에서 빠졌어요"
-        case .newCountry: "\(app.이가) 새 나라 \(count)곳에서 처음 설치됐어요"
-        case .keywordRefresh: "\(app) 키워드를 다시 짤 때예요 (\(count)곳)"
+        case .chartEntered: "\(app.이가) 차트 \(count)곳에 새로 들었습니다"
+        case .chartBest: "\(app.이가) 차트 \(count)곳에서 최고 순위입니다"
+        case .referralNew: "\(count)곳에서 \(app) 링크를 새로 걸었습니다"
+        case .referralSurge: "\(count)곳에서 \(app.으로) 오는 사람이 늘었습니다"
+        case .reviewGlowing: "\(app)에 정성 들인 5점 리뷰가 \(count)건 왔습니다"
+        case .reviewNewTerritory: "\(app)에 처음 보는 나라의 리뷰가 \(count)곳에서 왔습니다"
+        case .keywordTop10: "\(app.이가) 검색어 \(count)개에서 10위 안에 들었습니다"
+        case .newCrash: "\(app)에서 처음 보는 크래시가 \(count)가지 나왔습니다"
+        case .chartDropped: "\(app.이가) 차트 \(count)곳에서 빠졌습니다"
+        case .newCountry: "\(app.이가) 새 나라 \(count)곳에서 처음 설치됐습니다"
+        case .keywordRefresh: "\(app) 키워드를 다시 짤 때입니다 (\(count)곳)"
         default: "\(app) 소식 \(count)건"
         }
     }
@@ -373,14 +373,14 @@ enum NewsDetector {
             if case .entered = history.move(of: hit) {
                 items.append(NewsItem(id: "chart-in:\(slotKey(hit.slot)):\(trackId):\(scanDay)", project: project,
                                       kind: .chartEntered,
-                                      title: "\(name) · \(slotName(hit.slot)) \(hit.rank)위에 들어갔어요",
-                                      body: "직전 확인 때는 100위 밖이었어요. 지금 그 나라 사람들에게 스토어 첫 화면 쪽에서 보이는 중입니다.",
+                                      title: "\(name) · \(slotName(hit.slot)) \(hit.rank)위에 들어갔습니다",
+                                      body: "직전 확인 때는 100위 밖이었습니다. 지금 그 나라 사람들에게 스토어 첫 화면 쪽에서 보이는 중입니다.",
                                       date: scan.date, foundAt: now))
             } else if let top = best[hit.slot], hit.rank <= top {
                 // 석 달 기록 중 가장 높은 자리. 같은 순위를 지키는 동안은 한 번만(순위가 id 에 있다).
                 items.append(NewsItem(id: "chart-best:\(slotKey(hit.slot)):\(trackId):\(hit.rank)", project: project,
                                       kind: .chartBest,
-                                      title: "\(name) · \(slotName(hit.slot)) \(hit.rank)위, 최근 석 달 중 가장 높아요",
+                                      title: "\(name) · \(slotName(hit.slot)) \(hit.rank)위, 최근 석 달 중 가장 높습니다",
                                       body: "기록을 남긴 \(ChartHistory.keepDays)일 동안 이 차트에서 가장 좋은 자리입니다.",
                                       date: scan.date, foundAt: now))
             }
@@ -388,7 +388,7 @@ enum NewsDetector {
         for hit in history.dropped(for: trackId) {
             items.append(NewsItem(id: "chart-out:\(slotKey(hit.slot)):\(trackId):\(scanDay)", project: project,
                                   kind: .chartDropped,
-                                  title: "\(name) · \(slotName(hit.slot))에서 빠졌어요",
+                                  title: "\(name) · \(slotName(hit.slot))에서 빠졌습니다",
                                   body: "직전 확인 때 \(hit.rank)위였는데 이번에는 100위 밖입니다.",
                                   date: scan.date, foundAt: now))
         }
@@ -411,7 +411,7 @@ enum NewsDetector {
         let date = dayFormatter.date(from: surge.firstDay) ?? now
         return NewsBatch(group: group, ready: true, items: [
             NewsItem(id: "surge:\(project):\(surge.firstDay)", project: project, kind: .storeSurge,
-                     title: "\(name) 다운로드가 몰렸어요 (\(surge.range))", body: body, date: date, foundAt: now)
+                     title: "\(name) 다운로드가 몰렸습니다 (\(surge.range))", body: body, date: date, foundAt: now)
         ])
     }
 
@@ -444,12 +444,12 @@ enum NewsDetector {
         let ranked = settled.map(\.ranked).reduce(0, +)
         let total = settled.map(\.terms.count).reduce(0, +)
         let title = oldest.changedAt == nil
-            ? "\(name) · 키워드 칸이 \(oldest.days)일째 그대로예요"
-            : "\(name) · 키워드 칸을 바꾼 지 \(oldest.days)일, 다시 짤 때예요"
+            ? "\(name) · 키워드 칸이 \(oldest.days)일째 그대로입니다"
+            : "\(name) · 키워드 칸을 바꾼 지 \(oldest.days)일, 다시 짤 때입니다"
         return NewsBatch(group: group, ready: true, items: [
             NewsItem(id: "kw-refresh:\(project):\(day(oldest.current.seenAt))", project: project, kind: .keywordRefresh,
                      title: title,
-                     body: "칸의 말 \(total)개 중 \(ranked)개가 검색 200위 안에 있어요. 순위가 자리 잡았으니 무엇이 먹혔는지 보고 다시 짤 수 있어요.",
+                     body: "칸의 말 \(total)개 중 \(ranked)개가 검색 200위 안에 있습니다. 순위가 자리 잡았으니 무엇이 먹혔는지 보고 다시 짤 수 있습니다.",
                      date: now, foundAt: now)
         ])
     }
@@ -467,13 +467,13 @@ enum NewsDetector {
             switch item.status {
             case .new:
                 items.append(NewsItem(id: "ref-new:\(project):\(item.source.id)", project: project, kind: .referralNew,
-                                      title: "\(source)에서 \(name) 링크를 걸었어요",
-                                      body: "처음 보는 출처입니다. 지금까지 \(item.tally.firstDownloads)명이 그 링크로 와서 받았어요.",
+                                      title: "\(source)에서 \(name) 링크를 걸었습니다",
+                                      body: "처음 보는 출처입니다. 지금까지 \(item.tally.firstDownloads)명이 그 링크로 와서 받았습니다.",
                                       date: NewsDetector.dayFormatter.date(from: item.firstSeen) ?? now, foundAt: now, url: url))
             case .surging:
                 let week = item.tally.lastDate ?? day(now)
                 items.append(NewsItem(id: "ref-surge:\(project):\(item.source.id):\(week)", project: project, kind: .referralSurge,
-                                      title: "\(source)에서 \(name.으로) 오는 사람이 늘었어요",
+                                      title: "\(source)에서 \(name.으로) 오는 사람이 늘었습니다",
                                       body: "최근 \(ReferralDetection.recentDays)일 \(item.recent)명, 그 앞 \(ReferralDetection.recentDays)일 \(item.previous)명.",
                                       date: now, foundAt: now, url: url))
             default:
@@ -495,7 +495,7 @@ enum NewsDetector {
             let text = (review.body ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard text.count >= glowingLength else { continue }
             items.append(NewsItem(id: "review-glow:\(review.id)", project: project, kind: .reviewGlowing,
-                                  title: "\(name)에 정성 들인 5점 리뷰가 왔어요",
+                                  title: "\(name)에 정성 들인 5점 리뷰가 왔습니다",
                                   body: "“\(text.prefix(120))\(text.count > 120 ? "…" : "")”",
                                   date: review.createdDate, foundAt: now))
         }
@@ -506,7 +506,7 @@ enum NewsDetector {
             .compactMapValues { $0.min { $0.createdDate < $1.createdDate } }
         for (territory, review) in firstByTerritory {
             items.append(NewsItem(id: "review-territory:\(project):\(territory)", project: project, kind: .reviewNewTerritory,
-                                  title: "\(name)에 처음으로 \(territoryName(territory)) 리뷰가 달렸어요",
+                                  title: "\(name)에 처음으로 \(territoryName(territory)) 리뷰가 달렸습니다",
                                   body: "\(String(repeating: "★", count: review.rating)) \(review.title ?? "")",
                                   date: review.createdDate, foundAt: now))
         }
@@ -520,7 +520,7 @@ enum NewsDetector {
             let window = low[index...].prefix { $0.createdDate.timeIntervalSince(start) <= 48 * 3600 }
             if window.count >= lowClusterSize {
                 items.append(NewsItem(id: "review-low:\(project):\(day(start))", project: project, kind: .reviewLowCluster,
-                                      title: "\(name)에 낮은 별점이 몰렸어요 (이틀 동안 \(window.count)건)",
+                                      title: "\(name)에 낮은 별점이 몰렸습니다 (이틀 동안 \(window.count)건)",
                                       body: window.compactMap { $0.title }.prefix(3).joined(separator: " · "),
                                       date: window.last?.createdDate ?? start, foundAt: now))
                 index += window.count
@@ -545,15 +545,15 @@ enum NewsDetector {
         switch status.state {
         case "READY_FOR_SALE", "READY_FOR_DISTRIBUTION":
             item = NewsItem(id: id, project: project, kind: .versionLive,
-                            title: "\(name) \(status.version)이 스토어에 나왔어요",
-                            body: "심사를 통과해 판매 중입니다. 지금부터 받는 사람은 이 버전을 받아요.", date: now, foundAt: now)
+                            title: "\(name) \(status.version)이 스토어에 나왔습니다",
+                            body: "심사를 통과해 판매 중입니다. 지금부터 받는 사람은 이 버전을 받습니다.", date: now, foundAt: now)
         case "REJECTED", "METADATA_REJECTED", "INVALID_BINARY":
             item = NewsItem(id: id, project: project, kind: .versionRejected,
                             title: "\(name) \(status.version) \(status.stateLabel)",
                             body: "App Store Connect 의 해결 센터에서 까닭을 보고 고쳐 다시 내야 합니다.", date: now, foundAt: now)
         case "IN_REVIEW":
             item = NewsItem(id: id, project: project, kind: .versionInReview,
-                            title: "\(name) \(status.version) 심사가 시작됐어요",
+                            title: "\(name) \(status.version) 심사가 시작됐습니다",
                             body: "보통 하루 안에 결과가 나옵니다.", date: now, foundAt: now)
         default:
             item = nil
@@ -571,7 +571,7 @@ enum NewsDetector {
         var items: [NewsItem] = []
         if report.verdict.level == .red {
             items.append(NewsItem(id: "release-red:\(project):\(version)", project: project, kind: .releaseRed,
-                                  title: "\(name) \(version)에 적신호가 켜졌어요",
+                                  title: "\(name) \(version)에 적신호가 켜졌습니다",
                                   body: report.verdict.headline, date: now, foundAt: now))
         }
         for signature in report.latest.newSignatures where signature.isCrash {
@@ -595,7 +595,7 @@ enum NewsDetector {
         var items: [NewsItem] = []
         if let reached = installMilestones.last(where: { installs >= $0 }) {
             items.append(NewsItem(id: "installs:\(project):\(reached)", project: project, kind: .installMilestone,
-                                  title: "\(name) 누적 설치 \(AppFormat.count(reached))대를 넘었어요",
+                                  title: "\(name) 누적 설치 \(AppFormat.count(reached))대를 넘었습니다",
                                   body: "지금 \(AppFormat.count(installs))대. 지웠다 다시 설치한 것도 한 번씩 셉니다.",
                                   date: now, foundAt: now))
         }
@@ -607,13 +607,13 @@ enum NewsDetector {
                 items.append(NewsItem(id: "record-installs:\(project):\(day(yesterday.date))", project: project,
                                       kind: .dailyInstallRecord,
                                       title: "\(name) 하루 설치 최고 기록: \(yesterday.count)대",
-                                      body: "\(AppFormat.chartDay(yesterday.date)) 하루에 \(yesterday.count)대가 새로 설치됐어요. 지금까지 가장 많던 날은 \(before)대였습니다.",
+                                      body: "\(AppFormat.chartDay(yesterday.date)) 하루에 \(yesterday.count)대가 새로 설치됐습니다. 지금까지 가장 많던 날은 \(before)대였습니다.",
                                       date: yesterday.date, foundAt: now))
             }
         }
         for code in regions {
             items.append(NewsItem(id: "country:\(project):\(code)", project: project, kind: .newCountry,
-                                  title: "\(name.이가) 처음으로 \(regionName(code))에서 설치됐어요",
+                                  title: "\(name.이가) 처음으로 \(regionName(code))에서 설치됐습니다",
                                   body: "기기 지역 설정이 \(regionName(code))인 사람이 처음 설치했습니다.",
                                   date: now, foundAt: now))
         }
@@ -627,7 +627,7 @@ enum NewsDetector {
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
         return NewsItem(id: "record-dau:\(project):\(day(yesterday))", project: project, kind: .dauRecord,
                         title: "\(name) 하루 사용자 최고 기록: \(yesterdayDAU)명",
-                        body: "어제 \(yesterdayDAU)명이 썼어요. 지금까지 가장 많던 날은 \(previousBest)명이었습니다.",
+                        body: "어제 \(yesterdayDAU)명이 썼습니다. 지금까지 가장 많던 날은 \(previousBest)명이었습니다.",
                         date: yesterday, foundAt: now)
     }
 

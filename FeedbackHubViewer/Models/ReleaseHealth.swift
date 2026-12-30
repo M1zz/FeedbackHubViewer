@@ -602,8 +602,8 @@ enum ReleaseHealth {
         let newCrashes = latest.newSignatures.filter(\.isCrash)
         let seriousCrashes = newCrashes.filter { $0.reports >= 2 }
         if let worst = seriousCrashes.first {
-            red.append("새 크래시 \(seriousCrashes.count)종이 \(latest.version)에서 처음 났다 (가장 많은 것 \(worst.reports)건)")
-            fix("아래 '처음 본 진단'의 크래시 \(seriousCrashes.count)종을 고쳐 다음 버전을 낸다. 이 버전에 난 기록은 지워지지 않아, 고친 버전이 최신이 될 때 풀린다")
+            red.append("새 크래시 \(seriousCrashes.count)종이 \(latest.version)에서 처음 났습니다 (가장 많은 것 \(worst.reports)건)")
+            fix("아래 '처음 본 진단'의 크래시 \(seriousCrashes.count)종을 고쳐 다음 버전을 냅니다. 이 버전에 난 기록은 지워지지 않아, 고친 버전이 최신이 될 때 풀립니다")
         } else if !latest.newSignatures.isEmpty {
             let lone = newCrashes.count
             let other = latest.newSignatures.count - lone
@@ -611,7 +611,7 @@ enum ReleaseHealth {
             if lone > 0 { parts.append("크래시 \(lone)종(각 1건)") }
             if other > 0 { parts.append("멈춤 · 기타 \(other)종") }
             yellow.append("\(latest.version)에서 처음 본 진단: " + parts.joined(separator: ", "))
-            fix("처음 본 진단(\(parts.joined(separator: ", ")))을 확인한다. 한 번뿐인 사고여도 다음 버전에서 다시 안 나야 풀린다")
+            fix("처음 본 진단(\(parts.joined(separator: ", ")))을 확인합니다. 한 번뿐인 사고여도 다음 버전에서 다시 안 나야 풀립니다")
         } else {
             green.append("새 크래시 없음")
         }
@@ -620,8 +620,8 @@ enum ReleaseHealth {
         let previousEnough = (previous?.activeInstalls ?? 0) >= thresholds.minInstallsForVerdict
 
         if !enough {
-            unsure.insert("아직 판단하기 이르다 (최신 버전 활성 설치 \(latest.activeInstalls)대, 판단에 \(thresholds.minInstallsForVerdict)대 필요)", at: 0)
-            wait("최신 버전 활성 설치가 \(thresholds.minInstallsForVerdict - latest.activeInstalls)대 더 생기면 판정한다 (지금 \(latest.activeInstalls)/\(thresholds.minInstallsForVerdict)대). 사용자가 원래 적은 앱이면 앱 리포 docs/usage-spec.json 의 release.thresholds.minInstallsForVerdict 를 낮춘다")
+            unsure.insert("아직 판단하기 이릅니다 (최신 버전 활성 설치 \(latest.activeInstalls)대, 판단에 \(thresholds.minInstallsForVerdict)대 필요)", at: 0)
+            wait("최신 버전 활성 설치가 \(thresholds.minInstallsForVerdict - latest.activeInstalls)대 더 생기면 판정합니다 (지금 \(latest.activeInstalls)/\(thresholds.minInstallsForVerdict)대). 사용자가 원래 적은 앱이면 앱 리포 docs/usage-spec.json 의 release.thresholds.minInstallsForVerdict 를 낮춥니다")
         } else {
             // 안정성
             let crashFreeWobble = previous.map { crashFreeNoise(latest: latest, previous: $0) } ?? Self.crashFreeWobble
@@ -630,14 +630,14 @@ enum ReleaseHealth {
                    rate >= before - crashFreeWobble {
                     // 문턱 아래지만 앞 버전도 그만큼이었다 — 이번 버전이 나빠진 것이 아니라 원래 그렇다.
                     // 릴리즈 판정은 "이번 버전이 나빠졌나"라 빨강이 아니다. 고칠 것으로는 남긴다.
-                    yellow.append("크래시 없는 설치 \(percent(rate)), 문턱 \(percent(thresholds.crashFreeInstallsMin)) 아래지만 앞 버전(\(percent(before)))부터 그랬다")
-                    fix("불안정 설치를 많은 갈래부터 줄인다. 이번 버전 탓은 아니라, 다음 버전에서 줄이면 풀린다")
+                    yellow.append("크래시 없는 설치 \(percent(rate)), 문턱 \(percent(thresholds.crashFreeInstallsMin)) 아래지만 앞 버전(\(percent(before)))부터 그랬습니다")
+                    fix("불안정 설치를 많은 갈래부터 줄입니다. 이번 버전 탓은 아니라, 다음 버전에서 줄이면 풀립니다")
                 } else if rate < thresholds.crashFreeInstallsMin {
                     red.append("크래시 없는 설치 \(percent(rate)), 문턱 \(percent(thresholds.crashFreeInstallsMin)) 아래")
-                    fix("불안정 설치를 줄여 크래시 없는 설치를 \(percent(thresholds.crashFreeInstallsMin)) 위로 올린다. 불안정 설치가 많은 갈래부터 본다")
+                    fix("불안정 설치를 줄여 크래시 없는 설치를 \(percent(thresholds.crashFreeInstallsMin)) 위로 올립니다. 불안정 설치가 많은 갈래부터 봅니다")
                 } else if let before = previous?.crashFreeRate, previousEnough, rate < before - crashFreeWobble {
                     yellow.append("크래시 없는 설치 \(percent(before)) → \(percent(rate))로 내려감")
-                    fix("이번 버전에서 늘어난 불안정 갈래를 찾아 고친다. 앞 버전 \(percent(before)) 수준으로 돌아오면 풀린다")
+                    fix("이번 버전에서 늘어난 불안정 갈래를 찾아 고칩니다. 앞 버전 \(percent(before)) 수준으로 돌아오면 풀립니다")
                 } else {
                     green.append("크래시 없는 설치 \(percent(rate))")
                 }
@@ -656,13 +656,13 @@ enum ReleaseHealth {
                     let significant = dropIsSignificant(before: previous, now: latest)
                     if drop > thresholds.coreActionDropMax && significant {
                         red.append("핵심 행동률 \(percent(before)) → \(percent(now)) (\(percent(drop)) 떨어짐, 허용 \(percent(thresholds.coreActionDropMax)))")
-                        fix("이번 버전에서 핵심 행동까지 가는 길이 바뀌었거나 막혔는지 확인해 고친다")
+                        fix("이번 버전에서 핵심 행동까지 가는 길이 바뀌었거나 막혔는지 확인해 고칩니다")
                     } else if drop > thresholds.coreActionDropMax {
                         unsure.append("핵심 행동률 \(percent(before)) → \(percent(now)) (\(percent(drop)) 떨어짐, 표본이 작아 흔들림 안)")
-                        wait("설치가 더 쌓이면 진짜 떨어진 것인지 가려진다. 그동안 핵심 행동까지 가는 길이 바뀌었는지 한 번 확인한다")
+                        wait("설치가 더 쌓이면 진짜 떨어진 것인지 가려집니다. 그동안 핵심 행동까지 가는 길이 바뀌었는지 한 번 확인합니다")
                     } else if drop > thresholds.coreActionDropMax / 2 {
                         yellow.append("핵심 행동률 \(percent(before)) → \(percent(now)) (\(percent(drop)) 떨어짐)")
-                        fix("핵심 행동률을 앞 버전 \(percent(before)) 가까이로 되돌린다. 이번 버전에서 그 길에 바뀐 것을 확인한다")
+                        fix("핵심 행동률을 앞 버전 \(percent(before)) 가까이로 되돌립니다. 이번 버전에서 그 길에 바뀐 것을 확인합니다")
                     } else {
                         green.append("핵심 행동률 유지 (\(percent(now)))")
                     }
@@ -675,8 +675,8 @@ enum ReleaseHealth {
             if let previous, previousEnough,
                let now = latest.crashDensity, let before = previous.crashDensity,
                latest.crashReports >= 2, now > before * 1.5 {
-                yellow.append("설치당 크래시 보고가 늘었다 (\(previous.crashReports)건 → \(latest.crashReports)건)")
-                fix("진단 칸에서 이번 버전에 많이 난 크래시부터 고친다")
+                yellow.append("설치당 크래시 보고가 늘었습니다 (\(previous.crashReports)건 → \(latest.crashReports)건)")
+                fix("진단 칸에서 이번 버전에 많이 난 크래시부터 고칩니다")
             }
         }
 
@@ -684,21 +684,21 @@ enum ReleaseHealth {
         if let now = latest.performance, let before = previous?.performance,
            now.samples >= performanceMinSamples, before.samples >= performanceMinSamples {
             if let was = before.launchMs, let isNow = now.launchMs, isNow > was * 1.2, isNow - was >= 100 {
-                yellow.append("켜서 첫 화면까지 \(Int(was))ms → \(Int(isNow))ms 로 느려졌다")
-                fix("이번 버전에서 켤 때 하는 일(초기화 · 첫 화면을 그리기 전에 읽는 것)이 늘었는지 확인한다")
+                yellow.append("켜서 첫 화면까지 \(Int(was))ms → \(Int(isNow))ms 로 느려졌습니다")
+                fix("이번 버전에서 켤 때 하는 일(초기화 · 첫 화면을 그리기 전에 읽는 것)이 늘었는지 확인합니다")
             }
             if let was = before.hangPerHour, let isNow = now.hangPerHour, isNow > was * 1.5, isNow - was >= 0.5 {
-                yellow.append("멈춤이 한 시간에 \(String(format: "%.1f", was))초 → \(String(format: "%.1f", isNow))초로 늘었다")
-                fix("진단 칸에서 이번 버전의 멈춤부터 본다")
+                yellow.append("멈춤이 한 시간에 \(String(format: "%.1f", was))초 → \(String(format: "%.1f", isNow))초로 늘었습니다")
+                fix("진단 칸에서 이번 버전의 멈춤부터 봅니다")
             }
         }
 
         if previous == nil {
-            unsure.append("견줄 앞 버전이 최근 \(windowDays)일에 없다")
-            wait("다음 버전을 내면 지금 버전이 견줄 앞 버전이 된다")
+            unsure.append("견줄 앞 버전이 최근 \(windowDays)일에 없습니다")
+            wait("다음 버전을 내면 지금 버전이 견줄 앞 버전이 됩니다")
         } else if let previous, let bugsNow = latest.bugFeedback, bugsNow >= 2, bugsNow > (previous.bugFeedback ?? 0) {
             yellow.append("버그 피드백 \(previous.bugFeedback ?? 0)건 → \(bugsNow)건")
-            fix("이번 버전의 버그 피드백 \(bugsNow)건을 읽고 고친다")
+            fix("이번 버전의 버그 피드백 \(bugsNow)건을 읽고 고칩니다")
         }
 
         // 고칠 것이 먼저. 같은 종류 안에서는 이유가 나온 차례를 지킨다.

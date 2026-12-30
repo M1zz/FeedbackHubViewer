@@ -372,8 +372,8 @@ struct FeedbackListView: View {
                         Text("답장률 \(Int((Double(rate.replied) / Double(rate.total) * 100).rounded()))% · \(rate.total)건 중 \(rate.replied)건 답장")
                     }
                 } else {
-                    Text(store.kindFilter == .note ? "한마디는 답장하지 않아요 · 읽으면 뱃지에서 빠집니다"
-                                                   : "설문 답은 답장하지 않아요 · 읽으면 뱃지에서 빠집니다")
+                    Text(store.kindFilter == .note ? "한마디는 답장하지 않습니다 · 읽으면 뱃지에서 빠집니다"
+                                                   : "설문 답은 답장하지 않습니다 · 읽으면 뱃지에서 빠집니다")
                 }
             }
             .font(.hubCaption)

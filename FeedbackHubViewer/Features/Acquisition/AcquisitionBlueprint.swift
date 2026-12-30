@@ -98,7 +98,7 @@ struct MakerWritingView: View {
                                    description: Text("maker-notes 폴더에서 python3 read.py 로 그립니다"))
         }
         #else
-        ContentUnavailableView("맥에서만 볼 수 있어요", systemImage: "desktopcomputer",
+        ContentUnavailableView("맥에서만 볼 수 있습니다", systemImage: "desktopcomputer",
                                description: Text("초안은 그 Mac 의 폴더에만 있습니다"))
         #endif
     }

@@ -63,7 +63,7 @@ struct InAppNamesCard: View {
     @ViewBuilder
     private var content: some View {
         let empty = names.filter { $0.searchWords(appName: appName($0.locale)).isEmpty }
-        note("App Store 검색은 상품 이름도 읽습니다. 키워드 칸 100자 밖에서 검색어를 더 거는 자리예요. 언어 \(locales.count)개 · 이름 \(names.count)칸 중 \(empty.count)칸은 상품 종류만 적혀 검색에 아무것도 걸지 않습니다. 바꾼 이름은 다음 앱 심사 때 같이 심사받습니다.")
+        note("App Store 검색은 상품 이름도 읽습니다. 키워드 칸 100자 밖에서 검색어를 더 거는 자리입니다. 언어 \(locales.count)개 · 이름 \(names.count)칸 중 \(empty.count)칸은 상품 종류만 적혀 검색에 아무것도 걸지 않습니다. 바꾼 이름은 다음 앱 심사 때 같이 심사받습니다.")
 
         Picker("언어", selection: Binding(get: { selected }, set: { locale = $0 })) {
             ForEach(locales, id: \.self) { code in

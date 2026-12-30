@@ -38,7 +38,7 @@ struct ColdMailView: View {
                 if let mail = keywords.coldMail {
                     content(mail)
                 } else {
-                    ContentUnavailableView("콜드메일 목록이 아직 없어요", systemImage: "envelope.badge")
+                    ContentUnavailableView("콜드메일 목록이 아직 없습니다", systemImage: "envelope.badge")
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)
                 }
@@ -65,7 +65,7 @@ struct ColdMailView: View {
 
         let shown = mail.contacts.filter { shelf.holds($0.stage) }
         if shown.isEmpty {
-            Text(shelf == .toSend ? "보낼 차례인 초안이 없어요" : "없어요")
+            Text(shelf == .toSend ? "보낼 차례인 초안이 없습니다" : "없습니다")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .padding(.vertical, 20)

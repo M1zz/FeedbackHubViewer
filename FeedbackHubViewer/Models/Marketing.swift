@@ -178,7 +178,7 @@ struct MarketingItem: Codable, Identifiable, Hashable {
     /// 이 활동에 지금 할 일 한 줄 — 목록이 판정 대신 보여 준다.
     func nextStep(now: Date = Date()) -> String {
         if needsConfirmation(now: now) { return "올렸나요? 답해 주세요" }
-        if stage.isOpen, hasMaterial, lacksEnglish { return "영어판 채우기 — 마케팅 자료는 영어판이 있어야 해요" }
+        if stage.isOpen, hasMaterial, lacksEnglish { return "영어판 채우기 — 마케팅 자료는 영어판이 있어야 합니다" }
         switch stage {
         case .planned: return hasMaterial ? "자료를 다듬어 완성으로" : "자료 만들기 — Claude 에게 초안 맡기기"
         case .preparing: return hasMaterial ? "자료를 다듬어 완성으로" : "자료 채우기"

@@ -62,10 +62,10 @@ struct RevenueFunnel {
             let total = storeFunnel.total
             store = Segment(title: "스토어", unit: "기기 · 건수", steps: [
                 Step(label: "검색 · 둘러보기 노출", count: total.impressions,
-                     hint: "노출을 본 기기 수. 다른 앱 · 웹에서 곧장 온 사람은 여기 없이 다음 칸에 들어와요."),
+                     hint: "노출을 본 기기 수. 다른 앱 · 웹에서 곧장 온 사람은 여기 없이 다음 칸에 들어옵니다."),
                 Step(label: "제품 페이지 조회", count: total.pageViews),
                 Step(label: "첫 다운로드", count: total.firstDownloads,
-                     hint: "업데이트 · 재다운로드는 빼요.")
+                     hint: "업데이트 · 재다운로드는 뺍니다.")
             ])
         }
 

@@ -22,7 +22,7 @@ struct StoreLinkField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("App Store 에 나와 있는데 못 찾았다면, 그 앱의 스토어 링크를 붙여 이어 주세요. 번들 ID 가 스토어의 것과 다를 때 그래요.")
+            Text("App Store 에 나와 있는데 못 찾았다면, 그 앱의 스토어 링크를 붙여 이어 주세요. 번들 ID 가 스토어의 것과 다를 때 그렇습니다.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -274,7 +274,7 @@ struct GoalBullet: View {
                 .chartXAxis(.hidden)
                 .chartYAxis(.hidden)
                 .frame(height: 52)
-                Text("전체 \(AppFormat.count(goal.base))대 중 \(AppFormat.count(goal.reachedCount))대. 앞 칸을 건너뛴 사람도 셉니다. 이 앱이 그은 선은 이 값으로 판정해요.")
+                Text("전체 \(AppFormat.count(goal.base))대 중 \(AppFormat.count(goal.reachedCount))대. 앞 칸을 건너뛴 사람도 셉니다. 이 앱이 그은 선은 이 값으로 판정합니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

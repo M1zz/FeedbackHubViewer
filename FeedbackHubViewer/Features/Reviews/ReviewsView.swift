@@ -25,7 +25,7 @@ struct ReviewsView: View {
         if !purchases.isConfigured {
             ScrollView {
                 Card(title: "App Store Connect 연결 안 됨", systemImage: "key") {
-                    Text("설정에서 App Store Connect API 키(Issuer ID · Key ID · .p8)를 넣으면 앱마다 스토어 리뷰를 읽고, 여기서 바로 답을 달 수 있습니다. 답을 달려면 키 역할이 Admin · App Manager · Customer Support 중 하나여야 해요.")
+                    Text("설정에서 App Store Connect API 키(Issuer ID · Key ID · .p8)를 넣으면 앱마다 스토어 리뷰를 읽고, 여기서 바로 답을 달 수 있습니다. 답을 달려면 키 역할이 Admin · App Manager · Customer Support 중 하나여야 합니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -176,7 +176,7 @@ private struct ProjectReviewsView: View {
                 Task { await delete(review) }
             }
         } message: { _ in
-            Text("App Store 에서 바로 내려갑니다. 지운 글은 되살릴 수 없어요.")
+            Text("App Store 에서 바로 내려갑니다. 지운 글은 되살릴 수 없습니다.")
         }
         .alert("응답을 지우지 못했습니다",
                isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
@@ -235,7 +235,7 @@ private struct ProjectReviewsView: View {
                             .font(.body)
                             .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("리뷰는 키 역할이 Admin · App Manager · Customer Support · Developer · Marketing 중 하나면 읽힙니다. 스토어에 아직 안 낸 앱이면 App Store Connect 에서 못 찾아요.")
+                        Text("리뷰는 키 역할이 Admin · App Manager · Customer Support · Developer · Marketing 중 하나면 읽힙니다. 스토어에 아직 안 낸 앱이면 App Store Connect 에서 못 찾습니다.")
                             .font(.body)
                             .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                             .fixedSize(horizontal: false, vertical: true)
@@ -244,7 +244,7 @@ private struct ProjectReviewsView: View {
                 }
             } else {
                 ContentUnavailableView("리뷰가 없습니다", systemImage: "star.bubble",
-                                       description: Text("이 앱에는 아직 App Store 리뷰가 없어요."))
+                                       description: Text("이 앱에는 아직 App Store 리뷰가 없습니다."))
             }
         } else {
             ScrollView {
@@ -380,7 +380,7 @@ private struct AllReviewsView: View {
                         .font(.body)
                 } else {
                     ContentUnavailableView("리뷰가 없습니다", systemImage: "star.bubble",
-                                           description: Text("받아 온 App Store 리뷰가 아직 없어요."))
+                                           description: Text("받아 온 App Store 리뷰가 아직 없습니다."))
                 }
             } else {
                 ScrollView {
@@ -428,7 +428,7 @@ private struct AllReviewsView: View {
                 Task { await delete(item) }
             }
         } message: { _ in
-            Text("App Store 에서 바로 내려갑니다. 지운 글은 되살릴 수 없어요.")
+            Text("App Store 에서 바로 내려갑니다. 지운 글은 되살릴 수 없습니다.")
         }
         .alert("응답을 지우지 못했습니다",
                isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {

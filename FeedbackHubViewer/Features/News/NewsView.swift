@@ -61,7 +61,7 @@ struct NewsView: View {
         ContentUnavailableView {
             Label("아직 소식이 없습니다", systemImage: "newspaper")
         } description: {
-            Text("처음에는 지금까지 있던 것을 기준으로만 잡고, 그 뒤로 일어나는 일부터 쌓입니다. 차트에 들거나, 새 사이트가 링크를 걸거나, 새 버전이 스토어에 나오면 기록에 한 줄씩 생기고, 그중 볼 만한 것은 아침 9시 브리핑으로 전해요.")
+            Text("처음에는 지금까지 있던 것을 기준으로만 잡고, 그 뒤로 일어나는 일부터 쌓입니다. 차트에 들거나, 새 사이트가 링크를 걸거나, 새 버전이 스토어에 나오면 기록에 한 줄씩 생기고, 그중 볼 만한 것은 아침 9시 브리핑으로 전합니다.")
         }
     }
 
@@ -89,7 +89,7 @@ struct NewsView: View {
             Section("앱별 · 지난 \(Self.summaryDays)일") {
                 let apps = appRows(shown)
                 if apps.isEmpty {
-                    Text(category == nil ? "지난 \(Self.summaryDays)일 동안 조용했어요." : "고른 종류의 소식이 없어요.")
+                    Text(category == nil ? "지난 \(Self.summaryDays)일 동안 조용했습니다." : "고른 종류의 소식이 없습니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                 }

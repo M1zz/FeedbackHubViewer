@@ -76,7 +76,7 @@ struct AppPriorityCards: View {
 
     private var header: some View {
         Card(title: "어느 앱을 먼저 볼까", systemImage: "flag") {
-            Text("앱마다 **위험**(돈 버는 앱인데 다운로드 · 평점이 흔들림)과 **기회**(잘 나가고 오르는 중이라 키울 만함)를 0~100으로 냅니다. 우선순위는 둘 중 큰 쪽에 작은 쪽을 조금 더한 값이에요.")
+            Text("앱마다 **위험**(돈 버는 앱인데 다운로드 · 평점이 흔들림)과 **기회**(잘 나가고 오르는 중이라 키울 만함)를 0~100으로 냅니다. 우선순위는 둘 중 큰 쪽에 작은 쪽을 조금 더한 값입니다.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -142,7 +142,7 @@ struct AppPriorityCards: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if purchases.credentials?.hasVendorNumber != true {
-                Label("판매자 번호가 없어 결제 · 다운로드 신호 없이 리뷰만으로 냅니다. 설정에서 넣을 수 있어요.",
+                Label("판매자 번호가 없어 결제 · 다운로드 신호 없이 리뷰만으로 냅니다. 설정에서 넣을 수 있습니다.",
                       systemImage: "exclamationmark.triangle")
                     .font(.hubCallout)
                     .foregroundStyle(.orange)
@@ -204,7 +204,7 @@ struct AppPriorityCards: View {
                     .font(.hubCaption)
                     .foregroundStyle(.orange)
             }
-            Text("\"결제 핵심\"은 통화가 섞이지 않게 돈을 낸 인앱 결제 건수로 가립니다. 수익금은 통화별로 따로 적어요.")
+            Text("\"결제 핵심\"은 통화가 섞이지 않게 돈을 낸 인앱 결제 건수로 가립니다. 수익금은 통화별로 따로 적습니다.")
                 .font(.hubCaption)
                 .foregroundStyle(HierarchicalShapeStyle.hubFaint)
                 .fixedSize(horizontal: false, vertical: true)
