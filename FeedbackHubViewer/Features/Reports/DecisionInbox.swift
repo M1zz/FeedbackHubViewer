@@ -3,8 +3,9 @@
 //  FeedbackHubViewer
 //
 //  결재함 — 부서 보고서에서 아직 고르지 않은 결정을 첫 화면에 한데 모은다. 수를 줄이지 않고 다 세운다.
-//  고르면 바로 사라진다 — 정한 것은 더 볼 것이 아니다(사용자, 2026-12-31. 전에는 오늘 고른 것을 남겨 두었다).
-//  고른 것은 보고서 칸과 같은 자리(`ReportDecisions`)에 적힌다. 잘못 눌렀으면 경영기획실 ▸ 보고서에서 다시 눌러 무른다.
+//  고르면 줄이 접혀 "방금 정한 것" 한 줄로 내려앉았다가 잠시 뒤 사라진다 — 정한 것은 더 볼 것이 아니지만,
+//  잘못 눌렀을 때 되돌려 다시 고를 틈은 준다(사용자, 2026-12-31. 전에는 오늘 고른 것을 하루 내내 남겨 두었다).
+//  고른 것은 보고서 칸과 같은 자리(`ReportDecisions`)에 적힌다. 틈이 지난 뒤에는 경영기획실 ▸ 보고서에서 다시 눌러 무른다.
 //
 
 import SwiftUI
@@ -35,22 +36,83 @@ extension KeywordStore {
     }
 }
 
-/// 첫 화면의 결재함. 고를 것이 없으면 서지 않는다.
+/// 첫 화면의 결재함. 고를 것도, 방금 정한 것도 없으면 서지 않는다.
 struct DecisionInboxCard: View {
     @EnvironmentObject private var keywords: KeywordStore
     @ObservedObject private var decisions = ReportDecisions.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 방금 정해 내려앉은 것 — 되돌릴 틈(`grace`) 동안만 한 줄로 남는다.
+    @State private var recent: [PendingDecision] = []
+    /// 여태 결재함에 섰던 것. 줄이 빠졌을 때 그것이 무엇이었는지 여기서 찾는다.
+    @State private var seen: [String: PendingDecision] = [:]
+
+    /// 되돌릴 틈. 읽고 "아차" 하기에 넉넉하되, 정한 것이 오래 남지는 않게.
+    private static let grace: Duration = .seconds(10)
+    private var motion: Animation? { reduceMotion ? nil : .snappy(duration: 0.35) }
 
     var body: some View {
         let shown = keywords.pendingDecisions()
-        if !shown.isEmpty {
-            Card(title: "결재함 \(shown.count)", systemImage: "checkmark.seal") {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(shown) { decision in
-                        DecisionRow(item: decision.item, team: decision.team, report: decision.report, showsTeam: true)
-                        if decision.id != shown.last?.id { Divider() }
+        let ids = shown.map(\.id)
+        Group {
+            if !shown.isEmpty || !recent.isEmpty {
+                Card(title: shown.isEmpty ? "결재함" : "결재함 \(shown.count)", systemImage: "checkmark.seal") {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(shown) { decision in
+                            VStack(alignment: .leading, spacing: 14) {
+                                DecisionRow(item: decision.item, team: decision.team, report: decision.report, showsTeam: true)
+                                if decision.id != shown.last?.id || !recent.isEmpty { Divider() }
+                            }
+                            .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                        }
+                        ForEach(recent) { decision in
+                            undoLine(decision)
+                                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        }
                     }
                 }
+                .transition(.opacity)
             }
+        }
+        .animation(motion, value: ids)
+        .animation(motion, value: recent.map(\.id))
+        .onAppear { for decision in shown { seen[decision.id] = decision } }
+        .onChange(of: ids) { old, new in
+            // 줄이 빠진 까닭이 "골랐다" 인 것만 내려앉힌다(처리됨 · 보고서에서 빠짐은 그냥 사라진다).
+            for id in old where !new.contains(id) && decisions.choices[id] != nil && !recent.contains(where: { $0.id == id }) {
+                if let decision = seen[id] { recent.append(decision) }
+            }
+            recent.removeAll { new.contains($0.id) }      // 되돌려 다시 선 것
+            for decision in shown { seen[decision.id] = decision }
+        }
+    }
+
+    /// 방금 정한 것 한 줄 — 무엇을 골랐는지와 되돌리기. 틈이 지나면 스스로 사라진다.
+    private func undoLine(_ decision: PendingDecision) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "checkmark.seal.fill")
+                .foregroundStyle(.green)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(decision.item.app) · 정했습니다")
+                    .fontWeight(.semibold)
+                Text(decisions.choices[decision.id]?.option ?? "")
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 8)
+            Button("되돌리기") {
+                // 고른 것을 다시 누르면 물러진다 — 줄이 위로 돌아와 다른 것을 고를 수 있다.
+                if let choice = decisions.choices[decision.id] {
+                    decisions.choose(choice.index, item: decision.item, team: decision.team, report: decision.report)
+                }
+            }
+            .buttonStyle(.bordered)
+            .help("고른 것을 무르고 다시 고릅니다")
+        }
+        .font(.body)
+        .task(id: decision.id) {
+            try? await Task.sleep(for: Self.grace)
+            guard !Task.isCancelled else { return }
+            withAnimation(motion) { recent.removeAll { $0.id == decision.id } }
         }
     }
 }
@@ -138,7 +200,7 @@ struct DecisionRow: View {
                 let isChosen = chosen?.index == index
                 let recommended = index == item.pick
                 Button {
-                    decisions.choose(index, item: item, team: team, report: report)
+                    withAnimation(.snappy(duration: 0.3)) { decisions.choose(index, item: item, team: team, report: report) }
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
@@ -162,12 +224,25 @@ struct DecisionRow: View {
                     .overlay(RoundedRectangle(cornerRadius: 10)
                         .strokeBorder(recommended && chosen == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressDownStyle())
                 .foregroundStyle(chosen == nil || isChosen ? .primary : .secondary)
             }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .sensoryFeedback(.selection, trigger: chosen?.index)
+    }
+}
+
+/// 누르는 동안 살짝 들어가는 단추 — 눌렸다는 것이 손끝에서 보인다. 동작 줄이기를 켜면 흐려지기만 한다.
+struct PressDownStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
