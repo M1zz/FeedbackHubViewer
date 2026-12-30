@@ -100,14 +100,22 @@ struct PlanBoardView: View {
                 Divider()
                 Text("지난주에 끝낸 것 \(lastWeek.count)개")
                     .font(.body.weight(.semibold))
-                ForEach(lastWeek.map(\.done), id: \.title) { done in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(done.title)
-                            .font(.body)
-                        // 그 일이 통했나 — 통했습니다 · 안 통했습니다 · 변화 없음 · 아직 모름.
-                        Text(material.outcome(of: done))
-                            .font(.body)
-                            .foregroundStyle(.secondary)
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
+                    ForEach(lastWeek.map(\.done), id: \.title) { done in
+                        // 그 일이 통했나 — "판정 · 숫자" 를 판정 딱지와 숫자 줄로 나눈다.
+                        let parts = material.outcome(of: done).components(separatedBy: " · ")
+                        let verdict = parts[0].components(separatedBy: " — ")[0]
+                        GridRow {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(done.title)
+                                    .font(.body)
+                                Text(Readable.colored(parts.dropFirst().joined(separator: " · ")))
+                                    .font(.body)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Tag(text: verdict, tint: verdict == "통했습니다" ? .green : (verdict.hasPrefix("안 통") ? .orange : nil), font: .body)
+                        }
                     }
                 }
             }
@@ -174,10 +182,7 @@ struct PlanBoardView: View {
                             Tag(text: app.tier.rawValue, tint: app.tier == .a ? .orange : nil, font: .body)
                             Spacer(minLength: 0)
                         }
-                        Text(app.headline)
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
+                        SentenceLines(text: app.headline)
                         if let action = app.action {
                             Label(action, systemImage: "arrow.right.circle")
                                 .font(.body)
@@ -417,11 +422,12 @@ private struct GoalRow: View {
                 MeterBar(ratio: current / Double(target), height: 8, tint: current >= Double(target) ? .green : .accentColor)
                     .frame(height: 8)
             }
-            Text(summary)
+            Text(Readable.colored(summary))
                 .font(.body)
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
+        .help(note)
     }
 
     private var summary: String {
@@ -437,7 +443,7 @@ private struct GoalRow: View {
         } else {
             parts.append("닿았습니다")
         }
-        parts.append(note)
+        // 설명은 숫자를 못 읽었을 때만 줄에 선다 — 읽었으면 숫자만(설명은 마우스를 올리면).
         return parts.joined(separator: " · ")
     }
 }

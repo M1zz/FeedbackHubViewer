@@ -51,7 +51,7 @@ struct DecisionInboxCard: View {
             Card(title: left > 0 ? "결재함 \(left)" : "결재함", systemImage: "checkmark.seal") {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(shown) { decision in
-                        DecisionRow(item: decision.item, team: decision.team, report: decision.report)
+                        DecisionRow(item: decision.item, team: decision.team, report: decision.report, showsTeam: true)
                         if decision.id != shown.last?.id { Divider() }
                     }
                 }
@@ -68,6 +68,9 @@ struct DecisionRow: View {
     let item: TeamReports.Item
     let team: String
     let report: String
+    /// 여러 부서 것이 한데 선 자리(결재함)에서는 어느 부서 것인지 붙인다.
+    var showsTeam = false
+    @State private var showsEvidence = false
 
     var body: some View {
         let chosen = decisions.choice(for: item)
@@ -75,8 +78,9 @@ struct DecisionRow: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(item.app)
-                    .font(.body.weight(.semibold))
+                    .font(.title3.weight(.bold))
                     .strikethrough(finished != nil)
+                if showsTeam { Tag(text: team, font: .body) }
                 Spacer()
                 if let finished {
                     Label("처리됨 · \(finished.at)", systemImage: "checkmark.circle.fill")
@@ -88,11 +92,26 @@ struct DecisionRow: View {
                         .foregroundStyle(.green)
                 }
             }
-            Text(item.what)
-                .font(.body)
-                .strikethrough(finished != nil)
-                .foregroundStyle(finished == nil ? .primary : .secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let split = item.what.range(of: " — 원인: "), finished == nil {
+                // 조사 결과 — 일어난 일과 원인(결론 한 문장)만 표로, 근거는 접어 둔다.
+                let cause = Readable.sentences(String(item.what[split.upperBound...]))
+                FactTable(rows: [.init(label: "일어난 일", values: Readable.sentences(String(item.what[..<split.lowerBound]))),
+                                 .init(label: "원인", values: Array(cause.prefix(1)))])
+                if cause.count > 1 {
+                    DisclosureGroup("근거 \(cause.count - 1)줄", isExpanded: $showsEvidence) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(Array(cause.dropFirst()), id: \.self) { line in
+                                Label { Text(Readable.colored(line)) } icon: { Image(systemName: "circle.fill") }
+                                    .labelStyle(BulletLabelStyle())
+                            }
+                        }
+                        .padding(.top, 6)
+                    }
+                    .font(.body)
+                }
+            } else {
+                SentenceLines(text: item.what, struck: finished != nil)
+            }
             if let finished {
                 // 처리된 것은 고른 것과 결과만 — 다른 선택지는 접는다.
                 if let chosen {
@@ -141,5 +160,21 @@ struct DecisionRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 근거 줄 — 작은 점과 글. 글이 여러 줄로 넘어가도 점 아래로 들어가지 않는다.
+private struct BulletLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            configuration.icon
+                .font(.system(size: 6))
+                .foregroundStyle(.secondary)
+            configuration.title
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

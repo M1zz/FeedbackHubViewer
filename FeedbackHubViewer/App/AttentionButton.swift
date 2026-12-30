@@ -75,6 +75,8 @@ struct AttentionButton: View {
             list(entries, receipts: receipts, total: total, metrics: metrics)
         }
         .task { await connect.loadReceipts() }
+        // 앱 아이콘 뱃지도 같은 수로 — 종과 아이콘이 다른 수를 말하지 않게.
+        .onChange(of: total, initial: true) { store.bellTotal = total }
         .help(total > 0 ? "남은 뱃지 \(total)개 — 눌러서 어디에 있는지 보기" : "남은 뱃지가 없습니다")
         .accessibilityLabel(total > 0 ? "남은 뱃지 \(total)개" : "남은 뱃지 없음")
     }

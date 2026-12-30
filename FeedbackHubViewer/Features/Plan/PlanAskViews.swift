@@ -40,14 +40,7 @@ struct PlanAskRow: View {
                     Spacer(minLength: 8)
                     Button(openTitle, action: open)
                 }
-                Text(task.why)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                if let goal = task.goal {
-                    Label(goal, systemImage: "target")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                }
+                FactTable(rows: facts)
                 if task.kind == .decide {
                     ForEach(decisions.prefix(Self.shownDecisions)) { decision in
                         Divider()
@@ -58,33 +51,45 @@ struct PlanAskRow: View {
                             .font(.body)
                             .foregroundStyle(.secondary)
                     }
-                } else if task.steps.isEmpty {
-                    Text("무엇을 할지는 \(openTitle)에서 봅니다.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(task.steps, id: \.self) { step in
-                        Label(step, systemImage: "arrow.turn.down.right")
-                            .font(.body)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let finding = keywords.planFindings.first(where: { $0.key == task.askKey }) {
-                        // 조사가 끝났다 — 원인을 읽고 여기서 고른다(결재함에도 같은 것이 선다).
-                        Divider()
-                        Label("조사 결과 · \(finding.at)", systemImage: "magnifyingglass")
-                            .font(.body.weight(.semibold))
-                        DecisionRow(item: finding.item, team: PlanFindings.team, report: "plan-findings")
-                    } else if let prompt = task.prompt {
-                        Text("하실 일은 없습니다. 내일 아침 7시에 이 앱 레포에서 원인을 조사해, 원인과 선택지를 결재함에 올립니다. 기다리지 않고 지금 맡기려면:")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        CopyButton(text: prompt, title: "Claude에게 맡길 글 복사")
-                            .buttonStyle(.bordered)
-                    }
+                } else if keywords.planFindings.contains(where: { $0.key == task.askKey }) {
+                    // 조사가 끝났다 — 원인은 표의 "조사" 줄에, 고르는 것은 결재함(밀린 결정)에서. 같은 글을 두 번 세우지 않는다.
+                    EmptyView()
+                } else if let prompt = task.prompt {
+                    CopyButton(text: prompt, title: "기다리지 않고 지금 맡기기 — Claude에게 줄 글 복사")
+                        .buttonStyle(.bordered)
                 }
             }
         }
+    }
+
+    /// 표로 세우는 줄 — 왜 · 목표, 그리고 할 일을 이름표("문제" · "나갈 것" …)끼리 묶어서.
+    private var facts: [FactTable.Row] {
+        var rows = [FactTable.Row(label: "왜", values: Readable.sentences(task.why))]
+        if let goal = task.goal {
+            // "목표: A · B — 덧붙임" → A, B, 덧붙임 한 줄씩.
+            let parts = goal.replacingOccurrences(of: "목표: ", with: "").components(separatedBy: " — ")
+            rows.append(.init(label: "목표", values: parts[0].components(separatedBy: " · ") + parts.dropFirst()))
+        }
+        guard task.kind != .decide else { return rows }
+        for step in task.steps {
+            let cut = step.range(of: ": ")
+            let named = cut.map { step[..<$0.lowerBound].count <= 10 } ?? false
+            let label = named ? String(step[..<cut!.lowerBound]) : "할 일"
+            let value = named ? String(step[cut!.upperBound...]) : step
+            if let at = rows.firstIndex(where: { $0.label == label }) {
+                rows[at].values.append(value)
+            } else {
+                rows.append(.init(label: label, values: [value]))
+            }
+        }
+        if task.steps.isEmpty {
+            rows.append(.init(label: "할 일", values: ["\(openTitle)에서 봅니다"]))
+        } else if let finding = keywords.planFindings.first(where: { $0.key == task.askKey }) {
+            rows.append(.init(label: "조사", values: Array(Readable.sentences(finding.cause).prefix(1)) + ["원인과 선택지는 결재함(밀린 결정)에서 고릅니다"]))
+        } else if task.prompt != nil {
+            rows.append(.init(label: "다음", values: ["내일 아침 7시에 원인을 조사해 결재함에 올립니다", "하실 일은 없습니다"]))
+        }
+        return rows
     }
 
     /// 단추가 어디로 가는지 이름으로.

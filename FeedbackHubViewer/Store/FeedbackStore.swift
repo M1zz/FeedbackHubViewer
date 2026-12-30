@@ -1520,8 +1520,15 @@ final class FeedbackStore: ObservableObject {
 
     /// 앱 아이콘 뱃지 — 설정에서 켠 것(기본: 새 스토어 리뷰 + 답할 피드백). 알림 토글과 따로
     /// 늘 붙인다(맥 Dock 은 허락이 필요 없고, 아이폰은 알림을 허락했을 때만 보인다).
+    /// 종(툴바)이 세는 것과 같은 수여야 한다 — 종이 한 번이라도 셌으면 그 수를 쓴다.
+    /// 예전엔 아이콘은 리뷰 · 피드백만, 종은 모든 칸을 세어 두 수가 달랐다.
     func refreshBadge() {
-        NotificationService.setBadge(attentionCount)
+        NotificationService.setBadge(bellTotal ?? attentionCount)
+    }
+
+    /// 종이 센 남은 뱃지 수(`AttentionButton`). 종이 아직 안 그려졌으면 nil.
+    var bellTotal: Int? {
+        didSet { if bellTotal != oldValue { refreshBadge() } }
     }
 
     func persistViewedCrashes() {

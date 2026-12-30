@@ -52,6 +52,7 @@ struct TeamReportsView: View {
                             .font(.title2.weight(.bold))
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    overview(of: report)
                     ForEach(teams(of: report)) { team in
                         Card(title: team.name, systemImage: image(for: team.name)) {
                             if team.items.isEmpty {
@@ -80,6 +81,42 @@ struct TeamReportsView: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: weekly) { pickedID = nil }
+    }
+
+    /// 한눈에 — 부서 · 앱 · 상태 표. 무엇이 내 답을 기다리는지 글을 읽기 전에 보인다.
+    @ViewBuilder
+    private func overview(of report: TeamReports.Report) -> some View {
+        let rows = teams(of: report).flatMap { team in team.items.map { (team: team.name, item: $0) } }
+        if !rows.isEmpty {
+            let waiting = rows.filter { decisions.choice(for: $0.item) == nil && outcome(of: $0.item) == nil }.count
+            Card(title: waiting > 0 ? "한눈에 — 고를 것 \(waiting)건" : "한눈에 — 모두 골랐습니다", systemImage: "tablecells") {
+                Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
+                    GridRow {
+                        Text("부서"); Text("앱"); Text("상태")
+                    }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        Divider()
+                        GridRow {
+                            Text(row.team)
+                                .foregroundStyle(.secondary)
+                            Text(row.item.app)
+                                .fontWeight(.semibold)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if outcome(of: row.item) != nil {
+                                Tag(text: "처리됨", font: .body)
+                            } else if decisions.choice(for: row.item) != nil {
+                                Tag(text: "결정함", tint: .green, font: .body)
+                            } else {
+                                Tag(text: "고를 것", tint: .orange, font: .body)
+                            }
+                        }
+                        .font(.body)
+                    }
+                }
+            }
+        }
     }
 
     /// 아직 고르지 않은 결정이 있는 부서부터, 다 고른 부서, 그다음 "특이 없음" — 그 안에서는 사이드바 차례.
