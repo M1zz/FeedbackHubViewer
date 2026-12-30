@@ -41,12 +41,20 @@ enum DailyReport {
 
     static func run(store: FeedbackStore, keywords: KeywordStore, purchases: AppStoreConnectStore,
                     design: DesignDocsStore, charts: ChartStore, news: NewsStore) async {
+        // 어디까지 왔는지 오류 줄로 남긴다 — 재료가 안 나올 때 어느 단계에서 서 있는지 보려고.
+        func step(_ line: String) { FileHandle.standardError.write(Data("📋 \(line)\n".utf8)) }
+        step("허브 읽기")
         await store.awaitStartup()
+        step("키워드 읽기")
         await keywords.awaitRestore()
         let everyApp = SectionMetrics.keywordProjects(store)
+        step("매출")
         await purchases.loadSales()
+        step("리뷰 \(everyApp.count)개 앱")
         await purchases.loadReviews(bundleIDs: everyApp)
+        step("결제")
         await purchases.loadReceipts()
+        step("쓰기")
         news.collect()
 
         let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases,

@@ -46,7 +46,7 @@ if [[ ${1:-} != --dry ]]; then
   for d in ~/Documents/workspace/Auto/*/docs/custom-pages(N/); do
     /Applications/DeployBar.app/Contents/MacOS/DeployBar --cpp "${d:h:h:t}" --sync --submit
   done > ~/Library/Logs/custom-pages/$(date +%F).log 2>&1
-  # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
+  # 경쟁사 보고서 — 스스로 한 주(6일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
   mkdir -p ~/Library/Logs/competitor-watch
   python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1
 fi

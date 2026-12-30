@@ -26,4 +26,7 @@ if [[ ! -x $APP || -n "$(find FeedbackHubViewer -name '*.swift' -newer $APP -pri
         || { echo "빌드 실패 — /tmp/daily-report-build.log" >&2; exit 1; }
 fi
 # 재료는 "# 끝" 까지 — 그 뒤는 앱이 끝나며 찍는 로그다.
-$APP --dump-report "$@" 2>/dev/null | sed '/^# 끝/q'
+# `--dump-report` 는 맨 뒤에 둔다. 앞에 두면 macOS 가 그 뒤의 `--report-hours` 를 그 값으로 삼키고, 남은 숫자("25")를
+# 열 파일로 받아들여 기본 창을 띄우지 않는다 — 창이 없으면 재료 뽑기가 시작되지 않아 끝없이 서 있었다(2026-12-31).
+# 예약 작업처럼 뒤에서 뜰 때 잠들지 않게 -NSAppSleepDisabled, 지난번 창 상태에 기대지 않게 -ApplePersistenceIgnoreState.
+$APP -NSAppSleepDisabled YES -ApplePersistenceIgnoreState YES "$@" --dump-report 2>/dev/null | sed '/^# 끝/q'

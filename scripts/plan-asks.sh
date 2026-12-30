@@ -13,4 +13,4 @@ if [[ ! -x $APP || -n "$(find FeedbackHubViewer -name '*.swift' -newer $APP -pri
         || { echo "빌드 실패 — /tmp/plan-asks-build.log" >&2; exit 1; }
 fi
 # JSON 은 "# 조사시킬 일" 과 "# 끝" 사이 — 그 밖은 앱이 찍는 로그다.
-$APP --dump-plan-asks 2>/dev/null | sed -n '/^# 조사시킬 일/,/^# 끝/p' | sed '1d;$d'
+$APP -NSAppSleepDisabled YES -ApplePersistenceIgnoreState YES --dump-plan-asks 2>/dev/null | sed -n '/^# 조사시킬 일/,/^# 끝/p' | sed '1d;$d'

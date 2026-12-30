@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 부서가 스스로 하는 일 — 매일 아침 8시 부서 보고, 토요일 저녁 8시 주간 ASO. 설치: scripts/team-shift.sh --install -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.leeo.team-shift</string>
+<key>ProgramArguments</key><array><string>/bin/zsh</string><string>/Users/leeo/.claude/team-shift.sh</string></array>
+<key>StartCalendarInterval</key><array>
+<dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>0</integer></dict>
+<dict><key>Weekday</key><integer>6</integer><key>Hour</key><integer>20</integer><key>Minute</key><integer>0</integer></dict>
+</array>
+<key>StandardOutPath</key><string>/Users/leeo/Library/Logs/team-shift/launchd.log</string>
+<key>StandardErrorPath</key><string>/Users/leeo/Library/Logs/team-shift/launchd.log</string>
+</dict></plist>

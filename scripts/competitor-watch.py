@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""경쟁사 보고서 — 2주마다 경쟁 앱을 재고, 앞 스냅샷과 견줘 무엇이 바뀌었는지 적는다.
+"""경쟁사 보고서 — 매주 경쟁 앱을 재고, 앞 스냅샷과 견줘 무엇이 바뀌었는지 적는다.
 
 원본은 이 레포의 scripts/competitors.json (우리 번들 id → 경쟁 앱, 사람이 고친다).
 공개 iTunes Lookup API 로 경쟁 앱과 우리 앱을 같은 칸으로 재서
@@ -7,7 +7,8 @@
   <Auto>/docs/competitor-report.json                  (허브 마케팅 ▸ 경쟁사 · `CompetitorReport.swift`)
 에 쓴다. 보고서는 사실(변화 · 비교)만 쓴다 — 해석은 사람이 한다.
 
-격주: 마지막 보고서가 13일 안이면 아무것도 하지 않는다(--force 로 강제).
+매주(사용자, 2026-12-31 — 전에는 격주): 마지막 보고서가 6일 안이면 아무것도 하지 않는다(--force 로 강제).
+변화에서 "우리 앱에 할 일" 을 뽑아 결재에 올리는 것은 다음 날 아침 보고(team-shift.sh)가 한다.
 deploy-day.sh 가 매일 밤 10시에 부른다 — launchd 가 python 을 바로 부르면 macOS 가 ~/Documents 를
 막으므로(Operation not permitted) 문서 폴더 권한이 있는 DeployBar --deploy-day 를 거친다. 로그는 ~/Library/Logs/competitor-watch/.
 
@@ -20,7 +21,7 @@ APPS = os.path.expanduser("~/Documents/workspace/웹페이지/app-portfolio/proj
 DOCS = os.path.expanduser("~/Documents/workspace/Auto/docs")
 SNAPSHOTS = os.path.join(DOCS, "competitors/snapshots")
 REPORT = os.path.join(DOCS, "competitor-report.json")
-EVERY = 13  # 일. 월요일마다 불려도 2주에 한 번만 돈다.
+EVERY = 6  # 일. 밤마다 불려도 한 주에 한 번만 돈다.
 
 
 def lookup(ids, country):
