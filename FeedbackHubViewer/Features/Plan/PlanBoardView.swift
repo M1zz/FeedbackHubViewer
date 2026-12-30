@@ -61,6 +61,28 @@ struct PlanBoardView: View {
 
     // MARK: 이번 주 계획
 
+    /// 담당자가 짜 온 이번 주 초안 — 골랐으면 고른 것과 그 계획을, 아직이면 결재함에서 기다린다고.
+    @ViewBuilder
+    private func weekDraft(_ week: String) -> some View {
+        if let draft = keywords.planFindings.first(where: { $0.key == PlanFindings.weekKey(week) }) {
+            let chosen = decisions.choice(for: draft.item)
+            TeamLeadBadge(team: PlanFindings.team,
+                          says: chosen == nil ? "이번 주 계획 초안을 올렸습니다 — 결재함에서 골라 주세요" : "승인한 이번 주 계획")
+            if let chosen {
+                Label(chosen.option, systemImage: "checkmark.seal.fill")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.green)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(Array(Readable.sentences(draft.cause).enumerated()), id: \.offset) { index, line in
+                Text("\(index + 1). \(line)")
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Divider()
+        }
+    }
+
     private func weekCard(_ material: Material) -> some View {
         let week = WeekPlan.weekKey(of: Date())
         let tasks = material.tasks(week: week)
@@ -68,6 +90,7 @@ struct PlanBoardView: View {
         let finished = plan.done(inWeek: week)
         let lastWeek = plan.done(inWeek: WeekPlan.weekKey(of: Date().addingTimeInterval(-7 * 86_400)))
         return Card(title: "경영기획실이 부탁하는 일 — 이번 주 계획", systemImage: "list.number") {
+            weekDraft(week)
             if left.isEmpty {
                 Text(tasks.isEmpty ? "지금 숫자로는 이번 주에 꼭 해야 할 일이 없습니다." : "이번 주 계획을 모두 끝냈습니다.")
                     .font(.body)

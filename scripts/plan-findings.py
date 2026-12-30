@@ -8,6 +8,7 @@
 결과 한 건: {"key": 부탁의 열쇠, "app": 앱 이름, "what": 무엇을 조사했나 한 줄,
             "cause": 찾은 원인(못 찾았으면 무엇을 더 봐야 하나), "options": [선택지 2~3개], "pick": 권하는 자리(0부터)}
 파일: <Auto>/docs/plan-findings.json (`PlanFindings.swift`). 맥 허브가 읽어 캐시로 옮기고 iCloud 로 아이폰에 간다.
+"kind": "week" 인 결과는 조사가 아니라 이번 주 계획 초안이다("cause" 가 계획) — 열쇠가 주마다 달라 한 주에 한 번 선다.
 같은 일은 7일에 한 번만 조사한다 — 숫자가 그대로인데 매일 같은 것을 다시 묻지 않게.
 """
 import json, os, sys
@@ -48,7 +49,7 @@ def main():
         missing = [k for k in ("key", "app", "what", "cause", "options") if not new.get(k)]
         if missing or not isinstance(new["options"], list) or len(new["options"]) < 2:
             sys.exit(f"모자란 칸: {missing or 'options 는 둘 이상'}")
-        new = {k: new[k] for k in ("key", "app", "what", "cause", "options", "pick") if k in new}
+        new = {k: new[k] for k in ("key", "app", "what", "cause", "options", "pick", "kind") if k in new}
         new["at"] = date.today().isoformat()
         save([f for f in load() if f["key"] != new["key"]] + [new])
         print(f"적음: {new['app']} — {PATH}")

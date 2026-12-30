@@ -2,6 +2,7 @@
 # 경영기획실 조사 — 매일 아침 7시에 launchd(com.leeo.plan-investigate)가 부른다. (사용자, 2026-12-29)
 # 허브 계획 칸의 고칠 일(빨간 표시)을 사용자가 손으로 Claude 에 옮기지 않게, 그 앱 레포에서 원인을 조사시켜
 # 원인과 선택지를 허브 결재함에 올린다. **조사와 원인 보고까지만** 한다 — 코드는 고치지 않는다(사용자가 정함).
+# 한 주에 한 번은 이번 주 계획 초안도 짜서 결재함에 올린다 — 할 일을 정해 와서 승인을 받는다(사용자, 2026-12-30).
 #
 # 원본은 레포의 scripts/plan-investigate.sh, 도는 것은 ~/.claude/plan-investigate.sh 사본이다 —
 # launchd 의 zsh 는 ~/Documents 를 못 읽는다(claude 는 읽는다). 고치면 다시 설치한다:
@@ -45,7 +46,15 @@ prompt=$(cat <<PROMPT
 
 1. \`$R/scripts/plan-asks.sh\` 를 돌려 나온 JSON 을 /private/tmp/plan-investigate/asks.json 에 쓰고,
    \`python3 $R/scripts/plan-findings.py pending\` 에 그 파일을 넣어(표준 입력) 아직 조사하지 않은 일만 추린다. 없으면 5번으로.
-2. 추린 것 가운데 **앞의 둘까지만** 조사한다(하루에 조금씩). 하나씩 차례로.
+1-1. 추린 것에 "kind" 가 "week" 인 것이 있으면 그것부터 한다(아래 둘에는 세지 않는다). 이것은 레포를 조사하는 일이 아니라
+   **이번 주 계획 초안을 짜서 승인을 받는 일**이다. "prompt" 에 허브가 뽑은 이번 주 할 일 전부가 먼저 할 순서로 있다.
+   그 가운데 이번 주에 한 사람이 실제로 끝낼 만큼(셋 안쪽)을 골라 순서를 정하고, /private/tmp/plan-investigate/week.json 에 써서
+   \`python3 $R/scripts/plan-findings.py add /private/tmp/plan-investigate/week.json\` 로 적는다:
+   {"key": asks 의 key 그대로, "kind": "week", "app": asks 의 app 그대로, "what": 지금 형편 한 문장(숫자 포함, 40자 안쪽),
+    "cause": 계획 — 한 문장에 일 하나씩 셋까지, 먼저 할 것부터, 왜 그것이 먼저인지 한마디씩(문장마다 60자 안쪽),
+    "options": ["이대로 갑니다", 덜어 내거나 순서를 바꾼 다른 안 하나를 구체로("배포는 다음 주로 미루고 고치는 일만 합니다" 처럼), "이번 주는 급한 것 하나만 합니다 — <그 일>"], "pick": 0}
+   "prompt" 에 없는 일을 지어내지 않는다. 문장은 "합니다 · 습니다" 로 끝낸다.
+2. 나머지 가운데 **앞의 둘까지만** 조사한다(하루에 조금씩). 하나씩 차례로.
 3. 일마다: "project"(번들 ID)의 레포를 $A 아래에서 찾는다(\`*.xcodeproj/project.pbxproj\` 의 PRODUCT_BUNDLE_IDENTIFIER).
    "prompt" 가 무엇을 조사할지다 — 그대로 따르되 "고쳐 주세요" 는 하지 않는다. 최근 버전 태그 사이의 git log · diff, 그 신호를 보내는 코드 경로를 읽는다.
 4. 일마다 결과를 /private/tmp/plan-investigate/<번호>.json 에 쓰고 \`python3 $R/scripts/plan-findings.py add <그 파일>\` 로 적는다:
@@ -55,7 +64,7 @@ prompt=$(cat <<PROMPT
     "options": [선택지 2~3개 — 예: "원인 A 를 고쳐 다음 배포에 넣는다", "일주일 더 지켜본다", "세는 법을 바로잡는다"], "pick": 권하는 선택지 자리(0부터)}
    선택지는 사용자가 읽고 바로 고를 수 있는 말로, 기술 용어를 줄여 쓴다.
    what · cause 의 문장은 "합니다 · 습니다" 로 끝낸다("떴다 · 못 찾았다" 가 아니라 "떴습니다 · 못 찾았습니다").
-5. 맨 마지막 줄은 결과 한 줄만: "완료 · 조사 n건 · <앱: 원인 한마디> / …" 또는 조사할 것이 없으면 "완료 · 조사할 것 없음", 못 했으면 "미완 · <무엇이 왜>".
+5. 맨 마지막 줄은 결과 한 줄만: "완료 · 조사 n건 · <앱: 원인 한마디> / …" 또는 조사할 것이 없으면 "완료 · 조사할 것 없음"(주간 초안을 올렸으면 앞에 "주간 계획 초안 올림 · " 을 붙인다), 못 했으면 "미완 · <무엇이 왜>".
 PROMPT
 )
 online() { curl -s -o /dev/null -m 8 https://api.anthropic.com/ }
