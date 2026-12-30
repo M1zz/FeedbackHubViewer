@@ -447,6 +447,10 @@ struct AppGridHome: View {
         }
         // 다운로드 선의 재료. 연결이 없으면 아무 일도 하지 않고, 받아 둔 날은 다시 받지 않는다.
         .task { await purchases.loadSales() }
+        // 다운로드에서 홍보 몫을 빼려면 출처 리포트가 있어야 한다. 앱마다 차례로, 몇 시간 안에 받은 것은 다시 묻지 않는다.
+        .task(id: all.map(\.project).sorted()) {
+            for project in all.map(\.project) where !Task.isCancelled { await purchases.loadFunnel(bundleID: project, keepsValue: true) }
+        }
         .task { await purchases.loadReceipts() }
     }
 
@@ -836,6 +840,11 @@ struct AppGridHome: View {
                          span: Int = 7) -> Metric? {
         let usage = store.usage(for: project)
         if usage.hasUsageData || project == nil {
+            // 할인 · 홍보 날 몰려온 기기를 뺀 것. 다 빠지는 갓 낸 앱만 모두 센다.
+            if let use = store.steadyUse(for: project, span: span), let now = use.rolling.last, let before = use.rolling.first {
+                return Metric(title: "\(span)일 활성", current: now.count, previous: before.count,
+                              points: use.daily, span: span, rolling: use.rolling)
+            }
             let days = store.days(for: project, audience: .all)
             // 선은 오늘을 그리지 않으니 끝난 `span` 일이 다 서게 하루를 더 읽는다.
             let points = UsageRollups.recentDayKeys(max(trendDays, span) + 1).map {
@@ -892,8 +901,15 @@ struct AppGridHome: View {
                           purchases: AppStoreConnectStore, span: Int = 7) -> Metric? {
         if let sales = purchases.sales, let trackId = keywords.trackId(for: project) {
             let series = sales.firstDownloadSeries(appleID: String(trackId))
-            let points = zip(sales.dayKeys, series).compactMap { key, count in
-                UsageRollups.date(fromDayKey: key).map { FeedbackStore.DayCount(date: $0, count: count) }
+            // 링크를 타고 온 몫(홍보)은 뺀다. 출처 리포트는 판매 리포트보다 며칠 늦어서, 7일 창은 출처가 나온 날에서 끝낸다.
+            var linked: [String: Int] = [:]
+            if case .ready(let funnel)? = purchases.funnels[project]?.value { linked = funnel.linked ?? [:] }
+            let end = span == 7 ? purchases.sourcesReportedThrough : nil
+            let points = zip(sales.dayKeys, series).compactMap { key, count -> FeedbackStore.DayCount? in
+                if let end, key > end { return nil }
+                return UsageRollups.date(fromDayKey: key).map {
+                    FeedbackStore.DayCount(date: $0, count: max(0, count - (linked[key] ?? 0)))
+                }
             }
             if !points.isEmpty {
                 return downloadMetric(title: "\(span)일 \(storeDownloadsName)", points: points, span: span)
@@ -1094,13 +1110,13 @@ struct AppGridHome: View {
         let lookers = store.paywallLookers(days: 7)
         return Button { store.open(project: nil, section: .subscribers) } label: {
             // 아직 못 받은 것은 0명이 아니다.
-            figure("돈 내는 구독", value: day?.paying.map { "\(AppFormat.count($0))명" } ?? "모름") {
+            figure("정가 구독", value: day?.fullPrice.map { "\(AppFormat.count($0))명" } ?? "모름") {
                 Text("요금제만 본 사람 \(AppFormat.count(lookers))")
                     .foregroundStyle(.secondary)
             }
         }
         .buttonStyle(.plain)
-        .help("App Store 구독 리포트의 가장 최근 하루입니다. 무료 체험 · 0원 코드로 받은 구독과 평생 이용권은 들어 있지 않습니다. 요금제만 본 사람은 지난 7일에 요금제 화면을 열고 산 적이 없는 기기입니다.")
+        .help("App Store 구독 리포트의 가장 최근 하루입니다. 할인가 · 무료 체험 · 0원 코드로 받은 구독과 평생 이용권은 들어 있지 않습니다. 요금제만 본 사람은 지난 7일에 요금제 화면을 열고 산 적이 없는 기기입니다.")
         .task { await purchases.loadActiveSubscriptions() }
     }
 

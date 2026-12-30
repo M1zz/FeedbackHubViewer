@@ -327,8 +327,23 @@ final class AppStoreConnectStore: ObservableObject {
 
     // MARK: - 노출 · 전환
 
+    /// 출처 리포트가 다 나온 마지막 날. 앱마다 하루이틀 다르고 작은 앱은 빈 날이 있어서,
+    /// 넷 중 한 앱은 숫자가 있는 가장 늦은 날로 본다. 받은 리포트가 없으면 nil.
+    var sourcesReportedThrough: String? {
+        var apps: [String: Int] = [:], total = 0
+        for state in funnels.values {
+            guard case .ready(let funnel)? = state.value, !funnel.daily.isEmpty, funnel.linked != nil else { continue }
+            total += 1
+            for key in funnel.daily.keys { apps[key, default: 0] += 1 }
+        }
+        return apps.filter { $0.value * 4 >= total }.keys.max()
+    }
+
     /// `keepsValue` 면 새로 받는 동안 지금 숫자를 그대로 보인다 — 여러 앱을 한 판에 세운 화면(잠재력)에서.
     func loadFunnel(bundleID: String, force: Bool = false, keepsValue: Bool = false) async {
+        // 출처를 나누기 전에 받아 둔 것이면 다시 받는다.
+        var force = force, keepsValue = keepsValue
+        if !force, case .ready(let old)? = funnels[bundleID]?.value, old.linked == nil { force = true; keepsValue = true }
         await loadAnalytics("funnel", bundleID: bundleID, force: force, keepsValue: keepsValue, into: \.funnels,
                             noRequest: .noRequest) { client, requestID, appID in
             let funnel = try await client.funnel(requestID: requestID, appID: appID, days: Self.salesDays)

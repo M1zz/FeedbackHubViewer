@@ -332,7 +332,8 @@ struct PhoneOverviewView: View {
         switch section {
         case .stats:
             let traffic = store.overallTraffic
-            let users = span == 30 ? traffic.mau : traffic.activeInstalls7
+            let users = store.steadyUse(for: nil, span: span == 30 ? 30 : 7)?.rolling.last?.count
+                ?? (span == 30 ? traffic.mau : traffic.activeInstalls7)
             return Tile(value: traffic.hasUsageData ? AppFormat.count(users) : "–",
                         label: span == 30 ? "MAU" : "WAU", tint: .primary)
         case .release:
@@ -401,7 +402,8 @@ struct PhoneOverviewView: View {
                                iconURL: icons.url(for: entry.key, keywords: keywords),
                                traffic: store.trafficByProject[entry.key],
                                span: span == 30 ? 30 : 7,
-                               trend: store.rollingActive(for: entry.key, span: span == 30 ? 30 : 7),
+                               trend: store.steadyUse(for: entry.key, span: span == 30 ? 30 : 7)?.rolling
+                                   ?? store.rollingActive(for: entry.key, span: span == 30 ? 30 : 7),
                                release: store.releaseLevel(for: entry.key),
                                count: AppRow.watched.reduce(0) { $0 + (metrics.badge($1, project: entry.key)?.count ?? 0) },
                                isLate: cadence(entry.key).map { $0.status == .overdue || $0.status == .blocked } ?? false)
@@ -479,7 +481,7 @@ private struct AppRow: View {
                     .lineLimit(1)
                 if let traffic, traffic.hasUsageData {
                     HStack(spacing: 6) {
-                        Text("\(span == 30 ? "MAU" : "WAU") \(AppFormat.count(span == 30 ? traffic.mau : traffic.activeInstalls7))")
+                        Text("\(span == 30 ? "MAU" : "WAU") \(AppFormat.count(trend.last?.count ?? (span == 30 ? traffic.mau : traffic.activeInstalls7)))")
                             .foregroundStyle(.secondary)
                             .contentTransition(.numericText())
                         Delta(change: change(traffic), against: span == 30 ? "지난 30일" : "지난주")

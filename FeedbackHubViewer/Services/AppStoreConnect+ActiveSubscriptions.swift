@@ -41,8 +41,9 @@ struct ActiveSubscriptionsDay: Codable {
 
     /// 수익 칸이 생기기 전에 받아 둔 캐시면 false — 같은 날이라도 다시 받는다.
     var hasRevenue: Bool { byApp.values.allSatisfy { $0.monthly != nil && $0.paying != nil } }
-    /// 모든 앱의 돈을 내는 구독. 옛 캐시라 모르면 nil.
-    var paying: Int? { hasRevenue ? byApp.values.reduce(0) { $0 + ($1.paying ?? 0) } : nil }
+    /// 모든 앱의 정가 구독. 할인가로 산 사람은 홍보로 늘어난 숫자라 세지 않는다(사용자 결정 2026-12-30).
+    /// 옛 캐시라 모르면 nil.
+    var fullPrice: Int? { hasRevenue ? byApp.values.reduce(0) { $0 + min($1.paid, $1.paying ?? 0) } : nil }
 }
 
 extension AppStoreConnect {

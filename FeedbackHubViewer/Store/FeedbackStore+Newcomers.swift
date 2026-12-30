@@ -60,6 +60,62 @@ extension FeedbackStore {
         }
     }
 
+    // MARK: - 홍보로 몰려온 기기를 뺀 활성
+
+    /// 지금 탭의 활성 — 할인 · 홍보 날 몰려온 기기는 4주가 지날 때까지 세지 않는다(사용자 결정 2026-12-30).
+    /// 평소에 들어온 사람은 첫날부터 센다. 지금 창과 앞 창이 같은 기기를 빼므로, 몰려온 무리가 들고 나는 것이
+    /// 늘거나 준 것으로 보이지 않는다.
+    struct SteadyUse {
+        /// 하루마다 쓴 기기.
+        let daily: [DayCount]
+        /// 날마다 그날로 끝나는 `span` 일 창에 쓴 서로 다른 기기. 첫 점이 앞 창, 끝 점이 지금 창(어제까지)이다.
+        let rolling: [DayCount]
+    }
+
+    /// 사용 기록이 없으면 nil.
+    func steadyUse(for project: String?, span: Int) -> SteadyUse? {
+        memoized(\.steadyUse, "\(project ?? "*")|\(span)") {
+            let days = self.days(for: project, audience: .all)
+            let flash = flashInstalls(for: project, span: span)
+            let used = UsageRollups.recentDayKeys(max(AppGridHome.trendDays, span * 2) + 1).map {
+                (date: $0.date, installs: (days[$0.key]?.installs ?? []).subtracting(flash))
+            }
+            guard used.contains(where: { !$0.installs.isEmpty }) else { return nil }
+            let done = Array(used.dropLast())   // 오늘은 아직 안 끝났다
+            let rolling = (done.count - span - 1..<done.count).map { end in
+                DayCount(date: done[end].date,
+                         count: done[(end - span + 1)...end].reduce(into: Set<String>()) { $0.formUnion($1.installs) }.count)
+            }
+            return SteadyUse(daily: used.map { DayCount(date: $0.date, count: $0.installs.count) }, rolling: rolling)
+        }
+    }
+
+    /// 몰려온 날에 깐, 아직 4주가 안 지난 기기. 두 창(지금 · 앞)이 모두 이 무리를 빼야 견줄 수 있어서
+    /// 30일 창이면 60일 전까지 본다.
+    private func flashInstalls(for project: String?, span: Int) -> Set<String> {
+        guard let project else {
+            return projectCounts.reduce(into: []) { $0.formUnion(flashInstalls(for: $1.key, span: span)) }
+        }
+        let days = self.days(for: project, audience: .all)
+        var seen = Set<String>()
+        var arrivals: [String: Set<String>] = [:]
+        for key in days.keys.sorted() {
+            let new = (days[key]?.installs ?? []).subtracting(seen)
+            arrivals[key] = new
+            seen.formUnion(new)
+        }
+        let recent = UsageRollups.windowKeys(days: max(Self.settledAfterDays, span * 2) + 1)
+        let counts = UsageRollups.windowKeys(days: 90).map { arrivals[$0]?.count ?? 0 }
+        return Self.flashDays(recent.map { arrivals[$0]?.count ?? 0 }, usual: counts)
+            .reduce(into: []) { $0.formUnion(arrivals[recent[$1]] ?? []) }
+    }
+
+    /// 몰려온 날의 자리 — 그 앱의 보통 날(90일의 가운뎃값)보다 세 배 넘게, 적어도 열 대가 들어온 날. **순수 함수.**
+    nonisolated static func flashDays(_ counts: [Int], usual: [Int]) -> [Int] {
+        let median = usual.isEmpty ? 0 : usual.sorted()[usual.count / 2]
+        return counts.indices.filter { counts[$0] >= max(10, median * 3 + 1) }
+    }
+
     // MARK: - 새로 온 사람
 
     struct Newcomers {

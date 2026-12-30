@@ -38,6 +38,13 @@ enum HubAccessCheck {
                 return creator != me && creator != CKCurrentUserDefaultName
             }
             say("최근 의견 \(records.count)건 읽음 · 남이 보낸 것 \(others.count)건")
+            for type in ["UsageSnapshot", "UsageEvent", "CrashReport"] {
+                let page = try await database.records(matching: CKQuery(recordType: type, predicate: NSPredicate(value: true)),
+                                                      desiredKeys: ["appId"], resultsLimit: 100)
+                let read = page.matchResults.compactMap { try? $0.1.get() }
+                let theirs = read.filter { $0.creatorUserRecordID?.recordName != CKCurrentUserDefaultName }.count
+                say("\(type) \(read.count)건 읽음 · 남이 보낸 것 \(theirs)건")
+            }
             return others.isEmpty ? 2 : 0
         } catch {
             say("실패: \(error)")

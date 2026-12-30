@@ -33,8 +33,8 @@ struct HomeSummaryDetail: View {
         var explanation: String {
             switch self {
             case .apps: return "지난 \(AppGridHome.activitySpan)일을 그 앞 \(AppGridHome.activitySpan)일과 견줬습니다. 사용 숫자가 있으면 사용으로, 없으면 다운로드로 봅니다."
-            case .activity: return "\(AppGridHome.activitySpan)일 동안 한 번이라도 쓴 기기 수입니다. 사용 통계를 안 보내는 앱은 스토어의 하루 사용 기기입니다."
-            case .downloads: return "판매 리포트의 첫 다운로드입니다. 스토어와 안 이어진 앱은 허브가 본 신규 설치입니다."
+            case .activity: return "\(AppGridHome.activitySpan)일 동안 한 번이라도 쓴 기기 수입니다. 할인 · 홍보 날 몰려온 기기는 4주가 지날 때까지 세지 않습니다. 사용 통계를 안 보내는 앱은 스토어의 하루 사용 기기입니다."
+            case .downloads: return "링크를 타고 온 것(홍보)을 뺀 첫 다운로드입니다. 출처 리포트가 며칠 늦어 7일은 출처가 나온 날까지입니다. 스토어와 안 이어진 앱은 허브가 본 신규 설치입니다."
             case .fans: return "지난 28일 중 8일 넘게 연 기기 수입니다. 증감은 일주일 전에 같은 방법으로 센 수와 견준 것입니다."
             case .good: return "지난 3일 안에 일어난 사용 늘어남 · 구매 · 새 유입처입니다."
             case .release: return "마지막으로 스토어에 나간 날부터 센 날수입니다. 목표는 \(ReleaseCadence.goalDays)일에 한 번입니다."

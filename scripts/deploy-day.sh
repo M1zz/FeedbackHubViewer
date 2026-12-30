@@ -40,6 +40,12 @@ if [[ ${1:-} != --dry ]]; then
   python3 "${0:A:h}/sns-log.py" sync >/dev/null 2>&1   # 허브 소통 칸 — 오늘 올라간 것 · 남은 예약
   # 허브 성과 칸 — 모든 앱의 스토어 방문 · 다운로드를 받아 올린 글과 견준다(1분쯤).
   python3 "${0:A:h}/marketing-results.py" --fetch >/dev/null 2>&1
+  # 맞춤형 제품 페이지 — 레포(docs/custom-pages)와 스토어가 다르면 맞추고 심사에 낸다. 앱이 심사 중이면
+  # DeployBar 가 건드리지 않고 지나가니 다음 날 밤에 다시 본다. 바뀐 게 없으면 아무 일도 하지 않는다.
+  mkdir -p ~/Library/Logs/custom-pages
+  for d in ~/Documents/workspace/Auto/*/docs/custom-pages(N/); do
+    /Applications/DeployBar.app/Contents/MacOS/DeployBar --cpp "${d:h:h:t}" --sync --submit
+  done > ~/Library/Logs/custom-pages/$(date +%F).log 2>&1
   # 경쟁사 보고서 — 스스로 2주(13일)에 한 번만 돈다. 허브 마케팅 ▸ 경쟁사.
   mkdir -p ~/Library/Logs/competitor-watch
   python3 "${0:A:h}/competitor-watch.py" >> ~/Library/Logs/competitor-watch/run.log 2>&1

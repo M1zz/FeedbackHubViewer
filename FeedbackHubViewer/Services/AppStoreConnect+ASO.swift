@@ -90,6 +90,11 @@ struct StoreFunnel: Codable {
     let instances: Int
     /// 날짜 → 나라 → 둘러보기 노출. 어디에 걸렸는지 짐작하는 데 쓴다(`StoreExposure`).
     var browse: [String: [String: Int]] = [:]
+    /// 날짜 → 링크를 타고 와서 받은 첫 다운로드(웹 · 다른 앱). 홍보 몫을 빼는 데 쓴다. 옛 캐시에는 없어 nil.
+    var linked: [String: Int]? = nil
+
+    /// 링크로 온 경로 — 스토어 안에서 찾은 것(검색 · 둘러보기)이 아닌 것.
+    static let linkSources: Set<String> = ["App referrer", "Web referrer"]
 
     struct Counts: Codable {
         var impressions = 0
@@ -243,6 +248,7 @@ extension AppStoreConnect {
         var sources: [String: StoreFunnel.Counts] = [:]
         var daily: [String: StoreFunnel.Counts] = [:]
         var browse: [String: [String: Int]] = [:]
+        var linked: [String: Int] = [:]
         func add(_ counts: StoreFunnel.Counts, source: String, date: String) {
             sources[source, default: .init()].add(counts)
             // 날짜별 추이는 검색 노출과 (모든 경로의) 첫 다운로드만 그린다.
@@ -272,10 +278,12 @@ extension AppStoreConnect {
                 var counts = StoreFunnel.Counts()
                 counts.firstDownloads = Int(row["Counts"] ?? "") ?? 0
                 if row["Page Type"] == "Product page" { counts.pageDownloads = counts.firstDownloads }
-                add(counts, source: row["Source Type"] ?? "Unavailable", date: date)
+                let source = row["Source Type"] ?? "Unavailable"
+                if StoreFunnel.linkSources.contains(source) { linked[date, default: 0] += counts.firstDownloads }
+                add(counts, source: source, date: date)
             }
         }
         return StoreFunnel(days: days, sources: sources, daily: daily,
-                           instances: engagement.instances + downloads.instances, browse: browse)
+                           instances: engagement.instances + downloads.instances, browse: browse, linked: linked)
     }
 }

@@ -152,7 +152,7 @@ struct PlanBoardView: View {
     private func note(for goal: PlanStore.Goal, _ material: Material) -> String {
         switch goal {
         case .subscribers:
-            return material.subscribers == nil ? "구독 리포트를 아직 읽지 못했습니다" : "지금 돈을 내고 있는 구독 — 무료 체험은 빼고 셉니다"
+            return material.subscribers == nil ? "구독 리포트를 아직 읽지 못했습니다" : "지금 정가를 내고 있는 구독 — 할인가와 무료 체험은 빼고 셉니다"
         case .paidFans:
             return material.fans.unknown > 0
                 ? "유료인지 모르는 팬 \(material.fans.unknown)명은 빼고 셉니다 — 앱이 새 버전으로 바뀌면 채워집니다" : "28일 중 8일 넘게 연 유료 설치"
@@ -277,7 +277,7 @@ extension PlanBoardView {
                 all += report.fans; paid += report.paidFans; unknown += report.unknownFans
             }
             fans = (all, paid, unknown)
-            subscribers = purchases.activeSubscriptions?.paying
+            subscribers = purchases.activeSubscriptions?.fullPrice
 
             let counted = rows.compactMap { $0.monthDownloads?.current }
             downloads = counted.isEmpty ? nil : counted.reduce(0, +)
