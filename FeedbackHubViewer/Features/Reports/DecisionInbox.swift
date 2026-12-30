@@ -71,13 +71,22 @@ struct DecisionRow: View {
     /// 여러 부서 것이 한데 선 자리(결재함)에서는 누가 묻는지 담당자 얼굴을 세운다.
     var showsTeam = false
     @State private var showsEvidence = false
+    @EnvironmentObject private var store: FeedbackStore
+    @ObservedObject private var icons = StoreIcons.shared
+    /// 보고서는 앱을 이름으로 적는다 — 그 이름의 프로젝트.
+    private var project: String? { store.project(named: item.app) }
 
     var body: some View {
         let chosen = decisions.choice(for: item)
         let finished = keywords.reportOutcomes?.items[item.id]
         return VStack(alignment: .leading, spacing: 8) {
             if showsTeam { TeamLeadBadge(team: team, says: finished == nil && chosen == nil ? "결정을 기다립니다" : nil) }
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: 8) {
+                // 어느 앱 일인지 로고로 먼저 — "여러 앱" 처럼 앱이 아닌 이름에는 서지 않는다.
+                if let project {
+                    AppIcon(url: icons.url(for: project, keywords: keywords), size: 28)
+                        .task(id: project) { await icons.resolve([project], keywords: keywords) }
+                }
                 Text(item.app)
                     .font(.title3.weight(.bold))
                     .strikethrough(finished != nil)
@@ -176,5 +185,13 @@ private struct BulletLabelStyle: LabelStyle {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+extension FeedbackStore {
+    /// 화면에 적는 이름(`displayName`)이 이것인 프로젝트. 보고서 · 결재함은 앱을 이름으로만 안다.
+    func project(named name: String) -> String? {
+        Set(appNameOverrides.keys).union(storeAppNames.keys).union(learnedAppNames.keys)
+            .sorted().first { displayName(for: $0) == name }
     }
 }
