@@ -746,15 +746,14 @@ struct AppGridHome: View {
             // 지난주에 스무 명은 넘게 쓰던 앱이 3할 넘게 줄었으면 급한 일이다. 허브가 사용을 보는
             // 앱은 **같은 사람들**로 견준다(`settledActivity`) — 홍보로 들렀던 사람이 안 오는 것은 급감이 아니다.
             let settled = store.usage(for: project).hasUsageData ? store.settledActivity(for: project) : nil
-            // 30일을 고르면 급감 · 늘어남도 30일 창끼리 견준다(지난 30일 ↔ 그 앞 30일). 같은 사람들로 견주는
-            // `settled` 는 주 단위라 30일에서는 쓰지 않는다. 바닥도 창에 맞춰 넓힌다(주 20명 ≈ 달 60명).
+            // 급감은 창을 30일로 골라도 **같은 사람들**(`settled`)로 견준다 — 전체 30일끼리 견주면 앞 30일에 든
+            // 홍보 무리가 빠진 것이 급감으로 울렸다(2026-12-30 조사: 세끼 17% · 장표스냅 21% 인데 경보).
+            // 사용 기록이 없어 `settled` 를 못 내는 앱만 고른 창의 전체 숫자로 견준다(바닥: 주 20명 ≈ 달 60명).
             let span = activitySpan
             let spanActivity = span == 30 ? Self.activity(project, store: store, purchases: purchases, span: 30) : activity
-            let dropBase = span == 30
-                ? spanActivity.map { (current: $0.current, previous: $0.previous) }
-                : settled.map { (current: $0.current, previous: $0.previous) }
-                    ?? activity.map { (current: $0.current, previous: $0.previous) }
-            if let base = dropBase, base.previous >= (span == 30 ? 60 : 20), base.current < base.previous,
+            let dropBase = settled.map { (current: $0.current, previous: $0.previous, floor: 20) }
+                ?? spanActivity.map { (current: $0.current, previous: $0.previous, floor: span == 30 ? 60 : 20) }
+            if let base = dropBase, base.previous >= base.floor, base.current < base.previous,
                Double(base.previous - base.current) / Double(base.previous) >= 0.3 {
                 counts[.usageDrop] = Int((Double(base.previous - base.current) / Double(base.previous) * 100).rounded())
             }

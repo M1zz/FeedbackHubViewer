@@ -43,9 +43,10 @@ extension FeedbackStore {
             // 가끔 여는 앱(휴가 계획 · 자산 점검)은 한 주 안 와도 떠난 게 아니다 — 4주씩 견준다.
             // 원래 쓰던 사람은 두 창보다 먼저 온 기기라야 앞 창이 그들로 부풀지 않는다.
             let window = self.usageCycle(for: project) == .occasional ? 28 : 7
-            let thisWeek = UsageRollups.windowKeys(days: window)
-            let lastWeek = UsageRollups.windowKeys(days: window, endingDaysAgo: window)
-            let settledAfter = max(Self.settledAfterDays, window * 2)
+            // 어제까지로 끊는다 — 덜 끝난 오늘을 넣으면 이번 창만 하루가 모자라 늘 조금 줄어 보인다.
+            let thisWeek = UsageRollups.windowKeys(days: window, endingDaysAgo: 1)
+            let lastWeek = UsageRollups.windowKeys(days: window, endingDaysAgo: window + 1)
+            let settledAfter = max(Self.settledAfterDays, window * 2) + 1
             guard let cutoff = UsageRollups.windowKeys(days: 1, endingDaysAgo: settledAfter).first
             else { return nil }
             var settled = Set<String>()
