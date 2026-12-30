@@ -2,6 +2,7 @@
 """앱스토어 검색 전략을 재는 표. 기준선: 2026-11-30~12-27 첫 다운로드 1,117건.
 
   python3 scripts/search-check.py          앱마다 검색 노출 → 첫 다운로드 (최근 4주와 그 앞 4주)
+  python3 scripts/search-check.py --pages  맞춤형 제품 페이지마다 조회 → 첫 다운로드 (기본 페이지와 나란히)
   python3 scripts/search-check.py --shots  스토어의 첫 세 장이 레포의 새 그림과 같은지 (미국 스토어)
 """
 import collections, datetime as dt, glob, importlib.util, json, os, re, subprocess, sys, tempfile, urllib.request
@@ -35,6 +36,33 @@ def funnel():
     print(f'검색 첫 다운로드 {spans[0][0]}~{spans[0][1]}: {total[0]}건 (그 앞 4주 {total[1]}건)\n노출 | 다운 | 앞 4주 | 비율 | 앱')
     for s, g, p, n in sorted(rows, reverse=True):
         if s or g: print(f"{s} | {g} | {p} | {100 * g / s if s else 0:.2f}% | {n[:40]}")
+
+
+def pages():
+    """맞춤형 제품 페이지 성적. 상세 보고서의 Page Title 이 페이지 이름이다(기본은 Default product page).
+    애플은 수가 적으면 줄을 감추므로 "안 나옴" 은 0 이 아니라 아직 적다는 뜻이다."""
+    spec = importlib.util.spec_from_file_location('m', f'{HERE}/marketing-results.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    idx = json.loads((m.CACHE / 'analytics-index.json').read_text())
+    made = {}
+    for f in glob.glob(f'{AUTO}/*/docs/custom-pages/*/page.md'):
+        name = re.search(r'^Name:\s*(.+)$', open(f).read(), re.M)
+        if name: made[(f.split('/')[-5], name.group(1).strip())] = False
+    seen, got, names, last = collections.Counter(), collections.Counter(), {}, ''
+    for a in idx:
+        for report, out, keep in ((m.ENGAGE, seen, m.is_view), (m.LOADS, got, m.is_first)):
+            for d, rs in m.table(a, report + 'Detailed', idx).items():
+                last = max(last, d)
+                for x in rs:
+                    if keep(x) and x['Page Type'] in ('Product page', 'Store sheet'):
+                        names[a] = x['App Name']; out[(a, x['Page Title'], x['Source Type'])] += int(x['Counts'])
+    custom = {k[0] for k in seen | got if k[1] not in ('Default product page', 'No page', '')}
+    print(f'상세 자료 {last}까지\n조회 | 첫 다운 | 앱 · 페이지 · 온 곳')
+    for k in sorted((k for k in seen | got if k[0] in custom), key=lambda k: (names[k[0]], k[1], -seen[k])):
+        print(f'{seen[k]} | {got[k]} | {names[k[0]][:28]} · {k[1]} · {k[2]}')
+    shown = {k[1] for k in seen | got}
+    for (repo, name) in sorted(made):
+        if name not in shown: print(f'아직 안 나옴: {repo} · {name}')
 
 
 def thumb(path):
@@ -76,5 +104,7 @@ if '--shots' in sys.argv:
     for r, v, far in old: print(f'  {r} (스토어 {v}) 첫 세 장 차이 {far}')
     for r, v, far in found:
         if not far: print(f'  {r}: {v} — 견주지 못함')
+elif '--pages' in sys.argv:
+    pages()
 else:
     funnel()
