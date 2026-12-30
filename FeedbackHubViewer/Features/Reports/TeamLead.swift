@@ -59,18 +59,7 @@ struct TeamLeadBadge: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Group {
-                if let image = lead.image {
-                    Image(image).resizable().scaledToFit()
-                } else {
-                    Image(systemName: "person.fill").font(.title3).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(lead.tint.opacity(0.22))
-                }
-            }
-            .frame(width: 44, height: 44)
-            .clipShape(Circle())
-            .accessibilityHidden(true)
+            TeamLeadFace(lead: lead, size: 44)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lead.name)
                     .font(.body.weight(.semibold))
@@ -80,5 +69,47 @@ struct TeamLeadBadge: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// 담당자의 동그란 얼굴만 — 말풍선 옆에 세울 때.
+struct TeamLeadFace: View {
+    let lead: TeamLead
+    var size: CGFloat = 44
+
+    var body: some View {
+        Group {
+            if let image = lead.image {
+                Image(image).resizable().scaledToFit()
+            } else {
+                Image(systemName: "person.fill").font(.title3).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(lead.tint.opacity(0.22))
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
+    }
+}
+
+extension SectionMetrics.Badge {
+    /// 뱃지를 담당자의 말로 — 무엇이 몇 개 있고, 무엇을 하면 되는지 한마디로.
+    var speech: String {
+        let n = AppFormat.count(count)
+        switch name {
+        case "새로 눈에 띄는 숫자": return "평소와 다르게 움직인 숫자가 \(n)개 새로 나왔습니다. 맨 위 카드에서 읽어 주세요 — 읽으시면 뱃지를 내리겠습니다."
+        case "경영기획실이 부탁한 일": return "오늘 여쭐 것이 \(n)개 있습니다. 맨 위 물음에서 하나만 골라 주세요."
+        case "결정할 것": return "골라 주실 것이 \(n)개 기다리고 있습니다."
+        case "답하거나 읽을 피드백": return "답하거나 읽으실 피드백이 \(n)개 왔습니다."
+        case "새 리뷰": return "새 리뷰가 \(n)개 달렸습니다."
+        case "답 안 한 리뷰": return "아직 답하지 않은 리뷰가 \(n)개 있습니다."
+        case "새 진단": return "새 진단이 \(n)건 들어왔습니다."
+        case "새 테스터 보고": return "테스터가 새 보고를 \(n)건 보냈습니다."
+        case "빨강인 앱": return "지금 빨강인 앱이 \(n)개 있습니다. 먼저 봐 주세요."
+        case "본 뒤 바뀐 것": return "지난번에 보신 뒤로 \(n)가지가 바뀌었습니다."
+        case "키워드 다시 짤 때", "키워드 다시 짤 앱": return "키워드를 다시 짤 때가 된 앱이 \(n)개 있습니다."
+        default: return "\(name) \(n)개가 있습니다."
+        }
     }
 }

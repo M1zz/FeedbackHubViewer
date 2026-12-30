@@ -92,6 +92,8 @@ struct AnalyticsBoardView: View {
     @AppStorage("stats.metric") private var metricRaw = AnalyticsBoard.Metric.users.rawValue
     @State private var board: AnalyticsBoard?
     @State private var showsAllApps = false
+    /// 이번에 들어와서 처음 본 눈에 띄는 숫자 — "새로" 딱지.
+    @State private var fresh: Set<String> = []
 
     private var metric: AnalyticsBoard.Metric { AnalyticsBoard.Metric(rawValue: metricRaw) ?? .users }
 
@@ -174,29 +176,57 @@ struct AnalyticsBoardView: View {
                     .font(.body.weight(.semibold))
             }
             ForEach(board.signals.prefix(8)) { signal in
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: signal.isUp ? "arrow.up.right" : "arrow.down.right")
-                        .foregroundStyle(signal.isUp ? .red : .blue)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(signal.text)
-                            .font(.body)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(signal.kind == .period ? "이전 \(board.span)일과 견줌 · 흔들림의 \(String(format: "%.1f", abs(signal.z)))배"
-                                                    : "지난 8주 같은 요일과 견줌 · 흔들림의 \(String(format: "%.1f", abs(signal.z)))배")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
+                // 줄을 누르면 그 앱의 통계로 — 숫자를 보고 무엇을 할지는 거기서 정한다.
+                Button {
+                    if let project = signal.project { store.open(project: project, section: .stats) }
+                } label: {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: signal.isUp ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(signal.isUp ? .red : .blue)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) {
+                                Text(Readable.colored(signal.text))
+                                    .font(.body.weight(.medium))
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if fresh.contains(signal.id) { Tag(text: "새로", tint: .red, font: .body) }
+                            }
+                            Text((signal.kind == .period ? "이전 \(board.span)일과 견줘" : "지난 8주 같은 요일과 견줘")
+                                 + (signal.isUp ? " 뚜렷하게 늘었습니다" : " 뚜렷하게 줄었습니다")
+                                 + (signal.project == nil ? "" : " — 눌러서 이 앱 통계 보기"))
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                        if signal.project != nil {
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(.tertiary)
+                        }
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .disabled(signal.project == nil)
             }
             if board.signals.count > 8 {
                 Text("그 밖에 \(board.signals.count - 8)개")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }
-            Text("앱 \(board.apps.count)개에서 \(board.comparisons)번 견주어, 우연으로는 천에 셋도 안 나올 만큼 벌어지고 크기도 열 이상 · 15% 이상인 것만 남겼습니다. 한 앱에서 함께 움직인 지표는 하나로 묶습니다. 알림도 이것만 보냅니다.")
+            Text("우연으로 보기 어려운 변화만 추렸습니다. 뱃지와 알림은 새로 나온 것에만 서고, 여기서 읽으면 내려갑니다.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        // 읽었다 — 뱃지를 내린다. "새로" 딱지는 이 화면을 떠날 때까지 남겨 무엇이 새것이었는지 보이게 한다.
+        .task(id: board.signals.map(\.id)) {
+            let watch = AnalyticsSignals.shared
+            fresh.formUnion(board.signals.filter(watch.isUnseen).map(\.id))
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            watch.markSeen(board.signals)
         }
     }
 

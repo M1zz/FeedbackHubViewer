@@ -200,9 +200,10 @@ struct SectionMetrics {
             return nil
         case .stats:
             // 데이터 분석팀 — 흔들림을 넘은 숫자만(`AnalyticsWatch`). 전체는 모두, 한 앱은 그 앱 것만.
-            let signals = AnalyticsSignals.shared.signals.filter { project == nil || $0.project == project }
+            // 아직 안 본 것만 — 통계 칸에서 읽으면 내려간다. 늘 서 있는 뱃지는 아무것도 알리지 못한다.
+            let signals = AnalyticsSignals.shared.unseen.filter { project == nil || $0.project == project }
             return signals.isEmpty ? nil
-                : Badge(count: signals.count, systemImage: "exclamationmark.magnifyingglass", tint: .red, name: "눈에 띄는 숫자")
+                : Badge(count: signals.count, systemImage: "exclamationmark.magnifyingglass", tint: .red, name: "새로 눈에 띄는 숫자")
         case .plan:
             // 경영기획실이 부탁한 일 — 앱으로 가르지 않는다. 끝냄을 눌러야 내려간다.
             let asks = PlanStore.shared.openAsks.count

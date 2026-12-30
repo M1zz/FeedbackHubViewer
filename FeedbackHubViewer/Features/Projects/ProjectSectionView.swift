@@ -279,18 +279,25 @@ struct ProjectSectionView: View {
     private var badgeSource: some View {
         let current = metrics.itemBadge(section, project: project)
         if let badge = current ?? (openedBadge.key == freshKey ? openedBadge.badge : nil) {
-            HStack(spacing: 8) {
-                Image(systemName: badge.systemImage)
-                    .foregroundStyle(badge.tint)
-                Text("뱃지 \(AppFormat.count(badge.count)) · \(badge.name)")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(badge.tint)
-                Spacer(minLength: 8)
-                // 누르는 것이 아니라 상태 — "열어서 …" 는 단추 이름처럼 읽혔다.
-                if current == nil {
-                    Label("확인함", systemImage: "checkmark")
-                        .font(.footnote)
+            // 담당자가 말을 건다 — "뱃지 4 · 눈에 띄는 숫자" 는 무엇을 하라는지 말하지 않았다.
+            HStack(alignment: .top, spacing: 10) {
+                TeamLeadFace(lead: section.group.lead, size: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(section.group.lead.signature)
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(.secondary)
+                    Text(current == nil ? "확인하셨습니다. 고맙습니다." : badge.speech)
+                        .font(.body.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                if current != nil {
+                    Text(AppFormat.count(badge.count))
+                        .font(.body.weight(.bold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(badge.tint, in: Capsule())
                 }
             }
             .padding(.horizontal, 12)

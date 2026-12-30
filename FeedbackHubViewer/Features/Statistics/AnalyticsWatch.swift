@@ -14,6 +14,33 @@ final class AnalyticsSignals: ObservableObject {
     static let shared = AnalyticsSignals()
     @Published private(set) var signals: [AnalyticsBoard.Signal] = []
     private static let reportedKey = "analytics.reported"
+    private static let seenKey = "analytics.seen"
+    /// 본 것 — 열쇠(앱 · 지표 · 방향) → 본 날. 뱃지는 아직 안 본 것만 센다.
+    @Published private var seen: [String: String] = UserDefaults.standard.dictionary(forKey: seenKey) as? [String: String] ?? [:]
+
+    /// 같은 변화가 날마다 새 것으로 돌아오지 않게 날짜를 뺀 열쇠. 본 지 7일이 지나도 그대로면 다시 알린다.
+    private static func seenKey(_ signal: AnalyticsBoard.Signal) -> String {
+        "\(signal.project ?? "all")|\(signal.metric.rawValue)|\(signal.isUp ? "up" : "down")"
+    }
+
+    func isUnseen(_ signal: AnalyticsBoard.Signal) -> Bool {
+        guard let day = seen[Self.seenKey(signal)],
+              let at = try? Date(day, strategy: .iso8601.year().month().day()) else { return true }
+        return Date().timeIntervalSince(at) > 7 * 86_400
+    }
+
+    /// 아직 안 본 눈에 띄는 숫자 — 통계 칸 뱃지가 세는 것.
+    var unseen: [AnalyticsBoard.Signal] { signals.filter(isUnseen) }
+
+    /// 통계 칸에서 읽었다 — 뱃지가 내려간다.
+    func markSeen(_ shown: [AnalyticsBoard.Signal]) {
+        let today = Date().formatted(.iso8601.year().month().day())
+        var next = seen
+        for signal in shown where isUnseen(signal) { next[Self.seenKey(signal)] = today }
+        guard next != seen else { return }
+        seen = next
+        UserDefaults.standard.set(next, forKey: Self.seenKey)
+    }
 
     /// 새 눈에 띄는 숫자를 받아, 아직 알리지 않은 것만 돌려준다.
     func update(_ found: [AnalyticsBoard.Signal]) -> [AnalyticsBoard.Signal] {
