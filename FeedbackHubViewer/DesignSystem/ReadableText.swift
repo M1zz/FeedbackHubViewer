@@ -77,7 +77,7 @@ struct FactTable: View {
         switch label {
         case "문제", "아직 실패": AnyShapeStyle(.orange)
         case "목표": AnyShapeStyle(.tint)
-        case "원인", "조사": AnyShapeStyle(.purple)
+        case "원인", "조사", "읽어 보니": AnyShapeStyle(.purple)
         default: AnyShapeStyle(.secondary)
         }
     }

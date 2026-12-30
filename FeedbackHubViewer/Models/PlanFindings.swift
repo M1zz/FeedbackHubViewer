@@ -30,6 +30,9 @@ struct PlanFindings: Decodable, Equatable {
         /// "week" 면 조사 결과가 아니라 이번 주 계획 초안이다 — `cause` 가 계획(한 문장에 일 하나)이다.
         var kind: String?
         var isWeekDraft: Bool { kind == "week" }
+        /// "ask" 면 계획의 일 하나를 읽고 지어 온 물음이다 — `what` 이 물음, `cause` 가 읽어 본 형편, `options` 가 그 형편에 맞춘 길.
+        /// 결재함에 따로 서지 않고 그 일의 줄에서 기본 선택지를 갈아 끼운다.
+        var isAsk: Bool { kind == "ask" }
         var id: String { key + "|" + at }
 
         /// 결재함에 세울 모양.

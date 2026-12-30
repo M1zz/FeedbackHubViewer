@@ -30,6 +30,14 @@ enum PlanAsksDump {
             return ["key": task.askKey, "project": project, "app": store.displayName(for: project),
                     "what": task.title + " — " + task.steps.joined(separator: " / "), "prompt": prompt]
         }
+        // 물을 일(배포 · 키우기) — 그 앱을 읽고 형편에 맞는 물음과 선택지를 지어 오게 한다. 없으면 화면은 기본 선택지로 묻는다.
+        asks += tasks.compactMap { task in
+            guard task.kind == .ship || task.kind == .grow, let project = task.project, let question = task.question else { return nil }
+            return ["key": task.askKey, "kind": "ask", "project": project, "app": store.displayName(for: project),
+                    "what": task.title,
+                    "prompt": ([task.why] + task.steps.map { "· \($0)" }
+                               + ["기본 물음: \(question.text)"] + question.options.map { "  - \($0)" }).joined(separator: "\n")]
+        }
         // 이번 주 계획 초안 — 허브가 뽑은 할 일 전부를 넘겨, 무엇부터 얼마나 할지 정해 오게 한다.
         if !tasks.isEmpty {
             let kinds: [WeekPlan.Task.Kind: String] = [.decide: "결정", .fix: "고치기", .ship: "배포", .grow: "키우기"]

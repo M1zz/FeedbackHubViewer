@@ -25,7 +25,7 @@ extension KeywordStore {
         let today = ReportDecisions.today
         var seen = Set<String>()
         // 경영기획실이 시킨 조사의 결과가 먼저 — 원인을 찾아 왔으니 고르기만 하면 된다.
-        let investigated = planFindings.map { PendingDecision(item: $0.item, team: PlanFindings.team, report: "plan-findings") }
+        let investigated = planFindings.filter { !$0.isAsk }.map { PendingDecision(item: $0.item, team: PlanFindings.team, report: "plan-findings") }
         return (investigated + (teamReports?.reports ?? []).flatMap { report in
             report.teams.flatMap { team in
                 team.items.map { PendingDecision(item: $0, team: team.name, report: report.id) }
