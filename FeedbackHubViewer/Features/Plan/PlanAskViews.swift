@@ -15,6 +15,7 @@ struct PlanAskRow: View {
     @EnvironmentObject private var store: FeedbackStore
     @EnvironmentObject private var keywords: KeywordStore
     @ObservedObject private var plan = PlanStore.shared
+    @ObservedObject private var answers = ReportDecisions.shared
     let index: Int
     let task: WeekPlan.Task
     /// 아직 고르지 않은 결정 — 결정 일에서만 쓴다.
@@ -25,14 +26,17 @@ struct PlanAskRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Button {
-                plan.toggleDone(task.id, title: task.title, project: task.project)
-            } label: {
-                Image(systemName: "circle")
-                    .font(.title2)
+            // 결정 묶음만 손으로 끝낸다 — 물음은 고르면 끝난다.
+            if task.kind == .decide {
+                Button {
+                    plan.toggleDone(task.id, title: task.title, project: task.project)
+                } label: {
+                    Image(systemName: "circle")
+                        .font(.title2)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("끝냄으로 표시")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("끝냄으로 표시")
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(index + 1). \(task.title)")
@@ -54,9 +58,18 @@ struct PlanAskRow: View {
                 } else if keywords.planFindings.contains(where: { $0.key == task.askKey }) {
                     // 조사가 끝났다 — 원인은 표의 "조사" 줄에, 고르는 것은 결재함(밀린 결정)에서. 같은 글을 두 번 세우지 않는다.
                     EmptyView()
-                } else if let prompt = task.prompt {
-                    CopyButton(text: prompt, title: "기다리지 않고 지금 맡기기 — Claude에게 줄 글 복사")
-                        .buttonStyle(.bordered)
+                } else if let item = task.item, let question = task.question {
+                    // 어떻게 할지 정해 와서 묻는다 — 고르면 이 물음은 끝나고 다음 것이 올라온다.
+                    Text(question.text)
+                        .font(.body.weight(.semibold))
+                        .padding(.top, 2)
+                    OptionButtons(options: question.options, pick: question.pick,
+                                  chosen: answers.choice(for: item)?.index) { index in
+                        answers.choose(index, item: item, team: PlanFindings.team, report: "plan-asks")
+                        if answers.choice(for: item) != nil {
+                            plan.toggleDone(task.id, title: "\(task.title) → \(question.options[index])", project: task.project)
+                        }
+                    }
                 }
             }
         }
@@ -86,8 +99,6 @@ struct PlanAskRow: View {
             rows.append(.init(label: "할 일", values: ["\(openTitle)에서 봅니다"]))
         } else if let finding = keywords.planFindings.first(where: { $0.key == task.askKey }) {
             rows.append(.init(label: "조사", values: Array(Readable.sentences(finding.cause).prefix(1)) + ["원인과 선택지는 결재함(밀린 결정)에서 고릅니다"]))
-        } else if task.prompt != nil {
-            rows.append(.init(label: "다음", values: ["내일 아침 7시에 원인을 조사해 결재함에 올립니다", "하실 일은 없습니다"]))
         }
         return rows
     }
@@ -131,14 +142,14 @@ struct PlanAsksCard: View {
         let left = material.tasks(week: WeekPlan.weekKey(of: Date()))
             .filter { !plan.isDone($0.id) && !(skipsDecisions && $0.kind == .decide) }
         if !left.isEmpty {
-            Card(title: "경영기획실이 오늘 부탁하는 일", systemImage: "list.number") {
+            Card(title: "경영기획실이 묻습니다", systemImage: "questionmark.bubble") {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(left.prefix(PlanNudge.count).enumerated()), id: \.element.id) { index, task in
                         PlanAskRow(index: index, task: task, decisions: material.decisions)
                         if index < min(left.count, PlanNudge.count) - 1 { Divider() }
                     }
                     if left.count > PlanNudge.count {
-                        Text("끝내면 다음 일이 올라옵니다. 이번 주에 \(left.count - PlanNudge.count)개가 더 있습니다.")
+                        Text("고르면 다음 물음이 올라옵니다. 이번 주에 \(left.count - PlanNudge.count)개가 더 있습니다.")
                             .font(.body)
                             .foregroundStyle(.secondary)
                     }

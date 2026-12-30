@@ -89,7 +89,7 @@ struct PlanBoardView: View {
         let left = tasks.filter { !plan.isDone($0.id) }
         let finished = plan.done(inWeek: week)
         let lastWeek = plan.done(inWeek: WeekPlan.weekKey(of: Date().addingTimeInterval(-7 * 86_400)))
-        return Card(title: "경영기획실이 부탁하는 일 — 이번 주 계획", systemImage: "list.number") {
+        return Card(title: "경영기획실이 묻습니다 — 이번 주 계획", systemImage: "questionmark.bubble") {
             weekDraft(week)
             if left.isEmpty {
                 Text(tasks.isEmpty ? "지금 숫자로는 이번 주에 꼭 해야 할 일이 없습니다." : "이번 주 계획을 모두 끝냈습니다.")
@@ -100,7 +100,7 @@ struct PlanBoardView: View {
                 PlanAskRow(index: index, task: task, decisions: material.decisions)
             }
             if left.count > Self.shown {
-                Text("그 뒤에 \(left.count - Self.shown)개가 더 있습니다. 하나를 끝내면 다음 것이 올라옵니다.")
+                Text("그 뒤에 \(left.count - Self.shown)개가 더 있습니다. 고르면 다음 물음이 올라옵니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }

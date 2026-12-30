@@ -25,6 +25,8 @@ enum PlanAsksDump {
         let tasks = material.tasks(week: week)
         var asks: [[String: String]] = tasks.compactMap { task in
             guard task.kind == .fix, let project = task.project, let prompt = task.prompt else { return nil }
+            // 사용자가 "더 지켜봅니다" · "다루지 않습니다" 를 골랐으면 조사시키지 않는다.
+            if let item = task.item, let choice = ReportDecisions.shared.choice(for: item), choice.index != 0 { return nil }
             return ["key": task.askKey, "project": project, "app": store.displayName(for: project),
                     "what": task.title + " — " + task.steps.joined(separator: " / "), "prompt": prompt]
         }

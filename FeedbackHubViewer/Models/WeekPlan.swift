@@ -23,6 +23,9 @@ enum WeekPlan {
         var prompt: String? = nil
         /// 이 일이 어느 목표를 움직이나 한 줄. 목표를 안 적었거나 닿았으면 nil.
         var goal: String? = nil
+        /// 사용자에게 묻는 것 — 일을 떠넘기지 않고, 어떻게 할지 정해 와서 고르게 한다(사용자, 2026-12-30).
+        /// 결정 일(`decide`)은 그 안의 결정들이 곧 질문이라 nil.
+        var question: Question? = nil
         /// 클수록 먼저.
         let weight: Double
         /// 주가 바뀌면 같은 일도 새 계획이다.
@@ -30,6 +33,38 @@ enum WeekPlan {
         var id: String { "\(week)|\(askKey)" }
         /// 주가 바뀌어도 같은 일을 가리키는 열쇠 — 조사 결과(`PlanFindings`)가 이것으로 붙는다.
         var askKey: String { "\(kind.rawValue)|\(project ?? "")" }
+
+        /// 고른 것을 적는 자리(`ReportDecisions`)에 세울 모양 — 숫자가 바뀌어도 같은 질문이게 제목과 물음만으로.
+        var item: TeamReports.Item? {
+            question.map { TeamReports.Item(app: title, what: $0.text, options: $0.options, pick: $0.pick) }
+        }
+    }
+
+    /// 물음 하나와 고를 수 있는 길 — 첫 번째가 권하는 길이다.
+    struct Question: Equatable {
+        var text: String
+        var options: [String]
+        var pick = 0
+
+        /// 원인을 모르는 빨간 표시 — 조사부터. 1 · 2번을 고르면 아침 조사가 이 일을 건너뛴다.
+        static let fix = Question(text: "어떻게 할까요?", options: [
+            "원인을 조사해 옵니다 — 내일 아침 원인과 고칠 방법을 결재함에 올립니다",
+            "일주일 더 지켜봅니다 — 다음 주 숫자를 보고 다시 묻습니다",
+            "이번 주에는 다루지 않습니다",
+        ])
+        /// 1 · 2번을 고르면 배포 날 자동 작업이 이 앱을 내지 않는다.
+        static func ship(day: String) -> Question {
+            Question(text: "\(day)에 내보낼까요?", options: [
+                "그대로 내보냅니다 — \(day) 밤에 저절로 나갑니다",
+                "제가 먼저 써 보겠습니다 — 확인했다고 할 때까지 내지 않습니다",
+                "이번 주기는 건너뜁니다",
+            ])
+        }
+        static let grow = Question(text: "이번 주에 할까요?", options: [
+            "이번 주에 합니다 — 다음 보고 때 Claude가 맡아 진행합니다",
+            "다음 주로 미룹니다",
+            "하지 않습니다 — 이 앱은 지금대로 둡니다",
+        ])
     }
 
     /// 빨간 표시가 선 앱.
@@ -86,20 +121,20 @@ enum WeekPlan {
             all.append(Task(kind: .fix, project: trouble.project, title: "\(trouble.name) 고치기 — \(trouble.signs)",
                             why: trouble.reach > 0 ? "쓰는 사람 \(trouble.reach)명이 지금 겪고 있습니다."
                                                    : "빨간 표시가 서 있습니다.",
-                            steps: trouble.steps, prompt: trouble.prompt, weight: 500 + Double(min(trouble.reach, 400)), week: week))
+                            steps: trouble.steps, prompt: trouble.prompt, question: .fix, weight: 500 + Double(min(trouble.reach, 400)), week: week))
         }
         // 배포는 배포 날 저절로 나간다 — 부탁할 것은 나가기 전에 볼 것이 있을 때뿐이다.
         // 바뀐 것이 없는 앱은 낼 것도 볼 것도 없어 부탁하지 않는다("낼 것부터 정하세요" 는 할 수 있는 일이 아니었다).
-        for ship in shipping where !ship.steps.isEmpty {
+        for ship in shipping where !ship.steps.isEmpty && ship.changes != 0 {
             let day = ship.date.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "ko_KR")))
             let why = (ship.changes.map { "지난 배포 뒤 바뀐 것 \($0)개가 \(day)에 저절로 나갑니다." } ?? "\(day)에 저절로 나갑니다.")
-                + " 나가기 전에 아래만 확인해 주세요."
+                + " 아래가 나갑니다."
             all.append(Task(kind: .ship, project: ship.project, title: "\(ship.name) 나가기 전 확인 — \(day)",
-                            why: why, steps: ship.steps, weight: 300, week: week))
+                            why: why, steps: ship.steps, question: .ship(day: day), weight: 300, week: week))
         }
         for (index, app) in growth.enumerated() {
             all.append(Task(kind: .grow, project: app.project, title: "\(app.name): \(app.action)",
-                            why: app.headline, steps: [app.action], weight: 200 - Double(index), week: week))
+                            why: app.headline, steps: [app.action], question: .grow, weight: 200 - Double(index), week: week))
         }
         // 한 앱에 일이 둘이면 무거운 것 하나만 — 계획이 한 앱으로 채워지지 않게.
         var seen = Set<String>()
