@@ -34,7 +34,7 @@
 2026-12-26 | dalbit-nothing-should-come-closer | en | blog | https://medium.com/@mizzking75/88512b048d37
 2026-12-26 | dalbit-nothing-should-come-closer | ko | blog | https://leeo75.tistory.com/48
 2026-12-27 | sekki-you-did-log-lunch | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/registraste-el-almuerzo-el-telefono-de-tu-amigo-decia-que-no-1091
-2026-12-27 | sekki-you-did-log-lunch | en | blog | https://medium.com/@mizzking75/8639cc39414a
+2026-12-27 | sekki-you-did-log-lunch | en | blog | https://medium.com/@leeo_39754/you-logged-lunch-your-friends-phone-said-you-hadn-t-7f606fec4bf6
 2026-12-27 | sekki-you-did-log-lunch | ko | blog | https://leeo75.tistory.com/49
 2026-12-28 | stampcamera-before-the-press | es | blog | https://dev.to/hyunho_lee_e4373878e60f62/el-sticker-empieza-antes-de-que-pulses-404f
 2026-12-28 | stampcamera-before-the-press | en | blog | https://medium.com/@mizzking75/230d47fb09d5
