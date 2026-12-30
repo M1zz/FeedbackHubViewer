@@ -88,11 +88,13 @@ enum WeekPlan {
                                                    : "빨간 표시가 서 있습니다.",
                             steps: trouble.steps, prompt: trouble.prompt, weight: 500 + Double(min(trouble.reach, 400)), week: week))
         }
-        for ship in shipping {
+        // 배포는 배포 날 저절로 나간다 — 부탁할 것은 나가기 전에 볼 것이 있을 때뿐이다.
+        // 바뀐 것이 없는 앱은 낼 것도 볼 것도 없어 부탁하지 않는다("낼 것부터 정하세요" 는 할 수 있는 일이 아니었다).
+        for ship in shipping where !ship.steps.isEmpty {
             let day = ship.date.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "ko_KR")))
-            let why = ship.changes.map { $0 > 0 ? "지난 배포 뒤 바뀐 것 \($0)개가 나갑니다." : "지난 배포 뒤 바뀐 것이 없습니다 — 낼 것부터 정하세요." }
-                ?? "배포 캘린더에 이번 주로 잡혀 있습니다."
-            all.append(Task(kind: .ship, project: ship.project, title: "\(ship.name) 배포 준비 — \(day)",
+            let why = (ship.changes.map { "지난 배포 뒤 바뀐 것 \($0)개가 \(day)에 저절로 나갑니다." } ?? "\(day)에 저절로 나갑니다.")
+                + " 나가기 전에 아래만 확인해 주세요."
+            all.append(Task(kind: .ship, project: ship.project, title: "\(ship.name) 나가기 전 확인 — \(day)",
                             why: why, steps: ship.steps, weight: 300, week: week))
         }
         for (index, app) in growth.enumerated() {
