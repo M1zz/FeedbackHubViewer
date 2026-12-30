@@ -20,7 +20,9 @@ final class AnalyticsSignals: ObservableObject {
 
     /// 같은 변화가 날마다 새 것으로 돌아오지 않게 날짜를 뺀 열쇠. 본 지 7일이 지나도 그대로면 다시 알린다.
     private static func seenKey(_ signal: AnalyticsBoard.Signal) -> String {
-        "\(signal.project ?? "all")|\(signal.metric.rawValue)|\(signal.isUp ? "up" : "down")"
+        // 달성은 넘은 수마다 한 번(100 을 본 뒤 200 은 새 소식), 나머지는 종류 · 방향마다.
+        "\(signal.project ?? "all")|\(signal.metric.rawValue)|\(signal.kind.rawValue)|"
+            + (signal.kind == .milestone ? signal.stamp : (signal.isUp ? "up" : "down"))
     }
 
     func isUnseen(_ signal: AnalyticsBoard.Signal) -> Bool {

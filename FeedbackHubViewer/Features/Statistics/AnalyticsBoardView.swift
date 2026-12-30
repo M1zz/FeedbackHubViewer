@@ -80,6 +80,8 @@ extension AnalyticsBoard.Signal {
         switch kind {
         case .period: return "\(name) · \(metric.title) \(metric.text(baseline)) → \(metric.text(current))\(change)"
         case .day: return "\(name) · 어제 \(metric.title) \(metric.text(current)), 같은 요일 평소 \(metric.text(baseline))\(change)"
+        case .milestone: return "\(name) · \(metric.title) \(metric.text(baseline)) 달성 — 지금 \(metric.text(current))"
+        case .growth: return "\(name) · \(metric.title) 4주 사이 주간 \(metric.text(baseline)) → \(metric.text(current))\(change)"
         }
     }
 }
@@ -192,8 +194,7 @@ struct AnalyticsBoardView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                                 if fresh.contains(signal.id) { Tag(text: "새로", tint: .red, font: .body) }
                             }
-                            Text((signal.kind == .period ? "이전 \(board.span)일과 견줘" : "지난 8주 같은 요일과 견줘")
-                                 + (signal.isUp ? " 뚜렷하게 늘었습니다" : " 뚜렷하게 줄었습니다")
+                            Text(Self.caption(signal, span: board.span)
                                  + (signal.project == nil ? "" : " — 눌러서 이 앱 통계 보기"))
                                 .font(.body)
                                 .foregroundStyle(.secondary)
@@ -227,6 +228,16 @@ struct AnalyticsBoardView: View {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
             watch.markSeen(board.signals)
+        }
+    }
+
+    private static func caption(_ signal: AnalyticsBoard.Signal, span: Int) -> String {
+        let moved = signal.isUp ? " 뚜렷하게 늘었습니다" : " 뚜렷하게 줄었습니다"
+        switch signal.kind {
+        case .period: return "상대 변화 · 이전 \(span)일과 견줘" + moved
+        case .day: return "어제 하루 · 지난 8주 같은 요일과 견줘" + moved
+        case .milestone: return "절대치 달성 · 이전 \(span)일에는 못 넘던 수를 넘었습니다"
+        case .growth: return "기간 안 성장 · 4주 전 한 주와 지난 한 주를 견줘" + moved
         }
     }
 

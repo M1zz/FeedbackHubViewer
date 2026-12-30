@@ -127,7 +127,9 @@ struct AnalyticsBoard {
     }
 
     struct Signal: Identifiable, Equatable {
-        enum Kind: String { case period, day }
+        /// period: 이전 같은 기간보다(상대 변화) · day: 어제가 같은 요일 평소보다 · milestone: 절대치를 처음 넘음 ·
+        /// growth: 지난 4주 사이 첫 주에서 마지막 주로 자란 폭.
+        enum Kind: String { case period, day, milestone, growth }
         /// 앱. 전체면 nil.
         var project: String?
         var name: String
@@ -200,6 +202,22 @@ struct AnalyticsBoard {
                                         baseline: previous, z: z, stamp: stamp))
                 }
             }
+            // 절대치 달성 — 이번 기간 값이 이전 기간에는 못 넘던 둥근 수(100 · 200 · 500 · 1,000 …)를 넘었을 때.
+            if let previous = cell.previous, let mark = Self.milestone(crossedFrom: previous, to: now) {
+                found.append(Signal(project: project, name: name, metric: metric, kind: .milestone, current: now,
+                                    baseline: mark, z: 6, stamp: "\(Int(mark))"))
+            }
+            // 같은 기간 안의 성장 — 지난 4주의 첫 주와 마지막 주(요일이 같게 맞는다). 주마다 조금씩 자라
+            // 앞 기간과 견줘서는 안 잡히는 것을 본다.
+            if let first = track.sum(7, back: 21), let latest = track.sum(7) {
+                compared += 1
+                let z = Self.periodZ(current: latest, previous: first)
+                if abs(z) >= Self.zFloor, abs(latest - first) >= Self.sizeFloor, max(latest, first) >= Self.scaleFloor,
+                   abs(latest - first) / max(first, 1) >= 0.3 {
+                    found.append(Signal(project: project, name: name, metric: metric, kind: .growth, current: latest,
+                                        baseline: first, z: z * 0.8, stamp: stamp))
+                }
+            }
             if let last = track.last, let base = track.weekdayBaseline() {
                 compared += 1
                 // 조용한 앱은 표준편차가 0 에 가까워 한 건에도 튄다 — 셈의 흔들림(√평균)보다 작게 보지 않는다.
@@ -249,9 +267,10 @@ struct AnalyticsBoard {
         }
 
         // 한 앱에서 여러 지표가 함께 움직인 것은 한 가지 일이다 — 가장 뚜렷한 것 하나로 묶는다.
+        // 절대치 달성은 따로 센다 — 달성은 변화에 묻히면 안 되는 소식이다(앱마다 가장 큰 지표 하나).
         var strongest: [String: Signal] = [:]
         for signal in found.sorted(by: { abs($0.z) > abs($1.z) }) {
-            let key = signal.project ?? "all"
+            let key = (signal.project ?? "all") + (signal.kind == .milestone ? "|milestone" : "")
             if strongest[key] == nil { strongest[key] = signal } else { strongest[key]?.more += 1 }
         }
 
@@ -263,6 +282,18 @@ struct AnalyticsBoard {
     }
 
     /// 두 기간의 건수 차이가 우연으로 날 수 있는 폭의 몇 배인가(어림 — 두 수를 포아송으로 본다).
+    /// `from` 에서 `to` 로 오르며 넘은 가장 큰 둥근 수(1 · 2 · 5 사다리, 100 부터). 못 넘었으면 nil.
+    static func milestone(crossedFrom from: Double, to: Double) -> Double? {
+        guard to > from else { return nil }
+        var best: Double?
+        var decade = 100.0
+        while decade <= to {
+            for step in [1.0, 2.0, 5.0] where from < decade * step && decade * step <= to { best = decade * step }
+            decade *= 10
+        }
+        return best
+    }
+
     static func periodZ(current: Double, previous: Double) -> Double {
         (current - previous) / max(current + previous, 1).squareRoot()
     }
