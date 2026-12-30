@@ -91,6 +91,7 @@ struct AnalyticsBoardView: View {
     @AppStorage("stats.span") private var span = 7
     @AppStorage("stats.metric") private var metricRaw = AnalyticsBoard.Metric.users.rawValue
     @State private var board: AnalyticsBoard?
+    @State private var showsAllApps = false
 
     private var metric: AnalyticsBoard.Metric { AnalyticsBoard.Metric(rawValue: metricRaw) ?? .users }
 
@@ -327,40 +328,85 @@ struct AnalyticsBoardView: View {
         }
     }
 
+    /// 앱마다 — 지표 하나를 골라 큰 앱부터 막대로. 숫자 열 칸을 한꺼번에 늘어놓으면 무엇이 중요한지 보이지 않는다.
+    /// 변화는 뚜렷할 때만 색으로 말한다(15% 넘게 · 크기도 충분히) — 나머지는 흐린 "비슷".
     private func table(_ board: AnalyticsBoard) -> some View {
-        let metrics = AnalyticsBoard.Metric.allCases.filter { board.total[$0] != nil }
-        return Card(title: "앱마다 — \(board.span)일과 그 앞 \(board.span)일", systemImage: "tablecells") {
-            ScrollView(.horizontal) {
-                Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 8) {
-                    GridRow {
-                        Text("앱").gridColumnAlignment(.leading)
-                        ForEach(metrics) { metric in
-                            Text(metric.title).gridCellColumns(2)
-                        }
-                    }
-                    .font(.body.weight(.semibold))
+        let rows = board.apps.compactMap { row in row.cells[metric].map { (row: row, cell: $0) } }
+            .filter { $0.cell.current > 0 || ($0.cell.previous ?? 0) > 0 }
+            .sorted { $0.cell.current > $1.cell.current }
+        let largest = max(rows.map { max($0.cell.current, $0.cell.previous ?? 0) }.max() ?? 1, 1)
+        return Card(title: "앱마다 — \(metric.title), \(board.span)일과 그 앞 \(board.span)일", systemImage: "chart.bar.xaxis") {
+            metricPicker(board)
+            if rows.isEmpty {
+                Text("이 지표의 기록이 아직 없습니다.")
+                    .font(.body)
                     .foregroundStyle(.secondary)
-                    Divider()
-                    ForEach(board.apps) { row in
-                        GridRow {
-                            Text(row.name)
-                                .font(.body)
-                                .lineLimit(1)
-                            ForEach(metrics) { metric in
-                                if let cell = row.cells[metric] {
-                                    Text(metric.text(cell.current))
-                                        .font(.body.monospacedDigit())
-                                    delta(cell.change, missing: "—")
-                                } else {
-                                    Text("—").foregroundStyle(.secondary)
-                                    Text("")
-                                }
-                            }
-                        }
-                    }
-                }
+            }
+            ForEach(rows.prefix(showsAllApps ? rows.count : 10), id: \.row.id) { item in
+                appBar(item.row, cell: item.cell, largest: largest)
+            }
+            if rows.count > 10 {
+                Button(showsAllApps ? "큰 앱 열 개만 보기" : "나머지 \(rows.count - 10)개 앱도 보기") { showsAllApps.toggle() }
             }
         }
+    }
+
+    private func metricPicker(_ board: AnalyticsBoard) -> some View {
+        Picker("지표", selection: $metricRaw) {
+            ForEach(AnalyticsBoard.Metric.allCases.filter { board.total[$0] != nil }) { metric in
+                Text(metric.title).tag(metric.rawValue)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+
+    /// 한 줄 — 이름, 이번 기간 막대(이전 기간은 뒤에 흐리게), 값, 뚜렷한 변화만 색 딱지.
+    private func appBar(_ row: AnalyticsBoard.AppRow, cell: AnalyticsBoard.Cell, largest: Double) -> some View {
+        let notable = Self.isNotable(cell, metric: metric)
+        let up = (cell.delta ?? 0) > 0
+        return HStack(spacing: 10) {
+            Text(row.name)
+                .font(.body)
+                .lineLimit(1)
+                .frame(width: 120, alignment: .leading)
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    // 이전 기간 — 흐린 막대. 이번 막대가 그보다 길면 늘었고 짧으면 줄었다.
+                    if let previous = cell.previous {
+                        Capsule().fill(.quaternary)
+                            .frame(width: max(proxy.size.width * previous / largest, 2))
+                    }
+                    Capsule().fill(notable ? (up ? Color.red : Color.blue) : Color.secondary.opacity(0.55))
+                        .frame(width: max(proxy.size.width * cell.current / largest, 2), height: 8)
+                }
+                .frame(maxHeight: .infinity, alignment: .center)
+            }
+            .frame(height: 14)
+            Text(metric.text(cell.current))
+                .font(.body.monospacedDigit())
+                .frame(width: 84, alignment: .trailing)
+            Group {
+                if notable, let change = cell.change {
+                    Text("\(up ? "▲" : "▼") \(Int((abs(change) * 100).rounded()))%")
+                        .font(.body.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(up ? .red : .blue)
+                } else {
+                    Text(cell.previous == nil ? "새 기록" : "비슷")
+                        .font(.body)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .frame(width: 84, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// 색으로 말할 만한 변화인가 — 15% 넘게 움직이고, 움직인 크기도 열(매출은 만 원)을 넘을 때.
+    /// 6대가 9대가 된 것을 +50% 빨강으로 칠하면 모든 줄이 소리를 질러 아무것도 안 들린다.
+    private static func isNotable(_ cell: AnalyticsBoard.Cell, metric: AnalyticsBoard.Metric) -> Bool {
+        guard let change = cell.change, let delta = cell.delta else { return false }
+        return abs(change) >= 0.15 && abs(delta) >= (metric == .revenue ? 10_000 : 10)
     }
 
     private func patterns(_ board: AnalyticsBoard) -> some View {

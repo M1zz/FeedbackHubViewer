@@ -22,6 +22,10 @@ struct QARunsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Spacer()
+                    TeamRequestButton()
+                }
                 if let project {
                     app(project)
                 } else {

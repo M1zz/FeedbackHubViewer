@@ -49,7 +49,11 @@ struct PlanNudge: ViewModifier {
         // 앱 목록을 아직 못 읽었으면 그대로 둔다 — 빈 목록으로 뱃지를 지우지 않는다.
         guard !material.apps.isEmpty else { return }
         let left = material.tasks(week: WeekPlan.weekKey(of: Date())).filter { !plan.isDone($0.id) }
-        let asks = left.prefix(Self.count).map { PlanStore.Ask(id: $0.id, title: $0.title, why: $0.why) }
+        // 하루에 하나 — 오늘 하나를 골랐으면 뱃지는 내일까지 쉰다. 고르자마자 다음 것이 뱃지를 다시 세우면
+        // 뱃지가 영영 사라지지 않는다(계획 칸과 지금 탭에서는 다음 물음을 이어서 고를 수 있다).
+        let today = ReportDecisions.today
+        let answeredToday = plan.done(inWeek: WeekPlan.weekKey(of: Date())).contains { $0.done.at == today }
+        let asks = answeredToday ? [] : left.prefix(Self.count).map { PlanStore.Ask(id: $0.id, title: $0.title, why: $0.why) }
         plan.setAsks(asks)
         store.refreshBadge()
 

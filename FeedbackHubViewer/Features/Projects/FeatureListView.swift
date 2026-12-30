@@ -104,21 +104,37 @@ struct FeatureListView: View {
     /// 무리별로 목록에 선 칸만(`Group.hosts`). 칸마다 볼 것은 줄의 뱃지로 선다.
     @ViewBuilder
     private func allSections(_ metrics: SectionMetrics, scope: String?) -> some View {
-        ForEach(FeedbackStore.ProjectSection.Group.allCases) { group in
+        // 뱃지가 선 칸은 맨 위로 — 뱃지를 보고 어느 부서 아래인지 찾아 내려가지 않게. 뱃지가 사라지면 제 부서로 돌아간다.
+        let badged = FeedbackStore.ProjectSection.Group.allCases.flatMap(\.hosts)
+            .filter { metrics.hostBadge($0, project: scope) != nil }
+        if !badged.isEmpty {
             Section {
-                ForEach(group.hosts) { section in
+                ForEach(badged) { section in
                     row(section, metrics: metrics, scope: scope)
                 }
             } header: {
-                // 부서마다 할 일 합 — 어느 부서부터 볼지가 머리글에서 보이게.
-                let todo = metrics.todoCount(group, project: scope)
-                HStack {
-                    Text(group.rawValue)
-                    Spacer()
-                    if todo > 0 {
-                        Text("할 일 \(AppFormat.count(todo))")
-                            .monospacedDigit()
-                            .foregroundStyle(.red)
+                Text("뱃지가 선 칸 \(badged.count)")
+                    .foregroundStyle(.red)
+            }
+        }
+        ForEach(FeedbackStore.ProjectSection.Group.allCases) { group in
+            let hosts = group.hosts.filter { !badged.contains($0) }
+            if !hosts.isEmpty {
+                Section {
+                    ForEach(hosts) { section in
+                        row(section, metrics: metrics, scope: scope)
+                    }
+                } header: {
+                    // 부서마다 할 일 합 — 어느 부서부터 볼지가 머리글에서 보이게.
+                    let todo = hosts.reduce(0) { $0 + metrics.todoCount($1, project: scope) }
+                    HStack {
+                        Text(group.rawValue)
+                        Spacer()
+                        if todo > 0 {
+                            Text("할 일 \(AppFormat.count(todo))")
+                                .monospacedDigit()
+                                .foregroundStyle(.red)
+                        }
                     }
                 }
             }

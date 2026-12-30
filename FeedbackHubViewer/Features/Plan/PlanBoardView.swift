@@ -90,20 +90,28 @@ struct PlanBoardView: View {
         let finished = plan.done(inWeek: week)
         let lastWeek = plan.done(inWeek: WeekPlan.weekKey(of: Date().addingTimeInterval(-7 * 86_400)))
         return Card(title: "경영기획실이 묻습니다 — 이번 주 계획", systemImage: "questionmark.bubble") {
-            weekDraft(week)
             if left.isEmpty {
                 Text(tasks.isEmpty ? "지금 숫자로는 이번 주에 꼭 해야 할 일이 없습니다." : "이번 주 계획을 모두 끝냈습니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }
+            // 뱃지를 세운 것이 맨 위다 — 뱃지를 보고 들어와 무엇 때문인지 찾지 않게.
             ForEach(Array(left.prefix(Self.shown).enumerated()), id: \.element.id) { index, task in
+                if plan.openAsks.contains(where: { $0.id == task.id }) {
+                    Label("뱃지 · 오늘의 물음 — 고르면 뱃지가 내일 아침까지 사라집니다", systemImage: "bell.badge.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.red)
+                }
                 PlanAskRow(index: index, task: task, decisions: material.decisions)
+                if index < min(left.count, Self.shown) - 1 { Divider() }
             }
             if left.count > Self.shown {
                 Text("그 뒤에 \(left.count - Self.shown)개가 더 있습니다. 고르면 다음 물음이 올라옵니다.")
                     .font(.body)
                     .foregroundStyle(.secondary)
             }
+            if !left.isEmpty { Divider() }
+            weekDraft(week)
             if !finished.isEmpty {
                 Divider()
                 Text("이번 주에 끝낸 것 \(finished.count)개")
