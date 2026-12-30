@@ -62,11 +62,12 @@ struct FanReport: Identifiable {
     var mustHaveShare: Double? { usefulAnswers > 0 ? Double(mustHave) / Double(usefulAnswers) : nil }
     var voices: Int { repeatSenders + crossAppSenders + tippers + interviewees }
 
+    /// 한 줄로 선 네 단계 — 모두 "팬 …" 으로 말한다.
     enum Verdict: String {
-        case yes = "팬의 가능성이 있다"
-        case budding = "싹이 보인다"
-        case notYet = "아직 안 보인다"
-        case unknown = "잴 거리가 없다"
+        case yes = "팬이 있다"
+        case budding = "팬의 가능성이 있다"
+        case notYet = "팬이 아직 없다"
+        case unknown = "팬을 잴 수 없다"
     }
 
     var verdict: Verdict {

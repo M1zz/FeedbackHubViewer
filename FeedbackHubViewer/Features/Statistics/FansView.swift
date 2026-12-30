@@ -67,7 +67,7 @@ struct FansView: View {
     }
 }
 
-/// 판정은 색으로 읽는다 — 초록 팬의 가능성이 있다 · 노랑 싹이 보인다 · 회색 아직.
+/// 판정은 색으로 읽는다 — 초록 팬이 있다 · 노랑 팬의 가능성이 있다 · 회색 팬이 아직 없다.
 extension FanReport.Verdict {
     static let shown: [FanReport.Verdict] = [.yes, .budding, .notYet]
     var rank: Int {
