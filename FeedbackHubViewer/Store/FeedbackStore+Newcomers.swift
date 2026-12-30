@@ -46,7 +46,9 @@ extension FeedbackStore {
             // 어제까지로 끊는다 — 덜 끝난 오늘을 넣으면 이번 창만 하루가 모자라 늘 조금 줄어 보인다.
             let thisWeek = UsageRollups.windowKeys(days: window, endingDaysAgo: 1)
             let lastWeek = UsageRollups.windowKeys(days: window, endingDaysAgo: window + 1)
-            let settledAfter = max(Self.settledAfterDays, window * 2) + 1
+            // 두 창보다 2주 더 먼저 온 기기만 — 주 단위는 그대로 28일, 4주 단위는 70일.
+            // 4주 단위에서 틈이 없던 탓에, 깐 직후 며칠 쓰고 만 사람이 앞 창에만 잡혀 급감으로 보였다(2026-12-30 조사).
+            let settledAfter = max(Self.settledAfterDays, window * 2 + 14) + 1
             guard let cutoff = UsageRollups.windowKeys(days: 1, endingDaysAgo: settledAfter).first
             else { return nil }
             var settled = Set<String>()

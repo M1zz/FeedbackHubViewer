@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """경영기획실이 시킨 조사의 결과를 적는다 — 허브 결재함에 "경영기획실" 의 결정으로 선다.
 
-  scripts/plan-findings.py pending < asks.json     아직 조사하지 않은 일만 추려 JSON 으로 (asks 는 scripts/plan-asks.sh 가 낸 것)
+  scripts/plan-findings.py pending [asks.json]     아직 조사하지 않은 일만 추려 JSON 으로 (asks 는 scripts/plan-asks.sh 가 낸 것)
   scripts/plan-findings.py add <finding.json>       결과 하나를 더한다. 같은 열쇠의 옛 결과는 갈아 끼운다.
 
 결과 한 건: {"key": 부탁의 열쇠, "app": 앱 이름, "what": 무엇을 조사했나 한 줄,
@@ -40,7 +40,12 @@ def main():
     if command == "pending":
         recent = (date.today() - timedelta(days=REASK_DAYS)).isoformat()
         done = {f["key"] for f in load() if f.get("at", "") > recent}
-        asks = json.load(sys.stdin)
+        # 파일 이름을 주면 그것을, 없으면 표준 입력을 읽는다 — 아침 조사는 `<` 를 못 써서 파일로 넘긴다.
+        if len(sys.argv) > 2:
+            with open(sys.argv[2], encoding="utf-8") as fh:
+                asks = json.load(fh)
+        else:
+            asks = json.load(sys.stdin)
         json.dump([a for a in asks if a["key"] not in done], sys.stdout, ensure_ascii=False, indent=1)
         print()
     elif command == "add" and len(sys.argv) > 2:

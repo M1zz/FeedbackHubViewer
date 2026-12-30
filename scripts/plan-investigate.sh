@@ -45,7 +45,7 @@ prompt=$(cat <<PROMPT
 - Bash 는 허락된 명령만, 하나씩, 전체 경로 그대로 부른다(cd · && 로 잇지 않는다). git 기록은 \`$R/scripts/git-read.sh $A/<레포> log|diff|show|tag …\` 로 읽는다(읽는 명령만 된다).
 
 1. \`$R/scripts/plan-asks.sh\` 를 돌려 나온 JSON 을 /private/tmp/plan-investigate/asks.json 에 쓰고,
-   \`python3 $R/scripts/plan-findings.py pending\` 에 그 파일을 넣어(표준 입력) 아직 조사하지 않은 일만 추린다. 없으면 5번으로.
+   \`python3 $R/scripts/plan-findings.py pending /private/tmp/plan-investigate/asks.json\` 로 아직 조사하지 않은 일만 추린다. 없으면 5번으로.
 1-1. 추린 것에 "kind" 가 "week" 인 것이 있으면 그것부터 한다(아래 둘에는 세지 않는다). 이것은 레포를 조사하는 일이 아니라
    **이번 주 계획 초안을 짜서 승인을 받는 일**이다. "prompt" 에 허브가 뽑은 이번 주 할 일 전부가 먼저 할 순서로 있다.
    그 가운데 이번 주에 한 사람이 실제로 끝낼 만큼(셋 안쪽)을 골라 순서를 정하고, /private/tmp/plan-investigate/week.json 에 써서
