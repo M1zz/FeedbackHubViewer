@@ -21,7 +21,7 @@ enum BadgeReset {
     /// 읽음으로 지울 수 있는 칸.
     static let readable: [FeedbackStore.ProjectSection] =
         // 소식은 뱃지를 세우지 않는다(`SectionMetrics.itemBadge`) — 열면 읽은 것이 된다.
-        [.feedback, .reviews, .crashes, .keywords] + SectionChanges.tracked
+        [.feedback, .reviews, .crashes] + SectionChanges.tracked
 
     static func isReadable(_ section: FeedbackStore.ProjectSection) -> Bool {
         readable.contains(section)
@@ -40,7 +40,6 @@ enum BadgeReset {
         case .news: return metrics.news.unreadCount(for: nil)
         case .release:
             return SectionChanges.shared.releaseAlerts(metrics: metrics).values.reduce(0, +)
-        case .keywords: return metrics.badge(.keywords, project: nil)?.count ?? 0
         default: return SectionChanges.shared.changedCount(section, project: nil, metrics: metrics)
         }
     }
@@ -57,8 +56,6 @@ enum BadgeReset {
         case .reviews: metrics.purchases.markReviewsViewed(bundleID: nil)
         case .crashes: metrics.store.markCrashesViewed(project: nil)
         case .news: news.markAllRead()
-        case .keywords:
-            SectionChanges.shared.acknowledgeDue(metrics.keywords.refreshDue(projects: SectionMetrics.keywordProjects(metrics.store)))
         case .release:
             SectionChanges.shared.acknowledgeRed(metrics.store.projectCounts.map(\.key), store: metrics.store)
             SectionChanges.shared.markSeen(section,

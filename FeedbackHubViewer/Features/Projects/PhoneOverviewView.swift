@@ -67,9 +67,9 @@ struct PhoneOverviewView: View {
             VStack(alignment: .leading, spacing: 24) {
                 headline(Self.todoCount(metrics))
                 DecisionInboxCard()
-                // 맥의 "지금" 탭과 같은 자리 — 경영기획실 · 마케팅 팀이 부탁하는 일.
+                // 맥의 "지금" 탭과 같은 자리 — 경영기획실이 묻는 것과 콜드메일 허락.
                 PlanAsksCard(skipsDecisions: true)
-                MarketingAsksCard()
+                ColdMailApprovalCard()
                 Picker("기간", selection: Binding(get: { span }, set: { value in
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.45)) { span = value }
                 })) {

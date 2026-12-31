@@ -28,7 +28,7 @@ final class SectionChanges: ObservableObject {
 
     /// "새 건" 뱃지가 따로 없는 칸 — 이 칸들만 바뀐 것을 센다.
     /// 키워드는 세지 않는다 — 순위는 날마다 흔들려 나라 × 검색어마다 뱃지가 서는데, 볼 일은 없었다.
-    /// 키워드의 뱃지는 다시 짤 때가 된 앱 하나뿐이다(`SectionMetrics.itemBadge`).
+    /// 다시 짜는 일은 토요일 주간 ASO 가 스스로 한다.
     /// 앱 내 구입은 세지 않는다 — 상품 수가 늘어난 것은 내가 올린 것이라 알려 줄 일이 아니다.
     /// 릴리즈도 세지 않는다 — 설치 수 · 비율이 움직일 때마다 "바뀐 것"이 섰는데 볼 일이 없었다.
     /// 릴리즈의 뱃지는 아직 안 본 빨강 하나뿐이다(`releaseAlerts`).
@@ -39,7 +39,6 @@ final class SectionChanges: ObservableObject {
     private static let defaultsKey = "section-seen-signatures"
     private static let recentKey = "section-recent-changes"
     nonisolated static let releaseAckKey = "release-red-acknowledged"
-    nonisolated static let keywordDueAckKey = "keyword-refresh-acknowledged"
     /// 기기 사이에서 맞추는 칸 · 앱마다 본 말과 그 시각(`Mark`).
     nonisolated static let marksKey = "section-seen-marks"
 
@@ -84,10 +83,6 @@ final class SectionChanges: ObservableObject {
     /// 않고, 새 버전이 빨강이 되면 다시 단다. 빨강 점 · 판정은 그대로다.
     @Published private var acknowledgedRed: Set<String>
 
-    /// 알아본 "키워드 다시 짤 때" — "앱|칸을 바꾼 날". 키워드 칸을 열어 보면 사이드바 뱃지는
-    /// 지우고(앱 줄의 "다시 짤 때" 는 남는다), 다시 짠 뒤 또 때가 되면 날이 바뀌어 다시 단다.
-    @Published private var acknowledgedDue: Set<String>
-
     private init() {
         let legacy = UserDefaults.standard.dictionary(forKey: Self.defaultsKey) as? [String: String] ?? [:]
         var marks = Self.decodeMarks(UserDefaults.standard.object(forKey: Self.marksKey))
@@ -105,10 +100,9 @@ final class SectionChanges: ObservableObject {
             // 유입의 옛 이름("유입|…")으로 남은 바뀜 — 말이 바뀌기 전 것이라 버린다(`key`).
             .filter { !$0.key.hasPrefix(FeedbackStore.ProjectSection.acquisition.rawValue + "|") }
         acknowledgedRed = Set(UserDefaults.standard.stringArray(forKey: Self.releaseAckKey) ?? [])
-        acknowledgedDue = Set(UserDefaults.standard.stringArray(forKey: Self.keywordDueAckKey) ?? [])
         syncObserver = NotificationCenter.default.addObserver(forName: SyncedDefaults.changed, object: nil,
                                                               queue: .main) { note in
-            guard note.touches(Self.marksKey, Self.releaseAckKey, Self.keywordDueAckKey) else { return }
+            guard note.touches(Self.marksKey, Self.releaseAckKey) else { return }
             Task { @MainActor in SectionChanges.shared.adoptSynced() }
         }
     }
@@ -126,26 +120,6 @@ final class SectionChanges: ObservableObject {
         if nextRecent != recent { recent = nextRecent }
         let ack = Set(UserDefaults.standard.stringArray(forKey: Self.releaseAckKey) ?? [])
         if ack != acknowledgedRed { acknowledgedRed = ack }
-        let due = Set(UserDefaults.standard.stringArray(forKey: Self.keywordDueAckKey) ?? [])
-        if due != acknowledgedDue { acknowledgedDue = due }
-    }
-
-    // MARK: - 키워드 다시 짤 때
-
-    private static func dueKey(_ entry: (project: String, days: Int, since: Date)) -> String {
-        "\(entry.project)|\(Int(entry.since.timeIntervalSince1970))"
-    }
-
-    /// 다시 짤 때가 됐는데 아직 알아보지 않은 앱 — 사이드바 뱃지가 센다.
-    func unacknowledgedDue(_ due: [(project: String, days: Int, since: Date)]) -> [String] {
-        due.filter { !acknowledgedDue.contains(Self.dueKey($0)) }.map(\.project)
-    }
-
-    func acknowledgeDue(_ due: [(project: String, days: Int, since: Date)]) {
-        let next = acknowledgedDue.union(due.map { Self.dueKey($0) })
-        guard next != acknowledgedDue else { return }
-        acknowledgedDue = next
-        SyncedDefaults.set(Array(next).sorted(), forKey: Self.keywordDueAckKey)
     }
 
     nonisolated static func decodeMarks(_ value: Any?) -> [String: Mark] {
@@ -593,17 +567,6 @@ struct SectionVisitTracker: ViewModifier {
                 if let project { changes.clearVisit(section, project: project) }
                 changes.acknowledgeRed(project.map { [$0] } ?? store.projectCounts.map(\.key), store: store)
             }
-            // 키워드 칸을 열어 봤으면 다시 짤 때가 된 앱도 알아본 것으로. 말(signatures)이 없는
-            // 칸이라 따로 — 켜자마자 열린 채면 키워드를 다 읽기 전이라, 목록이 바뀔 때마다 다시 적는다.
-            .onChange(of: dueKeys, initial: true) {
-                guard isActive, section == .keywords else { return }
-                SectionChanges.shared.acknowledgeDue(due)
-            }
-    }
-
-    private var due: [(project: String, days: Int, since: Date)] {
-        guard section == .keywords else { return [] }
-        return metrics.keywords.refreshDue(projects: project.map { [$0] } ?? SectionMetrics.keywordProjects(store))
     }
 
     private var redKeys: [String] {
@@ -611,7 +574,6 @@ struct SectionVisitTracker: ViewModifier {
         return (project.map { [$0] } ?? SectionChanges.appKeys(store)).compactMap { SectionChanges.redKey($0, store: store) }
     }
 
-    private var dueKeys: [String] { due.map { "\($0.project)|\($0.since.timeIntervalSince1970)" } }
 
     private func leave() {
         if isActive { SectionChanges.shared.leaveVisit(except: section) }

@@ -104,12 +104,11 @@ struct SectionMetrics {
         let systemImage: String
         let tint: Color
         let name: String
-        /// 앱 한 줄에서 숫자 대신 이름 옆에 적을 말 — "다시 짤 때". 들어가 보지 않아도 할 일이 보이게.
+        /// 앱 한 줄에서 숫자 대신 이름 옆에 적을 말 — "새로 짬 · 배포 때 반영". 들어가 보지 않아도 상태가 보이게.
         var action: String? = nil
     }
 
-    /// 앱 한 줄에 적는 키워드 말 — 할 일(다시 짤 때)과 끝낸 상태(새로 짬 · 배포 때 반영).
-    static let keywordDueAction = "다시 짤 때"
+    /// 앱 한 줄에 적는 키워드 말 — 새로 짜고 출시를 기다리는 상태.
     static let keywordWaitingAction = "새로 짬 · 배포 때 반영"
 
     // MARK: - Badge
@@ -125,14 +124,10 @@ struct SectionMetrics {
                      tint: first.tint, name: badges.map(\.name).joined(separator: " · "))
     }
 
-    /// 숫자로 세는 뱃지 — 칸 줄과 탭 이름 옆에 서는 것. 앱 한 줄의 "다시 짤 때" 는 다시 짜기 전까지
-    /// 남는 말이라(`Badge.action`), 그대로 세면 앱 하나로 볼 때 유입 칸에 지워지지 않는 1이 선다.
-    /// 아직 알아보지 않은 동안만 센다 — 키워드 탭을 열면 지워지고, 줄의 말은 남는다.
+    /// 숫자로 세는 뱃지 — 칸 줄과 탭 이름 옆에 서는 것. 키워드의 "새로 짬" 은 상태라 세지 않는다.
     func countedBadge(_ section: FeedbackStore.ProjectSection, project: String?) -> Badge? {
-        guard let badge = badge(section, project: project) else { return nil }
-        guard badge.action != nil, section == .keywords, let project else { return badge }
-        let due = keywords.refreshDue(projects: [project])
-        return SectionChanges.shared.unacknowledgedDue(due).isEmpty ? nil : badge
+        guard let badge = badge(section, project: project), badge.action == nil else { return nil }
+        return badge
     }
 
     /// 뱃지가 선 자리 하나 — 어느 탭의 어느 앱인가.
@@ -241,24 +236,11 @@ struct SectionMetrics {
             guard count > 0 else { return nil }
             return Badge(count: count, systemImage: "stethoscope", tint: .red, name: "빨강인 앱")
         case .keywords:
-            // 손볼 것은 하나 — 키워드 칸을 바꾼 지 두 주가 지나 다시 짤 때가 된 앱(`KeywordRefreshCard`).
-            let projects = project.map { [$0] } ?? Self.keywordProjects(store)
-            // 앱 한 줄에는 때가 된 동안 늘 "다시 짤 때", 사이드바 숫자는 아직 알아보지 않은 앱만
-            // — 칸을 열어 보면 지워지고, 새로 때가 된 앱이 생겨야 다시 선다.
-            let due = keywords.refreshDue(projects: projects)
-            if project != nil {
-                if !due.isEmpty {
-                    return Badge(count: 1, systemImage: "arrow.triangle.2.circlepath", tint: .orange,
-                                 name: "키워드 다시 짤 때", action: Self.keywordDueAction)
-                }
-                // 이미 레포에서 다시 짰고 출시를 기다린다 — 할 일이 아니라 상태라 흐리게.
-                return keywords.awaitingRelease(projects: projects).isEmpty ? nil
-                    : Badge(count: 1, systemImage: "checkmark.circle", tint: .secondary,
-                            name: "키워드 새로 짬 · 다음 배포 때 스토어에 반영", action: Self.keywordWaitingAction)
-            }
-            let fresh = SectionChanges.shared.unacknowledgedDue(due).count
-            return fresh > 0 ? Badge(count: fresh, systemImage: "arrow.triangle.2.circlepath", tint: .orange,
-                                     name: "키워드 다시 짤 앱") : nil
+            // 다시 짜는 것은 토요일 주간 ASO(`scripts/team-shift.sh`)가 스스로 한다 — 사용자의 할 일로 세우지 않는다(2027-01-01).
+            // 남는 것은 상태 하나: 레포에서 새로 짰고 출시를 기다린다.
+            guard let project, !keywords.awaitingRelease(projects: [project]).isEmpty else { return nil }
+            return Badge(count: 1, systemImage: "checkmark.circle", tint: .secondary,
+                         name: "키워드 새로 짬 · 다음 배포 때 스토어에 반영", action: Self.keywordWaitingAction)
         default:
             return nil
         }

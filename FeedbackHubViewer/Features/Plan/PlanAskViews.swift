@@ -5,7 +5,7 @@
 //  경영기획실이 부탁하는 일 한 줄과, 그것을 홈 "지금" 탭에 세우는 카드.
 //  한 줄은 열어 보지 않아도 무엇을 하면 되는지 보여야 한다: 할 일은 그 자리에서 읽고,
 //  결정은 그 자리에서 고른다. 단추는 더 자세히 볼 곳으로 갈 뿐이다.
-//  마케팅 팀이 부탁하는 일(`MarketingAsksCard`)도 같은 자리에 선다.
+//  처음 보는 사람에게 보내는 메일의 허락(`ColdMailApprovalCard`)도 같은 자리에 선다.
 //
 
 import SwiftUI
@@ -174,80 +174,23 @@ struct PlanAsksCard: View {
     }
 }
 
-/// 홈 "지금" 탭의 마케팅 팀 카드 — 내가 답하거나 올려야 넘어가는 것만. 없으면 서지 않는다.
-struct MarketingAsksCard: View {
+/// 콜드메일을 보내도 되는지 — 처음 보는 사람에게 내 이름으로 가는 메일만 묻는다. 없으면 서지 않는다.
+/// 글 올리기 · 올라갔는지 확인 · 댓글 답은 묻지 않는다. 매일 홍보(`scripts/daily-marketing.sh`)가 스스로 한다(사용자, 2027-01-01).
+struct ColdMailApprovalCard: View {
     @EnvironmentObject private var store: FeedbackStore
     @EnvironmentObject private var keywords: KeywordStore
-    @ObservedObject private var marketing = MarketingStore.shared
-
-    private struct Ask: Identifiable {
-        let id: String
-        let title: String
-        /// 무엇인지 — 글 제목 몇 개.
-        let lines: [String]
-        let button: String
-        let section: FeedbackStore.ProjectSection
-    }
 
     var body: some View {
-        let asks = asks()
-        if !asks.isEmpty {
-            Card(title: "마케팅 팀이 부탁하는 일 \(asks.count)", systemImage: "megaphone") {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(asks) { ask in
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(ask.title)
-                                    .font(.body.weight(.semibold))
-                                Spacer(minLength: 8)
-                                Button(ask.button) { store.open(project: nil, section: ask.section) }
-                            }
-                            ForEach(ask.lines, id: \.self) { line in
-                                Label(line, systemImage: "arrow.turn.down.right")
-                                    .font(.body)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        if ask.id != asks.last?.id { Divider() }
+        let drafts = (keywords.coldMail?.contacts ?? []).filter { $0.stage == .drafted }
+        if !drafts.isEmpty {
+            Card(title: "콜드메일 \(drafts.count)통, 보내도 될까요?", systemImage: "envelope") {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(drafts.prefix(3)) { draft in
+                        Text("\(draft.app) → \(draft.name) (\(draft.org))").font(.body)
                     }
+                    Button("초안 읽어 보기") { store.open(project: nil, section: .coldMail) }
                 }
             }
         }
-    }
-
-    private func asks(now: Date = Date()) -> [Ask] {
-        let items = marketing.items(for: nil).filter { !$0.isDeleted }
-        let endOfToday = Calendar.current.startOfDay(for: now).addingTimeInterval(86_400)
-        func lines(_ list: [MarketingItem]) -> [String] {
-            list.prefix(3).map { "\(store.displayName(for: $0.project)) · \($0.channel) — \($0.title)" }
-                + (list.count > 3 ? ["그 밖에 \(list.count - 3)개"] : [])
-        }
-        var asks: [Ask] = []
-        let unconfirmed = items.filter { $0.needsConfirmation(now: now) }
-        if !unconfirmed.isEmpty {
-            asks.append(Ask(id: "confirm", title: "올렸나요? \(unconfirmed.count)개 — 답해 주세요",
-                            lines: lines(unconfirmed), button: "마케팅 콘텐츠", section: .marketing))
-        }
-        let due = items.filter { item in
-            item.stage == .ready && !item.needsConfirmation(now: now) && (item.plannedAt.map { $0 < endOfToday } ?? false)
-        }.sorted { ($0.plannedAt ?? now) < ($1.plannedAt ?? now) }
-        if !due.isEmpty {
-            asks.append(Ask(id: "due", title: "오늘까지 올릴 것 \(due.count)개",
-                            lines: lines(due), button: "마케팅 콘텐츠", section: .marketing))
-        }
-        let waiting = (keywords.snsLog?.conversations ?? []).filter { !$0.waiting.isEmpty }
-        if !waiting.isEmpty {
-            let count = waiting.reduce(0) { $0 + $1.waiting.count }
-            let places = Array(Set(waiting.map(\.channel))).sorted().joined(separator: " · ")
-            asks.append(Ask(id: "replies", title: "아직 답 안 한 댓글 \(count)개",
-                            lines: [places], button: "소통", section: .snsLog))
-        }
-        let drafts = (keywords.coldMail?.contacts ?? []).filter { $0.stage == .drafted }
-        if !drafts.isEmpty {
-            asks.append(Ask(id: "mail", title: "보낼 차례인 콜드메일 초안 \(drafts.count)통",
-                            lines: drafts.prefix(3).map { "\($0.app) → \($0.name) (\($0.org))" },
-                            button: "콜드메일", section: .coldMail))
-        }
-        return asks
     }
 }

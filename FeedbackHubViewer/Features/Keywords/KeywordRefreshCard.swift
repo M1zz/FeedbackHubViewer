@@ -45,13 +45,13 @@ struct KeywordRefreshCard: View {
                 RepoFolderNote()
                 if settled && !waiting {
                     // 할 일은 이것 하나 — 순위를 읽고 판단할 필요는 없다. 그건 Claude 가 한다.
-                    Text("할 일: 아래 단추로 글을 복사해 이 앱 리포에서 연 Claude 에 붙여넣으세요. 순위를 근거로 키워드 줄을 다시 짜서 커밋하고, 스토어에는 다음 배포 때 올라갑니다.")
+                    Text("토요일 저녁의 주간 ASO 가 차례가 되면 스스로 다시 짭니다. 이 앱만 먼저 하고 싶으면 아래 글을 Claude 에 붙여넣으세요.")
                         .font(.body)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 let copy = CopyButton(text: KeywordRefreshPrompt.make([promptApp(project, states: states)]),
                                       title: "Claude에게 맡길 글 복사")
-                if settled && !waiting { copy.buttonStyle(.borderedProminent) } else { copy.buttonStyle(.bordered) }
+                copy.buttonStyle(.bordered)
                 DisclosureGroup("나라마다 지금 순위") {
                     ForEach(states) { state in stateRow(state) }
                 }
@@ -151,7 +151,7 @@ struct KeywordRefreshOverviewCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 RepoFolderNote()
-                Text("할 일: 아래 단추로 한꺼번에 맡기거나, 앱을 눌러 하나씩 맡기세요. 순위는 Claude 가 읽고 판단합니다.")
+                Text("토요일 저녁마다 Claude 가 나쁜 앱부터 다섯씩 다시 짭니다. 하실 일은 없고, 새 키워드는 그 앱의 다음 배포에 나갑니다.")
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(due, id: \.project) { entry in
@@ -183,7 +183,7 @@ struct KeywordRefreshOverviewCard: View {
                         Label(copied ? "복사됨" : "\(due.count)개 한꺼번에 맡길 글 복사",
                               systemImage: copied ? "checkmark" : "doc.on.doc")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.bordered)
                     Text("~/Documents/workspace/Auto 에서 연 Claude 에 붙여넣으면 앱마다 레포를 찾아 키워드 줄을 고칩니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)

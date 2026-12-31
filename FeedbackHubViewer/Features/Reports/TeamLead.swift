@@ -108,7 +108,6 @@ extension SectionMetrics.Badge {
         case "새 테스터 보고": return "테스터가 새 보고를 \(n)건 보냈습니다."
         case "빨강인 앱": return "지금 빨강인 앱이 \(n)개 있습니다. 먼저 봐 주세요."
         case "본 뒤 바뀐 것": return "지난번에 보신 뒤로 \(n)가지가 바뀌었습니다."
-        case "키워드 다시 짤 때", "키워드 다시 짤 앱": return "키워드를 다시 짤 때가 된 앱이 \(n)개 있습니다."
         default: return "\(name) \(n)개가 있습니다."
         }
     }

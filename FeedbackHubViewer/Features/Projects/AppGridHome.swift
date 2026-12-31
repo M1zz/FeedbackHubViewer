@@ -119,7 +119,9 @@ struct AppGridHome: View {
         /// 무거운 것부터.
         enum Kind: Int, CaseIterable, Identifiable {
             case crash, release, usageDrop, hang, feedback, newReview, storeIssue, unansweredReview
-            case news, changed, keyword, oldCrash
+            case news, changed
+            /// 10 은 걷어 낸 "키워드 다시 짤 때" 의 번호 — 가린 신호가 번호로 저장돼 있어 당겨 쓰지 않는다.
+            case oldCrash = 11
             /// 좋은 소식 — 손볼 일이 아니라 자라는 것. 차례(임팩트)에는 무게가 없다.
             case usageUp, purchase
             /// 새로 링크를 건 곳 · 갑자기 많이 보내는 곳(`ReferralDetection`) — 행사가 어디로 퍼졌나.
@@ -133,7 +135,7 @@ struct AppGridHome: View {
                 switch self {
                 case .crash, .release, .usageDrop: return .critical
                 case .hang, .feedback, .newReview, .storeIssue, .unansweredReview: return .voice
-                case .news, .changed, .keyword, .oldCrash: return .chore
+                case .news, .changed, .oldCrash: return .chore
                 case .usageUp, .purchase, .referral: return .good
                 }
             }
@@ -150,7 +152,6 @@ struct AppGridHome: View {
                 case .unansweredReview: return "답할 리뷰"
                 case .news: return "새 소식"
                 case .changed: return "본 뒤 바뀐 것"
-                case .keyword: return "키워드 다시 짤 때"
                 case .oldCrash: return "옛 버전 크래시"
                 case .usageUp: return "사용 늘어남"
                 case .purchase: return "이번 주 구매"
@@ -170,7 +171,6 @@ struct AppGridHome: View {
                 case .unansweredReview: return "bubble.left.fill"
                 case .news: return "newspaper.fill"
                 case .changed: return "sparkles"
-                case .keyword: return "arrow.triangle.2.circlepath"
                 case .oldCrash: return "clock.arrow.circlepath"
                 case .usageUp: return "chart.line.uptrend.xyaxis"
                 case .purchase: return "cart.fill"
@@ -201,7 +201,6 @@ struct AppGridHome: View {
                 case .storeIssue: return .storeAnalytics
                 case .news: return .news
                 case .changed: return .stats
-                case .keyword: return .keywords
                 case .usageUp: return .stats
                 case .purchase: return .purchases
                 case .referral: return .acquisition
@@ -220,7 +219,7 @@ struct AppGridHome: View {
                 case .newReview: return (12, 36)
                 case .storeIssue: return (10, 30)
                 case .unansweredReview: return (4, 12)
-                case .news, .changed, .keyword, .oldCrash: return (0.5, 1)
+                case .news, .changed, .oldCrash: return (0.5, 1)
                 case .usageUp, .purchase, .referral: return (0, 0)
                 }
             }
@@ -393,9 +392,9 @@ struct AppGridHome: View {
                 // 아이폰은 현황 탭 맨 앞에 선다.
                 if fixedMode == nil {
                     DecisionInboxCard()
-                    // 다른 팀처럼 경영기획실 · 마케팅 팀도 부탁할 일을 여기 세운다. 결정은 위 결재함이 이미 묻는다.
+                    // 경영기획실이 묻는 것과 메일 허락만 여기 선다 — 홍보 일은 Claude 가 스스로 한다. 결정은 위 결재함이 이미 묻는다.
                     PlanAsksCard(skipsDecisions: true)
-                    MarketingAsksCard()
+                    ColdMailApprovalCard()
                 }
                 summary(self.unread(all, freshOnly: true, keepsRead: true), width: viewport.size.width)
                 urgent(all)
@@ -798,8 +797,6 @@ struct AppGridHome: View {
             if metrics.isAlarming(.storeAnalytics, project: project) {
                 counts[.storeIssue] = metrics.count(.storeAnalytics, project: project)
             }
-            if let badge = metrics.itemBadge(.keywords, project: project),
-               badge.action == SectionMetrics.keywordDueAction { counts[.keyword] = badge.count }
             // 본 뒤 바뀐 것 — 한 건씩 세는 뱃지가 없는 칸에 선 것만.
             let changed = sections.reduce(0) { sum, section in
                 guard metrics.itemBadge(section, project: project) == nil,

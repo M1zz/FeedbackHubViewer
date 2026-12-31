@@ -358,7 +358,7 @@ enum SignalEvidence {
                 let how = item.status == .new ? "처음 링크" : "급증 \(item.previous) → \(item.recent)"
                 return "\(item.profile.name) · \(how) · \(ReferralDetection.recentDays)일 \(AppFormat.count(item.recent))명 받음"
             }
-        case .news, .changed, .keyword:
+        case .news, .changed:
             return []
         }
     }

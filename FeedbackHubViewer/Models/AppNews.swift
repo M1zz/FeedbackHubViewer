@@ -432,28 +432,6 @@ enum NewsDetector {
         return NewsBatch(group: group, ready: true, items: items)
     }
 
-    // MARK: 키워드 칸
-
-    /// 키워드 칸을 바꾼 지 두 주가 지났다 — 다시 짤 때. 한 번 바꾼 칸마다 한 번만(바뀐 날이 id 에 있다).
-    static func keywordRefresh(project: String, name: String, states: [KeywordRefreshState], now: Date) -> NewsBatch {
-        let group = "kwrefresh:\(project)"
-        guard !states.isEmpty else { return NewsBatch(group: group, ready: false, items: []) }
-        // 레포에서 이미 다시 짜 출시를 기다리는 칸은 소식거리가 아니다(`isDue`).
-        let settled = states.filter(\.isDue)
-        guard let oldest = settled.max(by: { $0.days < $1.days }) else { return NewsBatch(group: group, ready: true, items: []) }
-        let ranked = settled.map(\.ranked).reduce(0, +)
-        let total = settled.map(\.terms.count).reduce(0, +)
-        let title = oldest.changedAt == nil
-            ? "\(name) · 키워드 칸이 \(oldest.days)일째 그대로입니다"
-            : "\(name) · 키워드 칸을 바꾼 지 \(oldest.days)일, 다시 짤 때입니다"
-        return NewsBatch(group: group, ready: true, items: [
-            NewsItem(id: "kw-refresh:\(project):\(day(oldest.current.seenAt))", project: project, kind: .keywordRefresh,
-                     title: title,
-                     body: "칸의 말 \(total)개 중 \(ranked)개가 검색 200위 안에 있습니다. 순위가 자리 잡았으니 무엇이 먹혔는지 보고 다시 짤 수 있습니다.",
-                     date: now, foundAt: now)
-        ])
-    }
-
     // MARK: 링크 출처
 
     /// 새로 링크를 건 곳 · 갑자기 많이 보내는 곳 중 받은 사람이 뜻 있게 많은 곳만(`ReferralDetection.spreading`).
