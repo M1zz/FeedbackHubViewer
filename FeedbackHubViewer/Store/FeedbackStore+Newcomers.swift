@@ -108,7 +108,10 @@ extension FeedbackStore {
             seen.formUnion(new)
         }
         let recent = UsageRollups.windowKeys(days: max(Self.settledAfterDays, span * 2) + 1)
-        let counts = UsageRollups.windowKeys(days: 90).map { arrivals[$0]?.count ?? 0 }
+        // 보통 날은 앱이 나온 날부터 센다 — 없던 날의 0 을 넣으면 갓 낸 앱은 보통이 0 이 되어, 자라는 날마다 홍보로
+        // 몰려온 날로 잡혀 빠졌다(2026-12-31: 일본길찾기가 하루 10 → 30명으로 늘 때 "사용 급감 68%" 가 떴다).
+        let first = days.keys.min() ?? ""
+        let counts = UsageRollups.windowKeys(days: 90).filter { $0 >= first }.map { arrivals[$0]?.count ?? 0 }
         return Self.flashDays(recent.map { arrivals[$0]?.count ?? 0 }, usual: counts)
             .reduce(into: []) { $0.formUnion(arrivals[recent[$1]] ?? []) }
     }
