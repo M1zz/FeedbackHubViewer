@@ -32,7 +32,7 @@ yesterday=$(date -v-1d +%F)
 [[ $part == 저녁 && $today > 2026-12-28 ]] && { grep -q '^완료' $logs/$today-아침.log 2>/dev/null || missed+=("오늘 아침") }
 (( $#missed )) && notify "홍보가 빠졌습니다" "${(j: · :)missed} — 지금 $part 몫과 함께 채웁니다"
 
-R=$HOME/Documents/workspace/개발중/FeedbackHubViewer
+R=$HOME/Documents/workspace/자체라이브러리/FeedbackHubViewer
 J=$HOME/Documents/workspace/code/app-portfolio
 allow=("mcp__claude-in-chrome" ToolSearch Read Grep Glob
   "Edit(/$R/todo.md)" "Edit(/$R/docs/**)" "Edit(/$R/FeedbackHubViewer/Marketing/**)" "Edit(/$J/marketing/engagement/**)" "Edit(//private/tmp/daily-marketing/**)"

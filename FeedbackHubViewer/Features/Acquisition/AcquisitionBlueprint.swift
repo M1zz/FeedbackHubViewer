@@ -108,7 +108,7 @@ struct MakerWritingView: View {
     static var draftsFolder: URL? {
         guard let pw = getpwuid(getuid()) else { return nil }
         let home = URL(fileURLWithPath: String(cString: pw.pointee.pw_dir))
-        return home.appendingPathComponent("Documents/workspace/개발중/maker-notes", isDirectory: true)
+        return home.appendingPathComponent("Documents/workspace/웹페이지/maker-notes", isDirectory: true)
     }
     #endif
 }

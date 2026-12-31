@@ -12,7 +12,7 @@
 # 앱 리포 경로가 따로 필요한 까닭: 드리프트 검사는 스펙만 보는 게 아니라 **그 앱의
 # Swift 코드**를 읽어서 "스펙이 가리키는 지표를 아직 보내고 있는가"를 묻는다.
 
-# 이 리포는 workspace/개발중/FeedbackHubViewer 에 있고, 앱 리포는 workspace/Auto/ 에 있다.
+# 이 리포는 workspace/자체라이브러리/FeedbackHubViewer 에 있고, 앱 리포는 workspace/Auto/ 에 있다.
 # 두 칸 올라간 workspace 를 기준으로 적는다.
 WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 
@@ -62,7 +62,7 @@ SPECS=(
   "$WORKSPACE/Auto/햇빛바라기|docs/usage-spec.json|com.leeo.sunflower.usage-spec.json"
   "$WORKSPACE/Auto/모찌모|docs/usage-spec.json|com.leeo.reboundjournal.usage-spec.json"
   "$WORKSPACE/유산/탭클립키보드|docs/usage-spec.json|com.ysoup.tokenmemo-tap.usage-spec.json"
-  "$WORKSPACE/개발중/조주기능사실기|docs/usage-spec.json|com.leeo.bartenderpractice.usage-spec.json"
+  "$WORKSPACE/Auto/조주기능사실기|docs/usage-spec.json|com.leeo.bartenderpractice.usage-spec.json"
 )
 
 # 유입 경로 지도. 형식은 SPECS 와 같다. 허브의 "유입" 탭이 이것으로 어디가 새는지 판정한다.

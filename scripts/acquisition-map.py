@@ -17,12 +17,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 W = REPO.parent.parent
-AUTO, SITE, KIT = W / "Auto", W / "개발중/m1zz-site", W / "자체라이브러리/LeeoKit"
+AUTO, SITE, KIT = W / "Auto", W / "웹페이지/m1zz-site", W / "자체라이브러리/LeeoKit"
 nfc = lambda s: unicodedata.normalize("NFC", s)
 
 # 소개 페이지가 레포 docs/ 가 아닌 앱
 PAGE = {"보내죠": (SITE / "moa", "moa/"), "디자인실습": (AUTO / "디자인실습/app", "HigGym/app/"),
-        "일행": (W / "개발중/tripmates-site", "tripmates-site/")}
+        "일행": (W / "웹페이지/tripmates-site", "tripmates-site/")}
 # 스토어 번호를 레포에서 못 찾는 앱
 TRACK = {"StickyPresenter": "6778457299"}
 # who-stays 표의 이름 → 앱 폴더 (이름으로 못 찾는 것만)

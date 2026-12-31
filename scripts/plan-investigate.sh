@@ -25,7 +25,7 @@ log=$logs/$today.log
 notify() { osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"' -e 'end run' -- "$1" "$2" >/dev/null }
 grep -q '^완료' $log 2>/dev/null && exit 0      # 오늘 이미 했다
 
-R=$HOME/Documents/workspace/개발중/FeedbackHubViewer
+R=$HOME/Documents/workspace/자체라이브러리/FeedbackHubViewer
 A=$HOME/Documents/workspace/Auto
 mkdir -p /private/tmp/plan-investigate
 # 읽기와 조사 결과 적기만 허락한다 — 앱 레포의 파일을 고칠 길이 없다.

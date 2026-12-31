@@ -14,7 +14,7 @@ import glob, json, os, sys
 
 AUTO = os.path.expanduser("~/Documents/workspace/Auto")
 OUT = os.path.join(AUTO, "docs", "qa-checklist.json")
-REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/workspace/개발중/QARotation")
+REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/workspace/자체라이브러리/QARotation")
 SHEETS = os.path.join(REPO, "QARotation", "Resources", "ClaudeQA", "claude-qa-*.json")
 
 

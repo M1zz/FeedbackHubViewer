@@ -27,7 +27,7 @@ fi
 
 logs=~/Library/Logs/team-shift; mkdir -p $logs /private/tmp/team-shift
 today=$(date +%F)
-R=$HOME/Documents/workspace/개발중/FeedbackHubViewer
+R=$HOME/Documents/workspace/자체라이브러리/FeedbackHubViewer
 A=$HOME/Documents/workspace/Auto
 notify() { osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"' -e 'end run' -- "$1" "$2" >/dev/null }
 online() { curl -s -o /dev/null -m 8 https://api.anthropic.com/ }

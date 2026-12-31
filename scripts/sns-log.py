@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SEED = os.path.join(HERE, "../FeedbackHubViewer/Marketing/marketing-seed.json")
 SHARED = os.path.join(HERE, "../docs/maker-notes-shared.txt")
 DOCS = os.path.dirname(PATH)
-SITE = os.path.join(HERE, "../../m1zz-site")
+SITE = os.path.join(HERE, "../../../웹페이지/m1zz-site")
 BLOGS = {"en": "Medium", "ko": "티스토리", "es": "dev.to", "ja": "note"}
 PLACES = {"인스타그램 릴스": "인스타그램", "유튜브 쇼츠": "유튜브"}
 
@@ -100,7 +100,7 @@ def draft(slug, lang):
     """만든 과정 글 초안 한 편 — 제목과 본문. 그림과 앱 주소는 바로 쓸 수 있게 채운다."""
     page = os.path.join(SITE, "notes/_content", slug + ".md")
     store = re.search(r"^store: (\S+)", open(page).read(), re.M) if os.path.exists(page) else None
-    path = os.path.join(HERE, "../../maker-notes", slug, lang + ".md")
+    path = os.path.join(HERE, "../../../웹페이지/maker-notes", slug, lang + ".md")
     if not os.path.exists(path):
         return ""
     _, head, body = open(path).read().split("---\n", 2)

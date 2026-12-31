@@ -3,7 +3,7 @@
 
     python3 scripts/maker-notes-board.py [나갈 파일.html]
 
-읽는 곳: 초안(개발중/maker-notes/<slug>/<언어>.md), 원글(m1zz-site/notes/_content), 그 밖에 내보낸 기록(docs/maker-notes-shared.txt).
+읽는 곳: 초안(웹페이지/maker-notes/<slug>/<언어>.md), 원글(m1zz-site/notes/_content), 그 밖에 내보낸 기록(docs/maker-notes-shared.txt).
 파일을 안 적으면 허브 유입 탭이 여는 그림(Blueprints/maker-notes.html)을 다시 그린다. 글을 내보낼 때마다 기록에 한 줄 더하고 다시 돌린다.
 """
 import html, json, re, sys
@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DRAFTS, SITE = REPO.parent / "maker-notes", REPO.parent / "m1zz-site/notes/_content"
+DRAFTS, SITE = REPO.parent.parent / "웹페이지/maker-notes", REPO.parent.parent / "웹페이지/m1zz-site/notes/_content"
 WEB = "https://m1zz.github.io/notes/"
 # 언어 → (이름, 그 언어의 블로그. 아직 못 정했으면 빈칸)
 BLOG = {"en": ("영어", "Medium"), "ko": ("한국어", "티스토리"), "ja": ("일본어", "note"), "zh": ("중국어", "知乎"), "es": ("스페인어", "dev.to")}

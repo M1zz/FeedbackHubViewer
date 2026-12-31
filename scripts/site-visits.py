@@ -12,7 +12,7 @@ from unicodedata import normalize
 from pathlib import Path
 
 AUTO = Path.home() / "Documents/workspace/Auto"
-SITE = Path.home() / "Documents/workspace/개발중/m1zz-site"
+SITE = Path.home() / "Documents/workspace/웹페이지/m1zz-site"
 TAG = '<script defer src="https://m1zz.github.io/visit.js"></script>'
 SKIP_NAME = re.compile(r"privacy|support|terms|blueprint|^google|-\d\d-")
 SKIP_BODY = re.compile(r'http-equiv="?refresh|location\.(replace|href\s*=)|window\.location\s*=')
