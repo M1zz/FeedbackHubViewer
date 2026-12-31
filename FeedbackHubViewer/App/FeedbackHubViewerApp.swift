@@ -81,6 +81,11 @@ struct FeedbackHubViewerApp: App {
                         Task { exit(await HubAccessCheck.run()) }
                         return
                     }
+                    // 여러 언어 공지를 파일에서 읽어 올리고 끝낸다: --publish-notice <파일> [--dry] (NoticePublish)
+                    if NoticePublish.isRequested {
+                        Task { exit(await NoticePublish.run()) }
+                        return
+                    }
                     // Paint the cached hub, then check CloudKit for changes on
                     // a task the store owns — the window never waits for it.
                     store.start()

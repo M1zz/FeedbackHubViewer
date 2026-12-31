@@ -178,10 +178,13 @@ struct NoticeEditor: View {
         notice.body = notice.body.trimmingCharacters(in: .whitespacesAndNewlines)
         notice.link = trimmedLink.isEmpty ? nil : trimmedLink
         notice.end = hasEnd ? end : nil
-        notice.translations = hasEnglish
-            ? ["en": .init(title: englishTitle.trimmingCharacters(in: .whitespacesAndNewlines),
-                           body: englishBody.trimmingCharacters(in: .whitespacesAndNewlines))]
+        // 영어만 바꾼다 — 여기서 못 고치는 다른 언어 글(`--publish-notice` 로 올린 것)은 그대로 둔다.
+        var translations = notice.translations ?? [:]
+        translations["en"] = hasEnglish
+            ? .init(title: englishTitle.trimmingCharacters(in: .whitespacesAndNewlines),
+                    body: englishBody.trimmingCharacters(in: .whitespacesAndNewlines))
             : nil
+        notice.translations = translations.isEmpty ? nil : translations
         do {
             try await OperationsCenter.shared.publish(notice, board: draft.board)
             onClose()
