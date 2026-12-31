@@ -2195,7 +2195,7 @@ private struct RowHover: ViewModifier {
     }
 }
 
-/// 지난주와 견준 증감 — "▲12%". 작은 수면 비율 대신 몇 명인지 적고, 흔들림은 회색이다(`MeaningfulChange`).
+/// 지난주와 견준 증감 — "▲12%". 작은 수면 비율 대신 몇 명인지 적는다(`MeaningfulChange`).
 struct HomeDelta: View {
     let current: Int
     let previous: Int

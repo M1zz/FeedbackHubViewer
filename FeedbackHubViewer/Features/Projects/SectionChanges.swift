@@ -445,6 +445,9 @@ final class SectionChanges: ObservableObject {
             // 새로 10위 안에 든 나라가 있을 때만. 10위 밖으로 밀린 것은 차트 칸을 열면 보인다.
             let was = Set(chartFlags(before)), now = chartFlags(after)
             return now.contains { !was.contains($0) } ? 1 : 0
+        case .storeAnalytics:
+            // 새 문제가 늘었을 때만. 앞에 붙는 우선순위 점수는 다른 앱이 움직여도 바뀌고, 풀린 문제는 볼 일이 아니다.
+            return problemCount(after) > problemCount(before) ? 1 : 0
         default:
             return lines(section, before: before, after: after).count
         }
@@ -467,10 +470,20 @@ final class SectionChanges: ObservableObject {
         return signature.dropFirst(chartsTopPrefix.count).components(separatedBy: " · ")
     }
 
+    /// "57점 · 문제 2개" → 2, "문제 없음" · 리포트 없음 → 0.
+    private static func problemCount(_ signature: String) -> Int {
+        guard let range = signature.range(of: "문제 ", options: .backwards) else { return 0 }
+        return Int(signature[range.upperBound...].prefix { $0.isASCII && $0.isNumber }) ?? 0
+    }
+
     // MARK: - 무엇이 바뀌었나
 
     /// 바뀜을 사람 말로 — "설치 120대 → 125대", "🇰🇷 메모 12위 → 5위".
     static func lines(_ section: FeedbackStore.ProjectSection, before: String, after: String) -> [String] {
+        if section == .storeAnalytics {
+            let was = problemCount(before), now = problemCount(after)
+            return now > was ? ["문제 \(was)개 → \(now)개"] : []
+        }
         guard let shift = notableShift(before: before, after: after, countsPeople: section == .stats) else { return [] }
         return ["\(before) → \(after)" + shift]
     }

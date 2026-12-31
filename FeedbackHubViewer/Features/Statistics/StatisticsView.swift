@@ -97,13 +97,13 @@ struct StatisticsDashboard: View {
                         audiencePicker
                         summaryCard
                         keyTiles
+                        threeQuestionsCard
+                        findingsCard
 
-                        // 판정을 만든 카드 · 원본은 접어 둔다. 위의 한 줄이 이 카드들을 합친 결과다.
+                        // 판정을 만든 카드 · 원본은 접어 둔다. 위의 판정이 이 카드들을 합친 결과다.
                         DetailFold(storageKey: "fold.stats.project",
-                                   summary: "판정 전부 · 세 가지 질문 · 설치 · 습관 · 잔존 · 활성 사용자 · 지역 · 앱별 지표 · 한도 · 원본 데이터") {
+                                   summary: "설치 · 습관 · 잔존 · 활성 사용자 · 지역 · 앱별 지표 · 한도 · 원본 데이터") {
                             VStack(alignment: .leading, spacing: sectionSpacing) {
-                                findingsCard
-                                threeQuestionsCard
                                 DailyInstallsCard(project: scope, audience: audience)
                                 if audience == .all { InstallMapCard(project: scope) }
 
@@ -175,12 +175,15 @@ struct StatisticsDashboard: View {
         }
     }
 
+    /// 남나(코호트 잔존) · 습관이 되었나(고착도) · 가치를 느끼나(유료). 규모가 작으면 잔존이 먼저다.
     private var threeQuestionsCard: some View {
-        ThreeQuestionsCard(habit: stickinessFinding,
-                           retention: retentionFinding,
-                           paid: audience == .all ? StatsAnalysis.paid(store.accessSplit(for: scope)) : nil,
-                           isSmall: habit.isSmall,
-                           mau: habit.mau)
+        let paid = audience == .all ? StatsAnalysis.paid(store.accessSplit(for: scope)) : nil
+        let value = paid ?? StatsFinding(topic: .paid, question: "유료 기능을 쓰는 사람이 남나?",
+                                         answer: "유료 여부가 아직 모자라 모릅니다.", state: .unknown)
+        return FindingBoard(title: "세 가지 질문", systemImage: "questionmark.bubble",
+                            findings: habit.isSmall ? [retentionFinding, stickinessFinding, value]
+                                                    : [stickinessFinding, retentionFinding, value],
+                            note: habit.isSmall ? "사람이 적어 잔존부터 봅니다" : nil)
     }
 
     private var capacityFinding: StatsFinding {
@@ -210,7 +213,7 @@ struct StatisticsDashboard: View {
     }
 
     /// 맨 위 한 장. 이 앱이 지금 어떤지를 결론만 — 한 줄 판정과 지금 할 일.
-    /// 판정 하나하나는 "자세히 보기" 안의 `findingsCard` 에 있다.
+    /// 판정 하나하나는 아래 `threeQuestionsCard` · `findingsCard` 에 있다.
     private var summaryCard: some View {
         let ranked = findings
         let known = ranked.filter { $0.state != .unknown }
@@ -253,26 +256,10 @@ struct StatisticsDashboard: View {
         }
     }
 
-    /// 판정 전부, 나쁜 것부터. 맨 위 한 줄이 이 목록의 첫 줄을 말로 한 것이다.
+    /// 세 질문을 뺀 나머지 판정, 나쁜 것부터.
     private var findingsCard: some View {
-        let ranked = findings
-        return Card(title: "판정 전부", systemImage: "checklist") {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(ranked) { finding in
-                    HStack(alignment: .top, spacing: 10) {
-                        FindingDot(state: finding.state).padding(.top, 5)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(finding.question)
-                                .font(.headline)
-                            Text(finding.answer)
-                                .font(.body)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-            }
-        }
+        FindingBoard(title: "다른 판정", systemImage: "checklist",
+                     findings: findings.filter { ![.retention, .stickiness, .paid].contains($0.topic) })
     }
 
     private var capacityCard: some View {
@@ -1796,27 +1783,9 @@ struct FindingDot: View {
 
     var body: some View {
         Circle()
-            .fill(color)
+            .fill(state.color)
             .frame(width: 11, height: 11)
-            .accessibilityLabel(name)
-    }
-
-    private var color: Color {
-        switch state {
-        case .bad: return .red
-        case .watch: return .orange
-        case .good: return .green
-        case .unknown: return .gray
-        }
-    }
-
-    private var name: String {
-        switch state {
-        case .bad: return "문제"
-        case .watch: return "지켜봄"
-        case .good: return "괜찮음"
-        case .unknown: return "모름"
-        }
+            .accessibilityLabel(state.name)
     }
 }
 

@@ -36,7 +36,47 @@ struct StatsFinding: Identifiable {
     var action: String?
     /// 같은 topic 이 여럿일 때(핵심 흐름) 가른다.
     var key: String = ""
+    /// 답을 그림으로 — 큰 숫자 하나와 막대 몇 개. 그릴 숫자가 없으면 nil 이고, 타일은 문장을 그대로 적는다.
+    var figure: Figure?
     var id: String { topic.rawValue + key }
+
+    /// 판정 하나의 그림. 모든 판정이 이 한 모양을 쓴다(`FindingTile`).
+    struct Figure {
+        struct Bar {
+            let label: String
+            let value: String
+            /// 0...1 — 가장 긴 막대나 눈금을 1로 본 길이.
+            var ratio: Double
+            /// 견줄 기준선의 자리(0...1).
+            var mark: Double?
+            /// 볼 막대. 판정의 색을 입고, 나머지는 회색이다.
+            var isFocus = false
+        }
+
+        let headline: String
+        var bars: [Bar] = []
+        /// 세로줄이 무엇인지.
+        var markLabel: String?
+
+        /// 값이 제각각인 막대를 가장 긴 것(기준선 포함)에 맞춰 줄 세운다.
+        static func scaled(_ headline: String, _ bars: [Bar], markLabel: String? = nil) -> Figure {
+            let top = max(bars.map { max($0.ratio, $0.mark ?? 0) }.max() ?? 0, .leastNonzeroMagnitude)
+            return Figure(headline: headline, bars: bars.map { bar in
+                var bar = bar
+                bar.ratio /= top
+                bar.mark = bar.mark.map { $0 / top }
+                return bar
+            }, markLabel: markLabel)
+        }
+
+        /// 두 때의 사람 수 — 회색 앞, 색 지금.
+        static func change(_ headline: String, before: (String, Int), now: (String, Int)) -> Figure {
+            scaled(headline, [
+                Bar(label: before.0, value: "\(AppFormat.count(before.1))명", ratio: Double(before.1)),
+                Bar(label: now.0, value: "\(AppFormat.count(now.1))명", ratio: Double(now.1), isFocus: true),
+            ])
+        }
+    }
 }
 
 enum StatsAnalysis {
@@ -60,10 +100,12 @@ enum StatsAnalysis {
                          answer: "이번 주 \(week.current)명이 썼습니다. 견줄 지난주가 없습니다.", state: .unknown)
         }
         let change = Double(week.current - week.previous) / Double(week.previous)
+        let figure = StatsFinding.Figure.change(MeaningfulChange.text(from: week.previous, to: week.current),
+                                                before: ("지난주", week.previous), now: ("이번 주", week.current))
         // 흔들림 안이면 늘었다 · 줄었다고 말하지 않는다 — 1명 → 3명은 "200% 증가" 가 아니다.
         guard MeaningfulChange.isReal(from: week.previous, to: week.current) else {
             return .init(topic: .growth, question: question,
-                         answer: "이번 주 \(week.current)명, 지난주 \(week.previous)명. 뜻 있는 변화는 없습니다.", state: .good)
+                         answer: "이번 주 \(week.current)명, 지난주 \(week.previous)명. 뜻 있는 변화는 없습니다.", state: .good, figure: figure)
         }
         var answer = "이번 주 \(week.current)명, 지난주 \(week.previous)명(\(MeaningfulChange.text(from: week.previous, to: week.current)))."
         if previousNew7 > 0 {
@@ -82,7 +124,7 @@ enum StatsAnalysis {
                 ? "유입 탭에서 어느 구역이 새는지 보기"
                 : "잔존 카드에서 어느 날에 빠지는지 보기"
         }
-        return .init(topic: .growth, question: question, answer: answer, state: state, action: action)
+        return .init(topic: .growth, question: question, answer: answer, state: state, action: action, figure: figure)
     }
 
     // MARK: - 누가 들어오고 누가 나가나 (Lifecycle)
@@ -119,7 +161,12 @@ enum StatsAnalysis {
                     : "신규가 적음: 유입 탭 보기"
             }
         }
-        return .init(topic: .lifecycle, question: question, answer: answer, state: state, action: action)
+        let net = inflow - outflow
+        return .init(topic: .lifecycle, question: question, answer: answer, state: state, action: action,
+                     figure: .scaled("4주 \(net > 0 ? "+" : net < 0 ? "−" : "")\(AppFormat.count(abs(net)))명", [
+                        .init(label: "들어옴", value: "\(AppFormat.count(inflow))명", ratio: Double(inflow), isFocus: inflow >= outflow),
+                        .init(label: "빠짐", value: "\(AppFormat.count(outflow))명", ratio: Double(outflow), isFocus: inflow < outflow),
+                     ]))
     }
 
     // MARK: - 남나
@@ -202,7 +249,15 @@ enum StatsAnalysis {
             answer += " 이 앱은 app_open 을 안 보내 실제보다 낮게 잡힙니다."
             if state == .bad { state = .watch }
         }
-        return .init(topic: .retention, question: question, answer: answer, state: state, action: action)
+        let measuredDays = [(FeedbackStore.Retention.Checkpoint.day1, d1 as Double?), (.day7, d7), (.day30, d30)]
+        let focus = worst?.0 ?? .day1
+        let figure = StatsFinding.Figure.scaled(
+            percent(measuredDays.first { $0.0 == focus }?.1 ?? d1),
+            measuredDays.compactMap { checkpoint, value in
+                value.map { .init(label: checkpoint.label, value: percent($0), ratio: $0,
+                                  mark: typicalRetention[checkpoint], isFocus: checkpoint == focus) }
+            }, markLabel: "흔한 앱")
+        return .init(topic: .retention, question: question, answer: answer, state: state, action: action, figure: figure)
     }
 
     /// 나라마다 남는가 — 들어온 수가 아니라 남는 비율로 나라를 견준다.
@@ -257,7 +312,16 @@ enum StatsAnalysis {
         if !strong.isEmpty {
             answer += " \(strong.map(\.row.name).joined(separator: " · "))은(는) 전체보다 잘 남아서, 그 나라에 더 알릴 만합니다."
         }
-        return .init(topic: .region, question: question, answer: answer, state: state, action: action)
+        // 설치가 많은 나라 다섯과, 그 밖이라도 새는 나라.
+        var shown = Array(values.prefix(5))
+        if let worst = leaking.first, !shown.contains(where: { $0.row.name == worst.row.name }) { shown.append(worst) }
+        let figure = StatsFinding.Figure.scaled(
+            leaking.first.map { "\($0.row.name) \(percent($0.ratio))" } ?? percent(base),
+            shown.map { value in
+                .init(label: value.row.name, value: percent(value.ratio), ratio: value.ratio, mark: base,
+                      isFocus: leaking.isEmpty || leaking.contains { $0.row.name == value.row.name })
+            }, markLabel: "앱 전체")
+        return .init(topic: .region, question: question, answer: answer, state: state, action: action, figure: figure)
     }
 
     // MARK: - 자주 오나
@@ -289,7 +353,11 @@ enum StatsAnalysis {
             state = .good
             answer += " 여러 날 오는 사람이 중심입니다."
         }
-        return .init(topic: .habit, question: question, answer: answer, state: state, action: action)
+        let figure = StatsFinding.Figure.scaled("\(first.label) \(percent(oneDay))", days.buckets.enumerated().map { index, bucket in
+            .init(label: bucket.label, value: percent(Double(bucket.count) / Double(days.total)),
+                  ratio: Double(bucket.count), isFocus: index == 0)
+        })
+        return .init(topic: .habit, question: question, answer: answer, state: state, action: action, figure: figure)
     }
 
     // MARK: - 습관이 되었나 (사용 주기 · 고착도 · L28)
@@ -309,7 +377,9 @@ enum StatsAnalysis {
         guard let cycle = habit.cycle else {
             return .init(topic: .stickiness, question: question,
                          answer: "이 앱이 얼마나 자주 쓰여야 하는지(매일 · 매주 · 가끔)를 정하지 않아, 어느 비율로 잴지 모릅니다. 지금 DAU/MAU \(habit.dauOverMau.map(percent) ?? "—"), WAU/MAU \(habit.wauOverMau.map(percent) ?? "—").",
-                         state: .unknown, action: "습관 카드에서 사용 주기 정하기")
+                         state: .unknown, action: "습관 카드에서 사용 주기 정하기",
+                         figure: .init(headline: "주기 미정", bars: [("DAU/MAU", habit.dauOverMau), ("WAU/MAU", habit.wauOverMau)]
+                            .compactMap { name, ratio in ratio.map { .init(label: name, value: percent($0), ratio: $0) } }))
         }
 
         var answer = ""
@@ -376,7 +446,20 @@ enum StatsAnalysis {
         if habit.fellBackToAnyEvent {
             answer += " 고른 가치 행동은 기록이 아직 짧아 지금은 아무 이벤트 기준입니다."
         }
-        return .init(topic: .stickiness, question: question, answer: answer, state: state, action: action)
+        let figure: StatsFinding.Figure
+        if let ratio = habit.mainRatio, let now = ratio.now {
+            let mark = cycle == .daily ? 0.2 : nil
+            var bars: [StatsFinding.Figure.Bar] = []
+            if let before = ratio.before, before > 0 {
+                bars.append(.init(label: "4주 전", value: percent(before), ratio: before, mark: mark))
+            }
+            bars.append(.init(label: "지금", value: percent(now), ratio: now, mark: mark, isFocus: true))
+            // 비율이라 끝이 100% 다 — 늘려 그리면 5% 도 꽉 차 보인다.
+            figure = .init(headline: percent(now), bars: bars, markLabel: mark == nil ? nil : "괜찮은 앱 20%")
+        } else {
+            figure = .change("\(AppFormat.count(habit.mau))명", before: ("4주 전", habit.previousMAU), now: ("지금", habit.mau))
+        }
+        return .init(topic: .stickiness, question: question, answer: answer, state: state, action: action, figure: figure)
     }
 
     // MARK: - 어디까지 크나
@@ -399,7 +482,8 @@ enum StatsAnalysis {
             state = .good
             answer += " 아직 자랄 자리가 있습니다."
         }
-        return .init(topic: .capacity, question: question, answer: answer, state: state, action: action)
+        return .init(topic: .capacity, question: question, answer: answer, state: state, action: action,
+                     figure: .change("\(percent(fill)) 참", before: ("상한", Int(ceiling.rounded())), now: ("지금", capacity.currentActive)))
     }
 
     // MARK: - 유료 사용자가 남나
@@ -423,7 +507,11 @@ enum StatsAnalysis {
             state = .good
             answer += " 비슷하게 남습니다."
         }
-        return .init(topic: .paid, question: question, answer: answer, state: state, action: action)
+        return .init(topic: .paid, question: question, answer: answer, state: state, action: action,
+                     figure: .init(headline: percent(active), bars: [
+                        .init(label: "전체 설치", value: percent(all), ratio: all),
+                        .init(label: "이번 주", value: percent(active), ratio: active, isFocus: true),
+                     ]))
     }
 
     // MARK: - 핵심 흐름 (스펙의 퍼널 · 사다리)
@@ -481,10 +569,21 @@ enum StatsAnalysis {
                     answer += " 이 앱이 정한 하한은 \(percent(floor))."
                 }
             }
+            // 칸이 많으면 처음 · 가장 크게 새는 곳의 앞뒤 · 끝만.
+            var shown = steps.filter { !$0.isMissing }
+            if shown.count > 6 {
+                let at = worst.flatMap { worst in shown.firstIndex { $0.id == worst.id } } ?? 1
+                shown = [0, max(at - 1, 0), at, shown.count - 1].reduce(into: [Int]()) { if !$0.contains($1) { $0.append($1) } }
+                    .map { shown[$0] }
+            }
+            let figure = StatsFinding.Figure(headline: "끝까지 \(percent(last.ratio))", bars: shown.map { step in
+                .init(label: step.label, value: "\(AppFormat.count(step.count))명",
+                      ratio: Double(step.count) / Double(first.count), isFocus: step.id == worst?.id)
+            })
             return .init(topic: .flow, question: "\(frame.title) — 어디서 빠지나?", answer: answer,
                          state: state,
                          action: state == .bad || state == .watch ? worstLabel.map { "'\($0)' 칸 앞을 고치기" } : nil,
-                         key: frame.id)
+                         key: frame.id, figure: figure)
         }
     }
 
@@ -507,7 +606,8 @@ enum StatsAnalysis {
         guard pending > 0 else { return nil }
         return .init(topic: .feedback, question: "밀린 피드백이 있나?",
                      answer: "확인 안 한 피드백이 \(pending)건 있습니다.",
-                     state: pending >= 5 ? .bad : .watch, action: "피드백 탭에서 확인 필요 \(pending)건 처리")
+                     state: pending >= 5 ? .bad : .watch, action: "피드백 탭에서 확인 필요 \(pending)건 처리",
+                     figure: .init(headline: "\(pending)건"))
     }
 
     // MARK: - 요약

@@ -41,8 +41,9 @@ enum MeaningfulChange {
         return (current > previous ? "▲" : "▼") + amount(from: previous, to: current)
     }
 
-    /// 뜻 있게 움직였을 때만 방향의 색. 흔들림은 회색이다.
+    /// 오르면 빨강, 내리면 파랑 — 작은 앱의 숫자와 선도 어느 쪽으로 가는지는 늘 보인다(2027-01-01).
+    /// 뜻 있는 변화만 가르는 것은 알림 · 뱃지 · 볼 것의 몫이다(`isReal`).
     static func color(from previous: Int, to current: Int) -> Color {
-        isReal(from: previous, to: current) ? RankTrend.color(current - previous) : .secondary
+        RankTrend.color(current - previous)
     }
 }
