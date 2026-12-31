@@ -57,7 +57,7 @@ weekly=""
 run 보고 Read Grep Glob \
   "Bash($HOME/.claude/locks/heavy.sh --share $R/scripts/daily-report.sh:*)" \
   "Bash(python3 $R/scripts/team-report.py:*)" "Bash($R/scripts/git-read.sh:*)" "Bash(date:*)" "Bash(ls:*)" \
-  "Edit(//private/tmp/team-shift/**)" <<PROMPT
+  "Bash(python3 $R/scripts/beta-testers.py --apply)" "Edit(//private/tmp/team-shift/**)" <<PROMPT
 오늘($today) 아침 부서 보고를 쓴다. $common
 
 1. \`$HOME/.claude/locks/heavy.sh --share $R/scripts/daily-report.sh --report-hours <시간>\` 으로 재료를 받는다.
@@ -74,6 +74,8 @@ run 보고 Read Grep Glob \
    상위 7개 앱의 경쟁 앱에서 일어난 변화(새 버전 · 가격 · 설명 · 평점 흐름) 가운데 **우리 앱이 할 일이 생기는 것만** 시장조사팀 항목으로 넣는다(셋까지).
    "경쟁 앱이 무엇을 했다" 가 아니라 "그래서 우리 앱은 무엇을 할까" 를 선택지로. 할 일이 없으면 넣지 않는다. 새 조사가 없는 날은 이 단계를 건너뛴다.
    보고서를 /private/tmp/team-shift/daily.json 에 쓰고 \`python3 $R/scripts/team-report.py /private/tmp/team-shift/daily.json\` 로 쌓는다.$weekly
+5. 베타 테스터: \`python3 $R/scripts/beta-testers.py --apply\` 로 모집 중인 앱의 초대 링크 · 심사 · 만료를 보고, 낼 수 있는 새 빌드는 심사에 낸다(사용자 허락 2027-01-01).
+   테스터가 보낸 보고는 재료의 피드백에서 본다. "다음 배포 때 냄" 은 정상이다 — 결정거리로 올리지 않는다. 그 밖의 ⚠️ 만 결과 줄에 적는다. 테스터에게 메시지는 보내지 않는다.
 맨 마지막 줄은 결과 한 줄만: "완료 · 결정할 것 n건 · <가장 급한 것 한마디 또는 특이 없음>" 또는 "미완 · <무엇이 왜>".
 PROMPT
 
