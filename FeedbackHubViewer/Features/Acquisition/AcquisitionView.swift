@@ -74,7 +74,7 @@ struct AcquisitionView: View {
     private func referralJump(_ project: String, action: @escaping () -> Void) -> some View {
         let alerts: Int
         if case .ready(let detection, _)? = connect.referrals[project]?.value {
-            alerts = detection.alerts.count
+            alerts = detection.spreading.count
         } else {
             alerts = 0
         }

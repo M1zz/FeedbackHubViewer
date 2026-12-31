@@ -285,10 +285,10 @@ private struct LinkTrendCard: View {
         if before > 0 {
             HStack(spacing: 3) {
                 Image(systemName: delta > 0 ? "arrow.up.right" : delta < 0 ? "arrow.down.right" : "equal")
-                Text(abs(Double(delta) / Double(before)).formatted(.percent.precision(.fractionLength(0))))
+                Text(MeaningfulChange.amount(from: before, to: value))
             }
             .font(.title3.weight(.semibold))
-            .foregroundStyle(RankTrend.color(delta))
+            .foregroundStyle(MeaningfulChange.color(from: before, to: value))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(delta > 0 ? "\(delta) 늘었습니다" : delta < 0 ? "\(-delta) 줄었습니다" : "그대로")
         }

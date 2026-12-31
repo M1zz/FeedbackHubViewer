@@ -105,10 +105,6 @@ struct AnalyticsBoard {
 
         var delta: Double? { previous.map { (comparable ?? current) - $0 } }
         var change: Double? { previous.flatMap { $0 > 0 ? ((comparable ?? current) - $0) / $0 : nil } }
-        var dayChange: Double? {
-            guard let yesterday, let weekAgo, weekAgo > 0 else { return nil }
-            return (yesterday - weekAgo) / weekAgo
-        }
     }
 
     struct Input {

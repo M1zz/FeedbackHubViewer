@@ -456,12 +456,12 @@ enum NewsDetector {
 
     // MARK: 링크 출처
 
-    /// 새로 링크를 건 곳 · 갑자기 많이 보내는 곳. 앱 · 웹 출처만(검색 · 둘러보기 같은 통로는 뺀다).
+    /// 새로 링크를 건 곳 · 갑자기 많이 보내는 곳 중 받은 사람이 뜻 있게 많은 곳만(`ReferralDetection.spreading`).
     static func referrals(project: String, name: String, detection: ReferralDetection?, now: Date) -> NewsBatch {
         let group = "referrals:\(project)"
         guard let detection else { return NewsBatch(group: group, ready: false, items: []) }
         var items: [NewsItem] = []
-        for item in detection.places {
+        for item in detection.spreading {
             let source = item.profile.name
             let url = item.source.kind == .web ? URL(string: "https://\(item.source.info)") : nil
             switch item.status {
@@ -601,9 +601,9 @@ enum NewsDetector {
         }
         // 어제(끝난 하루)가 그 전 모든 날보다 많으면. 오늘은 아직 안 끝나서 보지 않는다.
         let finished = daily.dropLast()
-        if let yesterday = finished.last, yesterday.count >= recordMinimum {
+        if let yesterday = finished.last {
             let before = finished.dropLast().map(\.count).max() ?? 0
-            if yesterday.count > before, finished.count > 7 {
+            if yesterday.count > before, finished.count > 7, MeaningfulChange.isReal(from: before, to: yesterday.count) {
                 items.append(NewsItem(id: "record-installs:\(project):\(day(yesterday.date))", project: project,
                                       kind: .dailyInstallRecord,
                                       title: "\(name) 하루 설치 최고 기록: \(yesterday.count)대",
@@ -623,16 +623,14 @@ enum NewsDetector {
     /// 어제 DAU 가 기록을 넘었나. 일별 DAU 이력은 30일만 남아서, 최고값은 `NewsStore` 가
     /// 따로 기억해 넘긴다(`previousBest` nil 이면 아직 기준이 없다).
     static func dauRecord(project: String, name: String, yesterdayDAU: Int, previousBest: Int?, now: Date) -> NewsItem? {
-        guard let previousBest, yesterdayDAU > previousBest, yesterdayDAU >= recordMinimum else { return nil }
+        guard let previousBest, yesterdayDAU > previousBest,
+              MeaningfulChange.isReal(from: previousBest, to: yesterdayDAU) else { return nil }
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
         return NewsItem(id: "record-dau:\(project):\(day(yesterday))", project: project, kind: .dauRecord,
                         title: "\(name) 하루 사용자 최고 기록: \(yesterdayDAU)명",
                         body: "어제 \(yesterdayDAU)명이 썼습니다. 지금까지 가장 많던 날은 \(previousBest)명이었습니다.",
                         date: yesterday, foundAt: now)
     }
-
-    /// 기록이라고 부를 최소치. 하루 2대가 최고 기록이면 소식이 아니라 소음이다.
-    static let recordMinimum = 5
 
     // MARK: 이름
 

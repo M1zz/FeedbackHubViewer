@@ -32,9 +32,6 @@ struct TrendFigure: View {
 
     private var delta: Int { current - previous }
 
-    /// 앞 창이 0이면 비율이랄 것이 없다 — 0에서 늘어난 것은 몇 %가 아니라 "처음"이다.
-    private var ratio: Double? { previous > 0 ? Double(delta) / Double(previous) : nil }
-
     private var symbol: String? {
         guard previous > 0 || current > 0 else { return nil }
         if delta > 0 { return "arrow.up.right" }
@@ -44,16 +41,13 @@ struct TrendFigure: View {
 
     private var tint: Color {
         guard previous > 0 || current > 0 else { return .secondary }
-        return RankTrend.color(delta)
+        return MeaningfulChange.color(from: previous, to: current)
     }
 
-    /// 큰 활자에 놓이는 말. 몇 배로 뛴 값을 "1,900%"로 적으면 자릿수를 세게 되므로
-    /// 열 배가 넘어가면 배수로 바꾼다.
+    /// 큰 활자에 놓이는 말. 작은 수는 비율 대신 몇인지, 열 배가 넘으면 배수로(`MeaningfulChange`).
     private var headline: String {
-        guard let ratio else { return current > 0 ? "처음" : "—" }
-        let magnitude = abs(ratio)
-        if magnitude >= 10 { return String(format: "%.0f배", magnitude) }
-        return String(format: "%.0f%%", (magnitude * 100).rounded())
+        guard previous > 0 else { return current > 0 ? "처음" : "—" }
+        return MeaningfulChange.amount(from: previous, to: current)
     }
 
     private var note: String {
@@ -90,7 +84,7 @@ struct TrendFigure: View {
 
     private var accessibilityText: String {
         guard previous > 0 || current > 0 else { return "\(title), 기록 없음" }
-        guard ratio != nil else { return "\(title), 처음으로 \(current)\(unit)" }
+        guard previous > 0 else { return "\(title), 처음으로 \(current)\(unit)" }
         let direction = delta > 0 ? "늘어" : (delta < 0 ? "줄어" : "그대로")
         return "\(title), \(previousLabel) 대비 \(headline) \(direction), 지금 \(current)\(unit), \(previousLabel) \(previous)\(unit)"
     }

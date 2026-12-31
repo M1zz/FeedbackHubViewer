@@ -548,16 +548,14 @@ private struct Delta: View {
                 Text(text)
                     .contentTransition(.numericText())
             }
-            .foregroundStyle(RankTrend.color(change.delta))
+            .foregroundStyle(MeaningfulChange.color(from: change.previous, to: change.current))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(against) 대비 \(change.delta >= 0 ? "오름" : "내림") \(text)")
         }
     }
 
     private var text: String {
-        guard let ratio = change.ratio else { return "처음" }
-        let magnitude = abs(ratio)
-        return magnitude >= 10 ? String(format: "%.0f배", magnitude) : String(format: "%.0f%%", (magnitude * 100).rounded())
+        change.isNew ? "처음" : MeaningfulChange.amount(from: change.previous, to: change.current)
     }
 }
 

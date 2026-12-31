@@ -142,9 +142,8 @@ struct AcquisitionOverview: View {
     private func line(_ row: AcquisitionSummary) -> String {
         var parts: [String] = []
         if let top = row.topSource { parts.append("주로 \(top.label)(\(AcquisitionDiagnosis.percent(top.share)))") }
-        if let inflow = row.inflow, let change = inflow.change {
-            parts.append(change >= 0 ? "지난주 대비 ▲\(AcquisitionDiagnosis.percent(change))"
-                                     : "지난주 대비 ▼\(AcquisitionDiagnosis.percent(-change))")
+        if let inflow = row.inflow, MeaningfulChange.isReal(from: inflow.previous7, to: inflow.last7) {
+            parts.append("지난주 대비 \(MeaningfulChange.text(from: inflow.previous7, to: inflow.last7))")
         } else if let inflow = row.inflow, inflow.last7 > 0 {
             parts.append("최근 7일 \(inflow.last7)건")
         }

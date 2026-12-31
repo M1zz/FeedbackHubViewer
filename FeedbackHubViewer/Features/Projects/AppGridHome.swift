@@ -250,10 +250,10 @@ struct AppGridHome: View {
         var lineIncludesToday: Bool { rolling != nil }
         var delta: Int { current - previous }
         /// 선의 색 — 무엇의 숫자인지가 아니라 어느 쪽으로 가는지. 옆의 증감 글자(`HomeDelta`)와 같은 색이다.
-        var tint: Color { RankTrend.color(delta) }
-        /// 지난주 대비 비율의 크기. 작은 앱의 1 → 2 가 "두 배" 로 맨 위에 서지 않게 분모를
-        /// 5 아래로 내리지 않는다.
-        var movement: Double { abs(Double(delta)) / Double(max(previous, 5)) }
+        var tint: Color { MeaningfulChange.color(from: previous, to: current) }
+        /// 지난주 대비 비율의 크기. 작은 앱의 1 → 2 가 "두 배" 로 맨 위에 서지 않게 뜻 있는 변화만 센다.
+        var isReal: Bool { MeaningfulChange.isReal(from: previous, to: current) }
+        var movement: Double { isReal ? abs(Double(delta)) / Double(max(previous, MeaningfulChange.percentBase)) : 0 }
     }
 
     /// 앱 한 장에 적을 것.
@@ -328,7 +328,7 @@ struct AppGridHome: View {
         }
 
         /// 올랐나 내렸나 — 사용이 먼저, 사용 숫자가 없는 앱은 다운로드로.
-        var direction: Int { (shownActivity ?? shownDownloads)?.delta ?? 0 }
+        var direction: Int { (shownActivity ?? shownDownloads).map { $0.isReal ? $0.delta : 0 } ?? 0 }
         /// 얼마나 움직였나 — 두 숫자 중 더 크게 움직인 쪽.
         var movement: Double { max(activity?.movement ?? 0, downloads?.movement ?? 0) }
         /// 위의 7일 · 30일 단추를 따르는 활성 사용자 수.
@@ -754,7 +754,8 @@ struct AppGridHome: View {
             let dropBase = settled.map { (current: $0.current, previous: $0.previous, floor: 20) }
                 ?? spanActivity.map { (current: $0.current, previous: $0.previous, floor: span == 30 ? 60 : 20) }
             if let base = dropBase, base.previous >= base.floor, base.current < base.previous,
-               Double(base.previous - base.current) / Double(base.previous) >= 0.3 {
+               Double(base.previous - base.current) / Double(base.previous) >= 0.3,
+               MeaningfulChange.isReal(from: base.previous, to: base.current) {
                 counts[.usageDrop] = Int((Double(base.previous - base.current) / Double(base.previous) * 100).rounded())
             }
 
@@ -762,8 +763,8 @@ struct AppGridHome: View {
             let downloads = downloads(project, store: store, keywords: keywords, purchases: purchases)
             let spanDownloads = span == 30
                 ? Self.downloads(project, store: store, keywords: keywords, purchases: purchases, span: 30) : downloads
-            if let trend = spanActivity ?? spanDownloads, trend.previous >= 5, trend.delta >= 3,
-               Double(trend.delta) / Double(trend.previous) >= 0.2 {
+            if let trend = spanActivity ?? spanDownloads, trend.delta > 0, trend.previous >= MeaningfulChange.percentBase,
+               MeaningfulChange.isReal(from: trend.previous, to: trend.current) {
                 counts[.usageUp] = Int((Double(trend.delta) / Double(trend.previous) * 100).rounded())
             }
             // 구매는 Apple 이 확인한 결제만 — 앱이 스스로 보낸 "구매 완료" 는 무료 체험 시작 · 시험 결제도 센다.
@@ -2194,24 +2195,15 @@ private struct RowHover: ViewModifier {
     }
 }
 
-/// 지난주와 견준 증감 — "▲12%". 지난주가 열 미만이면 비율이 숫자를 부풀리므로("1 → 2 = 100%")
-/// 몇 늘고 줄었는지 그대로 적는다.
+/// 지난주와 견준 증감 — "▲12%". 작은 수면 비율 대신 몇 명인지 적고, 흔들림은 회색이다(`MeaningfulChange`).
 struct HomeDelta: View {
     let current: Int
     let previous: Int
 
     var body: some View {
-        let delta = current - previous
-        Text(text(delta))
-            .foregroundStyle(RankTrend.color(delta))
-            .accessibilityLabel("지난주 대비 \(text(delta))")
-    }
-
-    private func text(_ delta: Int) -> String {
-        guard delta != 0 else { return "–" }
-        let arrow = delta > 0 ? "▲" : "▼"
-        guard previous >= 10 else { return "\(arrow)\(AppFormat.count(abs(delta)))" }
-        let percent = (Double(abs(delta)) / Double(previous) * 100).rounded()
-        return percent >= 1000 ? "\(arrow)\(Int(percent / 100))배" : "\(arrow)\(Int(percent))%"
+        let text = MeaningfulChange.text(from: previous, to: current)
+        Text(text)
+            .foregroundStyle(MeaningfulChange.color(from: previous, to: current))
+            .accessibilityLabel("지난주 대비 \(text)")
     }
 }

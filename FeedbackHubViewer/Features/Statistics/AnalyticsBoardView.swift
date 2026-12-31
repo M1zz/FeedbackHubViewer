@@ -75,7 +75,8 @@ extension AnalyticsBoard.Metric {
 extension AnalyticsBoard.Signal {
     /// "세끼 · 쓰는 사람 149 → 124명 (−17%)" — 알림과 판이 같은 말을 쓴다.
     var text: String {
-        let change = (baseline > 0 ? " (" + AnalyticsBoardView.percent((current - baseline) / baseline) + ")" : "")
+        // 앞 값이 작으면 비율을 적지 않는다 — 앞뒤 숫자가 이미 말한다.
+        let change = (baseline >= Double(MeaningfulChange.percentBase) ? " (" + AnalyticsBoardView.percent((current - baseline) / baseline) + ")" : "")
             + (more > 0 ? " · 다른 지표 \(more)개도 함께" : "")
         switch kind {
         case .period: return "\(name) · \(metric.title) \(metric.text(baseline)) → \(metric.text(current))\(change)"
@@ -250,14 +251,14 @@ struct AnalyticsBoardView: View {
                 .font(.title2.weight(.semibold).monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            delta(cell.change, missing: cell.partialDays.map { "기록이 \($0)일치뿐입니다" } ?? "이전 기간 기록 없음", prefix: "이전 기간보다 ")
+            delta(cell.previous, cell.comparable ?? cell.current, metric: metric, missing: cell.partialDays.map { "기록이 \($0)일치뿐입니다" } ?? "이전 기간 기록 없음", prefix: "이전 기간보다 ")
             if let yesterday = cell.yesterday, let weekAgo = cell.weekAgo {
                 Text("어제 \(metric.text(yesterday)) · 7일 전 \(metric.text(weekAgo))")
                     .font(.body.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                delta(cell.dayChange, missing: "7일 전 0", prefix: "7일 전보다 ")
+                delta(weekAgo, yesterday, metric: metric, missing: "7일 전 0", prefix: "7일 전보다 ")
             }
             if let track {
                 Sparkline(points: points(track, count: max(span, 14)))
@@ -271,11 +272,16 @@ struct AnalyticsBoardView: View {
     }
 
     @ViewBuilder
-    private func delta(_ change: Double?, missing: String, prefix: String = "") -> some View {
-        if let change {
-            Text(prefix + Self.percent(change))
+    private func delta(_ previous: Double?, _ current: Double, metric: AnalyticsBoard.Metric, missing: String, prefix: String) -> some View {
+        if let previous, previous > 0 {
+            let change = (current - previous) / previous
+            let from = Int(previous.rounded()), to = Int(current.rounded())
+            // 매출은 금액이라 비율로, 사람 수는 뜻 있는 변화의 기준으로 적고 칠한다.
+            let isMoney = metric == .revenue
+            Text(prefix + (isMoney ? Self.percent(change) : MeaningfulChange.text(from: from, to: to)))
                 .font(.body.weight(.semibold).monospacedDigit())
-                .foregroundStyle(abs(change) < 0.005 ? Color.secondary : (change > 0 ? .red : .blue))
+                .foregroundStyle(!isMoney ? MeaningfulChange.color(from: from, to: to)
+                                 : abs(change) < 0.005 ? Color.secondary : (change > 0 ? .red : .blue))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         } else {
@@ -428,8 +434,8 @@ struct AnalyticsBoardView: View {
                 .font(.body.monospacedDigit())
                 .frame(width: 84, alignment: .trailing)
             Group {
-                if notable, let change = cell.change {
-                    Text("\(up ? "▲" : "▼") \(Int((abs(change) * 100).rounded()))%")
+                if notable, let previous = cell.previous, let delta = cell.delta {
+                    Text(MeaningfulChange.text(from: Int(previous), to: Int(previous + delta)))
                         .font(.body.weight(.semibold).monospacedDigit())
                         .foregroundStyle(up ? .red : .blue)
                 } else {
@@ -443,11 +449,13 @@ struct AnalyticsBoardView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 색으로 말할 만한 변화인가 — 15% 넘게 움직이고, 움직인 크기도 열(매출은 만 원)을 넘을 때.
+    /// 색으로 말할 만한 변화인가 — 뜻 있는 변화(`MeaningfulChange`), 매출은 15% · 만 원을 넘을 때.
     /// 6대가 9대가 된 것을 +50% 빨강으로 칠하면 모든 줄이 소리를 질러 아무것도 안 들린다.
     private static func isNotable(_ cell: AnalyticsBoard.Cell, metric: AnalyticsBoard.Metric) -> Bool {
         guard let change = cell.change, let delta = cell.delta else { return false }
-        return abs(change) >= 0.15 && abs(delta) >= (metric == .revenue ? 10_000 : 10)
+        if metric == .revenue { return abs(change) >= 0.15 && abs(delta) >= 10_000 }
+        guard let previous = cell.previous else { return false }
+        return MeaningfulChange.isReal(from: Int(previous), to: Int(previous + delta))
     }
 
     private func patterns(_ board: AnalyticsBoard) -> some View {

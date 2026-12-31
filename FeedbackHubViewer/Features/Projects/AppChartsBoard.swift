@@ -103,11 +103,11 @@ struct AppChartsBoard: View {
     private var growthChart: some View {
         let points = rows.compactMap { row -> IconScatter.Point? in
             guard let metric = row.activity ?? row.downloads, metric.current > 0 else { return nil }
-            let change = Double(metric.delta) / Double(max(metric.previous, 5)) * 100
+            let change = Double(metric.delta) / Double(max(metric.previous, MeaningfulChange.percentBase)) * 100
             return IconScatter.Point(project: row.project, name: row.name,
                                      x: Double(metric.current), y: min(max(change, -100), 200),
                                      xText: "7일 \(metric.title) \(AppFormat.count(metric.current))",
-                                     yText: "지난주 대비 \(change >= 0 ? "+" : "")\(Int(change.rounded()))%")
+                                     yText: "지난주 대비 \(MeaningfulChange.text(from: metric.previous, to: metric.current))")
         }
         return IconScatter(title: "성장 — 쓰는 사람 × 지난주 대비",
                            systemImage: "person.2.fill",

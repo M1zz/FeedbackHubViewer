@@ -13,7 +13,8 @@ import SwiftUI
 final class AnalyticsSignals: ObservableObject {
     static let shared = AnalyticsSignals()
     @Published private(set) var signals: [AnalyticsBoard.Signal] = []
-    private static let reportedKey = "analytics.reported"
+    /// 알린 것 — 열쇠 → 알린 날. 날짜가 바뀌어도 같은 변화면 7일 동안 다시 울리지 않는다.
+    private static let reportedKey = "analytics.reportedOn"
     private static let seenKey = "analytics.seen"
     /// 본 것 — 열쇠(앱 · 지표 · 방향) → 본 날. 뱃지는 아직 안 본 것만 센다.
     @Published private var seen: [String: String] = UserDefaults.standard.dictionary(forKey: seenKey) as? [String: String] ?? [:]
@@ -26,9 +27,12 @@ final class AnalyticsSignals: ObservableObject {
     }
 
     func isUnseen(_ signal: AnalyticsBoard.Signal) -> Bool {
-        guard let day = seen[Self.seenKey(signal)],
-              let at = try? Date(day, strategy: .iso8601.year().month().day()) else { return true }
-        return Date().timeIntervalSince(at) > 7 * 86_400
+        !Self.isRecent(seen[Self.seenKey(signal)])
+    }
+
+    private static func isRecent(_ day: String?) -> Bool {
+        guard let day, let at = try? Date(day, strategy: .iso8601.year().month().day()) else { return false }
+        return Date().timeIntervalSince(at) <= 7 * 86_400
     }
 
     /// 아직 안 본 눈에 띄는 숫자 — 통계 칸 뱃지가 세는 것.
@@ -47,10 +51,15 @@ final class AnalyticsSignals: ObservableObject {
     /// 새 눈에 띄는 숫자를 받아, 아직 알리지 않은 것만 돌려준다.
     func update(_ found: [AnalyticsBoard.Signal]) -> [AnalyticsBoard.Signal] {
         if signals != found { signals = found }
-        let reported = UserDefaults.standard.stringArray(forKey: Self.reportedKey) ?? []
-        let fresh = found.filter { !reported.contains($0.id) }
+        var reported = UserDefaults.standard.dictionary(forKey: Self.reportedKey) as? [String: String] ?? [:]
+        let fresh = found.filter {
+            let day = reported[Self.seenKey($0)]
+            return $0.kind == .milestone ? day == nil : !Self.isRecent(day)   // 달성은 평생 한 번.
+        }
         if !fresh.isEmpty {
-            UserDefaults.standard.set(Array((reported + fresh.map(\.id)).suffix(300)), forKey: Self.reportedKey)
+            let today = Date().formatted(.iso8601.year().month().day())
+            for signal in fresh { reported[Self.seenKey(signal)] = today }
+            UserDefaults.standard.set(reported, forKey: Self.reportedKey)
         }
         return fresh
     }

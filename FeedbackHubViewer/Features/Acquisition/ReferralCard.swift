@@ -55,12 +55,12 @@ struct ReferralCard: View {
     private func ready(_ detection: ReferralDetection, _ report: ReferralReport) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                StateDot(state: detection.alerts.isEmpty ? .healthy : .watch)
+                StateDot(state: detection.spreading.isEmpty ? .healthy : .watch)
                 Text(detection.headline)
                     .font(.body.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !detection.alerts.isEmpty {
+            if !detection.spreading.isEmpty {
                 Label("새로 링크한 곳에 가서 어떤 글인지 확인하고, 댓글 · 반응을 챙기세요. 딜 사이트라면 가격이 제목과 맞는지도 봅니다.",
                       systemImage: "hand.point.right")
                     .font(.body)
@@ -95,7 +95,7 @@ struct ReferralCard: View {
     }
 
     private func footnote(_ report: ReferralReport) -> String {
-        var text = "App Store 상세 리포트(최근 \(report.days)일)의 출처 이름입니다. 웹은 도메인까지만, 앱은 번들 ID 로 나오고 개별 글 주소는 없습니다. Safari 가 아닌 브라우저에서 누른 링크는 웹이 아니라 그 브라우저 앱으로 잡혀서 통로에 모았습니다. 프라이버시 임계값 아래의 작은 출처는 빠지므로 합계는 노출 · 전환 카드가 맞습니다. '새로'는 이 허브가 처음 본 날로부터 \(ReferralDetection.recentDays)일 안, '급증'은 최근 \(ReferralDetection.recentDays)일이 그 앞 \(ReferralDetection.recentDays)일의 \(Int(ReferralDetection.surgeRatio))배 넘게(\(ReferralDetection.surgeMinimum)건 이상) 늘어난 곳입니다."
+        var text = "App Store 상세 리포트(최근 \(report.days)일)의 출처 이름입니다. 웹은 도메인까지만, 앱은 번들 ID 로 나오고 개별 글 주소는 없습니다. Safari 가 아닌 브라우저에서 누른 링크는 웹이 아니라 그 브라우저 앱으로 잡혀서 통로에 모았습니다. 프라이버시 임계값 아래의 작은 출처는 빠지므로 합계는 노출 · 전환 카드가 맞습니다. '새로'는 이 허브가 처음 본 날로부터 \(ReferralDetection.recentDays)일 안, '급증'은 최근 \(ReferralDetection.recentDays)일이 그 앞 \(ReferralDetection.recentDays)일의 \(Int(ReferralDetection.surgeRatio))배 넘게(\(MeaningfulChange.minimumDelta)건 이상) 늘어난 곳입니다."
         if report.hiddenWebDownloads > 0 {
             text += " 이름이 가려진 웹 유입이 첫 다운로드 \(AppFormat.count(report.hiddenWebDownloads))건 더 있습니다."
         }

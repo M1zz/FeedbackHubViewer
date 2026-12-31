@@ -172,8 +172,8 @@ struct HomeSummaryDetail: View {
     /// 가장 크게 오른 셋 · 내린 셋(지난주 대비 %).
     private var moverBars: [Bar] {
         let moves = rows.compactMap { row -> (String, Double)? in
-            guard let metric = row.shownActivity ?? row.shownDownloads, metric.delta != 0 else { return nil }
-            return (row.name, Double(metric.delta) / Double(max(metric.previous, 5)) * 100)
+            guard let metric = row.shownActivity ?? row.shownDownloads, metric.isReal else { return nil }
+            return (row.name, Double(metric.delta) / Double(max(metric.previous, MeaningfulChange.percentBase)) * 100)
         }
         let up = moves.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(3)
         let down = moves.filter { $0.1 < 0 }.sorted { $0.1 < $1.1 }.prefix(3)

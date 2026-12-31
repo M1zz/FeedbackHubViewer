@@ -189,12 +189,14 @@ enum PriorityScorer {
     }
 
     /// 하루 다운로드를 앞뒤 절반으로 갈라 증감률(%). 4일이 안 되면 nil.
+    /// 앞 절반 대비 뒤 절반의 변화(%). 흔들림이면 0 — 1건 → 3건이 "급등 +200%" 로 서지 않게.
     static func trendPct(_ daily: [Int]) -> Double? {
         guard daily.count >= 4 else { return nil }
         let mid = daily.count / 2
         let first = daily[..<mid].reduce(0, +)
         let second = daily[mid...].reduce(0, +)
-        if first == 0 { return second > 0 ? 100 : 0 }
+        guard MeaningfulChange.isReal(from: first, to: second) else { return 0 }
+        if first == 0 { return 100 }
         return Double(second - first) / Double(first) * 100
     }
 

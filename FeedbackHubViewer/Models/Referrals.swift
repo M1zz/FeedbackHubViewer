@@ -332,9 +332,7 @@ struct ReferralDetection {
 
     /// "최근"의 길이.
     static let recentDays = 7
-    /// 급증으로 부르려면 최근 창에 이만큼은 와야 한다 — 1 → 3은 급증이 아니라 우연이다.
-    static let surgeMinimum = 5
-    /// 급증 배수.
+    /// 급증 배수. 배수만 넘어서는 급증이 아니다 — 뜻 있는 변화(`MeaningfulChange`)여야 한다.
     static let surgeRatio = 3.0
 
     /// 곳(링크를 건 곳)과 통로를 가른 목록. 상태가 급한 것부터, 같으면 최근에 많이 보낸 순.
@@ -363,7 +361,7 @@ struct ReferralDetection {
             let status: Status
             if firstSeen >= recentStart {
                 status = .new
-            } else if recent >= Self.surgeMinimum, Double(recent) >= Double(max(previous, 1)) * Self.surgeRatio {
+            } else if MeaningfulChange.isReal(from: previous, to: recent), Double(recent) >= Double(max(previous, 1)) * Self.surgeRatio {
                 status = .surging
             } else if recent > 0 {
                 status = .steady
@@ -382,12 +380,9 @@ struct ReferralDetection {
         self.ledger = ledger
     }
 
-    /// 알릴 것 — 새로 링크했거나 급증한 곳. 통로는 알리지 않는다.
-    var alerts: [Item] { places.filter(\.status.isAlert) }
-
-    /// 퍼지는 곳 — 알릴 것 중 **최근에 실제로 받은 사람이 있는** 곳. 홈의 "새 유입처" 와 알림이 이것을 센다.
-    /// 조회만 있고 받은 사람이 없는 곳은 우연한 링크일 수 있어 뺀다.
-    var spreading: [Item] { alerts.filter { $0.recent > 0 || ($0.status == .new && $0.tally.firstDownloads > 0) } }
+    /// 퍼지는 곳 — 새로 링크했거나 급증한 곳 중 **최근에 받은 사람이 뜻 있게 많은** 곳(통로는 뺀다).
+    /// 홈의 "새 유입처" · 소식 · 알림이 모두 이것만 센다. 한두 명 온 링크는 유입 칸의 목록에서만 보인다.
+    var spreading: [Item] { places.filter { $0.status.isAlert && MeaningfulChange.isReal(from: $0.status == .new ? 0 : $0.previous, to: $0.recent) } }
 
     /// 한 줄 판정.
     var headline: String {

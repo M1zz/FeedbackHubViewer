@@ -768,11 +768,7 @@ struct SectionMetrics {
     /// "(지난주 대비 ▲12%)" — 견줄 것이 없으면 아무 말도 하지 않는다.
     private static func change(_ current: Int, _ previous: Int) -> String {
         guard previous > 0 else { return current > 0 ? " (이번 주 처음)" : "" }
-        let ratio = Double(current - previous) / Double(previous)
         if current == previous { return " (지난주와 같음)" }
-        let magnitude = abs(ratio)
-        let amount = magnitude >= 10 ? String(format: "%.0f배", magnitude)
-                                     : String(format: "%.0f%%", (magnitude * 100).rounded())
-        return " (지난주 대비 \(amount) " + (current > previous ? "▲)" : "▼)")
+        return " (지난주 대비 \(MeaningfulChange.text(from: previous, to: current)))"
     }
 }

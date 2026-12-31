@@ -60,10 +60,15 @@ enum StatsAnalysis {
                          answer: "이번 주 \(week.current)명이 썼습니다. 견줄 지난주가 없습니다.", state: .unknown)
         }
         let change = Double(week.current - week.previous) / Double(week.previous)
-        var answer = "이번 주 \(week.current)명, 지난주보다 \(signed(change))."
+        // 흔들림 안이면 늘었다 · 줄었다고 말하지 않는다 — 1명 → 3명은 "200% 증가" 가 아니다.
+        guard MeaningfulChange.isReal(from: week.previous, to: week.current) else {
+            return .init(topic: .growth, question: question,
+                         answer: "이번 주 \(week.current)명, 지난주 \(week.previous)명. 뜻 있는 변화는 없습니다.", state: .good)
+        }
+        var answer = "이번 주 \(week.current)명, 지난주 \(week.previous)명(\(MeaningfulChange.text(from: week.previous, to: week.current)))."
         if previousNew7 > 0 {
             let newChange = Double(new7 - previousNew7) / Double(previousNew7)
-            answer += " 새로 깐 설치는 \(new7)대로 \(signed(newChange))."
+            answer += " 새로 깐 설치는 \(previousNew7)대 → \(new7)대."
             if change < 0 && newChange >= 0 {
                 answer += " 새로 오는 사람은 그대로인데 줄었으니 기존 사용자가 빠지고 있습니다."
             } else if change < 0 && newChange < 0 {
@@ -310,7 +315,7 @@ enum StatsAnalysis {
         var answer = ""
         var state: StatsFinding.State = .good
         var action: String?
-        let mauChange = habit.previousMAU > 0
+        let mauChange = habit.previousMAU > 0 && MeaningfulChange.isReal(from: habit.previousMAU, to: habit.mau)
             ? Double(habit.mau - habit.previousMAU) / Double(habit.previousMAU) : nil
 
         if let ratio = habit.mainRatio, let now = ratio.now {

@@ -288,8 +288,8 @@ struct AcquisitionDiagnosis {
         let previous7: Int
         var perDay: Double { Double(last7) / 7 }
         var change: Double? { previous7 > 0 ? Double(last7 - previous7) / Double(previous7) : nil }
-        /// 앞 주가 7건(하루 1건) 아래면 줄었다고 하지 않는다 — 2건이 0건 된 것은 흔들림이다.
-        var isFalling: Bool { previous7 >= 7 && (change ?? 0) <= -0.2 }
+        /// 흔들림을 넘게 줄었을 때만 — 2건이 0건 된 것은 흔들림이다(`MeaningfulChange`).
+        var isFalling: Bool { last7 < previous7 && MeaningfulChange.isReal(from: previous7, to: last7) }
         var isStalled: Bool { last7 < 7 }
     }
 

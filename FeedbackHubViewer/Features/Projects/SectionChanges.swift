@@ -471,7 +471,7 @@ final class SectionChanges: ObservableObject {
 
     /// 바뀜을 사람 말로 — "설치 120대 → 125대", "🇰🇷 메모 12위 → 5위".
     static func lines(_ section: FeedbackStore.ProjectSection, before: String, after: String) -> [String] {
-        guard let shift = notableShift(before: before, after: after) else { return [] }
+        guard let shift = notableShift(before: before, after: after, countsPeople: section == .stats) else { return [] }
         return ["\(before) → \(after)" + shift]
     }
 
@@ -481,7 +481,8 @@ final class SectionChanges: ObservableObject {
     /// 말이 볼 만큼 바뀌었나. 숫자를 뺀 꼴이 다르면(확인 전 → 설치 120대, 새 나라) 그것만으로
     /// 바뀐 것이고 덧붙일 말은 "". 꼴이 같으면 15% 넘게 움직인 숫자가 있을 때만 — 가장 크게
     /// 움직인 것을 " (+17%)" 로 붙인다. 볼 만하지 않으면 nil.
-    static func notableShift(before: String, after: String) -> String? {
+    /// 사람 수를 세는 칸(`countsPeople`)은 흔들림도 넘어야 한다(`MeaningfulChange`).
+    static func notableShift(before: String, after: String, countsPeople: Bool = false) -> String? {
         let old = numbers(before), new = numbers(after)
         guard old.skeleton == new.skeleton, old.values.count == new.values.count else { return "" }
         let ratios = zip(old.values, new.values).map { was, now -> Double in
@@ -489,6 +490,9 @@ final class SectionChanges: ObservableObject {
             return was == 0 ? .infinity : (now - was) / abs(was)
         }
         guard let largest = ratios.max(by: { abs($0) < abs($1) }), abs(largest) >= notableRatio else { return nil }
+        if countsPeople, !zip(old.values, new.values).contains(where: { MeaningfulChange.isReal(from: Int($0), to: Int($1)) }) {
+            return nil
+        }
         guard largest.isFinite else { return "" }
         let percent = Int((largest * 100).rounded())
         return " (\(percent > 0 ? "+" : "−")\(abs(percent))%)"
