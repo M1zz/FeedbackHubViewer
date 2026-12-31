@@ -36,6 +36,8 @@ struct FeedbackHubViewerApp: App {
 
     init() {
         // 가게들이 `UserDefaults` 를 읽기 전에 iCloud 의 설정 · 확인 상태를 내려 둔다.
+        // 구독만 거는 명령은 개발용 앱으로도 돌린다 — 그 앱의 옛 설정이 운영 허브로 올라가지 않게 동기화를 켜지 않는다.
+        guard !PushSubscriptions.isRequested else { return }
         SyncedDefaults.start()
     }
 
@@ -49,6 +51,8 @@ struct FeedbackHubViewerApp: App {
                 .environmentObject(charts)
                 .environmentObject(news)
                 .task {
+                    // 화면 없이 푸시 구독만 걸고 끝낸다: --sync-push (PushSubscriptions)
+                    if PushSubscriptions.isRequested { exit(await PushSubscriptions.run()) }
                     // 화면 없이 구독 선물 묶음을 채우고 끝낸다: --fill-gift-codes [1m|1y|all|<번들 ID>] (GiftCodePool+CommandLine)
                     if let which = GiftCodePool.fillArgument {
                         await GiftCodePool.shared.fillFromCommandLine(which, connect: purchases)

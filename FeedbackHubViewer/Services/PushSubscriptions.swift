@@ -28,6 +28,22 @@ enum PushSubscriptions {
     /// 푸시로 받을 수 있는 종류. 리뷰는 App Store Connect 에 있어서 CloudKit 이 모른다.
     static let pushable: [AttentionKind] = [.feedback, .crash]
 
+    // MARK: - 명령
+
+    /// 화면 없이 피드백 · 진단 구독만 걸고 끝낸다: --sync-push
+    /// 새 구독은 Production 에서 처음 만들 수 없다. Debug(Development) 맥 앱으로 한 번 걸고 CloudKit Console 에서
+    /// Deploy Schema Changes 를 누른 뒤, Production 앱으로 다시 불러 걸리는지 본다. 구독은 플랫폼마다 따로다.
+    static var isRequested: Bool { CommandLine.arguments.contains("--sync-push") }
+
+    @MainActor
+    static func run() async -> Int32 {
+        let active = await sync(Set(pushable), feedbackRecordType: "Feedback")
+        for kind in pushable {
+            print("\(CloudKitService.environment.displayName) · \(kind.rawValue): \(active.contains(kind) ? "걸림" : "못 걸었음")")
+        }
+        return active.count == pushable.count ? 0 : 1
+    }
+
     /// `kinds` 만 구독이 걸려 있게 맞춘다. 걸린 종류를 돌려준다 - 실패한 것은 빠진다.
     static func sync(_ kinds: Set<AttentionKind>, feedbackRecordType: String) async -> Set<AttentionKind> {
         var active: Set<AttentionKind> = []
