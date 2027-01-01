@@ -162,6 +162,10 @@ struct DecisionRow: View {
                 // 이번 주 계획 초안 — 지금 형편과 할 일을 차례대로. 접지 않는다, 이것을 보고 고른다.
                 FactTable(rows: [.init(label: "지금", values: Readable.sentences(String(item.what[..<split.lowerBound]))),
                                  .init(label: "이번 주", values: Readable.sentences(String(item.what[split.upperBound...])))])
+            } else if let split = item.what.range(of: PlanFindings.talkMark), finished == nil {
+                // Claude 와 이야기하다 나온 결정 — 물음과 사정을 접지 않고 보인다.
+                FactTable(rows: [.init(label: "물음", values: Readable.sentences(String(item.what[..<split.lowerBound]))),
+                                 .init(label: "사정", values: Readable.sentences(String(item.what[split.upperBound...])))])
             } else if let split = item.what.range(of: PlanFindings.causeMark), finished == nil {
                 // 조사 결과 — 일어난 일과 원인(결론 한 문장)만 표로, 근거는 접어 둔다.
                 let cause = Readable.sentences(String(item.what[split.upperBound...]))

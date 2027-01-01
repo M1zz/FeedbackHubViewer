@@ -33,11 +33,17 @@ struct PlanFindings: Decodable, Equatable {
         /// "ask" 면 계획의 일 하나를 읽고 지어 온 물음이다 — `what` 이 물음, `cause` 가 읽어 본 형편, `options` 가 그 형편에 맞춘 길.
         /// 결재함에 따로 서지 않고 그 일의 줄에서 기본 선택지를 갈아 끼운다.
         var isAsk: Bool { kind == "ask" }
+        /// "talk" 면 Claude 와 이야기하다 나온 결정이다 — `what` 이 물음, `cause` 가 사정. 대화에서 답하면 여기서 내려간다.
+        var isTalk: Bool { kind == "talk" }
         var id: String { key + "|" + at }
+
+        private var mark: String {
+            isWeekDraft ? PlanFindings.planMark : isTalk ? PlanFindings.talkMark : PlanFindings.causeMark
+        }
 
         /// 결재함에 세울 모양.
         var item: TeamReports.Item {
-            TeamReports.Item(app: app, what: what + (isWeekDraft ? PlanFindings.planMark : PlanFindings.causeMark) + cause,
+            TeamReports.Item(app: app, what: what + mark + cause,
                              options: options, pick: pick)
         }
     }
@@ -47,6 +53,8 @@ struct PlanFindings: Decodable, Equatable {
     /// 결재함이 글을 표로 가르는 자리 — 조사는 "일어난 일 / 원인", 주간 초안은 "지금 / 이번 주".
     static let causeMark = " — 원인: "
     static let planMark = " — 계획: "
+    /// 대화에서 나온 결정은 "물음 / 사정".
+    static let talkMark = " — 사정: "
     /// 그 주(월요일 "2026-12-28")의 계획 초안을 가리키는 열쇠.
     static func weekKey(_ week: String) -> String { "week|\(week)" }
     /// 주간 초안이 결재함에 서는 이름 — 한 앱의 일이 아니다.
