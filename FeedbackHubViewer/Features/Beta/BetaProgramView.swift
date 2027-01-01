@@ -240,7 +240,7 @@ struct BetaProgramView: View {
         Card(title: "운영 규칙", systemImage: "doc.text") {
             DisclosureGroup("펼쳐 보기") {
                 VStack(alignment: .leading, spacing: 6) {
-                    rule("모집", "앱 안 설정의 \"베타 테스터 되기\" — 의견을 보냈거나 10번 넘게 연 사람에게만. 처음엔 앱당 \(BetaProgram.startingSeats)명")
+                    rule("모집", "앱 안 설정의 \"베타 테스터 되기\" — 누구에게나. 먼저 뜨는 초대 카드는 의견을 보냈거나 10번 넘게 연 사람에게만. 처음엔 앱당 \(BetaProgram.startingSeats)명")
                     rule("주기", "2주 배포마다 TestFlight 빌드 → \"테스트할 내용\" 에 지난번 고친 것 + 과제 1개 → 출시")
                     rule("책임", "주기마다 보고 1건. \"문제 없었어요\" 한 줄도 인정. 2주에 15분")
                     rule("쉬는 중", "두 주기 연속 보고가 없으면 그룹에서 빼고 대기열에서 받기. 언제든 다시 돌아올 수 있음")
