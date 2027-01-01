@@ -4,7 +4,9 @@
 //
 //  보고서 칸 — 부서별 일간(어제) · 주간 보고서. 위에서 일간 / 주간과 날짜를 고르면 부서마다
 //  결정할 것이 앱 · 항목 하나씩 선다: 무슨 일인지, 고를 수 있는 것, 권하는 것.
-//  글은 Claude 가 써서 쌓는다(`TeamReports`). 할 말이 없는 부서는 "특이 없음" 한 줄.
+//  아직 바꿀 수 있는 것(고를 것 → 정했지만 처리 전)이 위, 처리된 것은 모두 그 아래에 선다 — 섞지 않는다(사용자, 2027-01-01).
+//  가장 새 보고서에는 경영기획실이 결재함에 올린 것(`PlanFindings`)도 함께 선다 — 고른 뒤에 다시 보고 무를 자리다.
+//  글은 Claude 가 써서 쌓는다(`TeamReports`). 할 말이 없는 부서는 맨 아래 "특이 없음" 한 줄에 모은다.
 //
 
 import SwiftUI
@@ -52,21 +54,24 @@ struct TeamReportsView: View {
                             .font(.title2.weight(.bold))
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    overview(of: report)
-                    ForEach(teams(of: report)) { team in
-                        Card(title: team.name, systemImage: image(for: team.name)) {
-                            if team.items.isEmpty {
-                                TeamLeadBadge(team: team.name, says: "특이 없음")
-                            } else {
-                                VStack(alignment: .leading, spacing: 14) {
-                                    TeamLeadBadge(team: team.name, says: "결정할 것 \(team.items.count)")
-                                    ForEach(team.items) { item in
-                                        DecisionRow(item: item, team: team.name, report: report.id)
-                                        if item.id != team.items.last?.id { Divider() }
-                                    }
-                                }
-                            }
-                        }
+                    let all = entries(of: report, isNewest: report.id == reports.first?.id)
+                    let open = all.filter { rank($0) < Self.done }
+                    let done = all.filter { rank($0) == Self.done }
+                    overview(all)
+                    if !open.isEmpty {
+                        heading("아직 바꿀 수 있는 것 \(open.count)", systemImage: "hand.tap")
+                        teamCards(open)
+                    }
+                    if !done.isEmpty {
+                        heading("처리된 것 \(done.count)", systemImage: "checkmark.circle")
+                        teamCards(done)
+                    }
+                    let quiet = Self.teamNames.filter { name in !all.contains { $0.team == name } }
+                    if !quiet.isEmpty {
+                        Text("특이 없음 — \(quiet.joined(separator: ", "))")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     ContentUnavailableView(weekly ? "주간 보고서가 아직 없습니다" : "일간 보고서가 아직 없습니다",
@@ -82,12 +87,61 @@ struct TeamReportsView: View {
         .onChange(of: weekly) { pickedID = nil }
     }
 
+    /// 처리된 것의 차례(`rank`). 이보다 앞이면 아직 바꿀 수 있다.
+    private static let done = 2
+    private static let teamNames = FeedbackStore.ProjectSection.Group.allCases.map(\.rawValue)
+
+    /// 0 고를 것 · 1 정했지만 처리 전(바꿀 수 있다) · 2 처리됨.
+    private func rank(_ entry: PendingDecision) -> Int {
+        if keywords.reportOutcomes?.items[entry.id] != nil { return Self.done }
+        return decisions.choice(for: entry.item) == nil ? 0 : 1
+    }
+
+    /// 이 보고서에 설 결정 모두 — 고를 것부터, 그 안에서는 사이드바의 부서 차례.
+    private func entries(of report: TeamReports.Report, isNewest: Bool) -> [PendingDecision] {
+        let planned = isNewest ? keywords.planFindings.filter { !$0.isAsk }
+            .map { PendingDecision(item: $0.item, team: PlanFindings.team, report: "plan-findings") } : []
+        let all = planned + report.teams.flatMap { team in
+            team.items.map { PendingDecision(item: $0, team: team.name, report: report.id) }
+        }
+        func key(_ entry: PendingDecision) -> (Int, Int) {
+            (rank(entry), Self.teamNames.firstIndex(of: entry.team) ?? Self.teamNames.count)
+        }
+        return all.enumerated()
+            .sorted { (key($0.element).0, key($0.element).1, $0.offset) < (key($1.element).0, key($1.element).1, $1.offset) }
+            .map(\.element)
+    }
+
+    private func heading(_ title: String, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
+            .font(.title3.weight(.bold))
+            .padding(.top, 8)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 부서마다 카드 하나 — 고를 것이 있는 부서부터(`entries` 의 차례 그대로).
+    private func teamCards(_ entries: [PendingDecision]) -> some View {
+        let teams = entries.reduce(into: [String]()) { if !$0.contains($1.team) { $0.append($1.team) } }
+        return ForEach(teams, id: \.self) { team in
+            let items = entries.filter { $0.team == team }
+            let waiting = items.filter { rank($0) == 0 }.count
+            Card(title: team, systemImage: image(for: team)) {
+                VStack(alignment: .leading, spacing: 14) {
+                    TeamLeadBadge(team: team, says: waiting > 0 ? "결정할 것 \(waiting)" : nil)
+                    ForEach(items) { entry in
+                        DecisionRow(item: entry.item, team: entry.team, report: entry.report)
+                        if entry.id != items.last?.id { Divider() }
+                    }
+                }
+            }
+        }
+    }
+
     /// 한눈에 — 부서 · 앱 · 상태 표. 무엇이 내 답을 기다리는지 글을 읽기 전에 보인다.
     @ViewBuilder
-    private func overview(of report: TeamReports.Report) -> some View {
-        let rows = teams(of: report).flatMap { team in team.items.map { (team: team.name, item: $0) } }
-        if !rows.isEmpty {
-            let waiting = rows.filter { decisions.choice(for: $0.item) == nil && outcome(of: $0.item) == nil }.count
+    private func overview(_ entries: [PendingDecision]) -> some View {
+        if !entries.isEmpty {
+            let waiting = entries.filter { rank($0) == 0 }.count
             Card(title: waiting > 0 ? "한눈에 — 고를 것 \(waiting)건" : "한눈에 — 모두 골랐습니다", systemImage: "tablecells") {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
                     GridRow {
@@ -95,20 +149,18 @@ struct TeamReportsView: View {
                     }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    ForEach(entries) { entry in
                         Divider()
                         GridRow {
-                            Text(row.team)
+                            Text(entry.team)
                                 .foregroundStyle(.secondary)
-                            Text(row.item.app)
+                            Text(entry.item.app)
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            if outcome(of: row.item) != nil {
-                                Tag(text: "처리됨", font: .body)
-                            } else if decisions.choice(for: row.item) != nil {
-                                Tag(text: "결정함", tint: .green, font: .body)
-                            } else {
-                                Tag(text: "고를 것", tint: .orange, font: .body)
+                            switch rank(entry) {
+                            case 0: Tag(text: "고를 것", tint: .orange, font: .body)
+                            case 1: Tag(text: "결정함", tint: .green, font: .body)
+                            default: Tag(text: "처리됨", font: .body)
                             }
                         }
                         .font(.body)
@@ -118,25 +170,7 @@ struct TeamReportsView: View {
         }
     }
 
-    /// 아직 고르지 않은 결정이 있는 부서부터, 다 고른 부서, 그다음 "특이 없음" — 그 안에서는 사이드바 차례.
-    /// 보고서에 없는 부서도 "특이 없음" 으로 세운다 — 빠진 것인지 없는 것인지 읽히게.
-    private func teams(of report: TeamReports.Report) -> [TeamReports.Team] {
-        let groups = FeedbackStore.ProjectSection.Group.allCases.map(\.rawValue)
-        let known = groups.map { name in report.teams.first { $0.name == name } ?? .init(name: name, items: []) }
-        let all = known + report.teams.filter { !groups.contains($0.name) }
-        func rank(_ team: TeamReports.Team) -> Int {
-            if team.items.isEmpty { return 3 }
-            if team.items.contains(where: { decisions.choice(for: $0) == nil }) { return 0 }
-            return team.items.allSatisfy { outcome(of: $0) != nil } ? 2 : 1
-        }
-        return all.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
-    }
-
     private func image(for team: String) -> String {
         FeedbackStore.ProjectSection.Group(rawValue: team)?.systemImage ?? "person.3"
-    }
-
-    private func outcome(of item: TeamReports.Item) -> ReportOutcomes.Outcome? {
-        keywords.reportOutcomes?.items[item.id]
     }
 }
