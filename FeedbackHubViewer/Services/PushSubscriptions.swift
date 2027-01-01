@@ -51,8 +51,10 @@ enum PushSubscriptions {
             let id = subscriptionID(kind)
             if kinds.contains(kind) {
                 let recordType = kind == .feedback ? feedbackRecordType : CloudKitService.crashRecordType
+                // 진단은 앱이 꺼진 것(크래시 · 강제 종료)만. 멈춤 · 디스크 쓰기 · 성능 기록은 허브에서 본다.
+                let predicate = kind == .crash ? NSPredicate(format: "kind == %@", "crash") : NSPredicate(value: true)
                 let subscription = CKQuerySubscription(recordType: recordType,
-                                                       predicate: NSPredicate(value: true),
+                                                       predicate: predicate,
                                                        subscriptionID: id,
                                                        options: [.firesOnRecordCreation])
                 let info = CKSubscription.NotificationInfo()
@@ -64,9 +66,9 @@ enum PushSubscriptions {
                     info.alertLocalizationKey = "%1$@"
                     info.alertLocalizationArgs = ["message"]
                 } else {
-                    info.titleLocalizationKey = "%1$@ · 새 진단"
+                    info.titleLocalizationKey = "%1$@ · 새 크래시"
                     info.titleLocalizationArgs = ["appId"]
-                    info.alertBody = "크래시·멈춤 리포트가 올라왔습니다"
+                    info.alertBody = "앱이 꺼진 기록이 올라왔습니다"
                 }
                 info.soundName = "default"
                 // 앱이 돌고 있으면 깨워서 목록을 바로 새로 읽게 한다.

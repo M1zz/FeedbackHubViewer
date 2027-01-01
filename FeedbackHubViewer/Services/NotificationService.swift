@@ -78,8 +78,8 @@ enum NotificationService {
         guard count > 0 else { return }
         let scope = projects.isEmpty ? "" : " · " + projects.prefix(3).joined(separator: ", ")
         post(id: "new-crash",
-             title: "새 진단 \(count)건",
-             body: "크래시·멈춤 리포트가 올라왔습니다\(scope)")
+             title: "새 크래시 \(count)건",
+             body: "앱이 꺼진 기록이 올라왔습니다\(scope)")
     }
 
     /// 한 앱에 새 리뷰. 한 건이면 별점과 제목까지, 여럿이면 수와 가장 낮은 별점.

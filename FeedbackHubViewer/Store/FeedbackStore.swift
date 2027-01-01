@@ -1464,7 +1464,7 @@ final class FeedbackStore: ObservableObject {
             }
         }
         if let previous = seenCrashIDs {
-            let fresh = allCrashes.filter { !previous.contains($0.id) }
+            let fresh = allCrashes.filter { $0.kind == "crash" && !previous.contains($0.id) }
             if notificationsEnabled, alertKinds.contains(.crash), !pushKinds.contains(.crash), !fresh.isEmpty {
                 let projects = Array(Set(fresh.map { displayName(for: $0.projectKey) })).sorted()
                 NotificationService.notifyNewCrashes(count: fresh.count, projects: projects)
