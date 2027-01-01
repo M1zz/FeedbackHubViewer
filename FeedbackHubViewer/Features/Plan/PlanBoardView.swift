@@ -10,6 +10,7 @@
 //  차례를 정하는 규칙은 `WeekPlan`, 사용자가 정한 것은 `PlanStore`.
 //
 
+import Charts
 import SwiftUI
 
 struct PlanBoardView: View {
@@ -22,7 +23,7 @@ struct PlanBoardView: View {
     @ObservedObject private var plan = PlanStore.shared
     @ObservedObject private var decisions = ReportDecisions.shared
     /// 월 매출 목표(만 원) — 가능성 판과 같은 값.
-    @AppStorage("potential-target-man") private var targetMan = 100
+    private var targetMan: Int { plan.revenueMan }
 
     /// 한 번에 보이는 계획 수.
     private static let shown = 3
@@ -34,6 +35,7 @@ struct PlanBoardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     weekCard(material)
+                        .sharesPlan(material)
                     goalCard(material)
                     focusCard(material)
                     VersionPlanCard(apps: material.apps)
@@ -159,9 +161,12 @@ struct PlanBoardView: View {
         let calendar = Calendar.current
         let day = calendar.component(.day, from: Date())
         let days = calendar.range(of: .day, in: .month, for: Date())?.count ?? 30
-        return Card(title: "목표와 달성률", systemImage: "target") {
+        return Card(title: "이번 달 목표와 달성률", systemImage: "target") {
+            GoalPathChart(path: GoalLadder.path(man: targetMan, month: GoalLadder.monthKey(Date())),
+                          currentMan: material.revenueThisMonth.map { $0 / 10_000 })
+            Divider()
             GoalRow(title: "이번 달 매출", unit: "만 원",
-                    target: Binding(get: { targetMan }, set: { targetMan = max($0, 0) }),
+                    target: $plan.revenueMan,
                     current: material.revenueThisMonth.map { $0 / 10_000 },
                     projected: material.revenueThisMonth.map { WeekPlan.projected($0, day: day, of: days) / 10_000 },
                     note: material.revenueThisMonth == nil ? "결제 기록이나 환율을 아직 읽지 못했습니다" : "고객이 낸 값 기준, \(day)일째")
@@ -247,17 +252,21 @@ extension PlanBoardView {
         let shipping: [WeekPlan.Shipping]
         /// 이번 달 고객이 낸 값(원). 결제 기록이나 환율이 없으면 nil.
         let revenueThisMonth: Double?
+        /// 지난달 것 — 새 달의 목표를 키울 때 쓴다(`PlanStore.raiseGoals`).
+        let revenueLastMonth: Double?
         let fans: (all: Int, paid: Int, unknown: Int)
         /// 지금 돈을 내는 구독(모든 앱). 구독 리포트를 못 읽었으면 nil.
         let subscribers: Int?
         /// 최근 30일 첫 다운로드. 스토어 숫자를 읽은 앱이 하나도 없으면 nil.
         let downloads: Int?
+        private let sharedPlan: WeekPlan.Shared?
 
         init(store: FeedbackStore, keywords: KeywordStore, purchases: AppStoreConnectStore,
              design: DesignDocsStore, charts: ChartStore, news: NewsStore, today: Date = Date()) {
             let metrics = SectionMetrics(store: store, keywords: keywords, purchases: purchases,
                                          design: design, charts: charts, news: news)
             apps = SectionMetrics.keywordProjects(store)
+            sharedPlan = keywords.sharedPlan
             rows = AppGridHome.rows(store: store, metrics: metrics, keywords: keywords, purchases: purchases)
             ranked = AppPotential.rank(apps.map {
                 PotentialBoard.input($0, store: store, connect: purchases, keywords: keywords)
@@ -295,11 +304,15 @@ extension PlanBoardView {
 
             let receipts = purchases.receipts.values.flatMap { $0 }.filter { !$0.isSandbox && !store.isExcluded($0.bundleID) }
             if let rates = purchases.rates, !receipts.isEmpty {
-                revenueThisMonth = receipts
-                    .filter { Calendar.current.isDate($0.occurredAt, equalTo: today, toGranularity: .month) }
-                    .reduce(0) { $0 + (rates.krw($1.signedAmount, currency: $1.currency) ?? 0) }
+                func revenue(inMonthOf date: Date) -> Double {
+                    receipts.filter { Calendar.current.isDate($0.occurredAt, equalTo: date, toGranularity: .month) }
+                        .reduce(0) { $0 + (rates.krw($1.signedAmount, currency: $1.currency) ?? 0) }
+                }
+                revenueThisMonth = revenue(inMonthOf: today)
+                revenueLastMonth = Calendar.current.date(byAdding: .month, value: -1, to: today).map(revenue)
             } else {
                 revenueThisMonth = nil
+                revenueLastMonth = nil
             }
 
             var all = 0, paid = 0, unknown = 0
@@ -312,6 +325,14 @@ extension PlanBoardView {
 
             let counted = rows.compactMap { $0.monthDownloads?.current }
             downloads = counted.isEmpty ? nil : counted.reduce(0, +)
+        }
+
+        /// 목표마다 지금 값 — 모르는 것은 뺀다.
+        var goalActuals: [PlanStore.Goal: Double] {
+            var now: [PlanStore.Goal: Double] = [.fans: Double(fans.all), .paidFans: Double(fans.paid)]
+            now[.subscribers] = subscribers.map(Double.init)
+            now[.downloads] = downloads.map(Double.init)
+            return now
         }
 
         /// 끝낸 일이 통했나 — 그 앱의 최근 7일과 그 앞 7일을 견줘 판정한다.
@@ -407,10 +428,67 @@ extension PlanBoardView {
             let growth = ranked.filter { $0.tier != .c }.compactMap { app in
                 app.action.map { WeekPlan.Growth(project: app.input.project, name: app.input.name, action: $0, headline: app.headline) }
             }
-            let target = UserDefaults.standard.object(forKey: "potential-target-man") as? Int ?? 100
-            return WeekPlan.tasks(week: week, pendingDecisions: pendingDecisions, troubles: troubles,
-                                  shipping: shipping, growth: Array(growth.prefix(3)),
-                                  goals: goalNotes(revenueTargetMan: target))
+            let own = WeekPlan.tasks(week: week, pendingDecisions: pendingDecisions, troubles: troubles,
+                                     shipping: shipping, growth: Array(growth.prefix(3)),
+                                     goals: goalNotes(revenueTargetMan: PlanStore.shared.revenueMan))
+            #if os(iOS)
+            // 맥이 이번 주 것을 세어 두었으면 그것을 그대로 — 맥과 아이폰의 남은 물음이 같아야 한다.
+            if let sharedPlan, sharedPlan.week == week { return WeekPlan.merged(sharedPlan.tasks, own: own) }
+            #endif
+            return own
+        }
+    }
+}
+
+// MARK: - 최종 목표까지
+
+/// 이번 달부터 최종 목표까지 달마다 커지는 매출 목표 — 지금 어디이고 얼마나 남았는지 막대로.
+private struct GoalPathChart: View {
+    let path: [(month: String, man: Int)]
+    /// 이번 달에 번 것(만 원). 모르면 nil.
+    let currentMan: Double?
+
+    private func label(_ month: String) -> String { "\(Int(month.suffix(2)) ?? 0)월" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("최종 목표 · 월 매출 \(GoalLadder.finalMan)만 원이 \(GoalLadder.steadyMonths)달 이어지는 것")
+                .font(.title3.weight(.bold))
+                .fixedSize(horizontal: false, vertical: true)
+            if path.count > 1 {
+                Chart {
+                    ForEach(path, id: \.month) { step in
+                        BarMark(x: .value("달", step.month), y: .value("목표", step.man))
+                            .foregroundStyle(Color.accentColor.opacity(step.month == path.first?.month ? 0.9 : 0.35))
+                            .annotation(position: .top) {
+                                Text("\(step.man)")
+                                    .font(.body)
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                            }
+                    }
+                }
+                .chartXAxis {
+                    AxisMarks { value in
+                        AxisValueLabel {
+                            if let month = value.as(String.self) { Text(label(month)).font(.body) }
+                        }
+                    }
+                }
+                .chartYAxis(.hidden)
+                .frame(height: 170)
+                .accessibilityLabel("달마다 커지는 매출 목표, 만 원")
+                .accessibilityValue(path.map { "\(label($0.month)) \($0.man)" }.joined(separator: ", "))
+                Text("다음 달 목표는 \(path[1].man)만 원입니다. 이번 달에 더 벌면 번 만큼에서 다시 키웁니다.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("이제 이 매출을 지키는 달입니다.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

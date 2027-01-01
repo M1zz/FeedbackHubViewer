@@ -45,6 +45,7 @@ extension KeywordStore {
     nonisolated static let roadmapsFile = "roadmaps"
     nonisolated static let planFindingsFile = "plan-findings"
     nonisolated static let qaRunsFile = "qa-runs"
+    nonisolated static let sharedPlanFile = "week-plan"
     nonisolated static let designAuditFile = "design-audit"
     nonisolated static let serviceMaturityFile = "service-maturity"
     nonisolated static let buyerOddsFile = "buyer-odds"
@@ -69,6 +70,15 @@ extension KeywordStore {
         return storeRatings?.world(trackId: trackId)
     }
 
+    /// 맥에 보이는 이번 주 할 일을 아이폰에 나눈다. 같으면 쓰지 않는다 — 쓰면 iCloud 로 올라간다.
+    func sharePlan(_ plan: WeekPlan.Shared) {
+        #if os(macOS)
+        guard sharedPlan != plan else { return }
+        sharedPlan = plan
+        CacheFile.write(plan, to: CacheFile.url(Self.sharedPlanFile))
+        #endif
+    }
+
     /// 디스크(또는 다른 기기가 iCloud 로 보낸 것)에서 — 켤 때와 캐시를 받았을 때.
     func restoreQualityCaches() {
         storeRatings = CacheFile.read(StoreRatings.self, at: CacheFile.url(Self.storeRatingsFile))
@@ -84,6 +94,8 @@ extension KeywordStore {
         if roadmaps != plans { roadmaps = plans }
         let findings = PlanFindings.load(CacheFile.url(Self.planFindingsFile).flatMap { try? Data(contentsOf: $0) })
         if planFindings != findings { planFindings = findings }
+        let plan = CacheFile.read(WeekPlan.Shared.self, at: CacheFile.url(Self.sharedPlanFile))
+        if sharedPlan != plan { sharedPlan = plan }
         let runs = QARunReport.load(CacheFile.url(Self.qaRunsFile).flatMap { try? Data(contentsOf: $0) })
         if qaRuns != runs { qaRuns = runs }
         let designs = DesignAuditReport.load(CacheFile.url(Self.designAuditFile).flatMap { try? Data(contentsOf: $0) })

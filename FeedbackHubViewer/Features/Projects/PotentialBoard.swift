@@ -25,7 +25,8 @@ struct PotentialBoard: View {
     @ObservedObject private var icons = StoreIcons.shared
 
     /// 한 달 목표(만 원)와 한 사람이 내는 값(원). 기본은 월 100만 원 · 5,000원.
-    @AppStorage("potential-target-man") private var targetMan = 100
+    @ObservedObject private var plan = PlanStore.shared
+    private var targetMan: Int { plan.revenueMan }
     @AppStorage("potential-price") private var price = 5_000
     @State private var filter: AppPotential.Kind?
     @AppStorage("potential-sort") private var sortRaw = BoardSort.verdict.rawValue
@@ -243,7 +244,7 @@ struct PotentialBoard: View {
     }
 
     private var targetStepper: some View {
-        Stepper(value: $targetMan, in: 10...10_000, step: 10) {
+        Stepper(value: $plan.revenueMan, in: 10...10_000, step: 10) {
             Text("한 달 목표 \(MoneyFormat.shortKRW(Double(targetMan) * 10_000))")
                 .font(.body.monospacedDigit())
         }

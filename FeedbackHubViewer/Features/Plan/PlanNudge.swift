@@ -48,7 +48,16 @@ struct PlanNudge: ViewModifier {
                                               design: design, charts: charts, news: news)
         // 앱 목록을 아직 못 읽었으면 그대로 둔다 — 빈 목록으로 뱃지를 지우지 않는다.
         guard !material.apps.isEmpty else { return }
-        let left = material.tasks(week: WeekPlan.weekKey(of: Date())).filter { !plan.isDone($0.id) }
+        #if os(macOS)
+        // 새 달이면 목표부터 키운다. 숫자를 못 읽었으면 다음에 셀 때 — 지난달에 번 것을 모르고 키우지 않게.
+        if let last = material.revenueLastMonth {
+            plan.raiseGoals(to: GoalLadder.monthKey(Date()), lastRevenueMan: last / 10_000, actuals: material.goalActuals)
+        }
+        #endif
+        let week = WeekPlan.weekKey(of: Date())
+        let tasks = material.tasks(week: week)
+        keywords.sharePlan(.init(week: week, tasks: tasks))
+        let left = tasks.filter { !plan.isDone($0.id) }
         // 하루에 하나 — 오늘 하나를 골랐으면 뱃지는 내일까지 쉰다. 고르자마자 다음 것이 뱃지를 다시 세우면
         // 뱃지가 영영 사라지지 않는다(계획 칸과 지금 탭에서는 다음 물음을 이어서 고를 수 있다).
         let today = ReportDecisions.today
@@ -65,7 +74,32 @@ struct PlanNudge: ViewModifier {
     }
 }
 
+/// 맥 화면에 보이는 할 일이 바뀔 때마다 아이폰에 나눈다 — 나눈 것이 화면과 어긋나지 않게.
+private struct PlanSharing: ViewModifier {
+    @EnvironmentObject private var keywords: KeywordStore
+    let plan: WeekPlan.Shared
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content.task(id: plan.tasks) {
+            // 켠 직후에는 숫자가 줄줄이 들어온다 — 멈춘 뒤의 것만 나눈다.
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            keywords.sharePlan(plan)
+        }
+        #else
+        content
+        #endif
+    }
+}
+
 extension View {
+    /// 이 화면이 보이는 이번 주 할 일을 아이폰과 나눈다(맥에서만).
+    @MainActor func sharesPlan(_ material: PlanBoardView.Material) -> some View {
+        let week = WeekPlan.weekKey(of: Date())
+        return modifier(PlanSharing(plan: .init(week: week, tasks: material.tasks(week: week))))
+    }
+
     /// 뿌리 화면에 한 번 — 경영기획실이 할 일을 세어 뱃지와 알림으로 부탁한다.
     func planNudge() -> some View { modifier(PlanNudge()) }
 }

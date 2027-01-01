@@ -10,8 +10,8 @@
 import Foundation
 
 enum WeekPlan {
-    struct Task: Identifiable, Equatable {
-        enum Kind: String { case decide, fix, ship, grow }
+    struct Task: Identifiable, Equatable, Codable {
+        enum Kind: String, Codable { case decide, fix, ship, grow }
         let kind: Kind
         /// 앱의 키. 모든 앱에 걸친 일이면 nil.
         let project: String?
@@ -41,7 +41,7 @@ enum WeekPlan {
     }
 
     /// 물음 하나와 고를 수 있는 길 — 첫 번째가 권하는 길이다.
-    struct Question: Equatable {
+    struct Question: Equatable, Codable {
         var text: String
         var options: [String]
         var pick = 0
@@ -65,6 +65,19 @@ enum WeekPlan {
             "다음 주로 미룹니다",
             "하지 않습니다 — 이 앱은 지금대로 둡니다",
         ])
+    }
+
+    /// 맥이 세어 아이폰과 나누는 그 주의 할 일. 재료(배포 캘린더 · 스토어 숫자 · 레포)가 기기마다 달라
+    /// 저마다 세면 남은 물음이 어긋난다 — 세는 곳은 맥 하나다(사용자, 2027-01-01).
+    struct Shared: Codable, Equatable {
+        var week: String
+        var tasks: [Task]
+    }
+
+    /// 아이폰에 세울 할 일 — 맥이 센 것 그대로. 밀린 결정(`decide`)만 이 기기 것을 쓴다:
+    /// 결정은 보고서 파일과 고른 것에서 바로 나와 두 기기가 같고, 고르자마자 줄어야 한다.
+    static func merged(_ shared: [Task], own: [Task]) -> [Task] {
+        own.filter { $0.kind == .decide } + shared.filter { $0.kind != .decide }
     }
 
     /// 빨간 표시가 선 앱.

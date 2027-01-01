@@ -43,6 +43,7 @@ final class ReportDecisions: ObservableObject {
 
     /// 고른다. 이미 고른 것을 다시 누르면 무른다.
     func choose(_ index: Int, item: TeamReports.Item, team: String, report: String) {
+        pull()   // 통째로 적으므로, 다른 기기에서 방금 고른 것을 덮지 않게 먼저 받는다
         if choices[item.id]?.index == index {
             choices[item.id] = nil
         } else {

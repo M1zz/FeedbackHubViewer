@@ -153,24 +153,28 @@ struct PlanAsksCard: View {
                                               design: design, charts: charts, news: news)
         let left = material.tasks(week: WeekPlan.weekKey(of: Date()))
             .filter { !plan.isDone($0.id) && !(skipsDecisions && $0.kind == .decide) }
-        if !left.isEmpty {
-            Card(title: "경영기획실이 묻습니다", systemImage: "questionmark.bubble") {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(Array(left.prefix(PlanNudge.count).enumerated()), id: \.element.id) { index, task in
-                        PlanAskRow(index: index, task: task, decisions: material.decisions)
-                        if index < min(left.count, PlanNudge.count) - 1 { Divider() }
-                    }
-                    if left.count > PlanNudge.count {
-                        Text("고르면 다음 물음이 올라옵니다. 이번 주에 \(left.count - PlanNudge.count)개가 더 있습니다.")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                    }
-                    Button("계획 전체 보기 — 목표 · 힘을 쏟을 앱 · 다음 버전") {
-                        store.open(project: nil, section: .plan)
+        // 다 골라 카드가 없을 때도 나눠야 해서, 카드가 아니라 묶음에 단다.
+        VStack(spacing: 0) {
+            if !left.isEmpty {
+                Card(title: "경영기획실이 묻습니다", systemImage: "questionmark.bubble") {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(Array(left.prefix(PlanNudge.count).enumerated()), id: \.element.id) { index, task in
+                            PlanAskRow(index: index, task: task, decisions: material.decisions)
+                            if index < min(left.count, PlanNudge.count) - 1 { Divider() }
+                        }
+                        if left.count > PlanNudge.count {
+                            Text("고르면 다음 물음이 올라옵니다. 이번 주에 \(left.count - PlanNudge.count)개가 더 있습니다.")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        }
+                        Button("계획 전체 보기 — 목표 · 힘을 쏟을 앱 · 다음 버전") {
+                            store.open(project: nil, section: .plan)
+                        }
                     }
                 }
             }
         }
+        .sharesPlan(material)
     }
 }
 

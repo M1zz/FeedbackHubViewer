@@ -13,7 +13,8 @@ import Foundation
 final class PlanStore: ObservableObject {
     static let shared = PlanStore()
 
-    /// 직접 정하는 목표. 월 매출 목표는 가능성 판의 것(`potential-target-man`)을 함께 쓴다 — 목표가 둘이 되지 않게.
+    /// 이번 달 목표. 달이 바뀌면 저절로 커지고(`GoalLadder`), 그 달 안에서는 손으로 고칠 수 있다.
+    /// 월 매출 목표(`revenueMan`)는 가능성 판과 함께 쓴다 — 목표가 둘이 되지 않게.
     enum Goal: String, Codable, CaseIterable, Identifiable {
         case subscribers, paidFans, fans, downloads
         var id: String { rawValue }
@@ -58,6 +59,8 @@ final class PlanStore: ObservableObject {
 
     struct State: Codable, Equatable {
         var goals: [String: Int] = [:]
+        /// 지금 목표가 어느 달 것인가 — "2027-01". 적히기 전의 옛 기록이면 nil.
+        var goalMonth: String?
         /// 계획 id(`WeekPlan.Task.id`) → 끝낸 것.
         var done: [String: Done] = [:]
         var picks: [String: Pick] = [:]
@@ -81,8 +84,53 @@ final class PlanStore: ObservableObject {
 
     func goal(_ goal: Goal) -> Int? { state.goals[goal.rawValue] }
 
+    private static let revenueKey = "revenue"
+
+    /// 이번 달 매출 목표(만 원). 기기에만 적던 옛 값(`potential-target-man`)이 있으면 그것에서 시작한다.
+    var revenueMan: Int {
+        get { state.goals[Self.revenueKey] ?? UserDefaults.standard.object(forKey: "potential-target-man") as? Int ?? 40 }
+        set {
+            pull()
+            state.goals[Self.revenueKey] = max(newValue, 0)
+            push()
+        }
+    }
+
+    /// 새 달이면 목표를 키운다 — 맥에서만 부른다(두 기기가 따로 키우면 두 번 커진다).
+    /// - Parameters:
+    ///   - lastRevenueMan: 지난달에 실제로 번 것(만 원). 모르면 nil.
+    ///   - actuals: 지금의 구독자 · 팬 · 다운로드.
+    func raiseGoals(to month: String, lastRevenueMan: Double?, actuals: [Goal: Double]) {
+        pull()
+        let man = revenueMan
+        guard let from = state.goalMonth else {
+            state.goals[Self.revenueKey] = man
+            state.goalMonth = month
+            return push()
+        }
+        let steps = GoalLadder.months(from: from, to: month)
+        guard steps > 0 else { return }
+        for step in 0..<steps {
+            // 여러 달을 건너뛰었으면 실제 값은 마지막 달에만 견준다 — 그 앞 달의 것은 모른다.
+            let isLast = step == steps - 1
+            let at = GoalLadder.month(from, plus: step)
+            let current = state.goals[Self.revenueKey] ?? man
+            let earned = isLast ? lastRevenueMan : nil
+            let rate = GoalLadder.rate(man: max(current, Int(earned ?? 0)), month: at)
+            state.goals[Self.revenueKey] = GoalLadder.next(man: current, actual: earned, month: at)
+            for goal in Goal.allCases {
+                guard let count = state.goals[goal.rawValue] else { continue }
+                state.goals[goal.rawValue] = GoalLadder.next(count: count, actual: isLast ? actuals[goal] : nil,
+                                                             rate: rate, isRecurring: goal == .subscribers)
+            }
+        }
+        state.goalMonth = month
+        push()
+    }
+
     /// 0 이하로 적으면 목표를 지운다.
     func setGoal(_ goal: Goal, to value: Int) {
+        pull()
         state.goals[goal.rawValue] = value > 0 ? value : nil
         push()
     }
@@ -93,6 +141,7 @@ final class PlanStore: ObservableObject {
 
     /// 끝냈다고 적는다. 이미 끝낸 것을 다시 누르면 무른다.
     func toggleDone(_ id: String, title: String, project: String? = nil) {
+        pull()
         state.done[id] = state.done[id] == nil ? Done(title: title, at: ReportDecisions.today, project: project) : nil
         push()
     }
@@ -112,6 +161,7 @@ final class PlanStore: ObservableObject {
 
     /// 자리를 정한다. nil 이면 정한 것을 무른다.
     func place(project: String, text: String, in slot: Slot?) {
+        pull()
         let id = Self.pickID(project, text)
         state.picks[id] = slot.map { Pick(project: project, text: text, slot: $0, at: ReportDecisions.today) }
         push()
@@ -152,6 +202,7 @@ final class PlanStore: ObservableObject {
 
     // MARK: 저장
 
+    /// 상태를 통째로 적으므로, 바꾸기 전에 늘 부른다 — 다른 기기에서 방금 정한 것을 덮지 않게.
     private func pull() {
         guard let remote = Self.decode(cloud.data(forKey: key)), remote != state else { return }
         state = remote
