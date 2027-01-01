@@ -5,9 +5,11 @@
   python3 scripts/search-check.py --pages  맞춤형 제품 페이지마다 조회 → 첫 다운로드 (기본 페이지와 나란히)
   python3 scripts/search-check.py --countries [--fetch]
                                            나라마다 검색 노출이 꺾였나, 키워드를 바꾼 것이 통했나 (--fetch 면 자료부터 새로 받는다)
+  python3 scripts/search-check.py --ranks  허브가 순위를 재지 않는 나라(한 · 미 · 일 · 중 밖)에서, 검색으로 받는 사람이 있는 칸의 순위를 잰다.
+                                           한 번에 1분만 재고 docs/keyword-ranks.json 에 쌓는다. 다시 부르면 이번 주에 못 잰 말부터 잇는다
   python3 scripts/search-check.py --shots  스토어의 첫 세 장이 레포의 새 그림과 같은지 (미국 스토어)
 """
-import collections, datetime as dt, glob, importlib.util, json, os, re, statistics, subprocess, sys, tempfile, urllib.request
+import collections, datetime as dt, glob, importlib.util, json, os, re, statistics, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -148,6 +150,53 @@ def countries():
     if not falling: print('- 없음')
 
 
+RANKS = f'{AUTO}/docs/keyword-ranks.json'
+HUB_LANDS = {'KR', 'US', 'JP', 'CN'}   # 허브가 날마다 재는 나라(KeywordStore.countries)
+MIN_LOADS = 3                          # 4주에 이만큼은 검색으로 받은 칸만 — 다 재면 몇 시간이 걸린다
+BUDGET = 50                            # 한 번에 재는 시간(초). 요청 사이 3초보다 잦으면 애플이 막는다
+
+
+def ranks():
+    spec = importlib.util.spec_from_file_location('m', f'{HERE}/marketing-results.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    idx = json.loads((m.CACHE / 'analytics-index.json').read_text())
+    fields = json.loads((m.CACHE / 'keyword-fields.json').read_text())
+    try: log = json.load(open(RANKS))
+    except FileNotFoundError: log = {}
+    cells = []
+    for b, v in json.loads((m.CACHE / 'connect-apps-v2.json').read_text()).items():
+        table = m.table(v['id'], m.LOADS + 'Standard', idx) if v['id'] in idx else {}
+        if not table: continue
+        since = (dt.date.fromisoformat(max(table)) - dt.timedelta(days=27)).isoformat()
+        got = collections.Counter()
+        for d, rs in table.items():
+            for x in rs:
+                if d >= since and x['Source Type'] == 'App Store search' and m.is_first(x): got[x['Territory']] += int(x['Counts'])
+        cells += [(got[land], b, v, l, land) for l, land in LANDS.items()
+                  if land not in HUB_LANDS and got[land] >= MIN_LOADS and fields.get(f'{b}|{l}')]
+    week = dt.date.today().strftime('%G-W%V')
+    todo = [(key, v, land, term) for n, b, v, l, land in sorted(cells, key=lambda c: -c[0])
+            for key in [f'{b}|{l}'] for term in fields[key][-1]['terms'] if term not in log.get(key, {}).get(week, {})]
+    stop = time.time() + BUDGET
+    for key, v, land, term in todo:
+        if time.time() > stop: break
+        url = 'https://itunes.apple.com/search?' + urllib.parse.urlencode({'term': term, 'country': land.lower(), 'entity': 'software', 'limit': 200})
+        try:
+            found = json.load(urllib.request.urlopen(url, timeout=15))['results']
+            log.setdefault(key, {}).setdefault(week, {})[term] = next((i for i, x in enumerate(found, 1) if x['trackId'] == int(v['id'])), None)
+        except Exception as e: print(f'못 잼: {term} ({type(e).__name__})')
+        time.sleep(3)
+    with open(RANKS, 'w') as f: json.dump(log, f, ensure_ascii=False, indent=1)
+    left = sum(term not in log.get(key, {}).get(week, {}) for key, _, _, term in todo)
+    print(f'{len(cells)}칸 · 이번 주({week})에 남은 말 {left}개' + (' — 다시 부르면 이어서 잰다' if left else ' — 다 쟀다') + '. 지금 순위(지난번), - 는 200위 밖')
+    for n, b, v, l, land in sorted(cells, key=lambda c: -c[0]):
+        past = log.get(f'{b}|{l}', {})
+        if not (now := past.get(week)): continue
+        was = past[max(w for w in past if w < week)] if any(w < week for w in past) else {}
+        line = [f"{t} {r or '-'}" + (f"({was[t] or '-'})" if t in was else '') for t, r in sorted(now.items(), key=lambda x: x[1] or 999)]
+        print(f"- {v['name'][:30]} · {l} · 검색 다운로드 {n} · 50위 안 {sum((r or 999) <= 50 for r in now.values())}/{len(now)}: {', '.join(line)}")
+
+
 def thumb(path):
     b = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'scale=24:48', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
                        capture_output=True).stdout
@@ -191,5 +240,7 @@ elif '--pages' in sys.argv:
     pages()
 elif '--countries' in sys.argv:
     countries()
+elif '--ranks' in sys.argv:
+    ranks()
 else:
     funnel()
