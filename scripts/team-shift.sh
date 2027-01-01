@@ -57,6 +57,7 @@ weekly=""
 run 보고 Read Grep Glob \
   "Bash($HOME/.claude/locks/heavy.sh --share $R/scripts/daily-report.sh:*)" \
   "Bash(python3 $R/scripts/team-report.py:*)" "Bash($R/scripts/git-read.sh:*)" "Bash(date:*)" "Bash(ls:*)" \
+  "Bash(python3 $R/scripts/search-check.py --countries --fetch)" \
   "Bash(python3 $R/scripts/beta-testers.py --apply)" "Edit(//private/tmp/team-shift/**)" <<PROMPT
 오늘($today) 아침 부서 보고를 쓴다. $common
 
@@ -76,6 +77,9 @@ run 보고 Read Grep Glob \
    보고서를 /private/tmp/team-shift/daily.json 에 쓰고 \`python3 $R/scripts/team-report.py /private/tmp/team-shift/daily.json\` 로 쌓는다.$weekly
 5. 베타 테스터: \`python3 $R/scripts/beta-testers.py --apply\` 로 모집 중인 앱의 초대 링크 · 심사 · 만료를 보고, 낼 수 있는 새 빌드는 심사에 낸다(사용자 허락 2027-01-01).
    테스터가 보낸 보고는 재료의 피드백에서 본다. "다음 배포 때 냄" 은 정상이다 — 결정거리로 올리지 않는다. 그 밖의 ⚠️ 만 결과 줄에 적는다. 테스터에게 메시지는 보내지 않는다.
+6. 검색 유입(사용자가 가장 먼저 챙기라고 했다, 2027-01-01): \`python3 $R/scripts/search-check.py --countries --fetch\` 를 돌린다(Bash timeout 600000).
+   "되돌릴 칸" 이나 하루 30 넘게 보이던 나라의 "꺾인 나라" 가 **새로** 나왔으면 2의 보고서에 그로스팀 항목으로 넣는다(쌓기 전에 먼저 돌린다).
+   지난 보고서에 이미 있거나 레포에서 되돌려 배포를 기다리는 칸은 다시 넣지 않는다. 키워드는 아침에 고치지 않는다 — 토요일 주간 ASO 의 일이다.
 맨 마지막 줄은 결과 한 줄만: "완료 · 결정할 것 n건 · <가장 급한 것 한마디 또는 특이 없음>" 또는 "미완 · <무엇이 왜>".
 PROMPT
 
@@ -83,11 +87,17 @@ PROMPT
 if (( $(date +%u) == 6 && $(date +%H) >= 20 )); then
   S=$HOME/Documents/workspace/Web/app-portfolio
   run ASO Read Grep Glob "Edit(/$A/*/APPSTORE.md)" \
-    "Bash(python3 $S/scripts/aso_weekly.py)" "Bash($R/scripts/aso-commit.sh:*)" "Bash($R/scripts/git-read.sh:*)" \
+    "Bash(python3 $S/scripts/aso_weekly.py)" "Bash(python3 $R/scripts/search-check.py --countries --fetch)" \
+    "Bash($R/scripts/aso-commit.sh:*)" "Bash($R/scripts/git-read.sh:*)" \
     "Bash(/Applications/DeployBar.app/Contents/MacOS/DeployBar --prepare:*)" "Bash(date:*)" "Bash(ls:*)" <<PROMPT
 오늘($today) 토요일 주간 ASO 다. 사용자가 앱스토어 검색을 맡겼고, 이 점검을 스스로 돌리라고 했다(2026-12-31). $common
 
 1. \`python3 $S/scripts/aso_weekly.py\` 로 점검표를 만든다($S/reports/aso/$today.md). 그 표를 읽는다.
+   그다음 \`python3 $R/scripts/search-check.py --countries --fetch\` 로 나라별 성적을 본다(Bash timeout 600000). 지난번에 고친 것이 통했는지가 여기 나온다.
+   - **"되돌릴 칸" 을 맨 먼저 한다.** 그 언어의 키워드를 바꾸기 전 말로 되돌린다(\`git-read.sh\` 로 APPSTORE.md 의 옛 글을 찾는다. 부제도 그때 같이 바뀌었으면 부제도).
+     이 표의 판정은 노출과 다운로드로 확인한 것이라 아래 14일 규칙보다 앞선다. 레포에서 이미 되돌려 배포를 기다리면 건너뛴다.
+   - "잘된 칸" 은 건드리지 않는다. 거기서 통한 말의 모양(구체적인 상황 · 두 낱말)을 다른 칸을 짤 때 본으로 삼는다.
+   - "꺾인 나라" 는 까닭을 모르는 것이다. 바로 고치지 말고 결과 줄에 적는다.
 2. 판정대로 고친다. 규칙:
    - **새로 넣은 지 14일이 안 된 말은 건드리지 않는다.** 표의 "다시 짤 칸" 이 많고 50위 밖인 말이 많은 앱부터, 그 칸들만 다시 짠다.
      이 목록은 허브 키워드 탭의 "키워드 다시 짜기" 와 같다 — 사용자에게 맡길 글로 넘기지 않는다, 네 일이다(사용자, 2027-01-01).

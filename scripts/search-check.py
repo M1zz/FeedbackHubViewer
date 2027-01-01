@@ -3,9 +3,11 @@
 
   python3 scripts/search-check.py          앱마다 검색 노출 → 첫 다운로드 (최근 4주와 그 앞 4주)
   python3 scripts/search-check.py --pages  맞춤형 제품 페이지마다 조회 → 첫 다운로드 (기본 페이지와 나란히)
+  python3 scripts/search-check.py --countries [--fetch]
+                                           나라마다 검색 노출이 꺾였나, 키워드를 바꾼 것이 통했나 (--fetch 면 자료부터 새로 받는다)
   python3 scripts/search-check.py --shots  스토어의 첫 세 장이 레포의 새 그림과 같은지 (미국 스토어)
 """
-import collections, datetime as dt, glob, importlib.util, json, os, re, subprocess, sys, tempfile, urllib.request
+import collections, datetime as dt, glob, importlib.util, json, os, re, statistics, subprocess, sys, tempfile, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +67,87 @@ def pages():
         if name not in shown: print(f'아직 안 나옴: {repo} · {name}')
 
 
+# 스토어 로케일 → 그 말로 찾는 나라. 영어권 · 중남미처럼 여럿인 곳은 가장 큰 나라 하나로 본다(aso_weekly.py 와 같은 짝)
+LANDS = {'ko': 'KR', 'en-US': 'US', 'en-GB': 'GB', 'ja': 'JP', 'zh-Hans': 'CN', 'zh-Hant': 'TW', 'de-DE': 'DE', 'fr-FR': 'FR',
+         'es-ES': 'ES', 'es-MX': 'MX', 'it': 'IT', 'pt-BR': 'BR', 'ru': 'RU', 'th': 'TH', 'vi': 'VN', 'id': 'ID'}
+MIN_SEEN = 10     # 앞 기간 하루 노출(가운뎃값)이 이보다 적으면 우연에 흔들려 판정하지 않는다
+MIN_AFTER = 7     # 바꾼 뒤 이만큼은 지나야 판정한다
+SPAN = 14         # 바꾸기 전과 견주는 날 수
+
+
+def countries():
+    """나라별 검색 노출. 같은 날 우리 다른 앱도 그 나라에서 함께 줄었으면 키워드 탓이 아니므로 그 몫(시장)을 나눠서 본다."""
+    spec = importlib.util.spec_from_file_location('m', f'{HERE}/marketing-results.py')
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    if '--fetch' in sys.argv:
+        try: subprocess.run([str(m.HUB), '--fetch-analytics'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800, check=True)
+        except (OSError, subprocess.SubprocessError) as e: print(f'⚠️ 새 자료를 못 받음({type(e).__name__}) — 받아 둔 것으로 센다')
+    idx = json.loads((m.CACHE / 'analytics-index.json').read_text())
+    apps = {v['id']: (b, v['name']) for b, v in json.loads((m.CACHE / 'connect-apps-v2.json').read_text()).items()}
+    fields = json.loads((m.CACHE / 'keyword-fields.json').read_text())
+    seen, got, last = collections.Counter(), collections.Counter(), ''
+    for a in (a for a in idx if a in apps):
+        for report, out, keep in ((m.ENGAGE, seen, lambda x: x['Event'] == 'Impression'), (m.LOADS, got, m.is_first)):
+            for d, rs in m.table(a, report + 'Standard', idx).items():
+                if out is seen: last = max(last, d)
+                for x in rs:
+                    if x['Source Type'] == 'App Store search' and keep(x): out[(a, x['Territory'], d)] += int(x['Counts'])
+    end = dt.date.fromisoformat(last)
+    first = dt.date.fromisoformat(min(k[2] for k in seen))
+    span = lambda start, n: [(start + dt.timedelta(days=i)).isoformat() for i in range(n)]
+    total = lambda table, a, land, days: sum(table[(a, land, d)] for d in days)
+    # 하루 노출은 가운뎃값으로 본다 — 평균은 행사로 하루 몰린 것을 "그 뒤로 줄었다" 로 읽는다
+    usual = lambda a, land, days: statistics.median(seen[(a, land, d)] for d in days)
+    changed = {}
+    for key, log in fields.items():
+        b, l = key.split('|')
+        changed[(b, l)] = [(dt.date.fromtimestamp(x['seenAt'] + 978307200), log[i - 1]['terms'], x['terms'])
+                           for i, x in enumerate(log) if i and not x.get('isBaseline')]
+
+    def compare(a, land, before, after):
+        """(하루 노출 앞, 뒤, 배율, 시장을 나눈 배율). 자료가 모자라면 None."""
+        x, y = usual(a, land, before), usual(a, land, after)
+        if x < MIN_SEEN: return None
+        others = [usual(o, land, after) / n for o in apps if o != a and (n := usual(o, land, before)) >= MIN_SEEN]
+        market = statistics.median(others) if len(others) >= 3 else 1
+        return x, y, y / x, y / x / max(market, .1)
+
+    judged, falling = [], []
+    for a, (b, name) in apps.items():
+        for l, land in LANDS.items():
+            log = changed.get((b, l), [])
+            if log:
+                when, old, new = log[-1]
+                floor = max(first, log[-2][0] if len(log) > 1 else first)          # 그 앞 키워드가 걸려 있던 때만
+                # 허브가 바뀐 것을 본 날은 실제보다 하루 이틀 늦을 수 있어 앞뒤로 비운다
+                start = max(floor, when - dt.timedelta(days=SPAN + 2))
+                before = span(start, (when - dt.timedelta(days=2) - start).days)
+                after = span(when + dt.timedelta(days=1), min(SPAN, (end - when).days))
+                if len(before) >= MIN_AFTER and len(after) >= MIN_AFTER and (r := compare(a, land, before, after)):
+                    loads = [7 * total(got, a, land, d) / len(d) for d in (before, after)]
+                    judged.append((r[3], name, l, when, r, loads, [t for t in old if t not in new], [t for t in new if t not in old]))
+            week, prior = span(end - dt.timedelta(days=6), 7), span(end - dt.timedelta(days=27), 21)
+            if (r := compare(a, land, prior, week)) and r[2] <= .5 and r[3] <= .6:
+                falling.append((r[3], name, l, land, r))
+    show = lambda r: f'하루 {r[0]:.0f} → {r[1]:.0f} ({r[2]:.2f}배, 그 나라 다른 앱들 몫을 빼면 {r[3]:.2f}배)'
+    bad = sorted(x for x in judged if x[4][2] <= .5 and x[0] <= .6)
+    # 말이 거의 그대로거나(뺀 말이 둘 이하), 다운로드가 줄지 않았거나 주 2건도 안 되던 칸이면 되돌릴 근거가 모자란다
+    worse = [x for x in bad if len(x[6]) > 2 and x[5][0] >= 2 and x[5][1] < x[5][0]]
+    unsure = [x for x in bad if x not in worse]
+    better = sorted((x for x in judged if x[4][2] >= 1.5 and x[0] >= 1.5), key=lambda x: -x[0])
+    print(f'검색 노출 자료 {first}~{last}. 나라마다 키워드를 바꾼 {len(judged)}칸을 견줌\n')
+    for title, rows in (('되돌릴 칸 — 키워드를 바꾼 뒤 노출이 절반 넘게 줄고(다른 앱보다 뚜렷이) 다운로드도 줄었다', worse),
+                        ('되돌리지 않는 칸 — 노출은 줄었지만 바꾼 말이 적거나 다운로드로 확인되지 않는다. 순위를 보고 다시 짠다', unsure), ('잘된 칸 — 지킨다', better)):
+        print(f'## {title}')
+        for _, name, l, when, r, loads, out, put in rows:
+            print(f'- {name[:34]} · {l} · {when} 에 바뀜: {show(r)}, 검색 다운로드 주 {loads[0]:.1f} → {loads[1]:.1f}')
+            print(f'    뺀 말: {", ".join(out) or "없음"}\n    넣은 말: {", ".join(put) or "없음"}')
+        print('' if rows else '- 없음\n')
+    print('## 지난 7일에 꺾인 나라 — 그 앞 3주보다 절반 넘게 줄고, 다른 앱보다 뚜렷이 더 줄었다')
+    for _, name, l, land, r in sorted(falling): print(f'- {name[:34]} · {l}({land}): {show(r)}')
+    if not falling: print('- 없음')
+
+
 def thumb(path):
     b = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'scale=24:48', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
                        capture_output=True).stdout
@@ -106,5 +189,7 @@ if '--shots' in sys.argv:
         if not far: print(f'  {r}: {v} — 견주지 못함')
 elif '--pages' in sys.argv:
     pages()
+elif '--countries' in sys.argv:
+    countries()
 else:
     funnel()
