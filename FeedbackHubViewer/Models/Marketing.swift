@@ -245,7 +245,7 @@ enum MarketingSeed {
     /// 2026-12-20b: 스레드 · X · 인스타에 예약한 글 77개(scripts/sns-queue.py).
     /// 2026-12-23: 묵은 초안을 "안 올림" 으로 — 레딧 · 한국 채널 · 이미 나갔거나 예약된 앱의 옛 초안.
     /// 2026-12-23b: 링크드인에는 쓰지 않기로 — 초안을 안 올림으로.
-    static let version = "2026-12-28b"
+    static let version = "2027-01-02g"
     static let fileName = "marketing-seed"
     /// 처음 시드를 만든 날. 시드에서 온 활동의 만든 시각 · 고친 시각이 이것이다.
     static let firstStamp = ISO8601DateFormatter().date(from: "2026-10-22T00:00:00Z") ?? .distantPast

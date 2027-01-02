@@ -8046,7 +8046,7 @@
   "kind": "post",
   "channel": "Product Hunt",
   "title": "Goldweek: Longer breaks from fewer PTO days",
-  "angle": "[허브 예약 2027-01-06 17:01] 수요일 00:01(미국 서부)에 맞춘 시각. 올리기 전에 가격 · 기능이 지금도 맞는지 본다",
+  "angle": "[예약됨 2027-01-06 17:01] https://www.producthunt.com/products/goldweek — 그림 3장 · 태그 Productivity, Travel. 그날 댓글에 답하기",
   "plannedAt": "2027-01-06T00:00:00Z",
   "stage": "ready",
   "body": "[태그라인]\n공휴일에 연차를 붙여 더 긴 휴가를\n\n[소개]\n공휴일과 주말을 짝지어, 어느 날 쉬면 가장 길게 쉬는지 보여 줍니다. 42개국 공휴일, 반차 · 반반차, 홈 화면에 남은 연차. iPhone · iPad.\n\n[메이커 첫 댓글]\n안녕하세요, 한국에서 혼자 앱을 만드는 Leeo입니다.\n\n휴가 계획은 거의 세는 일입니다. 이 공휴일이 목요일이고 금요일에 쉬면 며칠이지? 골드위크가 그걸 대신 세 줍니다.\n\n다가오는 공휴일마다 며칠을 쓰면 며칠을 이어 쉬는지 보여 줍니다. 42개국 공휴일을 알고, 주 · 지역마다 다르면 고를 수 있고, 없는 나라는 직접 넣을 수 있습니다. 반차 · 반반차, 만료되는 대체휴무까지 남은 연차도 셉니다.\n\n무료로 받고, 더 필요하면 Plus · Pro가 있습니다.\n\n다음엔 어느 나라 공휴일을 확인할까요? 사는 곳의 공휴일이 틀려 보이면 알려 주세요.",
@@ -8418,11 +8418,11 @@
   "kind": "post",
   "channel": "X",
   "title": "MLK weekend, last call",
-  "angle": "[허브 예약 2027-01-13 21:20] 집중 홍보 2주 — 첫 주 숫자를 보고 고쳐서 예약",
+  "angle": "[예약됨 2027-01-13 21:20] 집중 홍보 2주",
   "plannedAt": "2027-01-13T00:00:00Z",
   "stage": "ready",
   "body": "",
-  "bodyEn": "MLK Day is this Monday, so you already have 3 days off.\n\nIf you can still ask for Tuesday and Wednesday, it's 5.\n\nGoldweek shows this for every holiday, early enough to ask.\n\nhttps://m1zz.github.io/go/goldweek/?x-0113"
+  "bodyEn": "MLK Day is Monday, Jan 18, so you already have 3 days off.\n\nIf you can still ask for Tuesday and Wednesday, it's 5.\n\nGoldweek shows this for every holiday, early enough to ask.\n\nhttps://m1zz.github.io/go/goldweek/?x-0113"
  },
  {
   "id": "53c5e229-37d2-5246-a95c-075cf186d666",
@@ -8430,11 +8430,11 @@
   "kind": "post",
   "channel": "스레드",
   "title": "MLK weekend, last call",
-  "angle": "[허브 예약 2027-01-13 21:50] 집중 홍보 2주 — 첫 주 숫자를 보고 고쳐서 예약",
+  "angle": "[예약됨 2027-01-13 21:50] 집중 홍보 2주",
   "plannedAt": "2027-01-13T00:00:00Z",
   "stage": "ready",
   "body": "",
-  "bodyEn": "MLK Day is this Monday, so you already have 3 days off.\n\nIf you can still ask for Tuesday and Wednesday, it's 5.\n\nGoldweek shows this for every holiday, early enough to ask.\n\nhttps://m1zz.github.io/go/goldweek/?threads-0113"
+  "bodyEn": "MLK Day is Monday, Jan 18, so you already have 3 days off.\n\nIf you can still ask for Tuesday and Wednesday, it's 5.\n\nGoldweek shows this for every holiday, early enough to ask.\n\nhttps://m1zz.github.io/go/goldweek/?threads-0113"
  },
  {
   "id": "44bde5ed-f25c-58a7-88f1-8c7c477f13c3",
@@ -8490,7 +8490,7 @@
   "kind": "post",
   "channel": "X",
   "title": "Holidays in 42 countries",
-  "angle": "[허브 예약 2027-01-16 21:20] 집중 홍보 2주 — 첫 주 숫자를 보고 고쳐서 예약",
+  "angle": "[예약됨 2027-01-16 21:20] 집중 홍보 2주",
   "plannedAt": "2027-01-16T00:00:00Z",
   "stage": "ready",
   "body": "",
@@ -8502,7 +8502,7 @@
   "kind": "post",
   "channel": "스레드",
   "title": "Holidays in 42 countries",
-  "angle": "[허브 예약 2027-01-16 21:50] 집중 홍보 2주 — 첫 주 숫자를 보고 고쳐서 예약",
+  "angle": "[예약됨 2027-01-16 21:50] 집중 홍보 2주",
   "plannedAt": "2027-01-16T00:00:00Z",
   "stage": "ready",
   "body": "",
@@ -8723,5 +8723,41 @@
   "stage": "ready",
   "body": "",
   "bodyEn": "Tired of searching for \"rice, 1 bowl\"?\n\nTake one photo before you eat. Sekki looks at the time and files it under breakfast, lunch, dinner or a snack.\nThat's the whole entry.\n\nSekki for iPhone. Free to start.\nSearch \"Sekki\" on the App Store, or tap the link in my bio.\n\n#fooddiary #mealtracking #healthyhabits #foodjournal #iosapp"
+ },
+ {
+  "id": "bdb13805-16f3-58ed-9245-2c0c210c65bc",
+  "project": "com.Ysoup.LeaveWise",
+  "kind": "post",
+  "channel": "인스타그램",
+  "title": "3 days off, or 5?",
+  "angle": "[예약됨 2027-01-13 12:30] 그림 01-13-goldweek-lastcall.jpg [프로필 링크 안내 있음]",
+  "plannedAt": "2027-01-13T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "3 days off, or 5?\n\nMLK Day is Monday, Jan 18, so you already have 3 days off.\nIf you can still ask for Tuesday and Wednesday, it's 5.\nGoldweek shows this for every holiday, early enough to ask.\n\nGoldweek for iPhone and iPad. Free to start.\nSearch \"Goldweek\" on the App Store, or tap the link in my bio.\n\n#mlkday #longweekend #pto #travelplanning #iosapp"
+ },
+ {
+  "id": "125f3ff3-b550-5175-a1dc-e60dc8c25dbc",
+  "project": "com.Ysoup.LeaveWise",
+  "kind": "post",
+  "channel": "인스타그램",
+  "title": "How much PTO would that leave you?",
+  "angle": "[허브 예약 2027-01-16 12:30] 릴스 — 영상 만드는 중",
+  "plannedAt": "2027-01-16T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "How much PTO would that leave you?\n\nAdd a long weekend in Goldweek and the days you have left update right away. Used, planned and left, on one screen.\n\nGoldweek for iPhone and iPad. Free to start.\nSearch \"Goldweek\" on the App Store, or tap the link in my bio.\n\n#pto #longweekend #travelplanning #worklifebalance #iosapp"
+ },
+ {
+  "id": "36e88dc7-56af-5ec7-a6b1-715ea95507f1",
+  "project": "com.Ysoup.LeaveWise",
+  "kind": "post",
+  "channel": "유튜브 쇼츠",
+  "title": "How much PTO would that leave you?",
+  "angle": "[허브 예약 2027-01-16 22:15] 영상 만드는 중",
+  "plannedAt": "2027-01-16T00:00:00Z",
+  "stage": "ready",
+  "body": "",
+  "bodyEn": "Add a long weekend in Goldweek and the days you have left update right away. Used, planned and left, on one screen. Free to start on iPhone.\nhttps://m1zz.github.io/go/goldweek/?youtube-0116"
  }
 ]
