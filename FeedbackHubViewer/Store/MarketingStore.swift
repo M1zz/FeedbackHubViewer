@@ -8,6 +8,9 @@
 //  (`ReviewStateSync` 와 같은 길, 같은 까닭). 활동마다 `updatedAt` 이 늦은 쪽이 이기고, 지운
 //  것은 `isDeleted` 로 남겨 지웠다는 사실도 전한다. iCloud 를 못 쓰면 이 기기 파일만으로 돈다.
 //
+//  올리는 것은 사람이 손댄 것뿐이다. 시드 그대로인 것은 어느 기기에나 번들로 들어 있다 — 그것까지
+//  올렸더니 혼자 870KB 를 써서 저장소 한도(앱 전체 1MB)가 찼고, 결재함에서 고른 답이 저장되지 않았다(2027-01-02).
+//
 
 import Foundation
 import UserNotifications
@@ -94,10 +97,7 @@ final class MarketingStore: ObservableObject {
                 changed = true
                 continue
             }
-            // 시드가 넣었거나 시드가 바꾼 그대로인 것 — 사람이 고친 것은 무엇이든 이보다 늦다.
-            let untouched = existing.createdAt <= MarketingSeed.firstStamp
-                && existing.updatedAt <= MarketingSeed.refreshStamp && !existing.isDeleted
-            guard untouched else { continue }
+            guard Self.isSeedAsIs(existing) else { continue }
             var next = existing
             next.channel = seed.channel
             next.title = seed.title
@@ -145,9 +145,17 @@ final class MarketingStore: ObservableObject {
               let remote = try? JSONDecoder().decode([MarketingItem].self, from: data) else { return }
         var merged = all
         for item in remote { merged[item.id] = merged[item.id].map { Self.newer($0, item) } ?? item }
-        guard merged != all else { return }
-        all = merged
-        CacheFile.write(Array(all.values), to: CacheFile.url(Self.fileName))
+        if merged != all {
+            all = merged
+            CacheFile.write(Array(all.values), to: CacheFile.url(Self.fileName))
+        }
+        // 예전 판이 시드까지 올려 둔 것이면 손댄 것만 남겨 자리를 비운다.
+        if remote.contains(where: Self.isSeedAsIs) { pushToCloud() }
+    }
+
+    /// 시드가 넣었거나 시드가 바꾼 그대로인 것 — 사람이 고친 것은 무엇이든 이보다 늦다.
+    private static func isSeedAsIs(_ item: MarketingItem) -> Bool {
+        item.createdAt <= MarketingSeed.firstStamp && item.updatedAt <= MarketingSeed.refreshStamp && !item.isDeleted
     }
 
     private func pushToCloud() {
@@ -158,7 +166,7 @@ final class MarketingStore: ObservableObject {
         }
         // 지운 지 30일이 지난 것은 더 전할 까닭이 없다.
         let cutoff = Date().addingTimeInterval(-30 * 24 * 60 * 60)
-        let kept = all.values.filter { !$0.isDeleted || $0.updatedAt > cutoff }
+        let kept = all.values.filter { !Self.isSeedAsIs($0) && (!$0.isDeleted || $0.updatedAt > cutoff) }
         guard let data = try? JSONEncoder().encode(Array(kept)) else { return }
         cloud.set(data, forKey: Self.cloudKey)
         cloud.synchronize()

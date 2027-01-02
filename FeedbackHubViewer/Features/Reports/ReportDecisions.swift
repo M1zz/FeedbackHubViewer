@@ -6,6 +6,9 @@
 //  같은 것을 본다. 맥은 같은 값을 이 앱의 UserDefaults(`reports.decisions`)에도 남긴다 — Claude 가
 //  `scripts/report-decisions.sh` 로 읽어 고른 대로 일한다.
 //
+//  저장소가 꽉 차면 iCloud 는 쓴 것을 버리고 옛 값을 돌려준다. 그때 옛 값을 그대로 받으면 방금 고른 것이
+//  사라지므로, 못 올린 동안에는(`isUnsaved`) 이 기기에서 고른 것이 이긴다.
+//
 
 import Foundation
 
@@ -29,12 +32,26 @@ final class ReportDecisions: ObservableObject {
 
     private let key = "reports.decisions"
     private let cloud = NSUbiquitousKeyValueStore.default
+    /// 저장소가 꽉 차서 고른 것을 iCloud 에 못 올렸다 — 다음에 켤 때까지 기억한다.
+    private var isUnsaved: Bool {
+        get { UserDefaults.standard.bool(forKey: key + ".unsaved") }
+        set { UserDefaults.standard.set(newValue, forKey: key + ".unsaved") }
+    }
 
     private init() {
-        choices = Self.decode(cloud.data(forKey: key)) ?? Self.decode(UserDefaults.standard.data(forKey: key)) ?? [:]
+        let local = Self.decode(UserDefaults.standard.data(forKey: key))
+        choices = Self.decode(cloud.data(forKey: key)) ?? local ?? [:]
+        if isUnsaved, let local {
+            choices.merge(local) { _, mine in mine }
+            push()   // 그사이 자리가 났으면 올라가고, 아니면 다시 꽉 찼다는 알림이 온다
+        }
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
-                                               object: cloud, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.pull() }
+                                               object: cloud, queue: .main) { [weak self] note in
+            let reason = note.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int
+            Task { @MainActor in
+                if reason == NSUbiquitousKeyValueStoreQuotaViolationChange { self?.isUnsaved = true }
+                self?.pull()
+            }
         }
         cloud.synchronize()
     }
@@ -58,12 +75,15 @@ final class ReportDecisions: ObservableObject {
     static var today: String { Date().formatted(.iso8601.year().month().day()) }
 
     private func pull() {
-        guard let remote = Self.decode(cloud.data(forKey: key)), remote != choices else { return }
+        guard var remote = Self.decode(cloud.data(forKey: key)) else { return }
+        if isUnsaved { remote.merge(choices) { _, mine in mine } }
+        guard remote != choices else { return }
         choices = remote
-        UserDefaults.standard.set(cloud.data(forKey: key), forKey: key)
+        UserDefaults.standard.set(try? JSONEncoder().encode(remote), forKey: key)
     }
 
     private func push() {
+        isUnsaved = false
         let data = try? JSONEncoder().encode(choices)
         cloud.set(data, forKey: key)
         UserDefaults.standard.set(data, forKey: key)
